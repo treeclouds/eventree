@@ -1,8 +1,11 @@
-const express = require('express');
-const bodyParser = require('body-parser');
-const dotenv = require('dotenv');
-const path = require('path');
-const fileUpload = require('express-fileupload');
+import express from 'express';
+
+import bodyParser from 'body-parser';
+import dotenv from 'dotenv';
+import path from 'path';
+import fileUpload from 'express-fileupload';
+import { createNuxt, build } from 'nuxt';
+import { fromNodeMiddleware } from 'h3';
 
 const app = express();
 
@@ -10,8 +13,20 @@ app.use(express.json());
 app.use(bodyParser.json());
 app.use(fileUpload());
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
+// app.use(express.static(path.join(__dirname, 'public')));
 
-app.listen(process.env.APP_PORT,
-    console.log(`Server running on port ${process.env.APP_PORT}`)
-);
+async function start() {
+    // Load Nuxt
+    const nuxt = await createNuxt();
+    await nuxt.ready();
+
+    app.use(fromNodeMiddleware(nuxt.server.app));
+
+    // Start the server
+    const port = process.env.PORT || 3000;
+    app.listen(port, () => {
+        console.log(`Server running on http://localhost:${port}`);
+    });
+}
+
+start();
