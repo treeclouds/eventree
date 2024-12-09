@@ -1,0 +1,20 @@
+{
+  "name": "tam-fe",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "15.0.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "babel-plugin-styled-components": "^2.1.4",
+    "styled-components": "^6.1.13"
+  }
+}
