@@ -43,4 +43,33 @@ module.exports = {
             await connect.release();
         }
     },
+    checkUsername: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { username } = req.body;
+
+            const check = await connect.query(`
+                SELECT * FROM tbl_users WHERE email ILIKE '%${username}%' OR phone ILIKE '%${username}%'    
+            `);
+
+            if (check.rowCount > 0) {
+                return res.status(200).send({
+                    status: true,
+                    message: "SUCCESS",
+                });
+            }
+
+            return res.status(403).send({
+                status: false,
+                message: 'Username not registered!',
+            });
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: "Server failure!",
+            });
+        } finally {
+            await connect.release();
+        }
+    },
 }

@@ -27,7 +27,7 @@ var authenticationRouter = require('./src/resources/authentication/authenticaton
 app.use('/', indexRouter);
 app.use(process.env.BASE_URL + '/registration', registrationRouter);
 app.use(process.env.BASE_URL + '/user', userRouter);
-app.use(process.env.BASE_URL + '/authenticaton', authenticationRouter);
+app.use(process.env.BASE_URL + '/authentication', authenticationRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
