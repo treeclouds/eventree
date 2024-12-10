@@ -6,7 +6,7 @@ module.exports = {
         const connect = await pool.connect();
         try {
             console.log(req.body);
-            const { fullname, email, phone, password, dealer, city, meal_preferences, parent_user, category, gender, company_id } = req.body;
+            const { fullname, email, phone, password, dealer, city, parent_user, category, gender, company_id } = req.body;
 
             var passBcrypted = await bcrypt.hash(password, 10);
 
@@ -53,7 +53,7 @@ module.exports = {
                 passBcrypted,
                 dealer,
                 city,
-                meal_preferences,
+                null,
                 parent_user,
                 category,
                 gender,

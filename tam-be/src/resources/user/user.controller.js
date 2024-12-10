@@ -1,1 +1,122 @@
-module.exports = {}
+const pool = require('../../config/connect');
+const bcrypt = require('bcryptjs');
+
+module.exports = {
+    getUserLists: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const data = await connect.query(`
+                SELECT * FROM tbl_users    
+            `);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                result: data.rows,
+            });
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: "Server failure",
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    addSpouse: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { name, email, phone } = req.body;
+            const { id } = req.user;
+
+            const emailCheck = await connect.query(`
+            SELECT * FROM tbl_users WHERE email = '${email}'
+            `);
+
+            const phoneCheck = await connect.query(`
+                SELECT * FROM tbl_users WHERE phone = '${phone}'    
+            `);
+
+            if (emailCheck.rowCount > 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: 'Email already taken'
+                });
+            }
+
+            if (phoneCheck.rowCount > 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: 'Phone already taken'
+                });
+            }
+
+            var passBcrypted = await bcrypt.hash('12345678', 10);
+
+            const insertSpouse = await connect.query(`
+                INSERT INTO tbl_users( 
+                    fullname,
+                    email,
+                    phone,
+                    password,
+                    dealer,
+                    city,
+                    meal_preferences,
+                    parent_user,
+                    category,
+                    gender,
+                    company_id)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                RETURNING id
+            `, [
+                name,
+                email,
+                phone,
+                passBcrypted,
+                null,
+                null,
+                null,
+                id,
+                null,
+                null,
+                null,
+            ]);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                spouse_id: insertSpouse.rows[0].id ?? null,
+            });
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    updateSpouseGender: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { spouse_id } = req.params;
+            const { gender } = req.body;
+
+            await connect.query(`
+                UPDATE tbl_users SET gender = '${gender}' WHERE id = '${spouse_id}'
+            `);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+            });
+        } catch (e) {
+            return res.status(500).send({
+                status: true,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+}
