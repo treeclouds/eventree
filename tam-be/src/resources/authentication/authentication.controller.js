@@ -43,6 +43,36 @@ module.exports = {
             await connect.release();
         }
     },
+    loginAdmin: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { email, password } = req.body;
+            const checkUser = await connect.query(`
+                SELECT * FROM tbl_users WHERE email ILIKE '%${email}%' OR phone ILIKE '%${email}%'
+            `);
+
+            if (checkUser.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "User not found!",
+                });
+            } else {
+                if (checkUser.rows[0].category == 'ADMIN' && checkUser.rows[0].category == 'SUPERADMIN') {
+
+                } else {
+                    return res.status(403).send({
+                        status: false,
+                        message: "Not allowed to access this route!",
+                    });
+                }
+            }
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!'
+            });
+        }
+    },
     checkUsername: async (req, res, next) => {
         const connect = await pool.connect();
         try {
