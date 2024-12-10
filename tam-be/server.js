@@ -21,9 +21,13 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 var indexRouter = require('./src/router/index');
 var registrationRouter = require('./src/resources/registration/registration.router');
+var userRouter = require('./src/resources/user/user.router');
+var authenticationRouter = require('./src/resources/authentication/authenticaton.router');
 
 app.use('/', indexRouter);
 app.use(process.env.BASE_URL + '/registration', registrationRouter);
+app.use(process.env.BASE_URL + '/user', userRouter);
+app.use(process.env.BASE_URL + '/authenticaton', authenticationRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
