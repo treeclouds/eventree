@@ -1,34 +1,31 @@
-import express from 'express';
-import { loadNuxt, build } from 'nuxt';
+const express = require('express');
+const path = require('path');
+const bodyParser = require('body-parser');
+const dotenv = require('dotenv');
 
-// Initialize Express app
+dotenv.config({ path: "./.env" });
+
 const app = express();
-const isDev = process.env.NODE_ENV !== 'production';
 
-// Example Express API route
-app.get('/api/hello', (req, res) => {
-    res.json({ message: 'Hello from Express API!' });
-});
+// Set the views directory (default is './views')
+app.set('views', path.join(__dirname, 'views'));
 
-// Set up Nuxt 3
-async function start() {
-    const nuxt = await loadNuxt(isDev ? 'dev' : 'start'); // Load Nuxt in development or production mode
+// Set the view engine to EJS
+app.set('view engine', 'ejs');
 
-    if (isDev) {
-        await build(nuxt); // Build Nuxt if in development mode
-    }
+// Serve static files from the "public" directory
+app.use(express.static(path.join(__dirname, 'public')));
 
-    // Use Nuxt's rendering middleware to handle frontend requests
-    app.use(nuxt.render);
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 
-    // Start the server
-    const port = process.env.PORT || 3000;
-    app.listen(port, () => {
-        console.log(`Server running at http://localhost:${port}`);
-    });
-}
+var indexRouter = require('./src/router/index');
+var registrationRouter = require('./src/resources/registration/registration.router');
 
-start().catch((error) => {
-    console.error(error);
-    process.exit(1);
+app.use('/', indexRouter);
+app.use(process.env.BASE_URL + '/registration', registrationRouter);
+
+// Start the server
+app.listen(process.env.PORT, () => {
+    console.log(`Server is running on http://localhost:${process.env.PORT}`);
 });

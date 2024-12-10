@@ -45,7 +45,4 @@ export default defineNuxtConfig({
       auth: "fakebackend"
     }
   },
-  serverHandlers: [
-    { route: '/api', handler: './api/index.ts' }
-  ],
 });
