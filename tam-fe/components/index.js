@@ -1,4 +1,5 @@
 import HeaderTAM from "./HeaderTAM";
 import LoginForm from "./LoginForm";
+import LanguageSwitcher from "./LanguageSwitcher";
 
-export { HeaderTAM, LoginForm };
+export { HeaderTAM, LanguageSwitcher, LoginForm };
