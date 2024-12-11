@@ -4,6 +4,10 @@ const nextConfig = {
   compiler: {
     styledComponents: true,
   },
+  i18n: {
+    locales: ["en", "id"], // Supported languages
+    defaultLocale: "en", // Default language (Indonesian)
+  },
 };
 
 export default nextConfig;
