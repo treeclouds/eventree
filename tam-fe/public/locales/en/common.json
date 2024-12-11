@@ -1,5 +1,9 @@
 {
   "greeting": "Hello",
   "welcome": "Welcome to our site!",
-  "loading": "Loading"
+  "loading": "Loading",
+  "home": {
+    "checkin": "Check-in",
+    "scanprogram": "Scan to enter program"
+  }
 }

@@ -10,18 +10,28 @@ export default function LanguageSwitcher() {
   };
 
   return (
-    <select
-      value={locale}
-      onChange={handleLocaleChange}
+    <div
       style={{
-        padding: "8px",
-        fontSize: "16px",
-        borderRadius: "4px",
-        border: "1px solid #ccc",
+        display: "flex",
+        justifyContent: "flex-end", // Aligns the content to the right
+        paddingRight: "5%", // Adds padding to the right
+        paddingTop: "5%", // Adds padding to the top
       }}
     >
-      <option value="en">English</option>
-      <option value="id">Indonesia</option>
-    </select>
+      <select
+        value={locale}
+        onChange={handleLocaleChange}
+        style={{
+          padding: "4px", // Smaller padding for a smaller select box
+          fontSize: "14px", // Smaller font size
+          borderRadius: "4px",
+          border: "1px solid #ccc",
+          width: "120px", // Set a fixed width for consistency
+        }}
+      >
+        <option value="en">English</option>
+        <option value="id">Indonesia</option>
+      </select>
+    </div>
   );
 }
