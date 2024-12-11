@@ -48,4 +48,10 @@ export const CardProfile = styled.div`
     justify-content: flex-end; /* Align content to the right horizontally */
     align-items: flex-end; /* Align content to the bottom vertically */
   }
+  .profile-name {
+    font-family: Avenir;
+    font-weight: 800;
+    font-size: 1rem; /* 16px */
+    line-height: 1.367rem; /* 21.86px */
+  }
 `;

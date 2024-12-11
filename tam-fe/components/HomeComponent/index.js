@@ -10,13 +10,13 @@ const HomeComponent = () => {
     <Wrapper>
       <Profile>
         <p className="title-main">Welcome,</p>
-        <p className="title-main">Nikolas</p>
+        <p className="title-main">Doe</p>
       </Profile>
-      <Gap height="2rem" />
+      <Gap height="1.3rem" />
       <CardProfile>
         <div className="left-card">
           <div>
-            <p className="profile-name">Nikolas Wijaya</p>
+            <p className="profile-name">John Doe</p>
             <p className="sub-title">Depok Motor Megah</p>
           </div>
           <div>
