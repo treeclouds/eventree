@@ -2,7 +2,7 @@ import styled from "styled-components";
 import { screensize } from "@/utils/screen";
 
 export const Container = styled.div`
-  display: flex;
+  display: grid;
   justify-content: center;
   align-items: center;
   height: 100vh;

@@ -1,4 +1,5 @@
 {
   "greeting": "Hello",
-  "welcome": "Welcome to our site!"
+  "welcome": "Welcome to our site!",
+  "loading": "Loading"
 }
