@@ -58,7 +58,7 @@ module.exports = {
                 });
             } else {
                 if (checkUser.rows[0].category == 'ADMIN' && checkUser.rows[0].category == 'SUPERADMIN') {
-
+                    const compPassword = await bcrypt.compare(password, checkUser.rows[0].password);
                 } else {
                     return res.status(403).send({
                         status: false,
