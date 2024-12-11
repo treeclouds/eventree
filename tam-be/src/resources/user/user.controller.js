@@ -119,4 +119,27 @@ module.exports = {
             await connect.release();
         }
     },
+    getUserProfile: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.user;
+
+            const user = await connect.query(`
+                SELECT * FROM tbl_users WHERE id = '${id}'    
+            `);
+
+            return res.status(200).send({
+                status: false,
+                message: 'SUCCESS',
+                result: user.rows[0] ?? null,
+            });
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
 }
