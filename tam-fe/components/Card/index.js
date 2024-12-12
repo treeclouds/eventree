@@ -2,7 +2,7 @@ import React from "react";
 import { WrapperCard } from "./element";
 import Gap from "../Gap";
 
-const Card = () => {
+const Card = ({ data }) => {
   return (
     <WrapperCard>
       <div className="item1">
@@ -11,13 +11,11 @@ const Card = () => {
         </div>
       </div>
       <div className="item2">
-        <p className="body-02">Tue, 6 Feb 2024</p>
-        <p className="body-02">08:30 - 11:30</p>
-        <p className="metadata dim">
-          Pecatu Hall - Bali Nusa Dua Convention Centre 2
-        </p>
+        <p className="body-02">{data?.date}</p>
+        <p className="body-02">{data?.time}</p>
+        <p className="metadata dim">{data?.location}</p>
         <Gap height="1rem" />
-        <p className="heading-01 semibold">Dealer People Award</p>
+        <p className="heading-01 semibold">{data?.title}</p>
       </div>
     </WrapperCard>
   );

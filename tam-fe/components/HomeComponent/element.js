@@ -3,6 +3,10 @@ import styled from "styled-components";
 
 export const Wrapper = styled.div`
   padding: 0 5%;
+  height: 100vh; /* Full viewport height */
+  overflow-y: auto; /* Enable vertical scrolling */
+  scroll-snap-type: y mandatory; /* Add scroll snapping */
+  scroll-behavior: smooth;
 `;
 export const Profile = styled.div`
   display: grid;
@@ -61,4 +65,22 @@ export const ContentWrapper = styled.div`
   .title {
     color: ${colors.blue700};
   }
+`;
+
+export const Section = styled.div`
+  scroll-snap-align: start; /* Each section will snap to the start */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* Ensure content is aligned at the top */
+  margin-bottom: 2rem; /* Add space between sections for smooth transition */
+`;
+
+export const FirstSection = styled(Section)`
+  height: 40vh; /* Only take 40% of the viewport height */
+  padding-bottom: 5vh; /* Add a bit of space at the bottom for smooth scrolling */
+`;
+
+export const SecondSection = styled(Section)`
+  margin-top: -10vh; /* Overlap the second section onto the first */
+  z-index: 1; /* Ensure the second section stacks properly */
 `;

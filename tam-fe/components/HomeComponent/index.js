@@ -1,10 +1,17 @@
-import React from "react";
-import { Wrapper, CardProfile, Profile, ContentWrapper } from "./element";
+import React, { useEffect, useState } from "react";
+import {
+  Wrapper,
+  CardProfile,
+  Profile,
+  ContentWrapper,
+  Section,
+  FirstSection,
+  SecondSection,
+} from "./element";
 import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
 import Card from "../Card";
 import Carousel from "../Carrousel";
-import Slider from "react-slick";
 const HomeComponent = () => {
   const { t } = useTranslation("common");
   const dummyProgram = [
@@ -42,30 +49,34 @@ const HomeComponent = () => {
 
   return (
     <Wrapper>
-      <Profile>
-        <p className="title-main">Welcome,</p>
-        <p className="title-main">Doe</p>
-      </Profile>
-      <Gap height="1.3rem" />
-      <CardProfile>
-        <div className="left-card">
-          <div>
-            <p className="body-01 semibold">John Doe</p>
-            <p className="sub-title dim">Depok Motor Megah</p>
+      <Section>
+        <Profile>
+          <p className="title-main">Welcome,</p>
+          <p className="title-main">Doe</p>
+        </Profile>
+        <Gap height="1.3rem" />
+        <CardProfile>
+          <div className="left-card">
+            <div>
+              <p className="body-01 semibold">John Doe</p>
+              <p className="sub-title dim">Depok Motor Megah</p>
+            </div>
+            <div>
+              <p className="status">{t("home.checkin")}</p>
+              <p className="sub-title subtle">{t("home.scanprogram")}</p>
+            </div>
           </div>
-          <div>
-            <p className="status">{t("home.checkin")}</p>
-            <p className="sub-title subtle">{t("home.scanprogram")}</p>
+          <div className="right-card">
+            <img src="/icons/logo-scan.svg" alt="phone" />
           </div>
-        </div>
-        <div className="right-card">
-          <img src="/icons/logo-scan.svg" alt="phone" />
-        </div>
-      </CardProfile>
-      <>
+        </CardProfile>
+      </Section>
+
+      {/* Section 1 */}
+      <Section>
         <Gap height="1.3rem" />
         <ContentWrapper>
-          <p className="body-02 title ">Program</p>
+          <p className="body-02 title">Program</p>
           <p className="body-02">Be part of the convention</p>
         </ContentWrapper>
         <Gap height="1rem" />
@@ -74,12 +85,13 @@ const HomeComponent = () => {
           <Card />
           <Card />
         </Carousel>
-      </>
+      </Section>
 
-      <>
+      {/* Section 2 */}
+      <Section>
         <Gap height="1.3rem" />
         <ContentWrapper>
-          <p className="body-02 title ">Accommodation</p>
+          <p className="body-02 title">Accommodation</p>
           <p className="body-02">All the details, right here</p>
         </ContentWrapper>
         <Gap height="1rem" />
@@ -88,8 +100,39 @@ const HomeComponent = () => {
           <Card />
           <Card />
         </Carousel>
-      </>
-      <Gap height="10rem" />
+      </Section>
+
+      {/* Section 3 */}
+      <Section>
+        <Gap height="1.3rem" />
+        <ContentWrapper>
+          <p className="body-02 title">Souvenir</p>
+          <p className="body-02">Exclusive yours</p>
+        </ContentWrapper>
+        <Gap height="1rem" />
+        <Carousel>
+          <Card />
+          <Card />
+          <Card />
+        </Carousel>
+      </Section>
+
+      {/* Section 4 */}
+      <Section>
+        <Gap height="1.3rem" />
+        <ContentWrapper>
+          <p className="body-02 title">Others</p>
+          <p className="body-02">For your information</p>
+        </ContentWrapper>
+        <Gap height="1rem" />
+        <Carousel>
+          <Card />
+          <Card />
+          <Card />
+        </Carousel>
+      </Section>
+
+      <Gap height="100rem" />
     </Wrapper>
   );
 };
