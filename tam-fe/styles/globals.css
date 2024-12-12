@@ -18,137 +18,39 @@ a {
   padding: 0;
 }
 
-.h48-medium {
-  font-size: 3rem;
-  font-family: Inter;
-  font-weight: 500;
-  line-height: 60px;
-  letter-spacing: -0.96px;
+.body-01{
+  font-family: "Avenir";
+  font-size: 1rem; /* 16px */
+  line-height: 1.367rem; /* 21.86px */
 }
 
-.t14-regular {
-  font-family: Inter;
-  font-size: 0.875rem;
-  font-style: normal;
+.body-02{
+  font-family: "Avenir";
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.428rem; /* 20px */
+}
+.metadata{
+  font-family: "Avenir";
   font-weight: 400;
-  line-height: 20px;
+  font-size: 1rem; /* 16px */
+  line-height: 1.367rem; /* 21.86px */
 }
-
-.t14-bold {
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 20px;
-  /* 142.857% */
-}
-
-.t12-regular {
-  font-size: 0.75rem;
-  font-family: Inter;
-  line-height: 18px;
-}
-
-.t12-medium {
-  font-family: Inter;
-  font-size: 12px;
-  font-style: normal;
+.semibold{
   font-weight: 500;
-  line-height: 18px;
 }
-.t12-bold {
-  font-family: Inter;
-  font-size: 12px;
+.heading-01{
+  font-family: "M PLUS 2"; /* Simplified font family */
+  font-size: 1.5rem; /* 24px converted to rem (assuming the root font size is 16px) */
   font-style: normal;
-  font-weight: 700;
-  line-height: 18px; /* 150% */
+  font-weight: 400; /* Simplified to match var(--weight-Regular, 400) */
+  line-height: 145.833%; /* Kept as percentage for consistency */
 }
-
-.t16-medium {
-  font-family: Inter;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 24px;
-  /* 150% */
+.dim{
+  color: #707070;
 }
-
-.t18-semibold {
-  font-family: Inter;
-  font-size: 18px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 28px;
-  /* 155.556% */
+.subtle{
+  color: #3D3D3D;
 }
-
-.t20-semibold {
-  font-size: 1.3rem;
-  font-family: Inter;
-  font-weight: 600;
-  line-height: 30px;
-}
-.t14-semibold {
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 20px; /* 142.857% */
-}
-.t16-semibold {
-  font-size: 1rem;
-  font-family: Inter;
-  font-weight: 600;
-  line-height: 150%;
-}
-
-.t16-bold {
-  font-family: Inter;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 150%;
-}
-
-.h24-bold {
-  font-family: Inter;
-  font-size: 1.5rem;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 32px;
-}
-
-.t14-medium {
-  font-family: Inter;
-  font-size: 0.875rem;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 20px;
-}
-
-.t18-bold {
-  font-family: Inter;
-  font-size: 1.1rem;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 28px;
-}
-.t12-semibold {
-  font-family: Inter;
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 18px; /* 150% */
-}
-
-.label-dropdown {
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 20px;
-}
-
 .css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root.Mui-selected {
   background-color: white;
   color: #625adf;
@@ -374,10 +276,6 @@ a {
 }
 .mt-3 {
   margin-top: 1rem;
-}
-
-.semibold {
-  font-weight: 600;
 }
 
 .d-none {

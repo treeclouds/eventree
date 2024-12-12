@@ -1,10 +1,43 @@
 import React from "react";
-import { Wrapper, CardProfile, Profile } from "./element";
+import { Wrapper, CardProfile, Profile, ContentWrapper } from "./element";
 import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
+import Card from "../Card";
 
 const HomeComponent = () => {
   const { t } = useTranslation("common");
+  const dummyProgram = [
+    {
+      date: "Tue, 6 Feb 2024",
+      time: "08:30 - 11:30",
+      location: "Pecatu Hall - Bali Nusa Dua Convention Centre 2",
+      title: "Dealer People Award",
+    },
+    {
+      date: "Wed, 7 Feb 2024",
+      time: "10:00 - 12:00",
+      location: "Garuda Room - Grand Bali Resort",
+      title: "Annual Sales Conference",
+    },
+    {
+      date: "Thu, 8 Feb 2024",
+      time: "14:00 - 16:00",
+      location: "Kintamani Room - Bali Hyatt",
+      title: "Marketing Strategy Workshop",
+    },
+    {
+      date: "Fri, 9 Feb 2024",
+      time: "09:00 - 11:00",
+      location: "Legian Hall - Beachside Convention Center",
+      title: "Leadership Training Session",
+    },
+    {
+      date: "Sat, 10 Feb 2024",
+      time: "16:30 - 18:30",
+      location: "Ubud Pavilion - Cultural Center",
+      title: "Product Launch Event",
+    },
+  ];
 
   return (
     <Wrapper>
@@ -16,18 +49,25 @@ const HomeComponent = () => {
       <CardProfile>
         <div className="left-card">
           <div>
-            <p className="profile-name">John Doe</p>
-            <p className="sub-title">Depok Motor Megah</p>
+            <p className="body-01 semibold">John Doe</p>
+            <p className="sub-title dim">Depok Motor Megah</p>
           </div>
           <div>
             <p className="status">{t("home.checkin")}</p>
-            <p className="sub-title">{t("home.scanprogram")}</p>
+            <p className="sub-title subtle">{t("home.scanprogram")}</p>
           </div>
         </div>
         <div className="right-card">
           <img src="/icons/logo-scan.svg" alt="phone" />
         </div>
       </CardProfile>
+      <Gap height="1.3rem" />
+      <ContentWrapper>
+        <p className="body-02 title ">Program</p>
+        <p className="body-02">Be part of the convention</p>
+        <Gap height="1rem" />
+        <Card />
+      </ContentWrapper>
     </Wrapper>
   );
 };

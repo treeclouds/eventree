@@ -33,7 +33,6 @@ export const CardProfile = styled.div`
     line-height: 1rem; /* 16px = 1rem (16px line height for good readability) */
     margin: 0; /* Reset default margin */
     padding: 0; /* Reset default padding */
-    color: ${colors.grey1};
   }
   .status {
     font-family: "M PLUS 2", sans-serif; /* Use M PLUS 2 font, fallback to sans-serif */
@@ -53,5 +52,13 @@ export const CardProfile = styled.div`
     font-weight: 800;
     font-size: 1rem; /* 16px */
     line-height: 1.367rem; /* 21.86px */
+  }
+`;
+
+export const ContentWrapper = styled.div`
+  display: grid;
+
+  .title {
+    color: ${colors.blue700};
   }
 `;

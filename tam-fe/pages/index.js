@@ -9,7 +9,7 @@ export default function Home() {
   const { t } = useTranslation("common");
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(false);
+  const [token, setToken] = useState(true);
 
   useEffect(() => {
     const checkToken = async () => {
