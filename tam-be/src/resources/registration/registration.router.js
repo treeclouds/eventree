@@ -1,6 +1,7 @@
 const routes = require('express').Router();
-const { registerUser } = require('./registration.controller');
+const { registerUser, importUser } = require('./registration.controller');
 
 routes.post('/', registerUser);
+routes.post('/import-user', importUser);
 
 module.exports = routes;

@@ -31,5 +31,5 @@ app.use(process.env.BASE_URL + '/authentication', authenticationRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
-    console.log(`Server is running on http://localhost:${process.env.PORT}`);
+    console.log(process.env.PORT);
 });
