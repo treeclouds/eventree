@@ -3,7 +3,8 @@ import { Wrapper, CardProfile, Profile, ContentWrapper } from "./element";
 import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
 import Card from "../Card";
-
+import Carousel from "../Carrousel";
+import Slider from "react-slick";
 const HomeComponent = () => {
   const { t } = useTranslation("common");
   const dummyProgram = [
@@ -61,13 +62,34 @@ const HomeComponent = () => {
           <img src="/icons/logo-scan.svg" alt="phone" />
         </div>
       </CardProfile>
-      <Gap height="1.3rem" />
-      <ContentWrapper>
-        <p className="body-02 title ">Program</p>
-        <p className="body-02">Be part of the convention</p>
+      <>
+        <Gap height="1.3rem" />
+        <ContentWrapper>
+          <p className="body-02 title ">Program</p>
+          <p className="body-02">Be part of the convention</p>
+        </ContentWrapper>
         <Gap height="1rem" />
-        <Card />
-      </ContentWrapper>
+        <Carousel>
+          <Card />
+          <Card />
+          <Card />
+        </Carousel>
+      </>
+
+      <>
+        <Gap height="1.3rem" />
+        <ContentWrapper>
+          <p className="body-02 title ">Accommodation</p>
+          <p className="body-02">All the details, right here</p>
+        </ContentWrapper>
+        <Gap height="1rem" />
+        <Carousel>
+          <Card />
+          <Card />
+          <Card />
+        </Carousel>
+      </>
+      <Gap height="10rem" />
     </Wrapper>
   );
 };
