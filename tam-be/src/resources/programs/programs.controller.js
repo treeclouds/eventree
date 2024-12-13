@@ -1,6 +1,8 @@
 const pool = require('../../config/connect');
 const path = require('path');
 const { getRandFileName } = require('../../config/rand_filename');
+const { v4: uuidv4 } = require('uuid');
+
 
 module.exports = {
     list: async (req, res, next) => {
@@ -190,14 +192,17 @@ module.exports = {
                 });
             }
 
+            const accessPass = uuidv4().substring(0, 5).toUpperCase();
+
             await connect.query(`
-                INSERT INTO tbl_user_program (user_id, program_id, venue_gate, venue_seat)
-                VALUES($1, $2, $3, $4)    
+                INSERT INTO tbl_user_program (user_id, program_id, venue_gate, venue_seat, access_pass)
+                VALUES($1, $2, $3, $4, $5)    
             `, [
                 user_id,
                 id,
                 venue_gate,
                 venue_seat,
+                accessPass
             ]);
 
             return res.status(200).send({
