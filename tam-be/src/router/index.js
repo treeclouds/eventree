@@ -13,7 +13,6 @@ router.get('/', (req, res) => {
 });
 
 router.get('/login', (req, res) => {
-    console.log(req);
     if (!req.user) {
         res.render('login/index', {
             csrfToken: req.csrfToken(),
