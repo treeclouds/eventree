@@ -14,6 +14,8 @@ router.get('/', (req, res) => {
 
 router.get('/login', (req, res) => {
     if (!req.user) {
+        console.log('Generated CSRF Token:', req.csrfToken());
+
         res.render('login/index', {
             csrfToken: req.csrfToken(),
         });
