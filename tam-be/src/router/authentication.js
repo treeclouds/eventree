@@ -7,12 +7,12 @@ const bcrypt = require('bcryptjs');
 
 router.post('/login', (req, res, next) => {
     console.log('Incoming CSRF Token:', req.body._csrf);
-    passport.authenticate('local', {
-        successRedirect: '/',
-        successReturnToOrRedirect: '/',
-        failureRedirect: '/login',
-        failureMessage: true,
-    })(req, res, next)
+    // passport.authenticate('local', {
+    //     successRedirect: '/',
+    //     successReturnToOrRedirect: '/',
+    //     failureRedirect: '/login',
+    //     failureMessage: true,
+    // })(req, res, next)
 });
 
 router.post('/logout', function (req, res, next) {
