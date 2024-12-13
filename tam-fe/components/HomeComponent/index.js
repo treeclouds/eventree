@@ -5,14 +5,15 @@ import {
   Profile,
   ContentWrapper,
   Section,
-  FirstSection,
-  SecondSection,
+  ShowMoreButton,
 } from "./element";
 import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
 import Card from "../Card";
 import Carousel from "../Carrousel";
 const HomeComponent = () => {
+  const [buttonText, setButtonText] = useState("See More");
+
   const { t } = useTranslation("common");
   const dummyProgram = [
     {
@@ -46,10 +47,40 @@ const HomeComponent = () => {
       title: "Product Launch Event",
     },
   ];
+  const handleClick = () => {
+    const sections = [
+      document.getElementById("section-1"),
+      document.getElementById("section-2"),
+      document.getElementById("section-3"),
+      document.getElementById("section-4"),
+    ];
+
+    // Find the current section based on scroll position
+    let currentSectionIndex = -1;
+    for (let i = 0; i < sections.length; i++) {
+      if (
+        sections[i] &&
+        sections[i].getBoundingClientRect().top <= window.innerHeight / 2
+      ) {
+        currentSectionIndex = i;
+      }
+    }
+
+    // Logic to scroll and toggle button text
+    if (currentSectionIndex === 3) {
+      // If user is at Section 4, scroll back to Section 1
+      sections[0].scrollIntoView({ behavior: "smooth" });
+      setButtonText("See More");
+    } else if (currentSectionIndex >= 0 && currentSectionIndex < 3) {
+      // Scroll to the next section
+      sections[currentSectionIndex + 1].scrollIntoView({ behavior: "smooth" });
+      setButtonText(currentSectionIndex + 1 === 3 ? "Go to Top" : "See More");
+    }
+  };
 
   return (
     <Wrapper>
-      <Section>
+      <Section id="section-1">
         <Profile>
           <p className="title-main">Welcome,</p>
           <p className="title-main">Doe</p>
@@ -71,9 +102,10 @@ const HomeComponent = () => {
           </div>
         </CardProfile>
       </Section>
+      <ShowMoreButton onClick={handleClick}>{buttonText}</ShowMoreButton>
 
       {/* Section 1 */}
-      <Section>
+      <Section id="section-2">
         <Gap height="1.3rem" />
         <ContentWrapper>
           <p className="body-02 title">Program</p>
@@ -88,7 +120,7 @@ const HomeComponent = () => {
       </Section>
 
       {/* Section 2 */}
-      <Section>
+      <Section id="section-3">
         <Gap height="1.3rem" />
         <ContentWrapper>
           <p className="body-02 title">Accommodation</p>
@@ -100,7 +132,7 @@ const HomeComponent = () => {
       </Section>
 
       {/* Section 3 */}
-      <Section>
+      <Section id="section-4">
         <Gap height="1.3rem" />
         <ContentWrapper>
           <p className="body-02 title">Souvenir</p>
@@ -112,7 +144,7 @@ const HomeComponent = () => {
       </Section>
 
       {/* Section 4 */}
-      <Section>
+      <Section id="section-5">
         <Gap height="1.3rem" />
         <ContentWrapper>
           <p className="body-02 title">Others</p>

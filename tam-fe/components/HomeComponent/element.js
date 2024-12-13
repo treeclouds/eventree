@@ -75,3 +75,30 @@ export const Section = styled.div`
   justify-content: flex-start; /* Ensure content is aligned at the top */
   margin-bottom: 2rem; /* Add space between sections for smooth transition */
 `;
+
+export const ShowMoreButton = styled.div`
+  position: fixed;
+  bottom: 1rem; /* Adjust to control how far from the bottom */
+  left: 50%;
+  transform: translateX(-50%); /* Centers the button horizontally */
+  background-color: #007bff;
+  color: white;
+  padding: 1rem;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  width: auto; /* Let the width be based on content */
+  text-align: center;
+  border-radius: 5px;
+  z-index: 999;
+
+  //styleName: Body/Body 02 - Bolder;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+  color: ${colors.blue700};
+  border-radius: 15px;
+
+  background-color: #fff;
+`;
