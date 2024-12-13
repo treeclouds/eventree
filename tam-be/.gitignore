@@ -2,3 +2,7 @@
 .env*
 
 /public/images
+/public/document/*
+/public/program/*
+/public/dress_code/*
+/public/setting_layout/*

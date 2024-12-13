@@ -1,0 +1,249 @@
+const pool = require('../../config/connect');
+const path = require('path');
+const { getRandFileName } = require('../../config/rand_filename');
+
+module.exports = {
+    list: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const data = await connect.query(`
+                SELECT 
+                    tbl_programs.*,
+                    tbl_program_dress_code.value AS dress_code,
+                    tbl_program_dress_code.image AS dress_code_image
+                FROM 
+                    tbl_programs 
+                LEFT JOIN
+                    tbl_program_dress_code
+                ON  
+                    tbl_program_dress_code.program_id=tbl_programs.id
+                WHERE tbl_programs.deleted_at IS NULL  
+            `);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                result: data.rows,
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: "Server failure!",
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    create: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            var programPublic = 'public/program/';
+            var settingPublic = 'public/setting_layout/';
+            var dresscodePublic = 'public/dress_code/';
+            const { title, description, address, venue, latitude, longitude, date, start_time, end_time, dresscode_desc } = req.body;
+
+            let programImage = null;
+            let settingImage = null;
+            let dressCodeImage = null;
+
+            if (req.files) {
+                const { program, setting, dress_code } = req.files;
+                if (program) {
+                    var randName = getRandFileName();
+                    var extension = path.extname(program.name);
+                    programImage = randName + extension;
+                    program.mv(programPublic + randName + extension);
+                }
+                if (setting) {
+                    var randName = getRandFileName();
+                    var extension = path.extname(setting.name);
+                    programImage = randName + extension;
+                    setting.mv(settingPublic + randName + extension);
+                }
+                if (dress_code) {
+                    var randName = getRandFileName();
+                    var extension = path.extname(dress_code.name);
+                    dressCodeImage = randName + extension;
+                    dress_code.mv(dresscodePublic + randName + extension);
+                }
+            }
+
+            const insertProgram = await connect.query(`
+                INSERT INTO tbl_programs(title, description, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image)
+                VALUES($1, $2, $3, $4, NULLIF($5, '')::DOUBLE PRECISION, NULLIF($6, '')::DOUBLE PRECISION, $7, $8, $9, $10, $11)  
+                RETURNING id
+            `, [
+                title,
+                description,
+                address,
+                venue,
+                latitude,
+                longitude,
+                date,
+                start_time,
+                end_time,
+                settingImage,
+                programImage
+            ]);
+            console.log([
+                insertProgram.rows[0].id,
+                dresscode_desc,
+                dressCodeImage
+            ]);
+            await connect.query(`
+                INSERT INTO tbl_program_dress_code (program_id, value, image) 
+                VALUES($1, $2, $3)    
+            `, [
+                insertProgram.rows[0].id,
+                dresscode_desc,
+                dressCodeImage
+            ]);
+
+            return res.status(200).send({
+                status: true,
+                message: "SUCCESS",
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    addParticipantImportToPrograms: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.params;
+
+            if (!req.files) {
+                return res.status(403).send({
+                    status: false,
+                    message: "No file uploaded!",
+                });
+            }
+
+            const check = await connect.query(`
+                SELECT * FROM tbl_programs WHERE id = '${id}'    
+            `);
+
+            if (check.rowCount == 0) {
+                return res.status({
+                    status: false,
+                    message: 'Program not found!'
+                });
+            }
+
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: "Server failure!",
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    addRules: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.params;
+            const { value } = req.body;
+
+            await connect.query(`
+                INSERT INTO tbl_program_rules (program_id, value)
+                VALUES($1, $2)    
+            `, [
+                id,
+                value,
+            ]);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS'
+            });
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    addParticipant: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.params;
+            const { user_id, venue_gate, venue_seat } = req.body;
+
+            const checkUser = await connect.query(`
+                SELECT * FROM tbl_users WHERE id = '${user_id}'    
+            `);
+
+            if (checkUser.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "User not found!",
+                });
+            }
+
+            await connect.query(`
+                INSERT INTO tbl_user_program (user_id, program_id, venue_gate, venue_seat)
+                VALUES($1, $2, $3, $4)    
+            `, [
+                user_id,
+                id,
+                venue_gate,
+                venue_seat,
+            ]);
+
+            return res.status(200).send({
+                status: true,
+                message: "SUCCESS",
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    myProgram: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.user;
+
+            const data = await connect.query(`
+                SELECT 
+                    tbl_user_program.* 
+                FROM 
+                    tbl_user_program 
+                LEFT JOIN
+                    tbl_programs
+                ON
+                    tbl_programs.id=tbl_user_program.program_id
+                WHERE       
+                    tbl_user_program.user_id='${id}'
+            `);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                result: data.rows,
+            });
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+}
