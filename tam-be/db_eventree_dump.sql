@@ -21,6 +21,19 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
+-- Name: session; Type: TABLE; Schema: public; Owner: lutfi
+--
+
+CREATE TABLE public.session (
+    sid character varying NOT NULL,
+    sess json NOT NULL,
+    expire timestamp(6) without time zone NOT NULL
+);
+
+
+ALTER TABLE public.session OWNER TO lutfi;
+
+--
 -- Name: tbl_program_dress_code; Type: TABLE; Schema: public; Owner: lutfi
 --
 
@@ -90,7 +103,8 @@ CREATE TABLE public.tbl_user_program (
     venue_seat character varying,
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp with time zone,
-    deleted_at timestamp with time zone
+    deleted_at timestamp with time zone,
+    access_pass character varying
 );
 
 
@@ -123,6 +137,15 @@ CREATE TABLE public.tbl_users (
 ALTER TABLE public.tbl_users OWNER TO lutfi;
 
 --
+-- Data for Name: session; Type: TABLE DATA; Schema: public; Owner: lutfi
+--
+
+COPY public.session (sid, sess, expire) FROM stdin;
+ZKYYWGQLzSnl4P6lschhP6Wqul0En-tV	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"csrfSecret":"5BuYsB08t4FhvdiAa8KEOc05","messages":[]}	2024-12-15 01:14:59
+\.
+
+
+--
 -- Data for Name: tbl_program_dress_code; Type: TABLE DATA; Schema: public; Owner: lutfi
 --
 
@@ -153,8 +176,8 @@ f18a80d4-e20f-477e-9204-f902d149a6c6	Toyota Meet 2024	MeetOwner	Pekayon,Jakarta	
 -- Data for Name: tbl_user_program; Type: TABLE DATA; Schema: public; Owner: lutfi
 --
 
-COPY public.tbl_user_program (id, user_id, program_id, venue_gate, venue_seat, created_at, updated_at, deleted_at) FROM stdin;
-c941b308-a34b-4683-b4b9-b6575b72a329	385e5885-67d4-4b75-b826-7a32d6fb3603	f18a80d4-e20f-477e-9204-f902d149a6c6	5	D5	2024-12-13 09:43:54.52276+07	\N	\N
+COPY public.tbl_user_program (id, user_id, program_id, venue_gate, venue_seat, created_at, updated_at, deleted_at, access_pass) FROM stdin;
+c941b308-a34b-4683-b4b9-b6575b72a329	385e5885-67d4-4b75-b826-7a32d6fb3603	f18a80d4-e20f-477e-9204-f902d149a6c6	5	D5	2024-12-13 09:43:54.52276+07	\N	\N	\N
 \.
 
 
@@ -168,6 +191,14 @@ COPY public.tbl_users (id, fullname, email, phone, password, city, meal_preferen
 e450d3b2-bffb-4ea5-a179-f9999bcf7259	Hendry Christian Wong 	lutfiadyshh@gmail.com	8278123412	$2a$10$ISrtzcfh6XpexH1o0h.0peWd6jaiRJeIOiUSaW7z3UqevaRo/7AaO		\N	\N	VIP	Mr.	ACC	2024-12-12 18:30:19.66836+07	\N	\N		Chief Executive Officer
 01d351cc-07f6-4f8d-a9a5-4ed7e7c385af	Tan Chian Hok	lutfi@treeclouds.com	9112234123	$2a$10$rhGnZq3Hhf4kt0/RJqby1OMyNOOwddK4cV/4FjgN1Du9P892foTSW		\N	\N	VIP	Mr.	ACC	2024-12-12 18:30:19.73354+07	\N	\N		Chief Marketing & Sales Officer
 \.
+
+
+--
+-- Name: session session_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+--
+
+ALTER TABLE ONLY public.session
+    ADD CONSTRAINT session_pkey PRIMARY KEY (sid);
 
 
 --
@@ -216,6 +247,13 @@ ALTER TABLE ONLY public.tbl_users
 
 ALTER TABLE ONLY public.tbl_users
     ADD CONSTRAINT unique_email_phone UNIQUE (email, phone);
+
+
+--
+-- Name: IDX_session_expire; Type: INDEX; Schema: public; Owner: lutfi
+--
+
+CREATE INDEX "IDX_session_expire" ON public.session USING btree (expire);
 
 
 --
