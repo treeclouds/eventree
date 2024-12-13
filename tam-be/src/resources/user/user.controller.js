@@ -142,4 +142,31 @@ module.exports = {
             await connect.release();
         }
     },
+    updateMealPreferences: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.user;
+            const { preference } = req.body;
+
+            await connect.query(`
+                UPDATE 
+                    tbl_users     
+                SET 
+                    meal_preferences = '${preference}'
+                WHERE id = '${id}'
+            `);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+            });
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
 }
