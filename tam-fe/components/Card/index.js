@@ -2,9 +2,9 @@ import React from "react";
 import { WrapperCard } from "./element";
 import Gap from "../Gap";
 
-const Card = ({ data }) => {
+const Card = ({ data, key }) => {
   return (
-    <WrapperCard>
+    <WrapperCard key={key}>
       <div className="item1">
         <div className="info-data">
           <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up next

@@ -74,13 +74,3 @@ export const Section = styled.div`
   justify-content: flex-start; /* Ensure content is aligned at the top */
   margin-bottom: 2rem; /* Add space between sections for smooth transition */
 `;
-
-export const FirstSection = styled(Section)`
-  height: 40vh; /* Only take 40% of the viewport height */
-  padding-bottom: 5vh; /* Add a bit of space at the bottom for smooth scrolling */
-`;
-
-export const SecondSection = styled(Section)`
-  margin-top: -10vh; /* Overlap the second section onto the first */
-  z-index: 1; /* Ensure the second section stacks properly */
-`;

@@ -82,7 +82,7 @@ const HomeComponent = () => {
         <Gap height="1rem" />
         <Carousel>
           {dummyProgram.map((val, index) => {
-            return <Card data={val} />;
+            return <Card data={val} key={"program_" + index} />;
           })}
         </Carousel>
       </Section>
