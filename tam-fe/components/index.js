@@ -7,8 +7,10 @@ import Gap from "./Gap";
 import Card from "./Card";
 import Carousel from "./Carrousel";
 import CustomButton from "./Button";
+import EditProfile from "./EditProfile";
 
 export {
+  EditProfile,
   CustomButton,
   Header,
   Header2,
