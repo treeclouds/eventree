@@ -22,7 +22,6 @@ module.exports = {
 
             var workbook = xlsx.readFile(filePath);
             var sheet_name_list = workbook.SheetNames;
-            console.log(sheet_name_list);
 
             for (let i = 0; i < sheet_name_list.length; i++) {
                 const e = sheet_name_list[i];

@@ -25,6 +25,7 @@
     "express-session": "^1.18.1",
     "express-vue": "^5.16.0",
     "file-type": "^19.6.0",
+    "flowbite": "^2.5.2",
     "form-data": "^4.0.1",
     "install": "^0.13.0",
     "jsonwebtoken": "^9.0.2",

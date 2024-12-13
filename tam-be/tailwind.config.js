@@ -2,11 +2,15 @@
 module.exports = {
   content: [
     './views/*.ejs',
-    './views/**/*.ejs'
+    './views/**/*.ejs',
+    './views/**/**/*.ejs',
+    "./node_modules/flowbite/**/*.js"
   ],
   theme: {
     extend: {},
   },
-  plugins: [],
+  plugins: [
+    require('flowbite/plugin'),
+  ],
 }
 
