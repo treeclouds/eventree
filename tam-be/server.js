@@ -6,11 +6,12 @@ const fileUpload = require('express-fileupload');
 var csrf = require('csurf');
 var passport = require('passport');
 var session = require('express-session');
-const MemoryStore = require('memorystore')(session);
+const pool = require('./src/config/connect');
+const PgSession = require('connect-pg-simple')(session);
 var cookieParser = require('cookie-parser');
 
 
-dotenv.config({ path: "./.env" });
+require('dotenv').config();
 
 const app = express();
 
@@ -30,8 +31,9 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use(session({
-    store: new MemoryStore({
-        checkPeriod: 86400000
+    store: new PgSession({
+        pool: pool, // Connection pool
+        tableName: 'session', // Defaults to 'session'
     }),
     secret: process.env.SECRET_KEY,
     resave: false,
@@ -40,7 +42,7 @@ app.use(session({
         secure: process.env.NODE_ENV === 'production',
     },
 }));
-const csrfProtection = csrf({ cookie: false, ignoreMethods: [process.env.BASE_URL] });
+const csrfProtection = csrf({ cookie: false });
 app.use(passport.authenticate('session'));
 app.use(csrfProtection);
 app.use(function (req, res, next) {
