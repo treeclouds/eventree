@@ -6,6 +6,7 @@ const fileUpload = require('express-fileupload');
 var csrf = require('csurf');
 var passport = require('passport');
 var session = require('express-session');
+const MemoryStore = require('memorystore')(session);
 
 
 dotenv.config({ path: "./.env" });
@@ -16,6 +17,8 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.set('view engine', 'ejs');
 
+
+
 // Serve static files from the "public" directory
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
@@ -24,11 +27,18 @@ app.use(fileUpload());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(express.urlencoded({ extended: false }));
 
+
+
 app.use(session({
+    store: new MemoryStore({
+        checkPeriod: 86400000
+    }),
     secret: process.env.SECRET_KEY,
     resave: false,
     saveUninitialized: false,
     cookie: {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
         secure: false,
     },
 }));
