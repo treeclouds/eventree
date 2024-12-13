@@ -6,11 +6,26 @@ var pool = require('../config/connect');
 const bcrypt = require('bcryptjs');
 
 router.post('/login', (req, res, next) => {
-    passport.authenticate('local', {
-        successRedirect: '/',
-        successReturnToOrRedirect: '/',
-        failureRedirect: '/login',
-        failureMessage: true,
+    passport.authenticate('local', (err, user, info) => {
+        if (err) {
+            return next(err);  // Handle any error that occurred
+        }
+
+        if (!user) {
+            // If user is not found, handle failure case
+            console.log('Login failed: ', info);
+            return res.redirect('/login');
+        }
+
+        req.logIn(user, (err) => {
+            if (err) {
+                return next(err);  // Handle login error
+            }
+
+            // Successfully logged in
+            console.log('User logged in:', user);
+            return res.redirect('/');  // Redirect to home or dashboard
+        });
     })(req, res, next)
 });
 
