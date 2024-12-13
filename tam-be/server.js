@@ -29,8 +29,6 @@ app.use(fileUpload());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.urlencoded({ extended: true }));
 
-
-
 app.use(session({
     store: new MemoryStore({
         checkPeriod: 86400000
@@ -43,15 +41,20 @@ app.use(session({
     },
 }));
 const csrfProtection = csrf({ cookie: false });
-app.use(passport.initialize());
-app.use(passport.session());
-
+app.use(passport.authenticate('session'));
+app.use(csrfProtection);
 app.use(function (req, res, next) {
     var msgs = req.session.messages || [];
     res.locals.messages = msgs;
 
     res.locals.hasMessages = !!msgs.length;
     req.session.messages = [];
+    next();
+});
+
+app.use(function (req, res, next) {
+    res.locals.csrfToken = req.csrfToken();
+
     next();
 });
 // app.use(passport.authenticate('session'));
