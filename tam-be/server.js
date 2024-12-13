@@ -7,6 +7,7 @@ var csrf = require('csurf');
 var passport = require('passport');
 var session = require('express-session');
 const MemoryStore = require('memorystore')(session);
+var cookieParser = require('cookie-parser');
 
 
 dotenv.config({ path: "./.env" });
@@ -20,6 +21,7 @@ app.set('view engine', 'ejs');
 
 
 // Serve static files from the "public" directory
+app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(bodyParser.json());
