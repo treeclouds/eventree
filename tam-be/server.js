@@ -40,7 +40,7 @@ app.use(session({
         secure: process.env.NODE_ENV === 'production',
     },
 }));
-const csrfProtection = csrf({ cookie: false });
+const csrfProtection = csrf({ cookie: false, ignoreMethods: [process.env.BASE_URL] });
 app.use(passport.authenticate('session'));
 app.use(csrfProtection);
 app.use(function (req, res, next) {
