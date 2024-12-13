@@ -95,11 +95,8 @@ const HomeComponent = () => {
           <p className="body-02">All the details, right here</p>
         </ContentWrapper>
         <Gap height="1rem" />
-        <Carousel>
-          <Card />
-          <Card />
-          <Card />
-        </Carousel>
+
+        <Card />
       </Section>
 
       {/* Section 3 */}
@@ -110,11 +107,8 @@ const HomeComponent = () => {
           <p className="body-02">Exclusive yours</p>
         </ContentWrapper>
         <Gap height="1rem" />
-        <Carousel>
-          <Card />
-          <Card />
-          <Card />
-        </Carousel>
+
+        <Card />
       </Section>
 
       {/* Section 4 */}
@@ -126,9 +120,9 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel>
-          <Card />
-          <Card />
-          <Card />
+          {dummyProgram.map((val, index) => {
+            return <Card data={val} key={"program_" + index} />;
+          })}
         </Carousel>
       </Section>
 
