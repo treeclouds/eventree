@@ -87,9 +87,14 @@ const csrf = require('csurf');
 const app = express();
 
 app.use(session({
-    secret: 'testsecret',
+    secret: process.env.SECRET_KEY,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
+    store: new MemoryStore(),
+    cookie: {
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+    },
 }));
 
 const csrfProtection = csrf({ cookie: false });
@@ -99,4 +104,4 @@ app.get('/', (req, res) => {
     res.send(`CSRF Token: ${req.csrfToken()}`);
 });
 
-app.listen(3000, () => console.log('Server running on port 3000'));
+app.listen(process.env.PORT, () => console.log('Server running on port 3000'));
