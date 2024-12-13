@@ -22,15 +22,16 @@ export default function LanguageSwitcher() {
         value={locale}
         onChange={handleLocaleChange}
         style={{
-          padding: "4px", // Smaller padding for a smaller select box
-          fontSize: "14px", // Smaller font size
-          borderRadius: "4px",
-          border: "1px solid #ccc",
-          width: "120px", // Set a fixed width for consistency
+          padding: "8px 16px", // Adds padding for better size
+          fontSize: "14px", // Font size
+          borderRadius: "22px", // Updated border radius
+          border: "1px solid #DBDBDB", // Border color
+          backgroundColor: "white", // Background color
+          boxShadow: "0px 1px 2px 0px rgba(16, 24, 40, 0.05)", // Box shadow
         }}
       >
-        <option value="en">English</option>
-        <option value="id">Indonesia</option>
+        <option value="en">ENG</option>
+        <option value="id">ID</option>
       </select>
     </div>
   );
