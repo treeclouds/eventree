@@ -29,15 +29,13 @@ passport.use(new LocalStrategy({
 
     const connect = await pool.connect();
     try {
-        console.log(email_adm);
         const checkUsername = await connect.query(`
             SELECT * FROM tbl_users WHERE email = '${email_adm}'
             OR phone = '${email_adm}'    
         `);
-        console.log(checkUsername.rows);
 
         if (checkUsername.rowCount == 0) {
-            return cb(null, false, { message: 'Incorrect email/phone.' });
+            return cb(null, false, { message: 'Incorrect Email / Phone.' });
         }
 
         const compPassword = await bcrypt.compare(password_adm, checkUsername.rows[0].password);
