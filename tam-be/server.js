@@ -68,8 +68,8 @@ var programsRouter = require('./src/resources/programs/programs.router');
 var authenticationDashboardRouter = require('./src/router/authentication');
 
 // DASHBOARD ROUTER
-app.use('/', csrfProtection, indexRouter);
-app.use('/authentication', csrfProtection, authenticationDashboardRouter);
+app.use('/', indexRouter);
+app.use('/authentication', authenticationDashboardRouter);
 
 // API ROUTER
 app.use(process.env.BASE_URL + '/registration', registrationRouter);
