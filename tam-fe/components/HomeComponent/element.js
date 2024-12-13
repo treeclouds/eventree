@@ -7,6 +7,7 @@ export const Wrapper = styled.div`
   overflow-y: auto; /* Enable vertical scrolling */
   scroll-snap-type: y mandatory; /* Add scroll snapping */
   scroll-behavior: smooth;
+  overflow-x: hidden;
 `;
 export const Profile = styled.div`
   display: grid;
