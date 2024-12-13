@@ -32,7 +32,7 @@ app.use(session({
         secure: false,
     },
 }));
-const csrfProtection = csrf();
+const csrfProtection = csrf({ cookie: { httpOnly: true, secure: process.env.NODE_ENV === 'production' } });
 app.use(passport.initialize());
 app.use(passport.session());
 
