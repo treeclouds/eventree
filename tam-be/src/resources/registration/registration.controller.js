@@ -19,7 +19,7 @@ module.exports = {
             const { filename } = req.body;
 
             const filePath = path.join('public', 'document', filename);
-            console.log(filePath);
+
             var workbook = xlsx.readFile(filePath);
             var sheet_name_list = workbook.SheetNames;
             console.log(sheet_name_list);

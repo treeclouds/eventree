@@ -88,11 +88,7 @@ module.exports = {
                 settingImage,
                 programImage
             ]);
-            console.log([
-                insertProgram.rows[0].id,
-                dresscode_desc,
-                dressCodeImage
-            ]);
+
             await connect.query(`
                 INSERT INTO tbl_program_dress_code (program_id, value, image) 
                 VALUES($1, $2, $3)    
@@ -107,7 +103,7 @@ module.exports = {
                 message: "SUCCESS",
             });
         } catch (e) {
-            console.log(e);
+
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
