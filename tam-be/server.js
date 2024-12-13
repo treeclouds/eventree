@@ -40,9 +40,11 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         secure: process.env.NODE_ENV === 'production',
+        httpOnly: true,
+        sameSite: 'Lax'
     },
 }));
-const csrfProtection = csrf({ cookie: false });
+const csrfProtection = csrf({ cookie: true });
 app.use(passport.authenticate('session'));
 app.use(csrfProtection);
 app.use(function (req, res, next) {
