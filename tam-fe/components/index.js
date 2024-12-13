@@ -1,5 +1,17 @@
-import HeaderTAM from "./HeaderTAM";
+import Header from "./Header";
 import LoginForm from "./LoginForm";
 import LanguageSwitcher from "./LanguageSwitcher";
+import LoadingComponent from "./LoadingComponent";
+import Gap from "./Gap";
+import Card from "./Card";
+import Carousel from "./Carrousel";
 
-export { HeaderTAM, LanguageSwitcher, LoginForm };
+export {
+  Header,
+  LanguageSwitcher,
+  LoginForm,
+  LoadingComponent,
+  Gap,
+  Card,
+  Carousel,
+};

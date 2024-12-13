@@ -1,4 +1,9 @@
 {
   "greeting": "Halo",
-  "welcome": "Selamat datang di situs kami!"
+  "welcome": "Selamat datang di situs kami!",
+  "loading": "Menunggu",
+  "home": {
+    "checkin": "Masuk",
+    "scanprogram": "Scan untuk masuk program"
+  }
 }

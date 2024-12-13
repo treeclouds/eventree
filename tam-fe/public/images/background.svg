@@ -1,0 +1,22 @@
+<svg width="343" height="196" viewBox="0 0 343 196" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_2011_3531)">
+<rect width="343" height="196" fill="url(#paint0_linear_2011_3531)" fill-opacity="0.15"/>
+<g filter="url(#filter0_f_2011_3531)">
+<path d="M-152 237.581C-152 237.581 205.087 181.695 240 155.081C274.913 128.467 421.202 53.5382 421.202 53.5382C421.202 53.5382 594.257 203.634 428.925 137.689C263.592 71.744 90.4628 173.449 17.0002 264.081C-56.4625 354.713 -152 237.581 -152 237.581Z" fill="#E30030" fill-opacity="0.1"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_2011_3531" x="-156" y="49.5382" width="660.455" height="252.94" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_2011_3531"/>
+</filter>
+<linearGradient id="paint0_linear_2011_3531" x1="343" y1="98" x2="0" y2="98" gradientUnits="userSpaceOnUse">
+<stop stop-color="#136FD8"/>
+<stop offset="1" stop-color="#E30030" stop-opacity="0.4"/>
+</linearGradient>
+<clipPath id="clip0_2011_3531">
+<rect width="343" height="196" fill="white"/>
+</clipPath>
+</defs>
+</svg>
