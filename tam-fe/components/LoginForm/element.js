@@ -6,7 +6,6 @@ export const Container = styled.div`
   justify-content: center;
   align-items: center;
   height: 100vh;
-  background-color: #f7f7f7;
 
   @media ${screensize.desktopUp} {
     /* Any desktop-specific styles can go here */

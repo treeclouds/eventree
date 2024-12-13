@@ -29,6 +29,21 @@ a {
   font-size: 0.875rem; /* 14px */
   line-height: 1.428rem; /* 20px */
 }
+.heading-06 {
+  font-family: "Inter", sans-serif;
+  font-size: 1.125rem; /* 18px = 1.125rem (18/16) */
+  font-style: normal;
+  line-height: 155.556%; /* 28px / 18px = 155.556% */
+}
+.body-02-regular {
+  font-family: "Inter", sans-serif;
+  font-size: 0.875rem; /* 14px converted to rem */
+  font-style: normal;
+  font-weight: var(--weight-Regular, 400);
+  line-height: 1.25rem; /* 20px converted to rem (142.857% of font size) */
+}
+
+
 .metadata{
   font-family: "Avenir";
   font-weight: 400;
@@ -37,6 +52,10 @@ a {
 }
 .semibold{
   font-weight: 500;
+}
+.bold{
+  font-weight: 600;
+
 }
 .heading-01{
   font-family: "M PLUS 2"; /* Simplified font family */

@@ -8,7 +8,7 @@ module.exports = {
         try {
             const { username, password } = req.body;
             const checkUsername = await connect.query(`
-                SELECT * FROM tbl_users WHERE email ILIKE '%${username}%' OR phone ILIKE '%${username}%'    
+                SELECT * FROM tbl_users WHERE email = '%${username}%' OR phone = '%${username}%'    
             `);
 
             if (checkUsername.rowCount == 0) {
