@@ -1,0 +1,10 @@
+<% if (alert) { %>
+    <script>
+      Swal.fire({
+        title: '<%= alert.title || "Alert" %>',
+        text: '<%= alert.message %>',
+        icon: '<%= alert.type || "info" %>',
+        confirmButtonText: '<%= alert.confirmButtonText || "OK" %>'
+      });
+    </script>
+  <% } %>
