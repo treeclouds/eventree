@@ -4,9 +4,7 @@ var router = express.Router();
 
 router.get('/', (req, res) => {
     if (req.user) {
-        res.render('index', {
-            csrfToken: req.csrfToken(),
-        });
+        res.render('index');
     } else {
         res.redirect('/login');
     }
@@ -14,11 +12,8 @@ router.get('/', (req, res) => {
 
 router.get('/login', (req, res) => {
     if (!req.user) {
-        console.log('Generated CSRF Token:', req.csrfToken());
 
-        res.render('login/index', {
-            csrfToken: req.csrfToken(),
-        });
+        res.render('login/index');
     } else {
         res.redirect('/');
     }
