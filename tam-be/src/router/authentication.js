@@ -33,21 +33,21 @@ passport.use(new LocalStrategy({
         const result = await pool.query('SELECT * FROM tbl_users WHERE email = $1 OR phone = $2', [email_adm, email_adm]);
         if (result.rowCount === 0) {
             console.log('No user found');
-            return done(null, false, { message: 'Invalid credentials' });
+            return cb(null, false, { message: 'Invalid credentials' });
         }
 
         const user = result.rows[0];
         const isPasswordValid = await bcrypt.compare(password_adm, user.password);
         if (!isPasswordValid) {
             console.log('Invalid password');
-            return done(null, false, { message: 'Invalid credentials' });
+            return cb(null, false, { message: 'Invalid credentials' });
         }
 
         console.log('User authenticated:', user);
-        return done(null, user);
+        return cb(null, user);
     } catch (err) {
         console.error('Error during authentication:', err);
-        return done(err);
+        return cb(err);
     }
 }));
 
