@@ -51,37 +51,8 @@ passport.use(new LocalStrategy({
 }));
 
 
-
-// passport.use(new LocalStrategy({
-//     usernameField: 'email_adm', // Updated to match form field name
-//     passwordField: 'password_adm',
-// }, async (email_adm, password_adm, cb) => {
-
-//     const connect = await pool.connect();
-//     try {
-//         const checkUsername = await connect.query(`
-//             SELECT * FROM tbl_users WHERE email = '${email_adm}'
-//             OR phone = '${email_adm}'    
-//         `);
-
-//         if (checkUsername.rowCount == 0) {
-//             return cb(null, false, { message: 'Incorrect Email / Phone.' });
-//         }
-
-//         const compPassword = await bcrypt.compare(password_adm, checkUsername.rows[0].password);
-
-//         if (!compPassword) {
-//             return cb(null, false, { message: 'Incorrect password.' });
-//         }
-
-//         return cb(null, checkUsername);
-//     } catch (e) {
-//         return cb(e);
-//     }
-// }));
-
-
 passport.serializeUser(function (user, cb) {
+    console.log('Serializing user:', user);
     process.nextTick(function () {
         cb(null, user.id);
     });
