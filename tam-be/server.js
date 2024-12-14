@@ -22,7 +22,6 @@ app.set('view engine', 'ejs');
 
 
 // Serve static files from the "public" directory
-app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(bodyParser.json());
@@ -32,8 +31,8 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(session({
     store: new PgSession({
-        pool: pool, // Connection pool
-        tableName: 'session', // Defaults to 'session'
+        pool: pool,
+        tableName: 'session',
     }),
     secret: process.env.SECRET_KEY,
     resave: false,
