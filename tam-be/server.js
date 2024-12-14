@@ -73,6 +73,14 @@ var authenticationRouter = require('./src/resources/authentication/authenticaton
 var programsRouter = require('./src/resources/programs/programs.router');
 var authenticationDashboardRouter = require('./src/router/authentication');
 
+app.use((req, res, next) => {
+    console.log('Environment:', process.env.NODE_ENV);
+    console.log('Session Cookie:', req.session.cookie);
+    console.log('CSRF Token from Request:', req.body._csrf || req.headers['x-csrf-token']);
+    console.log('Generated CSRF Token:', req.csrfToken());
+    next();
+});
+
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
 app.use('/authentication', authenticationDashboardRouter);
