@@ -22,6 +22,7 @@ app.set('view engine', 'ejs');
 
 
 // Serve static files from the "public" directory
+app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(bodyParser.json());
@@ -43,6 +44,8 @@ app.use(session({
         sameSite: 'Lax'
     },
 }));
+app.use(passport.initialize());
+app.use(passport.session());
 const csrfProtection = csrf({ cookie: false });
 app.use(passport.authenticate('session'));
 app.use(csrfProtection);
