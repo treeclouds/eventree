@@ -1,18 +1,20 @@
 var express = require('express');
 
 var router = express.Router();
+var csrf = require('csurf');
+const csrfProtection = csrf({ cookie: false });
 
-router.get('/', (req, res) => {
+router.get('/', csrfProtection, (req, res) => {
     if (req.user) {
-        res.render('index');
+        res.render('index', { csrfToken: req.csrfToken() });
     } else {
         res.redirect('/login');
     }
 });
 
-router.get('/login', (req, res) => {
+router.get('/login', csrfProtection, (req, res) => {
     if (!req.user) {
-        res.render('login/index');
+        res.render('login/index', { csrfToken: req.csrfToken() });
     } else {
         res.redirect('/');
     }
