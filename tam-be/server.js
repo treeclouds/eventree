@@ -38,7 +38,6 @@ app.use(session({
     cookie: {
         secure: false,
         httpOnly: true,
-        sameSite: process.env.NODE_ENV === 'production' ? 'None' : 'Lax'
     },
 }));
 app.use(passport.initialize());
