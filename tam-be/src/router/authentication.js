@@ -91,7 +91,7 @@ passport.serializeUser(function (user, cb) {
 passport.deserializeUser(function (id, cb) {
     process.nextTick(async function () {
         const res = await pool.query('SELECT * FROM tbl_users WHERE id = $1', [id]);
-        done(null, res.rows[0]);
+        cb(null, res.rows[0]);
     });
 });
 
