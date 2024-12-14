@@ -6,20 +6,11 @@ var pool = require('../config/connect');
 const bcrypt = require('bcryptjs');
 
 router.post('/login', (req, res, next) => {
-    passport.authenticate('local', (err, user, info) => {
-        if (err) return next(err);
-        if (!user) return res.redirect('/login'); // Login failed
-
-        req.logIn(user, (err) => {
-            if (err) return next(err);
-
-            // Log session data after login
-            console.log('Session after login:', req.session);
-            console.log('User after login:', req.user); // Should not be empty
-
-            return res.redirect('/');  // Redirect after successful login
-        });
-    })(req, res, next);
+    passport.authenticate('local', {
+        successRedirect: '/',
+        failureRedirect: '/login',
+        failureMessage: true,
+    })(req, res, next)
 });
 
 router.post('/logout', function (req, res, next) {
@@ -68,7 +59,6 @@ passport.serializeUser(function (user, cb) {
 });
 
 passport.deserializeUser(function (id, cb) {
-    console.log('deselrializing user:', id);
     process.nextTick(async function () {
         const res = await pool.query('SELECT * FROM tbl_users WHERE id = $1', [id]);
         cb(null, res.rows[0]);
