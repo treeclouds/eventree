@@ -3,7 +3,6 @@ const path = require('path');
 const bodyParser = require('body-parser');
 const dotenv = require('dotenv');
 const fileUpload = require('express-fileupload');
-var csrf = require('csurf');
 var passport = require('passport');
 var session = require('express-session');
 const pool = require('./src/config/connect');
@@ -18,8 +17,6 @@ const app = express();
 app.set('views', path.join(__dirname, 'views'));
 
 app.set('view engine', 'ejs');
-
-
 
 // Serve static files from the "public" directory
 app.use(cookieParser());
@@ -46,9 +43,9 @@ app.use(session({
 }));
 app.use(passport.initialize());
 app.use(passport.session());
-const csrfProtection = csrf({ cookie: false });
+
 app.use(passport.authenticate('session'));
-app.use(csrfProtection);
+
 app.use(function (req, res, next) {
     var msgs = req.session.messages || [];
     res.locals.messages = msgs;
@@ -58,11 +55,7 @@ app.use(function (req, res, next) {
     next();
 });
 
-app.use(function (req, res, next) {
-    res.locals.csrfToken = req.csrfToken();
 
-    next();
-});
 // app.use(passport.authenticate('session'));
 
 

@@ -4,8 +4,10 @@ var LocalStrategy = require('passport-local').Strategy;
 var router = express.Router();
 var pool = require('../config/connect');
 const bcrypt = require('bcryptjs');
+var csrf = require('csurf');
+const csrfProtection = csrf({ cookie: false });
 
-router.post('/login', (req, res, next) => {
+router.post('/login', csrfProtection, (req, res, next) => {
     console.log('Request Headers:', req.headers);
     console.log('Request Body:', req.body);
     console.log('Session:', req.session);
@@ -17,7 +19,7 @@ router.post('/login', (req, res, next) => {
     })(req, res, next)
 });
 
-router.post('/logout', function (req, res, next) {
+router.post('/logout', csrfProtection, function (req, res, next) {
     req.logout(function (err) {
         if (err) { return next(err); }
         res.redirect('/');
