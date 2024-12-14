@@ -25,33 +25,29 @@ passport.use(new LocalStrategy({
     usernameField: 'email_adm', // Matches the form input name
     passwordField: 'password_adm', // Matches the form input name
 }, async (email_adm, password_adm, cb) => {
+    console.log('LocalStrategy invoked');
+    console.log('Email:', email_adm);
+    console.log('Password:', password_adm);
 
-    const connect = await pool.connect();
     try {
-        // Use parameterized queries to prevent SQL injection
-        const checkUsername = await connect.query(`
-            SELECT * FROM tbl_users WHERE email = $1 OR phone = $2
-        `, [email_adm, email_adm]);
-
-        if (checkUsername.rowCount === 0) {
-            return cb(null, false, { message: 'Incorrect Email / Phone.' });
+        const result = await pool.query('SELECT * FROM tbl_users WHERE email = $1 OR phone = $2', [email_adm, email_adm]);
+        if (result.rowCount === 0) {
+            console.log('No user found');
+            return done(null, false, { message: 'Invalid credentials' });
         }
 
-        // Check the password
-        const compPassword = await bcrypt.compare(password_adm, checkUsername.rows[0].password);
-
-        if (!compPassword) {
-            return cb(null, false, { message: 'Incorrect password.' });
+        const user = result.rows[0];
+        const isPasswordValid = await bcrypt.compare(password_adm, user.password);
+        if (!isPasswordValid) {
+            console.log('Invalid password');
+            return done(null, false, { message: 'Invalid credentials' });
         }
 
-        // Return the user object to serialize it
-        return cb(null, checkUsername.rows[0]);
-
-    } catch (e) {
-        console.error('Error during authentication:', e);  // Log the error for debugging
-        return cb(e);  // Pass error to callback
-    } finally {
-        connect.release();  // Release the connection back to the pool
+        console.log('User authenticated:', user);
+        return done(null, user);
+    } catch (err) {
+        console.error('Error during authentication:', err);
+        return done(err);
     }
 }));
 
