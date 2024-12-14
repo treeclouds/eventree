@@ -58,11 +58,11 @@ app.use(function (req, res, next) {
     next();
 });
 
-// app.use(function (req, res, next) {
-//     res.locals.csrfToken = req.csrfToken();
+app.use(function (req, res, next) {
+    res.locals.csrfToken = req.csrfToken();
 
-//     next();
-// });
+    next();
+});
 // app.use(passport.authenticate('session'));
 
 
