@@ -8,7 +8,6 @@ const bcrypt = require('bcryptjs');
 router.post('/login', (req, res, next) => {
     passport.authenticate('local', {
         successRedirect: '/',
-        successReturnToOrRedirect: '/',
         failureRedirect: '/login',
         failureMessage: true,
     })(req, res, next)
@@ -21,45 +20,40 @@ router.post('/logout', function (req, res, next) {
     });
 });
 
-
 passport.use(new LocalStrategy({
-    usernameField: 'email_adm', // Updated to match form field name
-    passwordField: 'password_adm',
+    usernameField: 'email_adm', // Matches the form input name
+    passwordField: 'password_adm', // Matches the form input name
 }, async (email_adm, password_adm, cb) => {
-
-    const connect = await pool.connect();
     try {
-        const checkUsername = await connect.query(`
-            SELECT * FROM tbl_users WHERE email = '${email_adm}'
-            OR phone = '${email_adm}'    
-        `);
-
-        if (checkUsername.rowCount == 0) {
-            return cb(null, false, { message: 'Incorrect Email / Phone.' });
+        const result = await pool.query('SELECT * FROM tbl_users WHERE email = $1 OR phone = $2', [email_adm, email_adm]);
+        if (result.rowCount === 0) {
+            return cb(null, false, { message: 'Invalid credentials' });
         }
 
-        const compPassword = await bcrypt.compare(password_adm, checkUsername.rows[0].password);
-
-        if (!compPassword) {
-            return cb(null, false, { message: 'Incorrect password.' });
+        const user = result.rows[0];
+        const isPasswordValid = await bcrypt.compare(password_adm, user.password);
+        if (!isPasswordValid) {
+            return cb(null, false, { message: 'Invalid credentials' });
         }
 
-        return cb(null, checkUsername);
-    } catch (e) {
-        return cb(e);
+        return cb(null, user);
+    } catch (err) {
+        console.error('Error during authentication:', err);
+        return cb(err);
     }
 }));
 
 
 passport.serializeUser(function (user, cb) {
     process.nextTick(function () {
-        cb(null, user);
+        cb(null, user.id);
     });
 });
 
-passport.deserializeUser(function (user, cb) {
-    process.nextTick(function () {
-        return cb(null, user);
+passport.deserializeUser(function (id, cb) {
+    process.nextTick(async function () {
+        const res = await pool.query('SELECT * FROM tbl_users WHERE id = $1', [id]);
+        cb(null, res.rows[0]);
     });
 });
 

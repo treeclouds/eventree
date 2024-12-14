@@ -1,5 +1,4 @@
 const jwt = require("jsonwebtoken");
-const pool = require('./connect');
 
 exports.tokenValidation = async (req, res, next) => {
     try {
