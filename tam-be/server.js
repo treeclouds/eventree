@@ -39,7 +39,7 @@ app.use(session({
     resave: false,
     saveUninitialized: false,
     cookie: {
-        secure: false,
+        secure: process.env.NODE_ENV === 'production',
         httpOnly: true,
         sameSite: process.env.NODE_ENV === 'production' ? 'None' : 'Lax'
     },
@@ -58,11 +58,11 @@ app.use(function (req, res, next) {
     next();
 });
 
-app.use(function (req, res, next) {
-    res.locals.csrfToken = req.csrfToken();
+// app.use(function (req, res, next) {
+//     res.locals.csrfToken = req.csrfToken();
 
-    next();
-});
+//     next();
+// });
 // app.use(passport.authenticate('session'));
 
 
@@ -72,13 +72,6 @@ var userRouter = require('./src/resources/user/user.router');
 var authenticationRouter = require('./src/resources/authentication/authenticaton.router');
 var programsRouter = require('./src/resources/programs/programs.router');
 var authenticationDashboardRouter = require('./src/router/authentication');
-
-app.use((req, res, next) => {
-    console.log('Request Headers:', req.headers);
-    console.log('Request Body:', req.body);
-    console.log('Session:', req.session);
-    next();
-});
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);

@@ -6,6 +6,9 @@ var pool = require('../config/connect');
 const bcrypt = require('bcryptjs');
 
 router.post('/login', (req, res, next) => {
+    console.log('Request Headers:', req.headers);
+    console.log('Request Body:', req.body);
+    console.log('Session:', req.session);
     console.log('Incoming CSRF Token:', req.body._csrf);
     passport.authenticate('local', {
         successRedirect: '/',
