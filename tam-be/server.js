@@ -44,7 +44,7 @@ app.use(session({
         sameSite: 'Lax'
     },
 }));
-const csrfProtection = csrf({ cookie: true });
+const csrfProtection = csrf({ cookie: false });
 app.use(passport.authenticate('session'));
 app.use(csrfProtection);
 app.use(function (req, res, next) {
