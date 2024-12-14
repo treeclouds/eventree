@@ -28,7 +28,7 @@ module.exports = {
                 result: data.rows,
             });
         } catch (e) {
-            console.log(e);
+
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
@@ -206,7 +206,7 @@ module.exports = {
                 message: "SUCCESS",
             });
         } catch (e) {
-            console.log(e);
+
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',

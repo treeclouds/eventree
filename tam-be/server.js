@@ -24,8 +24,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(fileUpload());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.urlencoded({ extended: true }));
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: false }));
 
 app.use(session({
     store: new PgSession({
@@ -63,9 +63,11 @@ var userRouter = require('./src/resources/user/user.router');
 var authenticationRouter = require('./src/resources/authentication/authenticaton.router');
 var programsRouter = require('./src/resources/programs/programs.router');
 var authenticationDashboardRouter = require('./src/router/authentication');
+var programDashboardRouter = require('./src/router/programs');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
+app.use('/programs', programDashboardRouter);
 app.use('/authentication', authenticationDashboardRouter);
 
 // API ROUTER
@@ -77,7 +79,7 @@ app.use(process.env.BASE_URL + '/programs', programsRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
-    console.log(process.env.PORT);
+
 });
 
 

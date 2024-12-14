@@ -137,7 +137,7 @@ module.exports = {
                 message: 'SUCCESS',
             });
         } catch (e) {
-            console.log(e);
+
             return res.status(200).send({
                 status: false,
                 message: 'Server failure!',
@@ -149,7 +149,6 @@ module.exports = {
     registerUser: async (req, res, next) => {
         const connect = await pool.connect();
         try {
-            console.log(req.body);
             const { fullname, email, phone, password, dealer, city, parent_user, category, gender, company_id } = req.body;
 
             var passBcrypted = await bcrypt.hash(password, 10);
@@ -211,7 +210,7 @@ module.exports = {
                 message: 'SUCCESS',
             });
         } catch (e) {
-            console.log(e);
+
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
