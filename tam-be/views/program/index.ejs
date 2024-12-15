@@ -83,4 +83,19 @@
 </main>
 </div>
 
+<% if (successMessage && successMessage.length > 0) { %>
+    <script>
+     Swal.fire({
+       toast: true,
+       timerProgressBar: true,
+       title: 'Success',
+       text: '<%= successMessage[0] %>',
+       icon: 'success',
+       position: "top-end",
+       showConfirmButton: false,
+       timer: 3000,
+     });
+   </script>
+   <% } %>
+
 <%-include("../partials/footer.ejs")-%>
