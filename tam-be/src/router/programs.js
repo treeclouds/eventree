@@ -58,6 +58,7 @@ router.post('/create', async (req, res, next) => {
             programImage
         ]);
 
+        req.flash('success', 'Program submitted successfully!');
         res.redirect('/program');
     } catch (e) {
         next(e);

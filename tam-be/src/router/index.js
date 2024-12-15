@@ -11,9 +11,10 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
     const connect = await pool.connect();
     try {
         const program = await connect.query(`
-            SELECT * FROM tbl_programs    
+            SELECT * FROM tbl_programs   
+            ORDER BY created_at DESC
         `);
-        res.render('program/index', { user: req.user, program: program.rows, });
+        res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success') });
     } catch (e) {
 
     }
