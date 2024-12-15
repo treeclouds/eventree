@@ -69,7 +69,7 @@ var programDashboardRouter = require('./src/router/programs');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
-app.use('/programs', programDashboardRouter);
+app.use('/programs-dash', programDashboardRouter);
 app.use('/authentication', authenticationDashboardRouter);
 
 // API ROUTER
