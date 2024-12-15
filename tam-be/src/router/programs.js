@@ -19,6 +19,7 @@ router.post('/create', async (req, res, next) => {
 
         if (req.files) {
             const { program, setting, dress_code } = req.files;
+            console.log(setting);
             if (program) {
                 var randName = getRandFileName();
                 var extension = path.extname(program.name);
@@ -28,7 +29,7 @@ router.post('/create', async (req, res, next) => {
             if (setting) {
                 var randName = getRandFileName();
                 var extension = path.extname(setting.name);
-                programImage = randName + extension;
+                settingImage = randName + extension;
                 setting.mv(settingPublic + randName + extension);
             }
             if (dress_code) {
