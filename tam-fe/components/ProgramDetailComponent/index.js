@@ -11,17 +11,47 @@ import {
   RulesWrapper,
   StyledDrawer,
   ScheduleWrapper,
+  StyledDrawerTab,
 } from "./element";
 import Button from "../Button";
-
+import QrScanner from "react-qr-scanner";
+import TextField from "@mui/material/TextField";
+import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
 const ProgramDetail = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
+  const [qrData, setQrData] = useState("");
+  const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
 
+  const handleScan = (data) => {
+    if (data) {
+      setQrData(data.text); // QR Code data
+    }
+  };
+
+  const handleError = (err) => {
+    console.error("Error scanning QR code: ", err);
+  };
+
+  const toggleCamera = () => {
+    // Switch between 'user' (front) and 'environment' (rear)
+    setFacingMode(facingMode === "environment" ? "user" : "environment");
+  };
   const toggleDrawer = (drawerId) => {
     setActiveDrawer((prevDrawer) =>
       prevDrawer === drawerId ? null : drawerId
     );
   };
+  const tabs = [
+    { id: 1, label: "Scan QR Code" },
+    { id: 2, label: "Input Code" },
+  ];
+
+  const [value, setValue] = useState("");
+
+  const handleClear = () => {
+    setValue("");
+  };
+  const [activeTab, setActiveTab] = useState(0);
   return (
     <div>
       <StyledDrawer
@@ -114,6 +144,87 @@ const ProgramDetail = () => {
         </div>
       </StyledDrawer>
 
+      <StyledDrawerTab
+        anchor="bottom"
+        open={activeDrawer === "drawer4"}
+        onClose={() => toggleDrawer("drawer4")}
+      >
+        <div
+          style={{
+            padding: "20px",
+            margin: "0 auto",
+            textAlign: "center",
+            width: "100%",
+          }}
+        >
+          <p className="body-01">Check-in</p>
+          <Gap height="2rem" />
+          <div className="tab-buttons">
+            {tabs.map((tab, index) => (
+              <div
+                key={index}
+                className={`tab-div body-02 ${
+                  activeTab === index ? "active" : ""
+                }`}
+                onClick={() => setActiveTab(index)}
+              >
+                {tab.label}
+              </div>
+            ))}
+          </div>
+          <Gap height="2rem" />
+          {activeTab === 0 ? (
+            <div className="fullscreen-scanner">
+              {/* Scanner Preview */}
+              <QrScanner
+                delay={300}
+                facingMode={facingMode} // Dynamically set camera mode
+                onError={handleError}
+                onScan={handleScan}
+                className="camera-preview"
+              />
+
+              {/* Overlay Controls */}
+              <div className="overlay-buttons">
+                <CameraswitchIcon onClick={toggleCamera} />
+              </div>
+
+              {/* Scanned Data */}
+              {qrData && (
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: "20px",
+                    width: "100%",
+                    textAlign: "center",
+                    color: "white",
+                    backgroundColor: "rgba(0, 0, 0, 0.6)",
+                    padding: "10px",
+                  }}
+                >
+                  <strong>Scanned Data:</strong> {qrData}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div>
+              <Gap height="1rem" />
+
+              <TextField
+                fullWidth
+                label="Program's Code"
+                variant="standard" // Standard variant
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                helperText="This is 6-digits numberical code"
+              />
+              <Gap height="2rem" />
+              <Button>Confirm</Button>
+            </div>
+          )}
+        </div>
+      </StyledDrawerTab>
+
       <ContentWrapper>
         <HeaderWrapper>
           <HeaderBack toggleDrawer={() => toggleDrawer("drawer1")} />
@@ -199,18 +310,17 @@ const ProgramDetail = () => {
             </div>
           </RulesWrapper>
           <Gap height="1rem" />
-          <div className="rundown-wrapper">
+          <div
+            className="rundown-wrapper"
+            onClick={() => toggleDrawer("drawer3")}
+          >
             <p>Rundown</p>
-            <img
-              src="/icons/chevron-right.svg"
-              alt="right"
-              onClick={() => toggleDrawer("drawer3")}
-            />
+            <img src="/icons/chevron-right.svg" alt="right" />
           </div>
         </div>
       </ContentWrapper>
       <ButtonWrapper>
-        <Button disabled={false}>
+        <Button disabled={false} onClick={() => toggleDrawer("drawer4")}>
           Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}
         </Button>
       </ButtonWrapper>

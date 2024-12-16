@@ -173,3 +173,50 @@ export const ScheduleWrapper = styled.div`
   }
   overflow-y: auto;
 `;
+
+export const StyledDrawerTab = styled(StyledDrawer)`
+  .MuiDrawer-paper {
+    height: 65%;
+  }
+  .tab-buttons {
+    display: flex;
+    flex-direction: row;
+  }
+  .tab-div {
+    width: 100%;
+    padding: 5%;
+  }
+  .active {
+    border-bottom: 1px solid ${colors.blue700};
+    color: ${colors.blue700};
+  }
+  /* Fullscreen scanner container */
+  .fullscreen-scanner {
+    height: 45vh; /* Full height of the viewport */
+    position: relative; /* For overlay controls */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: black; /* Good for QR contrast */
+    border-radius: 20px;
+  }
+
+  /* Camera feed */
+  .camera-preview {
+    border-radius: 20px;
+
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    object-fit: cover; /* Ensures the camera feed covers the area */
+  }
+
+  /* Overlay buttons (e.g., camera switch) */
+  .overlay-buttons {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+  }
+`;
