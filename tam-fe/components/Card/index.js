@@ -1,10 +1,15 @@
 import React from "react";
 import { WrapperCard } from "./element";
 import Gap from "../Gap";
+import { useRouter } from "next/router";
 
 const Card = ({ data, key }) => {
+  const router = useRouter();
+  const handleClick = () => {
+    router.push("/programdetail/123");
+  };
   return (
-    <WrapperCard key={key}>
+    <WrapperCard key={key} onClick={handleClick}>
       <div className="item1">
         <div className="info-data">
           <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up next
