@@ -7,8 +7,9 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { username, password } = req.body;
+            console.log(username);
             const checkUsername = await connect.query(`
-                SELECT * FROM tbl_users WHERE email = '%${username}%' OR phone = '%${username}%'    
+                SELECT * FROM tbl_users WHERE email = '${username}' OR phone = '${username}'    
             `);
 
             if (checkUsername.rowCount == 0) {
