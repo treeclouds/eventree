@@ -44,7 +44,8 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
                 tbl_users
             ON
                 tbl_user_program.user_id=tbl_users.id
-        `);
+            WHERE tbl_user_program.program_id = $1
+        `, [id]);
 
         res.render('program/detail', { detail: detail.rows[0], id, user: req.user, user: userProgram.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
