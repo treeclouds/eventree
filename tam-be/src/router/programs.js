@@ -114,6 +114,10 @@ router.post('/import-participant/:id', async (req, res, next) => {
             return res.redirect('/program/detail/' + id);
         }
 
+        const program = await connect.query(`
+            SELECT * FROM tbl_programs WHERE id = $1    
+        `, [id]);
+
         var randName = getRandFileName();
         var extension = path.extname(file.name);
         var fileImport = randName + extension;
@@ -138,46 +142,52 @@ router.post('/import-participant/:id', async (req, res, next) => {
         for (let i = 0; i < data.length; i++) {
             const e = data[i];
             var fields = await generateImportRequest(e);
+            var email = data['10'] ?? '';
+            var phone = data['9'] ?? '';
+            let idUser = '';
+            const checkUser = await connect.query(`
+                SELECT * FROM tbl_users WHERE email = $1 OR phone = $2  
+            `, [email, phone]);
 
-            console.log(fields);
-
-            const insert = await connect.query(`
-                INSERT INTO tbl_users(
-                    fullname,
-                    email,
-                    phone,
-                    password,
-                    city,
-                    meal_preferences,
-                    parent_user,
-                    category,
-                    gender,
-                    company_name,
-                    company_branch,
-                    position)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)  
-                ON CONFLICT (email, phone) 
-                DO UPDATE SET 
-                    fullname = EXCLUDED.fullname,
-                    city = EXCLUDED.city,
-                    category = EXCLUDED.category
-                    RETURNING *
-            `, fields);
-
-            const accessPass = uuidv4().substring(0, 5).toUpperCase();
-            await connect.query(`
-                    INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, access_pass)
-                    VALUES($1, $2, $3, $4, $5)    
-                `, [
-                insert.rows[0].id,
-                id,
-                e.__EMPTY_27 ?? '',
-                e.__EMPTY_29 ?? '',
-                accessPass
-            ]);
+            if (checkUser.rowCount = 0) {
+                const insert = await connect.query(`
+                    INSERT INTO tbl_users(
+                        fullname,
+                        email,
+                        phone,
+                        password,
+                        city,
+                        meal_preferences,
+                        parent_user,
+                        category,
+                        gender,
+                        company_name,
+                        company_branch,
+                        position)
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)  
+                    ON CONFLICT (email, phone) 
+                    DO UPDATE SET 
+                        fullname = EXCLUDED.fullname,
+                        city = EXCLUDED.city,
+                        category = EXCLUDED.category
+                        RETURNING *
+                `, fields);
+                idUser = insert.rows[0].id;
+                const accessPass = uuidv4().substring(0, 5).toUpperCase();
+                await connect.query(`
+                        INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, access_pass)
+                        VALUES($1, $2, $3, $4, $5)    
+                    `, [
+                    insert.rows[0].id,
+                    id,
+                    e.__EMPTY_27 ?? '',
+                    e.__EMPTY_29 ?? '',
+                    accessPass
+                ]);
+            }
         }
 
-        req.flash('success', 'File extension is correct!');
+        req.flash('success', 'Participat for program ' + program.rows[0].title + ' successfully imported!');
         return res.redirect('/program/detail/' + id);
     } catch (e) {
         next(e);
