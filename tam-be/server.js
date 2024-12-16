@@ -3,12 +3,14 @@ const path = require('path');
 const bodyParser = require('body-parser');
 const dotenv = require('dotenv');
 const fileUpload = require('express-fileupload');
-var csrf = require('csurf');
 var passport = require('passport');
 var session = require('express-session');
+const pool = require('./src/config/connect');
+const PgSession = require('connect-pg-simple')(session);
+var cookieParser = require('cookie-parser');
 
 
-dotenv.config({ path: "./.env" });
+require('dotenv').config();
 
 const app = express();
 
@@ -17,6 +19,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
 // Serve static files from the "public" directory
+app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(bodyParser.json());
@@ -25,25 +28,32 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(express.urlencoded({ extended: false }));
 
 app.use(session({
+    store: new PgSession({
+        pool: pool,
+        tableName: 'session',
+    }),
     secret: process.env.SECRET_KEY,
     resave: false,
     saveUninitialized: false,
     cookie: {
         secure: false,
+        httpOnly: true,
     },
 }));
-const csrfProtection = csrf();
 app.use(passport.initialize());
 app.use(passport.session());
 
 app.use(function (req, res, next) {
     var msgs = req.session.messages || [];
     res.locals.messages = msgs;
+    res.locals.currentRoute = req.path;
 
     res.locals.hasMessages = !!msgs.length;
     req.session.messages = [];
     next();
 });
+
+
 // app.use(passport.authenticate('session'));
 
 
@@ -53,10 +63,12 @@ var userRouter = require('./src/resources/user/user.router');
 var authenticationRouter = require('./src/resources/authentication/authenticaton.router');
 var programsRouter = require('./src/resources/programs/programs.router');
 var authenticationDashboardRouter = require('./src/router/authentication');
+var programDashboardRouter = require('./src/router/programs');
 
 // DASHBOARD ROUTER
-app.use('/', csrfProtection, indexRouter);
-app.use('/authentication', csrfProtection, authenticationDashboardRouter);
+app.use('/', indexRouter);
+app.use('/programs', programDashboardRouter);
+app.use('/authentication', authenticationDashboardRouter);
 
 // API ROUTER
 app.use(process.env.BASE_URL + '/registration', registrationRouter);
@@ -67,5 +79,31 @@ app.use(process.env.BASE_URL + '/programs', programsRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
-    console.log(process.env.PORT);
+
 });
+
+
+// const express = require('express');
+// const session = require('express-session');
+// const csrf = require('csurf');
+// const app = express();
+
+// app.use(session({
+//     secret: process.env.SECRET_KEY,
+//     resave: false,
+//     saveUninitialized: false,
+//     store: new MemoryStore(),
+//     cookie: {
+//         secure: process.env.NODE_ENV === 'production',
+//         sameSite: 'strict',
+//     },
+// }));
+
+// const csrfProtection = csrf({ cookie: false });
+// app.use(csrfProtection);
+
+// app.get('/', (req, res) => {
+//     res.send(`CSRF Token: ${req.csrfToken()}`);
+// });
+
+// app.listen(process.env.PORT, () => console.log('Server running on port 3000'));

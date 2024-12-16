@@ -1,23 +1,32 @@
 var express = require('express');
-
+const { dashboardMiddleware } = require('../config/dashboard_middleware');
 var router = express.Router();
+const pool = require('../config/connect');
 
-router.get('/', (req, res) => {
-    if (req.user) {
-        res.render('index', {
-            csrfToken: req.csrfToken(),
-        });
-    } else {
-        res.redirect('/login');
+router.get('/', dashboardMiddleware, (req, res) => {
+    res.render('index', { user: req.user });
+});
+
+router.get('/program', dashboardMiddleware, async (req, res) => {
+    const connect = await pool.connect();
+    try {
+        const program = await connect.query(`
+            SELECT * FROM tbl_programs    
+        `);
+        res.render('program/index', { user: req.user, program: program.rows, });
+    } catch (e) {
+
     }
 });
 
+router.get('/program/add', dashboardMiddleware, (req, res) => {
+    res.render('program/forms', { user: req.user });
+});
+
+
 router.get('/login', (req, res) => {
-    console.log(req);
     if (!req.user) {
-        res.render('login/index', {
-            csrfToken: req.csrfToken(),
-        });
+        res.render('login/index');
     } else {
         res.redirect('/');
     }
