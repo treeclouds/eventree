@@ -76,6 +76,13 @@ a {
   color: #625adf;
   border-radius: 8px;
 }
+.flex-inline{
+  display: flex;
+  flex-direction: row;
+}
+.gap-1{
+  gap: 1rem;
+}
 
 .Mui-focused .MuiOutlinedInput-notchedOutline {
   box-shadow: 0px 0px 0px 4px #f4ebff, 0px 1px 2px 0px rgba(16, 24, 40, 0.05);

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ButtonOutlined, Gap, HeaderBack } from "..";
 import {
   HeaderWrapper,
@@ -9,15 +9,114 @@ import {
   SeatingLayoutWrapper,
   DressCodeWrapper,
   RulesWrapper,
+  StyledDrawer,
+  ScheduleWrapper,
 } from "./element";
 import Button from "../Button";
 
 const ProgramDetail = () => {
+  const [activeDrawer, setActiveDrawer] = useState(null);
+
+  const toggleDrawer = (drawerId) => {
+    setActiveDrawer((prevDrawer) =>
+      prevDrawer === drawerId ? null : drawerId
+    );
+  };
   return (
     <div>
+      <StyledDrawer
+        anchor="bottom"
+        open={activeDrawer === "drawer1"}
+        onClose={() => toggleDrawer("drawer1")}
+      >
+        <div style={{ padding: "20px" }}>
+          <p className="body-01" style={{ textAlign: "center" }}>
+            Need Help?
+          </p>
+          <Gap height="1rem" />
+          <p className="heading-01" style={{ textAlign: "left" }}>
+            You can call or chat us
+          </p>
+          <Gap height="1rem" />
+          <div className="content-pic">
+            <div className="flex-inline gap-1">
+              <img src={"/icons/phone.svg"} alt="phone" />
+              <p>Call PIC</p>
+            </div>
+            <img src={"/icons/chevron-right.svg"} alt="phone" />
+          </div>
+          <Gap height="1rem" />
+
+          <div className="content-pic">
+            <div className="flex-inline gap-1">
+              <img src={"/icons/whatsapp.svg"} alt="phone" />
+              <p>WhatsApp PIC</p>
+            </div>
+            <img src={"/icons/chevron-right.svg"} alt="phone" />
+          </div>
+        </div>
+      </StyledDrawer>
+
+      <StyledDrawer
+        type="drawer2"
+        anchor="bottom"
+        open={activeDrawer === "drawer2"}
+        onClose={() => toggleDrawer("drawer2")}
+      >
+        <div style={{ padding: "20px", margin: "0 auto", textAlign: "center" }}>
+          <p className="body-01">Seating Layout</p>
+          <Gap height="1rem" />
+          <img src={"/images/seating-layout.jpg"} alt="bg" />
+        </div>
+      </StyledDrawer>
+
+      <StyledDrawer
+        type="drawer2"
+        anchor="bottom"
+        open={activeDrawer === "drawer3"}
+        onClose={() => toggleDrawer("drawer3")}
+      >
+        <div style={{ padding: "20px", margin: "0 auto", textAlign: "center" }}>
+          <p className="body-01">Rundown</p>
+          <Gap height="1rem" />
+          <p className="heading-01">Dealer People Award</p>
+          <Gap height="1rem" />
+          <ScheduleWrapper>
+            <div className="item-schedule">
+              <p className="body-02 subtle">5:30</p>
+              <p className="bold body-01">Welcoming & Foyer Activity</p>
+            </div>
+            <div className="item-schedule">
+              <p className="body-02 subtle">6:30</p>
+              <p className="bold body-01">Opening ballrom</p>
+            </div>
+            <div className="item-schedule">
+              <p className="body-02 subtle">7:30</p>
+              <p className="bold body-01">Opening</p>
+            </div>
+            <div className="item-schedule">
+              <p className="body-02 subtle">8:30</p>
+              <p className="bold body-01">Opening speech</p>
+            </div>
+            <div className="item-schedule">
+              <p className="body-02 subtle">9:30</p>
+              <p className="bold body-01">Awarding</p>
+            </div>
+            <div className="item-schedule">
+              <p className="body-02 subtle">10:30</p>
+              <p className="bold body-01">Entertainment</p>
+            </div>
+            <div className="item-schedule">
+              <p className="body-02 subtle">12:30</p>
+              <p className="bold body-01">Lunch</p>
+            </div>
+          </ScheduleWrapper>
+        </div>
+      </StyledDrawer>
+
       <ContentWrapper>
         <HeaderWrapper>
-          <HeaderBack />
+          <HeaderBack toggleDrawer={() => toggleDrawer("drawer1")} />
           <div className="title-section">
             <div className="info-data">
               <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up next
@@ -55,7 +154,10 @@ const ProgramDetail = () => {
           <Gap height="1rem" />
           <SeatingLayoutWrapper>
             <img src={"/images/seating-layout.jpg"} alt="seating" />
-            <div style={{ padding: "5%", marginTop: "1rem" }}>
+            <div
+              style={{ padding: "5%", marginTop: "1rem" }}
+              onClick={() => toggleDrawer("drawer2")}
+            >
               <ButtonOutlined>See Detail</ButtonOutlined>
             </div>
           </SeatingLayoutWrapper>
@@ -99,7 +201,11 @@ const ProgramDetail = () => {
           <Gap height="1rem" />
           <div className="rundown-wrapper">
             <p>Rundown</p>
-            <img src="/icons/chevron-right.svg" alt="right" />
+            <img
+              src="/icons/chevron-right.svg"
+              alt="right"
+              onClick={() => toggleDrawer("drawer3")}
+            />
           </div>
         </div>
       </ContentWrapper>

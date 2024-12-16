@@ -8,4 +8,5 @@ export const colors = {
   default: "#1A1A1A",
   white: "#fff",
   outlineSoft: "#DBDBDB",
+  backgroundAlt: "#F5F5F5",
 };

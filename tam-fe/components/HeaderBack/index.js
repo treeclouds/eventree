@@ -2,7 +2,7 @@ import { colors } from "@/utils/colors";
 import React from "react";
 import styled from "styled-components";
 import { useRouter } from "next/router";
-const Header = ({ title = "Program" }) => {
+const Header = ({ title = "Program", toggleDrawer }) => {
   const router = useRouter();
 
   const handleBackClick = () => {
@@ -12,7 +12,7 @@ const Header = ({ title = "Program" }) => {
     <HeaderContainer>
       <Icon src="/icons/arrow-left.svg" alt="Back" onClick={handleBackClick} />
       <Title>{title}</Title>
-      <Icon src="/icons/help-circle.svg" alt="Help" />
+      <Icon src="/icons/help-circle.svg" alt="Help" onClick={toggleDrawer} />
     </HeaderContainer>
   );
 };
