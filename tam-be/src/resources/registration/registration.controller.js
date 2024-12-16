@@ -34,7 +34,6 @@ module.exports = {
                         data.push(e);
                     }
                 }
-
             }
 
             for (let i = 0; i < data.length; i++) {
@@ -149,7 +148,7 @@ module.exports = {
     registerUser: async (req, res, next) => {
         const connect = await pool.connect();
         try {
-            const { fullname, email, phone, password, dealer, city, parent_user, category, gender, company_id } = req.body;
+            const { fullname, email, phone, password, dealer, city, parent_user, category, gender, company_name, company_branch } = req.body;
 
             var passBcrypted = await bcrypt.hash(password, 10);
 
@@ -183,26 +182,28 @@ module.exports = {
                     email,
                     phone,
                     password,
-                    dealer,
                     city,
                     meal_preferences,
                     parent_user,
                     category,
                     gender,
-                    company_id)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)    
+                    company_name,
+                    company_branch,
+                    position)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)    
             `, [
                 fullname,
                 email,
                 phone,
                 passBcrypted,
-                dealer,
+                company_name,
                 city,
-                null,
                 parent_user,
                 category,
                 gender,
-                company_id,
+                company_name,
+                company_branch,
+                category
             ]);
 
             return res.status(200).send({
@@ -210,7 +211,7 @@ module.exports = {
                 message: 'SUCCESS',
             });
         } catch (e) {
-
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',

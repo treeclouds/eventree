@@ -60,7 +60,7 @@ module.exports = {
                 if (setting) {
                     var randName = getRandFileName();
                     var extension = path.extname(setting.name);
-                    programImage = randName + extension;
+                    settingImage = randName + extension;
                     setting.mv(settingPublic + randName + extension);
                 }
                 if (dress_code) {

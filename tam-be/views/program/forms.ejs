@@ -14,7 +14,7 @@
 
 <div class="w-full max-w-full p-4 bg-white rounded-lg  shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
     
-<form class="mx-auto" method="POST" action="/programs/create" enctype="multipart/form-data">
+<form class="mx-auto" method="POST" onsubmit="submitPrograms(event)" enctype="multipart/form-data" id="program-forms">
     <div class="mb-5">
         <label for="title" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title<p class="text-red-500">*</p></label>
         <input type="text" name="title" id="title" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
@@ -68,14 +68,114 @@
     </div>
     <div class="mb-5">
         <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="setting-layout">Setting Layout Image</label>
-        <input name="setting-layout" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" id="setting-layout" type="file">
+        <input  name="setting" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" id="setting-layout" type="file">
         <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
     </div>
     <div class="mb-5">
         <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="setting-layout">Program Thumbnail</label>
-        <input name="program-thumbnail" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="program_thumbnail_help" id="program-thumbnail" type="file">
+        <input  name="program" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="program_thumbnail_help" id="program-thumbnail" type="file">
         <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="program_thumbnail_help">Supported formats: JPG and PNG.</div>
     </div>
+    
+<div id="accordion-collapse" data-accordion="collapse" class="pb-5">
+    <h2 id="accordion-collapse-heading-1">
+      <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 rounded-t-xl focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-1" aria-expanded="true" aria-controls="accordion-collapse-body-1">
+        <span>Dress Code</span>
+        <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
+        </svg>
+      </button>
+    </h2>
+    <div id="accordion-collapse-body-1" class="hidden" aria-labelledby="accordion-collapse-heading-1">
+      <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700 dark:bg-gray-900">
+        <div class="mb-5">
+            <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="dress_code_image">Dress Code Image</label>
+            <input  name="dress_code_image" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="dress_code_image_help" id="dress_code_image" type="file">
+            <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="dress_code_image_help">Supported formats: JPG and PNG.</div>
+        </div>
+        <div class="mb-5">
+            <label for="dress_code_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Dress Code Description</label>
+            <textarea id="dress_code_description" rows="4" name="dress_code_description" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description"></textarea>
+        </div>
+      </div>
+    </div>
+    <h2 id="accordion-collapse-heading-2">
+      <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-2" aria-expanded="false" aria-controls="accordion-collapse-body-2">
+        <span>Rules</span>
+        <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
+        </svg>
+      </button>
+    </h2>
+    <div id="accordion-collapse-body-2" class="hidden" aria-labelledby="accordion-collapse-heading-2">
+      <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700">
+        <div class="mb-5 w-fit">
+            <div class="flex justify-between">
+                <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
+                <button onclick="addRules()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
+            </div>
+            <input type="text" name="rules_description[]" id="rules_description" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+        </div>
+
+
+<div class="relative overflow-x-auto">
+    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <tr>
+                <th scope="col" class="px-6 py-3">
+                    Description
+                </th>
+                <th scope="col" class="px-6 py-3">
+                    Action
+                </th>
+            </tr>
+        </thead>
+        <tbody id="rules-tbody">
+            <!-- <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                    Apple MacBook Pro 17"
+                </th>
+                <td class="px-6 py-4">
+                    Silver
+                </td>
+            </tr>
+            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                    Microsoft Surface Pro
+                </th>
+                <td class="px-6 py-4">
+                    White
+                </td>
+            </tr>
+            <tr class="bg-white dark:bg-gray-800">
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                    Magic Mouse 2
+                </th>
+                <td class="px-6 py-4">
+                    Black
+                </td>
+            </tr> -->
+        </tbody>
+    </table>
+</div>
+
+      </div>
+    </div>
+    <h2 id="accordion-collapse-heading-3">
+      <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-gray-200 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-3" aria-expanded="false" aria-controls="accordion-collapse-body-3">
+        <span>Rundown</span>
+        <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
+        </svg>
+      </button>
+    </h2>
+    <div id="accordion-collapse-body-3" class="hidden" aria-labelledby="accordion-collapse-heading-3">
+      <div class="p-5 border border-t-0 border-gray-200 dark:border-gray-700">
+       
+      </div>
+    </div>
+  </div>
+  
     <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
   </form>
   
@@ -84,5 +184,87 @@
   </div>
 </main>
 </div>
+
+<script>
+    // Fetch and populate data dynamically
+    let index = 0;
+    let rules_description_data = [];
+ function addRules() {
+        const rules_description = document.getElementById('rules_description').value;
+        const tbody = document.getElementById('rules-tbody');
+        tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${rules_description}
+                </th>
+                <td class="px-6 py-4">
+                    <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                </td>
+            </tr>`;
+            rules_description_data.push(rules_description);
+            index++;
+            document.getElementById('rules_description').value = '';
+    };
+
+    function removeRow(button,index) {
+        const row = button.parentElement.parentElement;
+        delete rules_description_data[index];
+        rules_description_data.splice(index,1);
+        console.log(rules_description_data);
+        row.remove();
+    }
+
+    async function submitPrograms(event) {
+        event.preventDefault();
+        
+        // const title = document.getElementById('title').value;
+        // const description = document.getElementById('description').value;
+        // const address = document.getElementById('address').value;
+        // const venue = document.getElementById('venue').value;
+        // const date = document.getElementById('date').value;
+        // const start_time = document.getElementById('start_time').value;
+        // const end_time = document.getElementById('end_time').value;
+
+        const form = document.getElementById('program-forms');
+
+        // Create FormData object from the form
+        const formData = new FormData(form);
+
+        formData.append('rules',JSON.stringify(rules_description_data));
+        
+        console.log(formData);
+
+        const response = await fetch('/programs-dash/create', {
+                method: 'POST',
+                body: formData, 
+            }) .then((data) => {
+
+    Swal.fire({
+       toast: true,
+       timerProgressBar: true,
+       title: 'Success',
+       text: data.message,
+       icon: 'success',
+       position: "top-end",
+       showConfirmButton: false,
+       timer: 3000,
+     }).then((e) => {
+        window.location.href = '/program';
+     });
+   
+    }).catch((error) => {
+        // Handle errors (network errors or the above throw)
+        Swal.fire({
+            toast: true,
+            timerProgressBar: true,
+            title: 'Success',
+            text:  error.message,
+            icon: 'error',
+            position: "top-end",
+            showConfirmButton: false,
+            timer: 3000,
+        });
+    });
+    }
+</script>
 
 <%-include("../partials/footer.ejs")-%>

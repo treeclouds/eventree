@@ -8,6 +8,7 @@ var session = require('express-session');
 const pool = require('./src/config/connect');
 const PgSession = require('connect-pg-simple')(session);
 var cookieParser = require('cookie-parser');
+const flash = require('connect-flash');
 
 
 require('dotenv').config();
@@ -42,6 +43,7 @@ app.use(session({
 }));
 app.use(passport.initialize());
 app.use(passport.session());
+app.use(flash());
 
 app.use(function (req, res, next) {
     var msgs = req.session.messages || [];
@@ -67,7 +69,7 @@ var programDashboardRouter = require('./src/router/programs');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
-app.use('/programs', programDashboardRouter);
+app.use('/programs-dash', programDashboardRouter);
 app.use('/authentication', authenticationDashboardRouter);
 
 // API ROUTER
