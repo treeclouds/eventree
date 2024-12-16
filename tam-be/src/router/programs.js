@@ -3,7 +3,11 @@ var router = express.Router();
 const pool = require('../config/connect');
 const path = require('path');
 const { getRandFileName } = require('../config/rand_filename');
-
+const checkFileIsExcel = require('../config/validate_excel');
+const moveFile = require('../config/upload_file');
+const { generateImportRequest } = require('../config/helpers');
+var xlsx = require('xlsx');
+const { v4: uuidv4 } = require('uuid');
 
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
@@ -78,7 +82,7 @@ router.post('/create', async (req, res, next) => {
 
         res.status(200).send({
             status: true,
-            message: "SUCCESS",
+            message: "Program submitted successfully!",
         });
 
         // req.flash('success', 'Program submitted successfully!');
@@ -87,6 +91,96 @@ router.post('/create', async (req, res, next) => {
         next(e);
     } finally {
         await connect.release();
+    }
+});
+
+router.post('/import-participant/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+        const uploadPath = 'public/document/';
+        let data = [];
+        if (!req.files) {
+            req.flash('failure', 'No file uploaded!');
+            return res.redirect('/program/detail/' + id);
+        }
+
+        const { file } = req.files;
+
+        var checkExtension = checkFileIsExcel(file.mimetype);
+
+        if (!checkExtension) {
+            req.flash('failure', 'File extension is not allowed!');
+            return res.redirect('/program/detail/' + id);
+        }
+
+        var randName = getRandFileName();
+        var extension = path.extname(file.name);
+        var fileImport = randName + extension;
+        await moveFile(file, uploadPath + fileImport);
+
+        var workbook = xlsx.readFile(uploadPath + fileImport);
+        var sheet_name_list = workbook.SheetNames;
+
+        for (let i = 0; i < sheet_name_list.length; i++) {
+            const e = sheet_name_list[i];
+            var datas = xlsx.utils.sheet_to_json(
+                workbook.Sheets[e]);
+
+            for (let idx = 0; idx < datas.length; idx++) {
+                const e = datas[idx];
+                if (idx > 1 && e.__EMPTY_4 != null) {
+                    data.push(e);
+                }
+            }
+        }
+
+        for (let i = 0; i < data.length; i++) {
+            const e = data[i];
+            var fields = await generateImportRequest(e);
+
+            console.log(fields);
+
+            const insert = await connect.query(`
+                INSERT INTO tbl_users(
+                    fullname,
+                    email,
+                    phone,
+                    password,
+                    city,
+                    meal_preferences,
+                    parent_user,
+                    category,
+                    gender,
+                    company_name,
+                    company_branch,
+                    position)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)  
+                ON CONFLICT (email, phone) 
+                DO UPDATE SET 
+                    fullname = EXCLUDED.fullname,
+                    city = EXCLUDED.city,
+                    category = EXCLUDED.category
+                    RETURNING *
+            `, fields);
+
+            const accessPass = uuidv4().substring(0, 5).toUpperCase();
+            await connect.query(`
+                    INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, access_pass)
+                    VALUES($1, $2, $3, $4, $5)    
+                `, [
+                insert.rows[0].id,
+                id,
+                e.__EMPTY_27 ?? '',
+                e.__EMPTY_29 ?? '',
+                accessPass
+            ]);
+        }
+
+        req.flash('success', 'File extension is correct!');
+        return res.redirect('/program/detail/' + id);
+    } catch (e) {
+        next(e);
     }
 });
 

@@ -24,6 +24,34 @@ router.get('/program/add', dashboardMiddleware, (req, res) => {
     res.render('program/forms', { user: req.user });
 });
 
+router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+        const detail = await connect.query(`
+            SELECT 
+                * 
+            FROM 
+                tbl_programs 
+            WHERE 
+                id = '${id}'    
+        `);
+
+        const userProgram = await connect.query(`
+            SELECT * FROM 
+                tbl_user_program
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_user_program.user_id=tbl_users.id
+        `);
+
+        res.render('program/detail', { detail: detail.rows[0], id, user: req.user, user: userProgram.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+    } catch (e) {
+        console.log(e);
+    }
+});
+
 
 router.get('/login', (req, res) => {
     if (!req.user) {
