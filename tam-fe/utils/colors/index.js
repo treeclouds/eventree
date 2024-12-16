@@ -7,4 +7,5 @@ export const colors = {
   blue50: "#EBFAFF",
   default: "#1A1A1A",
   white: "#fff",
+  outlineSoft: "#DBDBDB",
 };
