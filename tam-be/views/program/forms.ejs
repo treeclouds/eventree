@@ -247,8 +247,10 @@
        position: "top-end",
        showConfirmButton: false,
        timer: 3000,
+     }).then((e) => {
+        window.location.href = '/program';
      });
-     window.location.href = '/program';
+   
     }).catch((error) => {
         // Handle errors (network errors or the above throw)
         Swal.fire({
