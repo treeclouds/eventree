@@ -65,13 +65,14 @@
                             <%= item.image  %>
                         </td>
                         <td class="px-6 py-4">
-                            1
+                            <%= item.total_participant %>
                         </td>
                         <td class="px-6 py-4">
                             <%= item.date  %>
                         </td>
                         <td class="px-6 py-4">
                             <a href="#" class="font-medium text-blue-600 dark:text-blue-500 hover:underline">Edit</a>
+                            <a href="/program/detail/<%= item.id %>" class="font-medium text-blue-600 dark:text-blue-500 hover:underline" aria-label="View details of program">Detail</a>
                         </td>
                     </tr>
                     <% }) %>
@@ -82,5 +83,20 @@
   </div>
 </main>
 </div>
+
+<% if (successMessage && successMessage.length > 0) { %>
+    <script>
+     Swal.fire({
+       toast: true,
+       timerProgressBar: true,
+       title: 'Success',
+       text: '<%= successMessage[0] %>',
+       icon: 'success',
+       position: "top-end",
+       showConfirmButton: false,
+       timer: 3000,
+     });
+   </script>
+   <% } %>
 
 <%-include("../partials/footer.ejs")-%>
