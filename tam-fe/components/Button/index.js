@@ -7,17 +7,26 @@ const StyledButton = styled.button`
     props.disabled ? `${colors.blue100}` : `${colors.blue500}`};
   color: ${colors.white};
   border: none;
-  border-radius: 8px;
+  border-radius: 20px;
   padding: 12px 16px;
   font-size: 1rem;
   font-family: "Inter";
   cursor: ${(props) => (props.disabled ? "not-allowed" : "pointer")};
   transition: background-color 0.3s ease;
   width: 100%; /* Full width */
+  display: flex; /* Make the button content flexbox */
+  align-items: center; /* Vertically align text and icon */
+  justify-content: center; /* Center both text and icon horizontally */
+  gap: 8px; /* Add space between text and icon */
 
   &:hover {
     background-color: ${(props) =>
       props.disabled ? `${colors.blue100}` : `${colors.blue700}`};
+  }
+
+  img {
+    width: 16px; /* Adjust icon size */
+    height: 16px; /* Keep aspect ratio */
   }
 `;
 
