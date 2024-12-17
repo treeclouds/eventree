@@ -178,7 +178,10 @@ const ProgramDetail = () => {
               {/* Scanner Preview */}
               <QrScanner
                 delay={300}
-                facingMode={facingMode} // Dynamically set camera mode
+                constraints={{
+                  audio: false,
+                  video: { facingMode: facingMode },
+                }}
                 onError={handleError}
                 onScan={handleScan}
                 className="camera-preview"
