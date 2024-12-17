@@ -7,8 +7,16 @@ import Gap from "./Gap";
 import Card from "./Card";
 import Carousel from "./Carrousel";
 import CustomButton from "./Button";
+import EditProfile from "./EditProfile";
+import HeaderBack from "./HeaderBack";
+import ProgramDetailComponent from "./ProgramDetailComponent";
+import ButtonOutlined from "./ButtonOutlined";
 
 export {
+  EditProfile,
+  ButtonOutlined,
+  ProgramDetailComponent,
+  HeaderBack,
   CustomButton,
   Header,
   Header2,

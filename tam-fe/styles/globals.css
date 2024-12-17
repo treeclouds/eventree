@@ -5,6 +5,7 @@ body {
   margin: 0;
   font-family: 'Avenir', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   background-color: #f5f5f5;
+  overflow-x: hidden;
 }
 
 a {
@@ -74,6 +75,13 @@ a {
   background-color: white;
   color: #625adf;
   border-radius: 8px;
+}
+.flex-inline{
+  display: flex;
+  flex-direction: row;
+}
+.gap-1{
+  gap: 1rem;
 }
 
 .Mui-focused .MuiOutlinedInput-notchedOutline {
