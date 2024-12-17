@@ -8,24 +8,49 @@ router.get('/', dashboardMiddleware, (req, res) => {
 });
 
 router.get('/program', dashboardMiddleware, async (req, res) => {
-    const connect = await pool.connect();
+    const connect = await pool.connect(); 
     try {
-        const program = await connect.query(`
-            SELECT 
-                tbl_programs.*,
-                COUNT(tbl_user_program.id) AS total_participant
-            FROM 
-                tbl_programs   
-            LEFT JOIN
-                tbl_user_program
-            ON
-                tbl_user_program.program_id=tbl_programs.id
-            GROUP BY tbl_programs.id
-            ORDER BY
-                created_at 
-            DESC
-        `);
-        res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success')[0] });
+        const query = req.query;
+        let program;
+        if(query.search != null) {
+            program = await connect.query(`
+                SELECT 
+                    tbl_programs.*,
+                    COUNT(tbl_user_program.id) AS total_participant
+                FROM 
+                    tbl_programs   
+                LEFT JOIN
+                    tbl_user_program
+                ON
+                    tbl_user_program.program_id = tbl_programs.id
+                WHERE 
+                    tbl_programs.title ILIKE '%' || $1 || '%'
+                GROUP BY 
+                    tbl_programs.id
+                ORDER BY
+                    created_at DESC
+            `, 
+            [`%${query.search}%`]);
+            
+            return res.json({ data: program.rows });
+        } else {
+            program = await connect.query(`
+                SELECT 
+                    tbl_programs.*,
+                    COUNT(tbl_user_program.id) AS total_participant
+                FROM 
+                    tbl_programs   
+                LEFT JOIN
+                    tbl_user_program
+                ON
+                    tbl_user_program.program_id=tbl_programs.id
+                GROUP BY tbl_programs.id
+                ORDER BY
+                    created_at 
+                DESC
+            `);
+            return res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success')[0] });
+        }
     } catch (e) {
         console.log(e);
     }

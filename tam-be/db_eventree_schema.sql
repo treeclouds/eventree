@@ -1,5 +1,5 @@
 --
--- PostgreSQL database dump
+-- postgres database dump
 --
 
 -- Dumped from database version 14.14 (Homebrew)
@@ -21,7 +21,7 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- Name: session; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: session; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.session (
@@ -31,10 +31,10 @@ CREATE TABLE public.session (
 );
 
 
-ALTER TABLE public.session OWNER TO lutfi;
+ALTER TABLE public.session OWNER TO postgres;
 
 --
--- Name: tbl_faq; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_faq; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_faq (
@@ -47,10 +47,10 @@ CREATE TABLE public.tbl_faq (
 );
 
 
-ALTER TABLE public.tbl_faq OWNER TO lutfi;
+ALTER TABLE public.tbl_faq OWNER TO postgres;
 
 --
--- Name: tbl_news_gallery; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_news_gallery; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_news_gallery (
@@ -63,10 +63,10 @@ CREATE TABLE public.tbl_news_gallery (
 );
 
 
-ALTER TABLE public.tbl_news_gallery OWNER TO lutfi;
+ALTER TABLE public.tbl_news_gallery OWNER TO postgres;
 
 --
--- Name: tbl_news_gallery_image; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_news_gallery_image; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_news_gallery_image (
@@ -79,10 +79,10 @@ CREATE TABLE public.tbl_news_gallery_image (
 );
 
 
-ALTER TABLE public.tbl_news_gallery_image OWNER TO lutfi;
+ALTER TABLE public.tbl_news_gallery_image OWNER TO postgres;
 
 --
--- Name: tbl_program_dress_code; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_program_dress_code; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_program_dress_code (
@@ -96,10 +96,10 @@ CREATE TABLE public.tbl_program_dress_code (
 );
 
 
-ALTER TABLE public.tbl_program_dress_code OWNER TO lutfi;
+ALTER TABLE public.tbl_program_dress_code OWNER TO postgres;
 
 --
--- Name: tbl_program_rules; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_program_rules; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_program_rules (
@@ -112,10 +112,10 @@ CREATE TABLE public.tbl_program_rules (
 );
 
 
-ALTER TABLE public.tbl_program_rules OWNER TO lutfi;
+ALTER TABLE public.tbl_program_rules OWNER TO postgres;
 
 --
--- Name: tbl_programs; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_programs; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_programs (
@@ -138,10 +138,10 @@ CREATE TABLE public.tbl_programs (
 );
 
 
-ALTER TABLE public.tbl_programs OWNER TO lutfi;
+ALTER TABLE public.tbl_programs OWNER TO postgres;
 
 --
--- Name: tbl_survey; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_survey; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_survey (
@@ -155,10 +155,10 @@ CREATE TABLE public.tbl_survey (
 );
 
 
-ALTER TABLE public.tbl_survey OWNER TO lutfi;
+ALTER TABLE public.tbl_survey OWNER TO postgres;
 
 --
--- Name: tbl_survey_question; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_survey_question; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_survey_question (
@@ -173,10 +173,10 @@ CREATE TABLE public.tbl_survey_question (
 );
 
 
-ALTER TABLE public.tbl_survey_question OWNER TO lutfi;
+ALTER TABLE public.tbl_survey_question OWNER TO postgres;
 
 --
--- Name: tbl_user_program; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_user_program; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_user_program (
@@ -192,10 +192,10 @@ CREATE TABLE public.tbl_user_program (
 );
 
 
-ALTER TABLE public.tbl_user_program OWNER TO lutfi;
+ALTER TABLE public.tbl_user_program OWNER TO postgres;
 
 --
--- Name: tbl_user_survey; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_user_survey; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_user_survey (
@@ -209,10 +209,10 @@ CREATE TABLE public.tbl_user_survey (
 );
 
 
-ALTER TABLE public.tbl_user_survey OWNER TO lutfi;
+ALTER TABLE public.tbl_user_survey OWNER TO postgres;
 
 --
--- Name: tbl_users; Type: TABLE; Schema: public; Owner: lutfi
+-- Name: tbl_users; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tbl_users (
@@ -235,10 +235,10 @@ CREATE TABLE public.tbl_users (
 );
 
 
-ALTER TABLE public.tbl_users OWNER TO lutfi;
+ALTER TABLE public.tbl_users OWNER TO postgres;
 
 --
--- Name: session session_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: session session_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.session
@@ -246,7 +246,7 @@ ALTER TABLE ONLY public.session
 
 
 --
--- Name: tbl_faq tbl_faq_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_faq tbl_faq_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_faq
@@ -254,7 +254,7 @@ ALTER TABLE ONLY public.tbl_faq
 
 
 --
--- Name: tbl_news_gallery_image tbl_news_gallery_image_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_news_gallery_image tbl_news_gallery_image_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_news_gallery_image
@@ -262,7 +262,7 @@ ALTER TABLE ONLY public.tbl_news_gallery_image
 
 
 --
--- Name: tbl_news_gallery tbl_news_gallery_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_news_gallery tbl_news_gallery_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_news_gallery
@@ -270,7 +270,7 @@ ALTER TABLE ONLY public.tbl_news_gallery
 
 
 --
--- Name: tbl_program_dress_code tbl_program_dress_code_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_program_dress_code tbl_program_dress_code_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_program_dress_code
@@ -278,7 +278,7 @@ ALTER TABLE ONLY public.tbl_program_dress_code
 
 
 --
--- Name: tbl_program_rules tbl_program_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_program_rules tbl_program_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_program_rules
@@ -286,7 +286,7 @@ ALTER TABLE ONLY public.tbl_program_rules
 
 
 --
--- Name: tbl_programs tbl_programs_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_programs tbl_programs_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_programs
@@ -294,7 +294,7 @@ ALTER TABLE ONLY public.tbl_programs
 
 
 --
--- Name: tbl_survey tbl_survey_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_survey tbl_survey_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_survey
@@ -302,7 +302,7 @@ ALTER TABLE ONLY public.tbl_survey
 
 
 --
--- Name: tbl_survey_question tbl_survey_question_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_survey_question tbl_survey_question_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_survey_question
@@ -310,7 +310,7 @@ ALTER TABLE ONLY public.tbl_survey_question
 
 
 --
--- Name: tbl_user_program tbl_user_program_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_user_program tbl_user_program_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_user_program
@@ -318,7 +318,7 @@ ALTER TABLE ONLY public.tbl_user_program
 
 
 --
--- Name: tbl_user_survey tbl_user_survey_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_user_survey tbl_user_survey_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_user_survey
@@ -326,7 +326,7 @@ ALTER TABLE ONLY public.tbl_user_survey
 
 
 --
--- Name: tbl_users tbl_users_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_users tbl_users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_users
@@ -334,7 +334,7 @@ ALTER TABLE ONLY public.tbl_users
 
 
 --
--- Name: tbl_users unique_email_phone; Type: CONSTRAINT; Schema: public; Owner: lutfi
+-- Name: tbl_users unique_email_phone; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tbl_users
@@ -342,13 +342,13 @@ ALTER TABLE ONLY public.tbl_users
 
 
 --
--- Name: IDX_session_expire; Type: INDEX; Schema: public; Owner: lutfi
+-- Name: IDX_session_expire; Type: INDEX; Schema: public; Owner: postgres
 --
 
 CREATE INDEX "IDX_session_expire" ON public.session USING btree (expire);
 
 
 --
--- PostgreSQL database dump complete
+-- postgres database dump complete
 --
 
