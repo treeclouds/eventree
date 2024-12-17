@@ -34,6 +34,22 @@ CREATE TABLE public.session (
 ALTER TABLE public.session OWNER TO lutfi;
 
 --
+-- Name: tbl_faq; Type: TABLE; Schema: public; Owner: lutfi
+--
+
+CREATE TABLE public.tbl_faq (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    title character varying NOT NULL,
+    description character varying,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone,
+    deleted_at timestamp with time zone
+);
+
+
+ALTER TABLE public.tbl_faq OWNER TO lutfi;
+
+--
 -- Name: tbl_program_dress_code; Type: TABLE; Schema: public; Owner: lutfi
 --
 
@@ -139,11 +155,29 @@ CREATE TABLE public.tbl_user_program (
     venue_seat character varying,
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp with time zone,
-    deleted_at timestamp with time zone
+    deleted_at timestamp with time zone,
+    checkin_date timestamp with time zone
 );
 
 
 ALTER TABLE public.tbl_user_program OWNER TO lutfi;
+
+--
+-- Name: tbl_user_survey; Type: TABLE; Schema: public; Owner: lutfi
+--
+
+CREATE TABLE public.tbl_user_survey (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    survey_id uuid,
+    user_id uuid,
+    status character varying,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp with time zone,
+    deleted_at timestamp with time zone
+);
+
+
+ALTER TABLE public.tbl_user_survey OWNER TO lutfi;
 
 --
 -- Name: tbl_users; Type: TABLE; Schema: public; Owner: lutfi
@@ -177,13 +211,25 @@ ALTER TABLE public.tbl_users OWNER TO lutfi;
 
 COPY public.session (sid, sess, expire) FROM stdin;
 gmlE5Cs1st3EGcHqox0-wmaYyflivsN7	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"messages":[]}	2024-12-17 23:32:38
-1lBI1SzvHB16lcYjDLEFcxG8lvjQYLEM	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"messages":[]}	2024-12-17 18:59:39
+1lBI1SzvHB16lcYjDLEFcxG8lvjQYLEM	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"messages":[]}	2024-12-18 14:19:44
 0PMlmrgq115b-xwocjr13Ks5aM9rudOr	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"passport":{"user":"385e5885-67d4-4b75-b826-7a32d6fb3603"},"messages":[],"flash":{}}	2024-12-18 00:47:33
 uVD2ScPd0RA0gBKjz_x3xnl1RAwA1VwY	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"passport":{"user":"385e5885-67d4-4b75-b826-7a32d6fb3603"},"messages":[],"flash":{}}	2024-12-17 20:52:05
 bbKX07p5UuVRvRqBdf18IcsP8VnQ3xu2	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"messages":[]}	2024-12-17 23:32:38
-EsrMhO_YOEoO18Rft-PrtwpRid6HbDwi	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"passport":{"user":"385e5885-67d4-4b75-b826-7a32d6fb3603"},"messages":[],"flash":{}}	2024-12-18 11:04:12
+EsrMhO_YOEoO18Rft-PrtwpRid6HbDwi	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"passport":{"user":"385e5885-67d4-4b75-b826-7a32d6fb3603"},"messages":[],"flash":{}}	2024-12-18 14:22:37
 FSjk5MIul0cNOsNZXzCw7ayyxUK3BcQY	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"passport":{"user":"055dbc3e-d13a-4806-964a-a3a4fc98e5c1"},"messages":[],"flash":{}}	2024-12-17 15:32:10
 q9RFPJKxUEN4toneXFuBCvNSg2PYWeo_	{"cookie":{"originalMaxAge":null,"expires":null,"secure":false,"httpOnly":true,"path":"/"},"messages":[]}	2024-12-17 20:39:26
+\.
+
+
+--
+-- Data for Name: tbl_faq; Type: TABLE DATA; Schema: public; Owner: lutfi
+--
+
+COPY public.tbl_faq (id, title, description, created_at, updated_at, deleted_at) FROM stdin;
+64c20cca-66ca-4a35-b1a5-442017f02f56	test	test description	2024-12-17 12:44:12.432197+07	\N	\N
+0d2c97a0-76e6-43d4-8eae-221022b808ee	123123	description	2024-12-17 12:44:20.315968+07	\N	\N
+061bfda2-2833-4eea-b0d9-0fb08e6cf72e	testing	testing1235	2024-12-17 12:46:25.388946+07	\N	\N
+082b401f-43fc-4e87-949f-91d3baa7ad2d	testing	testing	2024-12-17 12:47:33.220881+07	\N	\N
 \.
 
 
@@ -212,6 +258,7 @@ ad708236-fbba-4432-891d-1a619228acc8	a4c7a66e-593d-4d0a-b066-43fd9b8b787a	test	2
 503b8fa6-a3c9-46f5-a319-46dff2efd2d1	bc1b763e-9571-4855-843b-d11ccaa1b15f	test	20241216T082619651Z551002.jpeg	2024-12-16 15:26:19.658137+07	\N	\N
 1ca062c6-f550-4ee2-b780-285a3ed799f5	e923f988-0f18-4806-98bd-2cf4a6c1a3d3	test	20241216T164231469Z354768.png	2024-12-16 23:42:31.495096+07	\N	\N
 36d44ddb-c06d-448e-bee8-7553405cbac9	c5e9ea17-e19c-4043-8b8a-7d2a47518c53	test	20241216T164428467Z415239.png	2024-12-16 23:44:28.474099+07	\N	\N
+13be8ecd-f8a6-4345-afc4-77bde430ca36	073ad458-39f4-4cc2-a9ab-f0de5f8832c8	dress code description lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet	20241217T071309492Z763713.jpeg	2024-12-17 14:13:09.555842+07	\N	\N
 \.
 
 
@@ -232,8 +279,7 @@ af75894c-477d-443b-8772-89b8fc07e313	bc1b763e-9571-4855-843b-d11ccaa1b15f	test1	
 COPY public.tbl_programs (id, title, description, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, created_at, updated_at, deleted_at, access_pass) FROM stdin;
 e923f988-0f18-4806-98bd-2cf4a6c1a3d3	TEST	TEST	TEST	TEST	\N	\N	2024-12-27	00:00:00+07	00:00:00+07	20241216T164231469Z766295.png	20241216T164231467Z106680.png	2024-12-16 23:42:31.470083+07	\N	\N	\N
 c5e9ea17-e19c-4043-8b8a-7d2a47518c53	test	test	test	test	\N	\N	2024-12-25	00:00:00+07	04:00:00+07	20241216T164428467Z926840.png	20241216T164428467Z511884.png	2024-12-16 23:44:28.468285+07	\N	\N	949D6
-bf0c2c1c-19b0-47cd-aca3-c65ab33f0389	Thank you for filling out the survey!	We’re so excited to review your feedback, so that we can make this event better next time. And as our token of gratitude, we would like to give you some souvenirs for your contributions in making this event better. Please redeem the souvenir in our counter by showing the souvenir coupon to the Usher.\r\n                    	\N	\N	\N	\N	\N	\N	\N	\N	\N	2024-12-17 10:42:27.323577+07	\N	\N	F1201
-c75a4aa5-4641-40e4-be7f-58684a1a7b4f	Thank you for filling out the survey!	We’re so excited to review your feedback, so that we can make this event better next time. And as our token of gratitude, we would like to give you some souvenirs for your contributions in making this event better. Please redeem the souvenir in our counter by showing the souvenir coupon to the Usher.\r\n                    	\N	\N	\N	\N	\N	\N	\N	\N	\N	2024-12-17 10:43:00.481774+07	\N	\N	03CBD
+073ad458-39f4-4cc2-a9ab-f0de5f8832c8	TDC PEOPLE AWARDS 2025	lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet	lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet lorem ipsum dolor sit amet 	HOTEL QCS	\N	\N	2024-12-23	00:00:00+07	00:00:00+07	20241217T071309492Z322515.jpeg	20241217T071309490Z702814.jpeg	2024-12-17 14:13:09.493007+07	\N	\N	EDEBC
 \.
 
 
@@ -243,6 +289,7 @@ c75a4aa5-4641-40e4-be7f-58684a1a7b4f	Thank you for filling out the survey!	We’
 
 COPY public.tbl_survey (id, program_id, thank_message, thank_desc, created_at, updated_at, deleted_at) FROM stdin;
 9ec8b66c-807f-47a3-8732-73faca656c9a	e923f988-0f18-4806-98bd-2cf4a6c1a3d3	Thank you for filling out the survey!	We’re so excited to review your feedback, so that we can make this event better next time. And as our token of gratitude, we would like to give you some souvenirs for your contributions in making this event better. Please redeem the souvenir in our counter by showing the souvenir coupon to the Usher.\r\n                    	2024-12-17 11:03:46.578019+07	\N	\N
+f1feffba-d44f-42d3-b54d-c2441525ea4f	073ad458-39f4-4cc2-a9ab-f0de5f8832c8	Thank you for filling out the survey!	We’re so excited to review your feedback, so that we can make this event better next time. And as our token of gratitude, we would like to give you some souvenirs for your contributions in making this event better. Please redeem the souvenir in our counter by showing the souvenir coupon to the Usher.\r\n                    	2024-12-17 14:14:07.347426+07	\N	\N
 \.
 
 
@@ -253,6 +300,8 @@ COPY public.tbl_survey (id, program_id, thank_message, thank_desc, created_at, u
 COPY public.tbl_survey_question (id, survey_id, question, type, option_question, created_at, updated_at, deleted_at) FROM stdin;
 1e7bc14b-3972-47e2-8bef-21932247e6d4	9ec8b66c-807f-47a3-8732-73faca656c9a	testing	free_text	{""}	2024-12-17 11:03:46.581266+07	\N	\N
 87417dac-b73b-4d1d-b64c-251c11396b76	9ec8b66c-807f-47a3-8732-73faca656c9a	testingg	select_option	{"Very Satisfied",Satisfied,Dissatisfied,"Very dissatisfied"}	2024-12-17 11:03:46.582473+07	\N	\N
+bb89edaf-ee93-4a13-95aa-4c8518daac14	f1feffba-d44f-42d3-b54d-c2441525ea4f	Apakah anda puas dengan hasil nya ?	free_text	{""}	2024-12-17 14:14:07.35184+07	\N	\N
+7df755f9-a179-4103-af52-6ca00e6acb43	f1feffba-d44f-42d3-b54d-c2441525ea4f	Apakah anda sendang ?	select_option	{"Very Satisfied",Satisfied,Dissatisfied,"Very dissatisfied"}	2024-12-17 14:14:07.35401+07	\N	\N
 \.
 
 
@@ -260,8 +309,19 @@ COPY public.tbl_survey_question (id, survey_id, question, type, option_question,
 -- Data for Name: tbl_user_program; Type: TABLE DATA; Schema: public; Owner: lutfi
 --
 
-COPY public.tbl_user_program (id, user_id, program_id, venue_gate, venue_seat, created_at, updated_at, deleted_at) FROM stdin;
-c941b308-a34b-4683-b4b9-b6575b72a329	385e5885-67d4-4b75-b826-7a32d6fb3603	f18a80d4-e20f-477e-9204-f902d149a6c6	5	D5	2024-12-13 09:43:54.52276+07	\N	\N
+COPY public.tbl_user_program (id, user_id, program_id, venue_gate, venue_seat, created_at, updated_at, deleted_at, checkin_date) FROM stdin;
+c941b308-a34b-4683-b4b9-b6575b72a329	385e5885-67d4-4b75-b826-7a32d6fb3603	f18a80d4-e20f-477e-9204-f902d149a6c6	5	D5	2024-12-13 09:43:54.52276+07	\N	\N	\N
+b302b6b8-8986-4ed7-844a-82832aedc223	385e5885-67d4-4b75-b826-7a32d6fb3603	073ad458-39f4-4cc2-a9ab-f0de5f8832c8		B38	2024-12-17 14:15:08.798498+07	\N	\N	2024-12-17 14:19:43.088+07
+28d3ffd2-32cd-4ef6-b964-92a219c70185	01d351cc-07f6-4f8d-a9a5-4ed7e7c385af	073ad458-39f4-4cc2-a9ab-f0de5f8832c8		B37	2024-12-17 14:15:08.993905+07	\N	\N	2024-12-17 14:19:43.088+07
+\.
+
+
+--
+-- Data for Name: tbl_user_survey; Type: TABLE DATA; Schema: public; Owner: lutfi
+--
+
+COPY public.tbl_user_survey (id, survey_id, user_id, status, created_at, updated_at, deleted_at) FROM stdin;
+abbdd960-61db-4a1c-a6b4-746b0010a4a9	f1feffba-d44f-42d3-b54d-c2441525ea4f	385e5885-67d4-4b75-b826-7a32d6fb3603	PENDING	2024-12-17 14:19:43.090881+07	\N	\N
 \.
 
 
@@ -1222,6 +1282,14 @@ ALTER TABLE ONLY public.session
 
 
 --
+-- Name: tbl_faq tbl_faq_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+--
+
+ALTER TABLE ONLY public.tbl_faq
+    ADD CONSTRAINT tbl_faq_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: tbl_program_dress_code tbl_program_dress_code_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
 --
 
@@ -1267,6 +1335,14 @@ ALTER TABLE ONLY public.tbl_survey_question
 
 ALTER TABLE ONLY public.tbl_user_program
     ADD CONSTRAINT tbl_user_program_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: tbl_user_survey tbl_user_survey_pkey; Type: CONSTRAINT; Schema: public; Owner: lutfi
+--
+
+ALTER TABLE ONLY public.tbl_user_survey
+    ADD CONSTRAINT tbl_user_survey_pkey PRIMARY KEY (id);
 
 
 --

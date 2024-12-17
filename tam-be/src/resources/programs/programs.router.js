@@ -1,5 +1,5 @@
 const routes = require('express').Router();
-const { create, list, addParticipantImportToPrograms, addRules, addParticipant, myProgram } = require('./programs.controller');
+const { create, list, addParticipantImportToPrograms, addRules, addParticipant, myProgram, checkinProgram } = require('./programs.controller');
 const { tokenValidation } = require('../../config/token_validation');
 
 routes.get('/list', tokenValidation, list);
@@ -8,5 +8,6 @@ routes.post('/add-participant-import/:id', tokenValidation, addParticipantImport
 routes.post('/add-rules/:id', tokenValidation, addRules);
 routes.post('/add-participant/:id', tokenValidation, addParticipant);
 routes.get('/my-program', tokenValidation, myProgram);
+routes.get('/check-in/:qr_result', tokenValidation, checkinProgram);
 
 module.exports = routes;
