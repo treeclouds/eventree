@@ -132,6 +132,22 @@ router.get('/faq/add', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
+router.get('/news_gallery', dashboardMiddleware, async (req, res, next) => {
+    try {
+        res.render('news_gallery/index', { user: req.user });
+    } catch (e) {
+        console.log(e);
+    }
+});
+
+router.get('/news_gallery/add', dashboardMiddleware, async (req, res, next) => {
+    try {
+        res.render('news_gallery/forms', { user: req.user });
+    } catch (e) {
+        console.log(e);
+    }
+});
+
 router.get('/login', (req, res) => {
     if (!req.user) {
         res.render('login/index');
