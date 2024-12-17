@@ -10,6 +10,14 @@ RUN apt-get install -y net-tools
 RUN npm install
 RUN npm install pm2@latest -g
 
+COPY ./public /var/www/tam-be/public
+
+RUN chown -R node:node /var/www/tam-be/public
+
+# Ensure the 'node' user has access to the 'public' directory
+RUN chmod -R 755 /var/www/tam-be/public
+
+
 CMD ["npm", "run","start:pm2","--watch"]
 
 EXPOSE 3000
