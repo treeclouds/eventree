@@ -25,7 +25,7 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
                 created_at 
             DESC
         `);
-        res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success') });
+        res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success')[0] });
     } catch (e) {
         console.log(e);
     }
@@ -89,7 +89,16 @@ router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const programs = await connect.query(`
-            SELECT * FROM tbl_programs    
+            SELECT 
+                tbl_programs.* 
+            FROM 
+                tbl_programs 
+            LEFT JOIN
+                tbl_survey
+            ON
+                tbl_survey.program_id=tbl_programs.id
+            WHERE 
+                tbl_survey.id IS NULL
         `);
         res.render('survey/forms', { user: req.user, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, programs: programs.rows });
     } catch (e) {
@@ -97,6 +106,26 @@ router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
+router.get('/faq', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        var faq = await connect.query(`
+            SELECT * FROM tbl_faq ORDER BY created_at DESC    
+        `);
+        res.render('faq/index', { user: req.user, faq: faq.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, });
+    } catch (e) {
+
+    }
+});
+
+router.get('/faq/add', dashboardMiddleware, async (req, res, next) => {
+
+    try {
+        res.render('faq/forms', { user: req.user });
+    } catch (e) {
+
+    }
+});
 
 router.get('/login', (req, res) => {
     if (!req.user) {

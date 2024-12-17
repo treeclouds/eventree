@@ -247,4 +247,64 @@ module.exports = {
             await connect.release();
         }
     },
+    checkinProgram: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { qr_result } = req.params;
+            const { id } = req.user;
+
+            const checkResult = await connect.query(`
+                SELECT * FROM tbl_programs WHERE access_pass = $1    
+            `, [qr_result]);
+
+
+
+            if (checkResult.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "Access pass not registered!"
+                });
+            }
+            console.log(` SELECT * FROM tbl_user_program WHERE user_id = '${id}' AND program_id = '${checkResult.rows[0].id}' `);
+            const userPrograms = await connect.query(`
+                SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
+            `, [id, checkResult.rows[0].id]);
+
+            if (userPrograms.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "Youre not participant of this program!"
+                });
+            }
+
+            await connect.query(`
+                UPDATE tbl_user_program SET checkin_date = $1 WHERE program_id = $2 
+            `, [new Date(), checkResult.rows[0].id],
+            );
+
+            const checkSurvey = await connect.query(`
+                SELECT * FROM tbl_survey WHERE program_id = $1    
+            `, [checkResult.rows[0].id]);
+
+            if (checkSurvey.rowCount > 0) {
+                await connect.query(`
+                    INSERT INTO tbl_user_survey(survey_id, user_id, status)    
+                    VALUES($1, $2, $3)
+                `, [checkSurvey.rows[0].id, id, 'PENDING']);
+            }
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
 }

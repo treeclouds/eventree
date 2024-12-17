@@ -67,18 +67,22 @@ var programsRouter = require('./src/resources/programs/programs.router');
 var authenticationDashboardRouter = require('./src/router/authentication');
 var programDashboardRouter = require('./src/router/programs');
 var surveyDashboardRouter = require('./src/router/survey');
+var faqDashboardRouter = require('./src/router/faq');
+var faqRouter = require('./src/resources/faq/faq.router');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
 app.use('/programs-dash', programDashboardRouter);
 app.use('/survey-dash', surveyDashboardRouter);
 app.use('/authentication', authenticationDashboardRouter);
+app.use('/faq-dash', faqDashboardRouter);
 
 // API ROUTER
 app.use(process.env.BASE_URL + '/registration', registrationRouter);
 app.use(process.env.BASE_URL + '/user', userRouter);
 app.use(process.env.BASE_URL + '/authentication', authenticationRouter);
 app.use(process.env.BASE_URL + '/programs', programsRouter);
+app.use(process.env.BASE_URL + '/faq', faqRouter);
 
 
 // Start the server
