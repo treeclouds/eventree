@@ -91,9 +91,6 @@ router.post('/create', async (req, res, next) => {
             status: true,
             message: "Program submitted successfully!",
         });
-
-        // req.flash('success', 'Program submitted successfully!');
-        // res.redirect('/program');
     } catch (e) {
         req.flash('failure', e);
         res.redirect('/program');
@@ -399,5 +396,40 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
     }
 });
 
+router.post('/delete-participant/:id/:id_program', async (req, res, next) => {
+    const { id, id_program } = req.params;
+    const connect = await pool.connect();
+    try {
+        await connect.query(`
+            DELETE FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
+        `, [id, id_program]);
+
+        req.flash('success', 'Participant has been deleted!');
+        return res.redirect('/program/detail/' + id_program);
+    } catch (e) {
+        req.flash('failure', e);
+        return res.redirect('/program/detail/' + id_program);
+    }
+});
+
+router.post('/delete-program/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+        await connect.query(`
+            DELETE FROM tbl_programs WHERE id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_user_program WHERE program_id = $1    
+        `, [id]);
+
+        req.flash('success', 'Program has been deleted!');
+        return res.redirect('/program');
+    } catch (e) {
+        req.flash('failure', e);
+        return res.redirect('/program');
+    }
+});
 
 module.exports = router;

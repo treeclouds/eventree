@@ -66,10 +66,12 @@ var authenticationRouter = require('./src/resources/authentication/authenticaton
 var programsRouter = require('./src/resources/programs/programs.router');
 var authenticationDashboardRouter = require('./src/router/authentication');
 var programDashboardRouter = require('./src/router/programs');
+var surveyDashboardRouter = require('./src/router/survey');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
 app.use('/programs-dash', programDashboardRouter);
+app.use('/survey-dash', surveyDashboardRouter);
 app.use('/authentication', authenticationDashboardRouter);
 
 // API ROUTER
