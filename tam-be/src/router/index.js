@@ -64,6 +64,39 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
     }
 });
 
+router.get('/survey', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT 
+                tbl_survey.*,
+                COUNT(tbl_survey_question.id) AS total_question
+            FROM 
+                tbl_survey
+            LEFT JOIN
+                tbl_survey_question
+            ON 
+                tbl_survey_question.survey_id=tbl_survey.id
+            GROUP BY tbl_survey.id
+        `);
+        res.render('survey/index', { user: req.user, survey: data.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+    } catch (e) {
+        console.log(e);
+    }
+});
+
+router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const programs = await connect.query(`
+            SELECT * FROM tbl_programs    
+        `);
+        res.render('survey/forms', { user: req.user, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, programs: programs.rows });
+    } catch (e) {
+        console.log(e);
+    }
+});
+
 
 router.get('/login', (req, res) => {
     if (!req.user) {
