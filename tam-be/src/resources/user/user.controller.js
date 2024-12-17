@@ -125,7 +125,17 @@ module.exports = {
             const { id } = req.user;
 
             const user = await connect.query(`
-                SELECT * FROM tbl_users WHERE id = '${id}'    
+                SELECT 
+                    tbl_users.*,
+                    COUNT(survey_pending.id) AS total_survey_pending
+                FROM 
+                    tbl_users
+                LEFT JOIN
+                    (SELECT * FROM tbl_user_survey WHERE ) survey_pending
+                ON
+                    survey_pending.user_id=tbl_users.id
+                WHERE tbl_users.id = '${id}'    
+                GROUP BY tbl_users.id
             `);
 
             return res.status(200).send({
@@ -134,6 +144,7 @@ module.exports = {
                 result: user.rows[0] ?? null,
             });
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',

@@ -10,6 +10,7 @@ var xlsx = require('xlsx');
 const { v4: uuidv4 } = require('uuid');
 const { sendMail } = require('../config/mailgun_helpers');
 const jwt = require('jsonwebtoken');
+const { user } = require('pg/lib/defaults');
 
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
@@ -429,6 +430,40 @@ router.post('/delete-program/:id', async (req, res, next) => {
     } catch (e) {
         req.flash('failure', e);
         return res.redirect('/program');
+    }
+});
+
+router.post('/add-participant/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    const { id } = req.params;
+    try {
+        let userList = req.body['userList[]'];
+
+        if (!Array.isArray(userList)) {
+            userList = [userList];
+        }
+        for (let i = 0; i < userList.length; i++) {
+            const e = userList[i];
+            const checkUserProgram = await connect.query(`
+                SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
+            `, [e, id]);
+
+            if (checkUserProgram.rowCount == 0) {
+                await connect.query(`
+                    INSERT INTO tbl_user_program(user_id, program_id)    
+                    VALUES($1, $2)
+                `, [e, id]);
+            }
+        }
+
+        req.flash('success', 'Add participant success!');
+        return res.redirect('/program/detail/' + id);
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e);
+        return res.redirect('/program/detail/' + id);
+    } finally {
+        await connect.release();
     }
 });
 

@@ -56,9 +56,14 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
             ON
                 tbl_user_program.user_id=tbl_users.id
             WHERE tbl_user_program.program_id = $1
+            ORDER BY tbl_user_program.created_at DESC
         `, [id]);
 
-        res.render('program/detail', { detail: detail.rows[0], id, user: req.user, user: userProgram.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        const addUsersList = await connect.query(`
+            SELECT * FROM tbl_users ORDER BY created_at DESC    
+        `);
+
+        res.render('program/detail', { detail: detail.rows[0], id, user: req.user, user: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
     }
