@@ -53,12 +53,14 @@ const HomeComponent = () => {
     title: "Mulia Resort Nusa Dua Bali",
     subTitle: "",
     background: "/images/accomodation-bg.png",
+    link: "/accomodation",
   };
   const souvenirDummy = {
     info: "2 Survey Available",
     title: "Claim your souvenir",
     subTitle: "complete the survey",
     background: "/images/souvenir-bg.png",
+    link: "/souvenir/1",
   };
 
   const otherDummy = [
