@@ -432,4 +432,20 @@ router.post('/delete-program/:id', async (req, res, next) => {
     }
 });
 
+router.post('/add-participant/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    const { id } = req.params;
+    try {
+        console.log(req.body['userList[]']);
+
+        req.flash('success', 'Add participant success!');
+        return res.redirect('/program/detail/' + id);
+    } catch (e) {
+        req.flash('failure', e);
+        return res.redirect('/program/detail/' + id);
+    } finally {
+        await connect.release();
+    }
+});
+
 module.exports = router;
