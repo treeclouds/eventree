@@ -56,6 +56,7 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
             ON
                 tbl_user_program.user_id=tbl_users.id
             WHERE tbl_user_program.program_id = $1
+            ORDER BY tbl_user_program.created_at DESC
         `, [id]);
 
         const addUsersList = await connect.query(`
