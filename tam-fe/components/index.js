@@ -11,8 +11,10 @@ import EditProfile from "./EditProfile";
 import HeaderBack from "./HeaderBack";
 import ProgramDetailComponent from "./ProgramDetailComponent";
 import ButtonOutlined from "./ButtonOutlined";
+import CardTitleDate from "./CardTitleDate";
 
 export {
+  CardTitleDate,
   EditProfile,
   ButtonOutlined,
   ProgramDetailComponent,

@@ -11,6 +11,7 @@ import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
 import Card from "../Card";
 import Carousel from "../Carrousel";
+import { CardTitleDate } from "..";
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
 
@@ -45,6 +46,35 @@ const HomeComponent = () => {
       time: "16:30 - 18:30",
       location: "Ubud Pavilion - Cultural Center",
       title: "Product Launch Event",
+    },
+  ];
+  const accomodationDummy = {
+    info: "6-9 Feb",
+    title: "Mulia Resort Nusa Dua Bali",
+    subTitle: "",
+    background: "/images/accomodation-bg.png",
+  };
+  const souvenirDummy = {
+    info: "2 Survey Available",
+    title: "Claim your souvenir",
+    subTitle: "complete the survey",
+    background: "/images/souvenir-bg.png",
+  };
+
+  const otherDummy = [
+    {
+      info: "",
+      title: "News & Gallery",
+      subTitle: "",
+      background: "/images/gallery.png",
+      link: "/gallery",
+    },
+    {
+      info: "",
+      title: "Frequently Asked Question",
+      subTitle: "",
+      background: "/images/faq.png",
+      link: "/faq",
     },
   ];
   const handleClick = () => {
@@ -128,7 +158,7 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <Card />
+        <CardTitleDate data={accomodationDummy} />
       </Section>
 
       {/* Section 3 */}
@@ -140,7 +170,7 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <Card />
+        <CardTitleDate data={souvenirDummy} />
       </Section>
 
       {/* Section 4 */}
@@ -152,8 +182,8 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel>
-          {dummyProgram.map((val, index) => {
-            return <Card data={val} key={"program_" + index} />;
+          {otherDummy.map((val, index) => {
+            return <CardTitleDate data={val} key={"other_" + index} />;
           })}
         </Carousel>
       </Section>
