@@ -3,8 +3,29 @@ const { dashboardMiddleware } = require('../config/dashboard_middleware');
 var router = express.Router();
 const pool = require('../config/connect');
 
-router.get('/', dashboardMiddleware, (req, res) => {
-    res.render('index', { user: req.user });
+router.get('/', dashboardMiddleware, async (req, res) => {
+    const connect = await pool.connect();
+    try {
+        const userProgram = await connect.query(`
+            SELECT COUNT(tbl_user_program.id) AS total_user_program FROM tbl_user_program WHERE checkin_date IS NOT NULL    
+        `);
+        const mealPreferences = await connect.query(`
+            SELECT COUNT(tbl_users.id) AS total_meal_preferences FROM tbl_users WHERE meal_preferences IS NOT NULL    
+        `);
+        res.render('index', {
+            user: req.user, data: {
+                check_in_total: userProgram.rows[0].total_user_program,
+                meal_preferences_total: mealPreferences.rows[0].total_meal_preferences
+            }
+        });
+    } catch (e) {
+        res.render('index', {
+            user: req.user, data: {
+                check_in_total: 0,
+                meal_preferences_total: 0
+            }
+        });
+    }
 });
 
 router.get('/program', dashboardMiddleware, async (req, res) => {
