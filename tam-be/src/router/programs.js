@@ -8,6 +8,8 @@ const moveFile = require('../config/upload_file');
 const { generateImportRequest } = require('../config/helpers');
 var xlsx = require('xlsx');
 const { v4: uuidv4 } = require('uuid');
+const { sendMail } = require('../config/mailgun_helpers');
+const jwt = require('jsonwebtoken');
 
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
@@ -44,9 +46,11 @@ router.post('/create', async (req, res, next) => {
             }
         }
 
+        const accessPass = uuidv4().substring(0, 5).toUpperCase();
+
         const insertProgram = await connect.query(`
-            INSERT INTO tbl_programs(title, description, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image)
-            VALUES($1, $2, $3, $4, NULLIF($5, '')::DOUBLE PRECISION, NULLIF($6, '')::DOUBLE PRECISION, $7, $8, $9, $10, $11)  
+            INSERT INTO tbl_programs(title, description, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass)
+            VALUES($1, $2, $3, $4, NULLIF($5, '')::DOUBLE PRECISION, NULLIF($6, '')::DOUBLE PRECISION, $7, $8, $9, $10, $11, $12)  
             RETURNING id
         `, [
             title,
@@ -59,8 +63,11 @@ router.post('/create', async (req, res, next) => {
             start_time,
             end_time,
             settingImage,
-            programImage
+            programImage,
+            accessPass
         ]);
+
+        console.log(accessPass);
 
         if (dress_code_description && dressCodeImage) {
             await connect.query(`
@@ -88,7 +95,8 @@ router.post('/create', async (req, res, next) => {
         // req.flash('success', 'Program submitted successfully!');
         // res.redirect('/program');
     } catch (e) {
-        next(e);
+        req.flash('failure', e);
+        res.redirect('/program');
     } finally {
         await connect.release();
     }
@@ -142,10 +150,11 @@ router.post('/import-participant/:id', async (req, res, next) => {
         for (let i = 0; i < data.length; i++) {
             const e = data[i];
             var fields = await generateImportRequest(e);
-            var email = data['10'] ?? '';
-            var phone = data['9'] ?? '';
-            let idUser = '';
-            const checkUser = await connect.query(`
+            var email = e['10'] ?? '';
+            var phone = e['9'] ?? '';
+            console.log(email);
+
+            var checkUser = await connect.query(`
                 SELECT * FROM tbl_users WHERE email = $1 OR phone = $2  
             `, [email, phone]);
 
@@ -173,17 +182,35 @@ router.post('/import-participant/:id', async (req, res, next) => {
                         RETURNING *
                 `, fields);
                 idUser = insert.rows[0].id;
-                const accessPass = uuidv4().substring(0, 5).toUpperCase();
+
                 await connect.query(`
-                        INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, access_pass)
-                        VALUES($1, $2, $3, $4, $5)    
+                        INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat)
+                        VALUES($1, $2, $3, $4)    
                     `, [
                     insert.rows[0].id,
                     id,
                     e.__EMPTY_27 ?? '',
                     e.__EMPTY_29 ?? '',
-                    accessPass
                 ]);
+            } else {
+                const checkProgram = await connect.query(`
+                    SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
+                `, [
+                    checkUser.rows[0].id,
+                    id
+                ]);
+
+                if (checkProgram.rowCount == 0) {
+                    await connect.query(`
+                        INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat)
+                        VALUES($1, $2, $3, $4)    
+                    `, [
+                        checkUser.rows[0].id,
+                        id,
+                        e.__EMPTY_27 ?? '',
+                        e.__EMPTY_29 ?? '',
+                    ]);
+                }
             }
         }
 
@@ -193,5 +220,184 @@ router.post('/import-participant/:id', async (req, res, next) => {
         next(e);
     }
 });
+
+router.get('/invite-all/:id', async (req, res, next) => {
+    const { id } = req.params;
+    const connect = await pool.connect();
+    try {
+        const userProgram = await connect.query(`
+            SELECT
+                tbl_users.*
+            FROM 
+                tbl_user_program 
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id = tbl_user_program.user_id
+            WHERE program_id = $1    
+        `, [id]);
+
+        for (let i = 0; i < userProgram.rows.length; i++) {
+            const e = userProgram.rows[i];
+            var token = jwt.sign(e, process.env.SECRET_KEY);
+
+            const mg = await sendMail([e.email], 'Berhasil invite!', 'YOURE INVITED!',
+                ` <!DOCTYPE html>
+            <html>
+            <head>
+            <title>Magic Link Login</title>
+            <style>
+            body {
+              font-family: Arial, sans-serif;
+              background-color: #f9f9f9;
+              margin: 0;
+              padding: 0;
+            }
+            .email-container {
+              max-width: 600px;
+              margin: 20px auto;
+              background: #ffffff;
+              border: 1px solid #ddd;
+              border-radius: 8px;
+              padding: 20px;
+              box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            }
+            h1 {
+              color: #333333;
+            }
+            p {
+              color: #555555;
+            }
+            .btn {
+              display: inline-block;
+              padding: 10px 20px;
+              margin-top: 20px;
+              background-color: #007BFF;
+              color: #ffffff;
+              text-decoration: none;
+              border-radius: 5px;
+            }
+            .btn:hover {
+              background-color: #0056b3;
+            }
+            footer {
+              margin-top: 20px;
+              font-size: 12px;
+              color: #777777;
+            }
+            </style>
+            </head>
+            <body>
+            <div class="email-container">
+            <h1>TAM Event Login</h1>
+            <p>Hi ${e.fullname},</p>
+            <p>Click the button below to securely log in:</p>
+            <a href="${token}" class="btn">Log In Now</a>
+            <p>If you didn't request this, you can safely ignore this email.</p>
+            <footer>
+              &copy; 2024 Eventree. All rights reserved.
+            </footer>
+            </div>
+            </body>
+            </html>
+            `
+            );
+        }
+        req.flash('success', 'Invitation has been sent!');
+        return res.redirect('/program/detail/' + id);
+    } catch (e) {
+        req.flash('failure', e);
+        return res.redirect('/program/detail/' + id);
+    }
+});
+
+router.get('/invite/:id/:id_program', async (req, res, next) => {
+    const { id, id_program } = req.params;
+    const connect = await pool.connect();
+    try {
+        const userProgram = await connect.query(`
+            SELECT 
+                tbl_users.*
+            FROM 
+                tbl_user_program
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id = tbl_user_program.user_id
+            WHERE user_id = $1    
+        `, [id]);
+
+        var token = jwt.sign(userProgram.rows[0], process.env.SECRET_KEY);
+
+        const mg = await sendMail([userProgram.rows[0].email], 'Berhasil invite!', 'YOURE INVITED!',
+            ` <!DOCTYPE html>
+        <html>
+        <head>
+        <title>Magic Link Login</title>
+        <style>
+        body {
+          font-family: Arial, sans-serif;
+          background-color: #f9f9f9;
+          margin: 0;
+          padding: 0;
+        }
+        .email-container {
+          max-width: 600px;
+          margin: 20px auto;
+          background: #ffffff;
+          border: 1px solid #ddd;
+          border-radius: 8px;
+          padding: 20px;
+          box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        h1 {
+          color: #333333;
+        }
+        p {
+          color: #555555;
+        }
+        .btn {
+          display: inline-block;
+          padding: 10px 20px;
+          margin-top: 20px;
+          background-color: #007BFF;
+          color: #ffffff;
+          text-decoration: none;
+          border-radius: 5px;
+        }
+        .btn:hover {
+          background-color: #0056b3;
+        }
+        footer {
+          margin-top: 20px;
+          font-size: 12px;
+          color: #777777;
+        }
+        </style>
+        </head>
+        <body>
+        <div class="email-container">
+        <h1>TAM Event Login</h1>
+        <p>Hi ${userProgram.rows[0].fullname},</p>
+        <p>Click the button below to securely log in:</p>
+        <a href="${token}" class="btn">Log In Now</a>
+        <p>If you didn't request this, you can safely ignore this email.</p>
+        <footer>
+          &copy; 2024 Eventree. All rights reserved.
+        </footer>
+        </div>
+        </body>
+        </html>
+        `
+        );
+
+        req.flash('success', 'Invitation has been sent!');
+        return res.redirect('/program/detail/' + id_program);
+    } catch (e) {
+        req.flash('failure', e);
+        return res.redirect('/program/detail/' + id_program);
+    }
+});
+
 
 module.exports = router;
