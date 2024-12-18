@@ -25,11 +25,13 @@
      
       <div class="mb-5">
           <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="setting-layout">Images</label>
-          <input  name="setting" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" id="setting-layout" type="file">
+          <input  name="images" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" id="images" type="file" multiple>
           <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
       </div>
+
+      <div id="preview" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5"></div>
     
-      <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
+      <button type="button" onclick="create()" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
           </form>
     
           </div> 
@@ -37,3 +39,91 @@
     </div>
   </main>
   </div>
+
+  <script>
+    let images = [];
+
+    $("#images").on("change", function () {
+        const files = Array.from(this.files); 
+       if(files.length > 0) {
+        images = images.concat(files);
+        console.log("Selected images:", images);
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            previewImage(file,i);
+        }
+
+       }
+
+        $(this).val("");
+    });
+
+    function previewImage(file,index) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const img = $("<img />", {
+            class:"h-auto max-w-full rounded-lg",
+            src: e.target.result,
+            alt: file.name,
+            });
+            var appCtn = `
+                <div class="relative inline-flex ">
+                    <img src="${e.target.result}" alt="${file.name}" class="h-auto max-w-full rounded-lg">
+                    <button type="button" onclick="removeImage(${index})" class="absolute inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-red-500 border-2 border-white rounded-full -top-2 -end-2 dark:border-gray-900">x</button>    
+                </div>
+            `;
+            $("#preview").append(appCtn);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removeImage(index) {
+        console.log(index);
+        $("#preview").empty();
+        images.splice(index,1);
+        images.forEach((file, index) => {
+            previewImage(file, index);
+        });
+    }
+
+    function create() {
+        var title =   $('#title').val();
+        var description = $('#description').val();
+        const formData = new FormData();
+        formData.append('title', title);
+        formData.append('description', description);
+        images.forEach((image, index) => {
+            formData.append(`images`, image);
+        });
+        $.ajax({
+            url: "/news_gallery/create",
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                images = [];
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Success',
+                    text: response.message,
+                    icon: 'success',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 2000,
+                    }).then((e) => {
+                        window.location.href = '/news_gallery';
+                    });
+            
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                console.error("Upload failed:", textStatus, errorThrown);
+                $("#status").text(`Error: ${textStatus}`);
+            },
+        });
+        console.log(title);
+        console.log(description);
+        console.log(images);
+    }
+  </script>

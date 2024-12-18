@@ -154,8 +154,23 @@ router.get('/faq/add', dashboardMiddleware, async (req, res, next) => {
 });
 
 router.get('/news_gallery', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
     try {
-        res.render('news_gallery/index', { user: req.user });
+        const data = await connect.query(`
+            SELECT 
+                tbl_news_gallery.*,
+                COUNT(tbl_news_gallery_image.id) AS total_image
+            FROM 
+                tbl_news_gallery 
+            LEFT JOIN
+                tbl_news_gallery_image
+            ON  
+                tbl_news_gallery_image.ng_id = tbl_news_gallery.id
+            GROUP BY tbl_news_gallery.id
+            ORDER BY 
+                created_at DESC    
+        `);
+        res.render('news_gallery/index', { user: req.user, data: data.rows });
     } catch (e) {
         console.log(e);
     }
