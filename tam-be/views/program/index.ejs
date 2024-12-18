@@ -62,7 +62,7 @@
                             <%= item.address  %>
                         </td>
                         <td class="px-6 py-4">
-                            <%= item.image  %>
+                            <img src="<%= item.image  %>" alt="${item.title}" class="w-20 h-20 object-cover">
                         </td>
                         <td class="px-6 py-4">
                             <%= item.total_participant %>
@@ -80,12 +80,85 @@
                 </tbody>
             </table>
         </div>
+        <div id="pagination" class="flex justify-end space-x-2 mt-4">
+            
+        </div>
+        <!-- <div class="flex justify-center space-x-2 mt-4">
+            <a href="#" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Previous</a>
+            <a href="#" class="px-4 py-2 bg-blue-500 text-white rounded">1</a>
+            <a href="javascript:void(0);" onclick="nextPage()" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Next</a>
+        </div> -->
     </div>
   </div>
 </main>
 </div>
 
 <script>
+    let currentPage = 1; 
+    const totalPages = 1;
+
+    function renderPagination() {
+        const paginationContainer = document.getElementById('pagination');
+        paginationContainer.innerHTML = ''; // Clear previous pagination
+
+        // Previous button
+        const prevButton = document.createElement('a');
+        prevButton.href = 'javascript:void(0);';
+        prevButton.classList.add('px-4', 'py-2', 'bg-blue-500', 'text-white', 'rounded');
+        prevButton.textContent = 'Previous';
+        prevButton.onclick = () => changePage(currentPage - 1);
+        paginationContainer.appendChild(prevButton);
+
+        // Loop through total pages and create page number links
+        for (let i = 1; i <= totalPages; i++) {
+            const pageLink = document.createElement('a');
+            pageLink.href = 'javascript:void(0);';
+            pageLink.classList.add('px-4', 'py-2', 'bg-blue-500', 'text-white', 'rounded', 'mx-1');
+            pageLink.textContent = currentPage;
+
+            // Mark current page as active
+            if (i === currentPage) {
+                pageLink.classList.add('bg-blue-700');
+            }
+
+            // Add event listener to change page
+            pageLink.onclick = () => changePage(i);
+            paginationContainer.appendChild(pageLink);
+        }
+
+        // Next button
+        const nextButton = document.createElement('a');
+        nextButton.href = 'javascript:void(0);';
+        nextButton.classList.add('px-4', 'py-2', 'bg-blue-500', 'text-white', 'rounded');
+        nextButton.textContent = 'Next';
+        nextButton.onclick = () => changePage(currentPage + 1);
+        paginationContainer.appendChild(nextButton);
+    }
+
+    function changePage(pageNumber) {
+        if(pageNumber < 1) {
+            pageNumber = 1;
+        }
+        currentPage = pageNumber;
+        renderPagination();
+        fetchPageData(currentPage); // Function to fetch data for the selected page
+    }
+
+    async function fetchPageData(page) {
+        // Fetch data for the current page (replace with actual API call)
+        console.log(page);
+        const response = await fetch(`/program?page=${page}`);
+        if (response.ok) {
+            const data = await response.json();
+            console.log(data);
+            updateProgramList(data.data);
+        } else {
+            console.error('Error fetching data');
+        }
+    }
+
+    let value = '';
+    let page = 1;
     async function handleSearchChange(value) {
         const response = await fetch(`/program?search=${value}`);
         if (response.ok) {
@@ -96,9 +169,25 @@
         }
     }
 
+    async function getData() {
+        const response = await fetch(`/program?page=${page}`);
+        if (response.ok) {
+            const data = await response.json();
+            console.log(data);
+            updateProgramList(data.data);
+        } else {
+            console.error('Error fetching data');
+        }
+    }
+
+    async function nextPage() {
+        page = page + 1;
+        getData();
+    }
+
     function updateProgramList(programs) {
         const tableBody = document.querySelector('tbody');
-        tableBody.innerHTML = ''; // Bersihkan tabel yang lama
+        tableBody.innerHTML = '';
 
         programs.forEach((item, index) => {
             const row = document.createElement('tr');
@@ -122,7 +211,66 @@
         });
     }
 
+    // Initial render
+    renderPagination();
 </script>
+
+<!-- <script>
+    let value = '';
+    let page = 1;
+    async function handleSearchChange(value) {
+        const response = await fetch(`/program?search=${value}`);
+        if (response.ok) {
+            const data = await response.json(); // Ambil data JSON
+            updateProgramList(data.data); // Perbarui list program dengan data yang diterima
+        } else {
+            console.error('Error fetching data');
+        }
+    }
+
+    async function getData() {
+        const response = await fetch(`/program?page=${page}`);
+        if (response.ok) {
+            const data = await response.json();
+            console.log(data);
+            updateProgramList(data.data);
+        } else {
+            console.error('Error fetching data');
+        }
+    }
+
+    async function nextPage() {
+        page = page + 1;
+        getData();
+    }
+
+    function updateProgramList(programs) {
+        const tableBody = document.querySelector('tbody');
+        tableBody.innerHTML = '';
+
+        programs.forEach((item, index) => {
+            const row = document.createElement('tr');
+            row.classList.add('bg-white', 'border-b', 'dark:bg-gray-800', 'dark:border-gray-700', 'hover:bg-gray-50', 'dark:hover:bg-gray-600');
+            const dates = new Date(item.date);
+            row.innerHTML = `
+                <td class="px-6 py-4">${index + 1}.</td>
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">${item.title}</th>
+                <td class="px-6 py-4">${item.address}</td>
+                <td class="px-6 py-4"><img src="${item.image}" alt="${item.title}" class="w-20 h-20 object-cover"></td>
+                <td class="px-6 py-4">${item.total_participant}</td>
+                <td class="px-6 py-4">${dates}</td>
+                <td class="px-6 py-4 flex">
+                    <a href="#" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Edit</a>
+                    <a href="/program/detail/${item.id}" class="focus:outline-none text-white bg-yellow-700 hover:bg-yellow-800 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-yellow-600 dark:hover:bg-yellow-700 dark:focus:ring-yellow-900">Detail</a>
+                    <button data-modal-target="delete-program-${item.id}" data-modal-toggle="delete-program-${item.id}" type="button" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Delete</button>
+                </td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+    }
+
+</script> -->
 
 
 <% program.forEach((item, index) => { %>

@@ -10,8 +10,11 @@ router.get('/', dashboardMiddleware, (req, res) => {
 router.get('/program', dashboardMiddleware, async (req, res) => {
     const connect = await pool.connect(); 
     try {
-        const query = req.query;
         let program;
+        const query = req.query;
+        const page = parseInt(query.page) || 1;
+        const limit = 5;
+        const offset = (page - 1) * limit;
         if(query.search != null) {
             program = await connect.query(`
                 SELECT 
@@ -33,6 +36,25 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
             [`%${query.search}%`]);
             
             return res.json({ data: program.rows });
+        } else if(query.page >= 1) {
+            program = await connect.query(`
+                SELECT 
+                    tbl_programs.*,
+                    COUNT(tbl_user_program.id) AS total_participant
+                FROM 
+                    tbl_programs   
+                LEFT JOIN
+                    tbl_user_program
+                ON
+                    tbl_user_program.program_id = tbl_programs.id
+                GROUP BY 
+                    tbl_programs.id
+                ORDER BY 
+                    created_at DESC
+                LIMIT $1 OFFSET $2
+            `, [limit, offset]);
+            
+            return res.json({ data: program.rows });
         } else {
             program = await connect.query(`
                 SELECT 
@@ -43,12 +65,16 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
                 LEFT JOIN
                     tbl_user_program
                 ON
-                    tbl_user_program.program_id=tbl_programs.id
-                GROUP BY tbl_programs.id
-                ORDER BY
-                    created_at 
-                DESC
-            `);
+                    tbl_user_program.program_id = tbl_programs.id
+                GROUP BY 
+                    tbl_programs.id
+                ORDER BY 
+                    created_at DESC
+                LIMIT $1 OFFSET $2
+            `, [limit, offset]);
+            console.log(program.rowCount);
+            // console.log(limit);
+            // console.log(offset);
             return res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success')[0] });
         }
     } catch (e) {
@@ -97,19 +123,63 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
 router.get('/survey', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const data = await connect.query(`
-            SELECT 
-                tbl_survey.*,
-                COUNT(tbl_survey_question.id) AS total_question
-            FROM 
-                tbl_survey
-            LEFT JOIN
-                tbl_survey_question
-            ON 
-                tbl_survey_question.survey_id=tbl_survey.id
-            GROUP BY tbl_survey.id
-        `);
-        res.render('survey/index', { user: req.user, survey: data.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        let params;
+        const query = req.query;
+        const page = parseInt(query.page) || 1;
+        const limit = 5;
+        const offset = (page - 1) * limit;
+        if (query.search != null) {
+            params = await connect.query(`
+                SELECT
+                    tbl_survey.*,
+                    COUNT(tbl_survey_question.id) AS total_question
+                FROM
+                    tbl_survey
+                LEFT JOIN
+                    tbl_survey_question
+                ON
+                    tbl_survey_question.survey_id=tbl_survey.id
+                WHERE
+                    tbl_survey.thank_message ILIKE '%' || $1 || '%'
+                GROUP BY tbl_survey.id
+                ORDER BY tbl_survey.created_at DESC
+            `, [`%${query.search}%`]);
+
+            return res.json({ data: params.rows });
+        } else if(query.page >= 1) {
+            params = await connect.query(`
+                SELECT
+                    tbl_survey.*,
+                    COUNT(tbl_survey_question.id) AS total_question
+                FROM
+                    tbl_survey
+                LEFT JOIN
+                    tbl_survey_question
+                ON
+                    tbl_survey_question.survey_id=tbl_survey.id
+                GROUP BY tbl_survey.id
+                ORDER BY tbl_survey.created_at DESC
+                LIMIT $1 OFFSET $2
+            `, [limit, offset]);
+
+            return res.json({ data: params.rows });
+        } else {
+            params = await connect.query(`
+                SELECT 
+                    tbl_survey.*,
+                    COUNT(tbl_survey_question.id) AS total_question
+                FROM 
+                    tbl_survey
+                LEFT JOIN
+                    tbl_survey_question
+                ON 
+                    tbl_survey_question.survey_id=tbl_survey.id
+                GROUP BY tbl_survey.id
+                LIMIT $1 OFFSET $2
+            `, [limit, offset]);
+
+            res.render('survey/index', { user: req.user, survey: params.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        }
     } catch (e) {
         console.log(e);
     }
@@ -139,10 +209,30 @@ router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
 router.get('/faq', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        var faq = await connect.query(`
-            SELECT * FROM tbl_faq ORDER BY created_at DESC    
-        `);
-        res.render('faq/index', { user: req.user, faq: faq.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, });
+        let params;
+        const query = req.query;
+        const page = parseInt(query.page) || 1;
+        const limit = 5;
+        const offset = (page - 1) * limit;
+        if(query.search != null) {
+            params = await connect.query(`
+                SELECT * FROM tbl_faq WHERE title ILIKE '%' || $1 || '%'
+            `, [`%${query.search}%`]);
+
+            return res.json({ data: params.rows });
+        } else if(query.page >= 1) {
+            params = await connect.query(`
+                SELECT * FROM tbl_faq ORDER BY created_at DESC LIMIT $1 OFFSET $2
+            `, [limit, offset]);
+
+            return res.json({ data: params.rows });
+        } else {
+            var faq = await connect.query(`
+                SELECT * FROM tbl_faq ORDER BY created_at DESC    
+            `);
+            res.render('faq/index', { user: req.user, faq: faq.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, });
+        }
+
     } catch (e) {
 
     }
