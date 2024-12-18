@@ -1,8 +1,10 @@
 import { colors } from "@/utils/colors";
 import styled from "styled-components";
+import { Drawer } from "@mui/material";
 
 export const Wrapper = styled.div`
   padding: 0 5%;
+  height: 90vh;
 
   p {
     color: ${colors.textSubtle};
@@ -91,5 +93,58 @@ export const PendingSurveyWrapper = styled(ActiveSurveyWrapper)`
 
     opacity: 0.5; /* Makes the item appear lighter */
     color: ${colors.grey1}; /* Change text color to a lighter shade */
+  }
+`;
+
+export const ButtonWrapper = styled.div`
+  position: sticky;
+  bottom: 0;
+  z-index: 989; /* Ensures the button stays on top of content */
+  background-color: #fff; /* Matches the app's background */
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow above the button */
+  text-align: center; /* Center the button if needed */
+  padding: 5%;
+`;
+
+export const StyledDrawer = styled(Drawer)`
+  .MuiDrawer-paper {
+    border-radius: 20px 20px 0 0; /* Apply border radius to the top corners */
+    height: 50%;
+    width: 100%; /* Full width */
+    position: fixed;
+    bottom: 0;
+    box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.2); /* Optional shadow for the drawer */
+  }
+  .content-pic {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between; /* Space between first and last element */
+    align-items: center; /* Vertically center-align all items */
+    background-color: ${colors.backgroundAlt};
+    border-radius: 14px;
+    padding: 5%;
+  }
+
+  .ticket-number {
+    display: grid;
+    padding: 5%;
+    text-align: center;
+    border: 1px solid ${colors.brandPrimaryBold};
+    background-color: ${colors.brandPrimarySoftest};
+    border-radius: 14px;
+  }
+  .personal-info {
+    border-radius: 14px;
+    background-color: ${colors.backgroundAlt};
+    display: grid;
+    grid-template-columns: 25% auto;
+    align-items: center;
+    padding: 5%;
+    img {
+      width: 70px; /* You can adjust the size as needed */
+      aspect-ratio: 1; /* Ensures the height is equal to the width */
+      border-radius: 50%; /* Makes the image round */
+      object-fit: cover; /* Ensures the image covers the area without distortion */
+    }
   }
 `;

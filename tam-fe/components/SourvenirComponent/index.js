@@ -5,9 +5,12 @@ import {
   Wrapper,
   ActiveSurveyWrapper,
   PendingSurveyWrapper,
+  ButtonWrapper,
+  StyledDrawer,
 } from "./element";
 import { Gap, HeaderBack } from "..";
 import { useRouter } from "next/router";
+import Button from "../Button";
 const Souvenir = () => {
   const router = useRouter();
   const tabs = [
@@ -103,52 +106,99 @@ const Souvenir = () => {
       <p className="body-01">No more ongoing/upcoming programs</p>
     );
   };
-
+  const [activeDrawer, setActiveDrawer] = useState(null);
+  const toggleDrawer = (drawerId) => {
+    setActiveDrawer((prevDrawer) =>
+      prevDrawer === drawerId ? null : drawerId
+    );
+  };
   return (
-    <Wrapper>
-      <HeaderBack title="Souvenir" type="dark" />
-      <Gap height="2rem" />
-      <h2 className="heading-01">Fill the survey and get the souvenir</h2>
-      <Gap height="2rem" />
-      <InfoSignWrapper>
-        <div>
-          <img src={"/icons/info.svg"} alt="info" />
-        </div>
-        <div>
-          <strong>0/2 required survey</strong> submitted to claim souvenir
-        </div>
-      </InfoSignWrapper>
-      <Gap height="2rem" />
+    <>
+      <StyledDrawer
+        anchor="bottom"
+        open={activeDrawer === "drawer1"}
+        onClose={() => toggleDrawer("drawer1")}
+      >
+        <div style={{ padding: "20px" }}>
+          <p className="body-01" style={{ textAlign: "center" }}>
+            Claim souvenir
+          </p>
+          <Gap height="2rem" />
 
-      <TabSection>
-        <div className="tab-buttons">
-          {tabs.map((tab, index) => (
-            <div
-              key={index}
-              className={`tab-div body-02 ${
-                activeTab === index ? "active" : ""
-              }`}
-              onClick={() => setActiveTab(index)}
-            >
-              {tab.label}
+          <p className="heading-01" style={{ textAlign: "left" }}>
+            Show this page at the souvenir counter to claim your souvenir
+          </p>
+          <Gap height="1rem" />
+          <div className="ticket-number">
+            <p className="body-01 bold">Souvenir Counter No.</p>
+            <Gap height="1rem" />
+            <p className="heading-01">4</p>
+          </div>
+          <Gap height="1rem" />
+
+          <div className="personal-info">
+            <div>
+              <img src={"/images/background-survey.png"} alt="profile" />
             </div>
-          ))}
+            <div>
+              <p className="body-01">Denny Fadhel Akbar</p>
+              <p className="dim metadata">dennyfadhelakbar@toyota.co.id</p>
+              <p className="dim metadata">081212348765</p>
+              <p className="dim metadata">Agung Toyota Batam</p>
+            </div>
+          </div>
         </div>
-      </TabSection>
-      <Gap height="1rem" />
+      </StyledDrawer>
+      <Wrapper>
+        <HeaderBack title="Souvenir" type="dark" />
+        <Gap height="2rem" />
+        <h2 className="heading-01">Fill the survey and get the souvenir</h2>
+        <Gap height="2rem" />
+        <InfoSignWrapper>
+          <div>
+            <img src={"/icons/info.svg"} alt="info" />
+          </div>
+          <div>
+            <strong>0/2 required survey</strong> submitted to claim souvenir
+          </div>
+        </InfoSignWrapper>
+        <Gap height="2rem" />
 
-      {activeTab === 0
-        ? renderSurveyItems(
-            activeSurveyData,
-            ActiveSurveyWrapper,
-            "activeSurvey"
-          )
-        : renderSurveyItems(
-            pendingSurveyData,
-            PendingSurveyWrapper,
-            "pendingSurvey"
-          )}
-    </Wrapper>
+        <TabSection>
+          <div className="tab-buttons">
+            {tabs.map((tab, index) => (
+              <div
+                key={index}
+                className={`tab-div body-02 ${
+                  activeTab === index ? "active" : ""
+                }`}
+                onClick={() => setActiveTab(index)}
+              >
+                {tab.label}
+              </div>
+            ))}
+          </div>
+        </TabSection>
+        <Gap height="1rem" />
+
+        {activeTab === 0
+          ? renderSurveyItems(
+              activeSurveyData,
+              ActiveSurveyWrapper,
+              "activeSurvey"
+            )
+          : renderSurveyItems(
+              pendingSurveyData,
+              PendingSurveyWrapper,
+              "pendingSurvey"
+            )}
+      </Wrapper>
+      <ButtonWrapper>
+        <Button onClick={() => toggleDrawer("drawer1")} disabled={false}>
+          Claim souvenir
+        </Button>
+      </ButtonWrapper>
+    </>
   );
 };
 
