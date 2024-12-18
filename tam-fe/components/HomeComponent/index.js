@@ -60,7 +60,7 @@ const HomeComponent = () => {
     title: "Claim your souvenir",
     subTitle: "complete the survey",
     background: "/images/souvenir-bg.png",
-    link: "/souvenir/1",
+    link: "/souvenir",
   };
 
   const otherDummy = [
