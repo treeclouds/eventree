@@ -16,8 +16,12 @@ import AccomodationComponent from "./AccomodationComponent";
 import GalleryComponent from "./GalleryComponent";
 import GalleryDetailComponent from "./GalleryDetailComponent";
 import SouvenirComponent from "./SourvenirComponent";
+import SurveyComponent from "./SurveyComponent";
+import Warning from "./Warning";
 
 export {
+  Warning,
+  SurveyComponent,
   SouvenirComponent,
   GalleryDetailComponent,
   GalleryComponent,

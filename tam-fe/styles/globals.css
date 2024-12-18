@@ -31,11 +31,12 @@ a {
   line-height: 1.428rem; /* 20px */
 }
 .heading-06 {
-  font-family: "Inter", sans-serif;
+  font-family: "Avenir", sans-serif;
   font-size: 1.125rem; /* 18px = 1.125rem (18/16) */
   font-style: normal;
   line-height: 155.556%; /* 28px / 18px = 155.556% */
 }
+
 .body-02-regular {
   font-family: "Inter", sans-serif;
   font-size: 0.875rem; /* 14px converted to rem */
