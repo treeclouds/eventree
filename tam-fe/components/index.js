@@ -13,8 +13,12 @@ import ProgramDetailComponent from "./ProgramDetailComponent";
 import ButtonOutlined from "./ButtonOutlined";
 import CardTitleDate from "./CardTitleDate";
 import AccomodationComponent from "./AccomodationComponent";
+import GalleryComponent from "./GalleryComponent";
+import GalleryDetailComponent from "./GalleryDetailComponent";
 
 export {
+  GalleryDetailComponent,
+  GalleryComponent,
   AccomodationComponent,
   CardTitleDate,
   EditProfile,
