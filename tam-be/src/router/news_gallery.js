@@ -1,0 +1,55 @@
+var express = require('express');
+var router = express.Router();
+const pool = require('../config/connect');
+const { getRandFileName } = require('../config/rand_filename');
+const path = require('path');
+
+
+router.post('/create', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const imagePath = 'public/news_gallery/';
+        const { title, description } = req.body;
+        let upload = [];
+        const { images } = req.files;
+
+        const insert = await connect.query(`
+            INSERT INTO tbl_news_gallery (title, description) 
+            VALUES($1, $2)   
+            RETURNING id
+        `, [title, description]);
+
+        if (images.length > 1) {
+            upload = images;
+        } else {
+            upload = [images];
+        }
+
+        upload.forEach(async (e) => {
+            var randName = getRandFileName();
+            var extension = path.extname(e.name);
+            e.mv(imagePath + randName + extension);
+
+            await connect.query(`
+                INSERT INTO tbl_news_gallery_image(image, ng_id)
+                VALUES($1, $2)    
+            `, [randName + extension, insert.rows[0].id]);
+            console.log(e);
+        });
+
+        return res.status(200).send({
+            status: true,
+            message: "Data successfully created!"
+        });
+    } catch (e) {
+        console.log(e);
+        return res.status(500).send({
+            status: false,
+            message: "Server failure!",
+        });
+    } finally {
+        await connect.release();
+    }
+});
+
+module.exports = router;

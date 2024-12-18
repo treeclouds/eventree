@@ -69,6 +69,7 @@ var programDashboardRouter = require('./src/router/programs');
 var surveyDashboardRouter = require('./src/router/survey');
 var faqDashboardRouter = require('./src/router/faq');
 var faqRouter = require('./src/resources/faq/faq.router');
+var newsGallery = require('./src/router/news_gallery');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
@@ -76,6 +77,7 @@ app.use('/programs-dash', programDashboardRouter);
 app.use('/survey-dash', surveyDashboardRouter);
 app.use('/authentication', authenticationDashboardRouter);
 app.use('/faq-dash', faqDashboardRouter);
+app.use('/news_gallery', newsGallery)
 
 // API ROUTER
 app.use(process.env.BASE_URL + '/registration', registrationRouter);
