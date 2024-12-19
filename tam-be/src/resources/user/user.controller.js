@@ -127,6 +127,7 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+            console.log(id);
 
             const user = await connect.query(`
                 SELECT 

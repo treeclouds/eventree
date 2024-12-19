@@ -317,6 +317,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
     try {
         const userProgram = await connect.query(`
             SELECT
+                tbl_users.id  AS user_id,
                 tbl_users.*,
                 tbl_user_program.*
             FROM 
@@ -330,7 +331,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
 
         for (let i = 0; i < userProgram.rows.length; i++) {
             const e = userProgram.rows[i];
-            var token = jwt.sign(e.id, process.env.SECRET_KEY);
+            var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
 
             const program_id = e.program_id;
             const programs = await connect.query(`
@@ -367,6 +368,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
     try {
         const userProgram = await connect.query(`
             SELECT 
+                tbl_users.id AS user_id,
                 tbl_users.*,
                 tbl_user_program.*
             FROM 
@@ -384,7 +386,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
         `, [program_id]);
 
         const program_row = programs.rows[0];
-        var token = jwt.sign(userProgram.rows[0].id, process.env.SECRET_KEY);
+        var token = jwt.sign({ id: userProgram.rows[0].user_id }, process.env.SECRET_KEY);
 
         const html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
             fullname: userProgram.rows[0].fullname,

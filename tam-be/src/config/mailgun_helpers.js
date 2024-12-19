@@ -8,9 +8,8 @@ module.exports = {
         const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
 
         mg.messages.create('mg.toyotadealerconvention.com', {
-            from: "Excited User <brad@mg.toyotadealerconvention.com>",
+            from: "No Reply <brad@mg.toyotadealerconvention.com>",
             to: to,
-            // to: 'fazrilramadhan2000@gmail.com',
             subject: subject,
             text: text,
             html: html,
