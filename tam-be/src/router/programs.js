@@ -15,6 +15,7 @@ const ejs = require('ejs');
 
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
+    await connect.query('BEGIN');
     try {
         var programPublic = 'public/program/';
         var settingPublic = 'public/setting_layout/';
@@ -91,12 +92,13 @@ router.post('/create', async (req, res, next) => {
                 e.en
             ]);
         }
-
+        await connect.query('COMMIT');
         res.status(200).send({
             status: true,
             message: "Program submitted successfully!",
         });
     } catch (e) {
+        await connect.query('ROLLBACK');
         req.flash('failure', e);
         res.redirect('/program');
     } finally {

@@ -94,8 +94,39 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
     }
 });
 
+router.get('/program/editData/:id', async (req, res) => {
+    const { id } = req.params;
+    const connect = await pool.connect();
+    try {
+        const program = await connect.query(`
+            SELECT * FROM tbl_programs WHERE id = $1
+        `, [id]);
+
+        const rules = await connect.query(`
+            SELECT * FROM tbl_program_rules WHERE program_id = $1
+        `, [id]);
+
+        const dressCode = await connect.query(`
+            SELECT * FROM tbl_program_dress_code `);
+
+        console.log(dressCode.rows);
+
+        return res.render('program/forms', {
+            user: req.user,
+            program: program.rows[0],
+            rules: rules.rows,
+            dressCode: dressCode.rows[0],
+            is_edit: 1
+        });
+    } catch (e) {
+        console.log(e);
+    } finally {
+        await connect.release();
+    }
+});
+
 router.get('/program/add', dashboardMiddleware, (req, res) => {
-    res.render('program/forms', { user: req.user });
+    res.render('program/forms', { user: req.user, is_edit: 0 });
 });
 
 router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
@@ -126,7 +157,7 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_users ORDER BY created_at DESC    
         `);
 
-        res.render('program/detail', { detail: detail.rows[0], id, user: req.user, user: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('program/detail', {detail: detail.rows[0], id, user: req.user, user: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
     }
