@@ -29,15 +29,15 @@ router.get('/', dashboardMiddleware, async (req, res) => {
 });
 
 router.get('/users', dashboardMiddleware, async (req, res) => {
-    const connect = await pool.connect();
-    try {
-        return res.render('users/index');
-    } catch (e) {
-        req.flash('failure', e);
-        return res.redirect('/');
-    } finally {
-        await connect.release();
-    }
+    // const connect = await pool.connect();
+    // try {
+    res.render('users/index');
+    // } catch (e) {
+    //     req.flash('failure', e);
+    //     res.redirect('/');
+    // } finally {
+    //     await connect.release();
+    // }
 });
 
 router.get('/program', dashboardMiddleware, async (req, res) => {
