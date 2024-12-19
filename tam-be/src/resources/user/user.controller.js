@@ -131,7 +131,7 @@ module.exports = {
                 FROM 
                     tbl_users
                 LEFT JOIN
-                    (SELECT * FROM tbl_user_survey WHERE ) survey_pending
+                    (SELECT * FROM tbl_user_survey ) survey_pending
                 ON
                     survey_pending.user_id=tbl_users.id
                 WHERE tbl_users.id = $1  
