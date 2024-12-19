@@ -57,25 +57,6 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
             [`%${query.search}%`]);
             
             return res.json({ data: program.rows });
-        } else if(query.page >= 1) {
-            program = await connect.query(`
-                SELECT 
-                    tbl_programs.*,
-                    COUNT(tbl_user_program.id) AS total_participant
-                FROM 
-                    tbl_programs   
-                LEFT JOIN
-                    tbl_user_program
-                ON
-                    tbl_user_program.program_id = tbl_programs.id
-                GROUP BY 
-                    tbl_programs.id
-                ORDER BY 
-                    created_at DESC
-                LIMIT $1 OFFSET $2
-            `, [limit, offset]);
-            
-            return res.json({ data: program.rows });
         } else {
             program = await connect.query(`
                 SELECT 
@@ -91,11 +72,7 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
                     tbl_programs.id
                 ORDER BY 
                     created_at DESC
-                LIMIT $1 OFFSET $2
-            `, [limit, offset]);
-            console.log(program.rowCount);
-            // console.log(limit);
-            // console.log(offset);
+            `);
             return res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success')[0] });
         }
     } catch (e) {
