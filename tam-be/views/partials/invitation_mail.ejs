@@ -3,6 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossOrigin="true"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@100..900&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+    rel="stylesheet"
+  />
   <title>Toyota Dealer Convention 2025 Invitation</title>
   <style>
     /* Global Styles */
@@ -15,7 +30,7 @@
 
     /* Email Container */
     .email-container {
-      max-width: 600px;
+      max-width: 400px;
       margin: 0 auto;
       background-color: #ffffff;
       border: 1px solid #e0e0e0;
@@ -35,8 +50,21 @@
     }
 
     .header h1 {
-      font-size: 22px;
-      color: #333;
+      font-family: 'M PLUS 2';
+      font-weight: 100;
+      font-size: 24px;
+      line-height: 35px;
+      color: #3D3D3D;
+      margin: 10px 0 5px;
+      color: var(--Content-Text-Subtle, #3D3D3D);
+    }
+
+    .header p {
+      font-family: 'M PLUS 2';
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 35px;
+      color: #3D3D3D;
       margin: 10px 0 5px;
       color: var(--Content-Text-Subtle, #3D3D3D);
     }
@@ -49,29 +77,42 @@
     }
 
     .content h2 {
-      font-size: 18px;
+      font-family: 'M PLUS 2';
+      font-weight: bold;
+      font-size: 14px;
+      color: #000;
+      margin-bottom: 5px;
+    }
+
+    .content .content-message {
+      font-family: 'M PLUS 2';
+      font-weight: 400;
+      font-size: 14px;
       color: #000;
       margin-bottom: 5px;
     }
 
     .custom-message {
-      color: #d36c6c;
+      color: #FF7F6B;
       font-style: italic;
       margin-top: 10px;
     }
 
     /* Log-in Button */
     .button {
+      margin-top: 16px;
+      margin-bottom: 50px;
       text-align: center;
-      margin: 20px 0;
+      /* margin: 20px 0; */
     }
 
     .button a {
+      width: 85%;
+      border-radius: 25px;
       background-color: #153263;
       color: #ffffff;
       padding: 12px 24px;
       text-decoration: none;
-      border-radius: 5px;
       font-weight: bold;
       display: inline-block;
     }
@@ -110,12 +151,15 @@
 
     <!-- Body Content -->
     <div class="content">
-      <h2>Dear <span style="color: #d9534f;">[Participant Name]</span>,</h2>
-      <p>
+      <h2>Dear <span style="color: #FF7F6B;">[Participant Name]</span>,</h2>
+      <p class="content-message">
         You're invited to Toyota Dealer Convention 2025, taking place on <strong>February 6</strong> in <strong>Bali</strong>!
       </p>
+
+      <hr style="border: 1px solid #DBDBDB;margin-top: 40px;margin-bottom: 40px;">
+
       <p class="custom-message">[Custom Message from Toyota, if any]</p>
-      <p>
+      <p class="content-message">
         To confirm your participation, please log in by pressing the button below and complete the process:
       </p>
 
@@ -124,11 +168,11 @@
         <a href="#">Log in</a>
       </div>
 
-      <p>
+      <p class="content-message">
         Please note, this link will serve as your login and can be used later as well.
       </p>
 
-      <p>We can’t wait to see you there!</p>
+      <p class="content-message">We can’t wait to see you there!</p>
       <p class="custom-message">[Tagline Toyota]</p>
     </div>
 
