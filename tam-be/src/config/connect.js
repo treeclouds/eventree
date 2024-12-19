@@ -1,10 +1,13 @@
 const Pool = require('pg').Pool
+const dotenv = require('dotenv');
+dotenv.config();
 
+console.log(process.env.DB_USER);
 const pool = new Pool({
-    user: 'postgres',
-    host: 'localhost',
-    database: 'event',
-    password: 'P4ssw0rd',
+    user: process.env.DB_USER,
+    host: process.env.DB_HOST,
+    database: process.env.DB_NAME,
+    password: process.env.DB_PASSWORD,
     port: 5432,
 })
 

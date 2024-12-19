@@ -241,7 +241,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
 
         for (let i = 0; i < userProgram.rows.length; i++) {
             const e = userProgram.rows[i];
-            var token = jwt.sign(e, process.env.SECRET_KEY);
+            var token = jwt.sign(e.id, process.env.SECRET_KEY);
 
             const mg = await sendMail([e.email], 'Berhasil invite!', 'YOURE INVITED!',
                 ` <!DOCTYPE html>
@@ -326,10 +326,10 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
                 tbl_users
             ON
                 tbl_users.id = tbl_user_program.user_id
-            WHERE user_id = $1    
-        `, [id]);
+            WHERE user_id = $1   AND tbl_user_program.program_id = $2
+        `, [id, id_program]);
 
-        var token = jwt.sign(userProgram.rows[0], process.env.SECRET_KEY);
+        var token = jwt.sign(userProgram.rows[0].id, process.env.SECRET_KEY);
 
         const mg = await sendMail([userProgram.rows[0].email], 'Berhasil invite!', 'YOURE INVITED!',
             ` <!DOCTYPE html>

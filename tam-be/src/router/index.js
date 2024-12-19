@@ -29,14 +29,14 @@ router.get('/', dashboardMiddleware, async (req, res) => {
 });
 
 router.get('/program', dashboardMiddleware, async (req, res) => {
-    const connect = await pool.connect(); 
+    const connect = await pool.connect();
     try {
         let program;
         const query = req.query;
         const page = parseInt(query.page) || 1;
         const limit = 5;
         const offset = (page - 1) * limit;
-        if(query.search != null) {
+        if (query.search != null) {
             program = await connect.query(`
                 SELECT 
                     tbl_programs.*,
@@ -53,11 +53,11 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
                     tbl_programs.id
                 ORDER BY
                     created_at DESC
-            `, 
-            [`%${query.search}%`]);
-            
+            `,
+                [`%${query.search}%`]);
+
             return res.json({ data: program.rows });
-        } else if(query.page >= 1) {
+        } else if (query.page >= 1) {
             program = await connect.query(`
                 SELECT 
                     tbl_programs.*,
@@ -74,7 +74,7 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
                     created_at DESC
                 LIMIT $1 OFFSET $2
             `, [limit, offset]);
-            
+
             return res.json({ data: program.rows });
         } else {
             program = await connect.query(`
@@ -93,13 +93,13 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
                     created_at DESC
                 LIMIT $1 OFFSET $2
             `, [limit, offset]);
-            console.log(program.rowCount);
-            // console.log(limit);
-            // console.log(offset);
+
             return res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success')[0] });
         }
     } catch (e) {
         console.log(e);
+    } finally {
+        await connect.release();
     }
 });
 
@@ -167,7 +167,7 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
             `, [`%${query.search}%`]);
 
             return res.json({ data: params.rows });
-        } else if(query.page >= 1) {
+        } else if (query.page >= 1) {
             params = await connect.query(`
                 SELECT
                     tbl_survey.*,
@@ -235,13 +235,13 @@ router.get('/faq', dashboardMiddleware, async (req, res, next) => {
         const page = parseInt(query.page) || 1;
         const limit = 5;
         const offset = (page - 1) * limit;
-        if(query.search != null) {
+        if (query.search != null) {
             params = await connect.query(`
                 SELECT * FROM tbl_faq WHERE title ILIKE '%' || $1 || '%'
             `, [`%${query.search}%`]);
 
             return res.json({ data: params.rows });
-        } else if(query.page >= 1) {
+        } else if (query.page >= 1) {
             params = await connect.query(`
                 SELECT * FROM tbl_faq ORDER BY created_at DESC LIMIT $1 OFFSET $2
             `, [limit, offset]);
