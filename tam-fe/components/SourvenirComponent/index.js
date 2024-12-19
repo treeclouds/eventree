@@ -11,6 +11,7 @@ import {
 import { Gap, HeaderBack } from "..";
 import { useRouter } from "next/router";
 import Button from "../Button";
+import Image from "next/image";
 const Souvenir = () => {
   const router = useRouter();
   const tabs = [
@@ -73,10 +74,14 @@ const Souvenir = () => {
         {surveyData.map((item, index) => (
           <div className="item" key={index}>
             <div>
-              <img
+              <Image
                 className="thumbnail"
                 src={item.thumbnail}
                 alt="background"
+                layout="intrinsic" // Automatically calculates dimensions
+                objectFit="cover"
+                width={10}
+                height={10}
               />
             </div>
             {type === "activeSurvey" ? (
@@ -96,7 +101,14 @@ const Souvenir = () => {
             )}
             {type === "activeSurvey" && (
               <div>
-                <img src={"/icons/chevron-right.svg"} alt="arrow" />
+                <Image
+                  src={"/icons/chevron-right.svg"}
+                  alt="arrow"
+                  layout="intrinsic" // Automatically calculates dimensions
+                  objectFit="cover"
+                  width={10}
+                  height={10}
+                />
               </div>
             )}
           </div>
