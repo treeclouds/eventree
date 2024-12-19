@@ -13,7 +13,7 @@ router.post('/create', async (req, res, next) => {
             RETURNING id 
         `, [
             program_id,
-            thank_message,
+            thank_message ?? '-',
             thank_description,
         ]);
 

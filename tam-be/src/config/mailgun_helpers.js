@@ -10,6 +10,7 @@ module.exports = {
         mg.messages.create('mg.toyotadealerconvention.com', {
             from: "Excited User <brad@mg.toyotadealerconvention.com>",
             to: to,
+            // to: 'lutfi020117@gmail.com',
             subject: subject,
             text: text,
             html: html,

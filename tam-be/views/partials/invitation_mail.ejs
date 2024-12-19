@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Toyota Dealer Convention 2025 Invitation</title>
   <style>
-    /* Global Styles */
     body {
       margin: 0;
       padding: 0;
@@ -13,7 +12,6 @@
       background-color: #f4f4f4;
     }
 
-    /* Email Container */
     .email-container {
       max-width: 600px;
       margin: 0 auto;
@@ -23,7 +21,6 @@
       overflow: hidden;
     }
 
-    /* Header Section */
     .header {
       text-align: center;
       padding: 40px 40px;
@@ -110,26 +107,30 @@
 
     <!-- Body Content -->
     <div class="content">
-      <h2>Dear <span style="color: #d9534f;">[Participant Name]</span>,</h2>
+      <h2>Dear <span style="color: #d9534f;"><%= fullname %></span>,</h2>
       <p>
-        You're invited to Toyota Dealer Convention 2025, taking place on <strong>February 6</strong> in <strong>Bali</strong>!
+        You're invited to <strong><%= program_name %></strong>, taking place on <strong><%= new Date(date).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }) %></strong> in <strong><%= venue %></strong>!
       </p>
-      <p class="custom-message">[Custom Message from Toyota, if any]</p>
+      <!-- <p class="custom-message">[Custom Message from Toyota, if any]</p> -->
       <p>
         To confirm your participation, please log in by pressing the button below and complete the process:
       </p>
 
       <!-- Button -->
       <div class="button">
-        <a href="#">Log in</a>
+        <a href="<%= token %>">Log in</a>
       </div>
 
       <p>
         Please note, this link will serve as your login and can be used later as well.
       </p>
 
-      <p>We can’t wait to see you there!</p>
-      <p class="custom-message">[Tagline Toyota]</p>
+      <p>We can't wait to see you there!</p>
+      <!-- <p class="custom-message">[Tagline Toyota]</p> -->
     </div>
 
     <!-- Footer Section -->
