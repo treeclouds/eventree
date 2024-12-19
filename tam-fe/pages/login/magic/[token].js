@@ -1,6 +1,7 @@
 // pages/login/magic/[token].js
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
+import LoginForm from '@/components/LoginForm';
 
 export default function MagicLinkLogin() {
   const router = useRouter();
@@ -37,14 +38,7 @@ export default function MagicLinkLogin() {
     fetchUserProfile();
   }, [token, router]);
 
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="bg-white p-8 rounded-lg shadow-md">
-        <h1 className="text-xl font-semibold mb-4">Logging you in...</h1>
-        <p>Please wait...</p>
-      </div>
-    </div>
-  );
+  return <LoginForm />;
 }
 
 // You can then create a utility function to use in your API calls:
