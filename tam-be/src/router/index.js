@@ -192,4 +192,8 @@ router.get('/login', (req, res) => {
     }
 });
 
+router.get('/invitation-mail', (req, res) => {
+    res.render('partials/invitation_mail');
+});
+
 module.exports = router;

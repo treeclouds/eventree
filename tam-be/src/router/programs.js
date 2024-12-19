@@ -18,7 +18,7 @@ router.post('/create', async (req, res, next) => {
         var programPublic = 'public/program/';
         var settingPublic = 'public/setting_layout/';
         var dresscodePublic = 'public/dress_code/';
-        const { title, description, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description, rules } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules } = req.body;
 
         let programImage = null;
         let settingImage = null;
@@ -50,12 +50,14 @@ router.post('/create', async (req, res, next) => {
         const accessPass = uuidv4().substring(0, 5).toUpperCase();
 
         const insertProgram = await connect.query(`
-            INSERT INTO tbl_programs(title, description, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass)
-            VALUES($1, $2, $3, $4, NULLIF($5, '')::DOUBLE PRECISION, NULLIF($6, '')::DOUBLE PRECISION, $7, $8, $9, $10, $11, $12)  
+            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass)
+            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14)  
             RETURNING id
         `, [
-            title,
-            description,
+            title_id,
+            title_en,
+            description_id,
+            description_en,
             address,
             venue,
             latitude,
@@ -70,21 +72,22 @@ router.post('/create', async (req, res, next) => {
 
         console.log(accessPass);
 
-        if (dress_code_description && dressCodeImage) {
+        if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
             await connect.query(`
-            INSERT INTO tbl_program_dress_code(program_id, value, image)
+            INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
             VALUES($1, $2, $3)    
-        `, [insertProgram.rows[0].id, dress_code_description, dressCodeImage]);
+        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
         }
         var rules_parse = JSON.parse(rules);
         for (let i = 0; i < rules_parse.length; i++) {
             const e = rules_parse[i];
             await connect.query(`
-                INSERT INTO tbl_program_rules(program_id, value)
-                VALUES($1, $2)    
+                INSERT INTO tbl_program_rules(program_id, title_id, title_en)
+                VALUES($1, $2, $3)    
             `, [
                 insertProgram.rows[0].id,
-                e
+                e.id,
+                e.en
             ]);
         }
 
