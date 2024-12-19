@@ -18,7 +18,9 @@
             <!-- TITLE -->
             <div class="mb-5">
                 <label for="title_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title ID<p class="text-red-500">*</p></label>
+                <input type="hidden" name="is_edit" id="is_edit" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program title in Bahasa" value="<%= is_edit %>" readonly>
                 <% if (is_edit == 1) { %>
+                    <input type="hidden" name="program_id" id="program_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program title in Bahasa" value="<%= program.id %>" readonly>
                     <input type="text" name="title_id" id="title_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program title in Bahasa" value="<%= program.title_id %>" required>
                 <% } else { %>
                     <input type="text" name="title_id" id="title_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program title in Bahasa" required>
@@ -152,14 +154,30 @@
             <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="dress_code_image">Dress Code Image</label>
             <input  name="dress_code_image" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="dress_code_image_help" id="dress_code_image" type="file">
             <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="dress_code_image_help">Supported formats: JPG and PNG.</div>
+
+            <% if (is_edit == 1) { %>
+                <a href="/dress_code/<%= dressCode.image  %>" target="_blank">
+                    <img src="/dress_code/<%= dressCode.image  %>" alt="program.image" class="w-20 h-20 object-cover">
+                </a>
+            <% } %>
         </div>
         <div class="mb-5">
             <label for="dress_code_description_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
-            <textarea id="dress_code_description_id" rows="4" name="dress_code_description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in Bahasa"></textarea>
+
+            <% if (is_edit == 1) { %>
+                <textarea id="dress_code_description_id" rows="4" name="dress_code_description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in Bahasa"><%= dressCode.title_id %></textarea>
+            <% } else { %>
+                <textarea id="dress_code_description_id" rows="4" name="dress_code_description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in Bahasa"></textarea>
+            <% } %>
         </div>
         <div class="mb-5">
             <label for="dress_code_description_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
-            <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"></textarea>
+
+            <% if (is_edit == 1) { %>
+                <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"><%= dressCode.title_en %></textarea>
+            <% } else { %>
+                <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"></textarea>
+            <% } %>
         </div>
       </div>
     </div>
@@ -234,6 +252,43 @@
     const dateInput = document.getElementById('datepicker');
     const today = new Date().toISOString().split('T')[0];
     dateInput.setAttribute('min', today);
+    const id = document.getElementById('is_edit');
+    if(id.value == 1) {
+        getRules();
+    }
+    async function getRules() {
+        const id = document.getElementById('program_id');
+        const response = await fetch(`/getRules/${id.value}`);
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const result = data.data;
+
+        for (let i = 0; i < result.length; i++) {
+            const element = result[i];
+            
+            const tbody = document.getElementById('rules-tbody');
+            tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${element.title_id}
+                </th>
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${element.title_en}
+                </th>
+                <td class="px-6 py-4">
+                    <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                </td>
+            </tr>`;
+            rules_description_data.push({
+                en: element.title_en,
+                id: element.title_id
+            });
+            index++;
+        }
+        
+    }
 
     // Fetch and populate data dynamically
     let index = 0;
@@ -273,55 +328,87 @@
 
     async function submitPrograms(event) {
         event.preventDefault();
-        
-        // const title = document.getElementById('title').value;
-        // const description = document.getElementById('description').value;
-        // const address = document.getElementById('address').value;
-        // const venue = document.getElementById('venue').value;
-        // const date = document.getElementById('date').value;
-        // const start_time = document.getElementById('start_time').value;
-        // const end_time = document.getElementById('end_time').value;
 
         const form = document.getElementById('program-forms');
+        const is_edit = document.getElementById('is_edit');
 
         // Create FormData object from the form
         const formData = new FormData(form);
 
         formData.append('rules',JSON.stringify(rules_description_data));
         
-        console.log(formData);
-
-        const response = await fetch('/programs-dash/create', {
+        
+        if(id.value == 0) {
+            const response = await fetch('/programs-dash/create', {
                 method: 'POST',
                 body: formData, 
             }) .then((data) => {
 
-    Swal.fire({
-       toast: true,
-       timerProgressBar: true,
-       title: 'Success',
-       text: data.message,
-       icon: 'success',
-       position: "top-end",
-       showConfirmButton: false,
-       timer: 3000,
-     }).then((e) => {
-        window.location.href = '/program';
-     });
-   
-    }).catch((error) => {
-        // Handle errors (network errors or the above throw)
-        Swal.fire({
-            toast: true,
-            timerProgressBar: true,
-            title: 'Failure',
-            text:  error.message,
-            icon: 'error',
-            position: "top-end",
-            showConfirmButton: false,
-            timer: 3000,
-        });
-    });
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Success',
+                text: data.message,
+                icon: 'success',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+                }).then((e) => {
+                    window.location.href = '/program';
+                });
+            }).catch((error) => {
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Failure',
+                    text:  error.message,
+                    icon: 'error',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 3000,
+                });
+            });   
+        } else {
+            const response = await fetch('/programs-dash/update', {
+                method: 'POST',
+                body: formData, 
+            });
+
+            if (!response.ok) {
+                console.error(`Error: ${response.statusText}`);
+                return;
+            }
+
+            const responseData = await response.json();
+            console.log(responseData);
+            //  .then((data) => {
+            //     console.log(data);
+
+            // Swal.fire({
+            //     toast: true,
+            //     timerProgressBar: true,
+            //     title: 'Success',
+            //     text: data.message,
+            //     icon: 'success',
+            //     position: "top-end",
+            //     showConfirmButton: false,
+            //     timer: 3000,
+            //     }).then((e) => {
+            //         // window.location.href = '/program';
+            //     });
+            // }).catch((error) => {
+            //     Swal.fire({
+            //         toast: true,
+            //         timerProgressBar: true,
+            //         title: 'Failure',
+            //         text:  error.message,
+            //         icon: 'error',
+            //         position: "top-end",
+            //         showConfirmButton: false,
+            //         timer: 3000,
+            //     });
+            // }); 
+        }
     }
 </script>
 

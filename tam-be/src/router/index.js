@@ -97,6 +97,21 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
     }
 });
 
+router.get('/getRules/:id', async(req, res) => {
+    const { id } = req.params;
+    const connect = await pool.connect();
+    try {
+        const rules = await connect .query(`
+            SELECT * FROM tbl_program_rules WHERE program_id = $1
+        `, [id]);
+        return res.json({ data: rules.rows });
+    } catch (e) {
+        console.log(e);
+    } finally {
+        await connect.release();
+    }
+})
+
 router.get('/program/editData/:id', async (req, res) => {
     const { id } = req.params;
     const connect = await pool.connect();
@@ -110,9 +125,7 @@ router.get('/program/editData/:id', async (req, res) => {
         `, [id]);
 
         const dressCode = await connect.query(`
-            SELECT * FROM tbl_program_dress_code `);
-
-        console.log(dressCode.rows);
+            SELECT * FROM tbl_program_dress_code WHERE program_id = $1`, [id]);
 
         return res.render('program/forms', {
             user: req.user,
