@@ -384,7 +384,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
         `, [program_id]);
 
         const program_row = programs.rows[0];
-        var token = jwt.sign(userProgram.rows[0], process.env.SECRET_KEY);
+        var token = jwt.sign(userProgram.rows[0].id, process.env.SECRET_KEY);
 
         const html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
             fullname: userProgram.rows[0].fullname,
