@@ -6,6 +6,7 @@ const { getRandFileName } = require('../config/rand_filename');
 const moveFile = require('../config/upload_file');
 const path = require('path');
 var xlsx = require('xlsx');
+const bcrypt = require('bcryptjs');
 const { generateImportRequest } = require('../config/helpers');
 
 router.post('/import-user', async (req, res, next) => {
@@ -49,6 +50,7 @@ router.post('/import-user', async (req, res, next) => {
             }
         }
 
+
         data.forEach(async (e) => {
             var email = e['10'] ?? '';
             var phone = e['9'] ?? '';
@@ -63,8 +65,6 @@ router.post('/import-user', async (req, res, next) => {
 
             let id_accommodation = '';
             let id_user = '';
-
-
 
 
             var fields = await generateImportRequest(e);
@@ -89,8 +89,9 @@ router.post('/import-user', async (req, res, next) => {
                             gender,
                             company_name,
                             company_branch,
-                            position)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)   
+                            position,
+                            type)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)   
                         RETURNING id
                     `, fields);
                     id_user = insertUser.rows[0].id;
@@ -117,8 +118,9 @@ router.post('/import-user', async (req, res, next) => {
                                 gender,
                                 company_name,
                                 company_branch,
-                                position)
-                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)   
+                                position,
+                                type)
+                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)   
                             RETURNING id
                         `, fields);
 
@@ -128,16 +130,21 @@ router.post('/import-user', async (req, res, next) => {
                     }
                 }
             }
+            console.log(hotel);
 
             const checkHotel = await connect.query(`
-                SELECT * FROM tbl_accommodation WHERE hotel_name::TEXT = $1    
+                SELECT * FROM tbl_accommodation WHERE LOWER(TRIM(hotel_name)) = LOWER(TRIM($1))   
             `, [hotel]);
+            console.log(checkHotel.rows);
 
             if (checkHotel.rowCount == 0) {
                 const hotelInsert = await connect.query(`
                     INSERT INTO tbl_accommodation(hotel_name) 
-                    VALUES($1)  
-                    RETURNING id 
+                    VALUES($1) 
+                    ON CONFLICT (hotel_name) 
+                    DO UPDATE 
+                    SET hotel_name = EXCLUDED.hotel_name 
+                    RETURNING id;
                 `, [hotel]);
                 id_accommodation = hotelInsert.rows[0].id;
             } else {
@@ -168,8 +175,58 @@ router.post('/import-user', async (req, res, next) => {
         req.flash('success', 'Import user success!');
         return res.redirect('/users');
     } catch (e) {
-        req.flash('failure', e);
+        req.flash('failure', e.error);
         return res.redirect('/users');
+    } finally {
+        await connect.release();
+    }
+});
+
+router.post('/create', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type } = req.body;
+
+        var passBcrypted = await bcrypt.hash(password, 10);
+        await connect.query(`
+               INSERT INTO tbl_users(
+                    fullname,
+                    email,
+                    phone,
+                    password,
+                    city,
+                    meal_preferences,
+                    parent_user,
+                    category,
+                    gender,
+                    company_name,
+                    company_branch,
+                    position,
+                    type)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)   
+                RETURNING id
+        `, [
+            fullname,
+            email,
+            phone,
+            passBcrypted,
+            '',
+            meal_preferences,
+            main_user,
+            category,
+            gender,
+            company,
+            company_branch,
+            detail_position,
+            user_type
+        ]);
+
+        req.flash('success', 'User created successfully!');
+        res.redirect('/users');
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e.error);
+        res.redirect('/users/add');
     } finally {
         await connect.release();
     }
