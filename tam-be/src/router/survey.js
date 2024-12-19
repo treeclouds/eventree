@@ -49,4 +49,25 @@ router.post('/create', async (req, res, next) => {
     }
 });
 
+router.post('/delete-survey/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+
+        await connect.query(`
+            DELETE FROM tbl_survey WHERE id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_survey_question WHERE survey_id = $1    
+        `, [id]);
+
+        req.flash('success', 'Deleted successfully!');
+        res.redirect('/survey');
+    } catch (e) {
+        req.flash('failure', e);
+        res.redirect('/survey');
+    }
+});
+
 module.exports = router;

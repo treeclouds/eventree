@@ -224,6 +224,8 @@ router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
         res.render('survey/forms', { user: req.user, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, programs: programs.rows });
     } catch (e) {
         console.log(e);
+    } finally {
+        await connect.release();
     }
 });
 
