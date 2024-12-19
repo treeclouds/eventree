@@ -29,15 +29,18 @@ router.get('/', dashboardMiddleware, async (req, res) => {
 });
 
 router.get('/users', dashboardMiddleware, async (req, res) => {
-    // const connect = await pool.connect();
-    // try {
-    res.render('users/index');
-    // } catch (e) {
-    //     req.flash('failure', e);
-    //     res.redirect('/');
-    // } finally {
-    //     await connect.release();
-    // }
+    const connect = await pool.connect();
+    try {
+        const users = await connect.query(`
+            SELECT * FROM tbl_users ORDER BY created_at DESC    
+        `);
+        res.render('master-users/index', { user: req.user, listUser: users.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+    } catch (e) {
+        req.flash('failure', e);
+        res.redirect('/');
+    } finally {
+        await connect.release();
+    }
 });
 
 router.get('/program', dashboardMiddleware, async (req, res) => {
@@ -85,7 +88,7 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
                 ORDER BY 
                     created_at DESC
             `);
-            return res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success')[0] });
+            return res.render('program/index', { user: req.user, program: program.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
         }
     } catch (e) {
         console.log(e);
