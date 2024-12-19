@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   Wrapper,
   Section,
@@ -11,13 +11,25 @@ import {
   InputLayout,
   RadioLanguage,
   DrawerFooter,
-  ButtonFullW,
 } from "./element";
 import Gap from "../Gap";
 import Radio from '@mui/material/Radio';
+import { useTranslation } from "next-i18next";
+import { useRouter } from "next/router";
+import Button from "@/components/Button";
 const NeedHelpComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [selectedValue, setSelectedValue] = React.useState('a');
+  const [selectedValue, setSelectedValue] = React.useState('en');
+  const { t } = useTranslation("common");
+
+  const router = useRouter();
+  const { locale, pathname, asPath, query } = router;
+
+  const handleLanguageChange = () => {
+    const selectedLocale = selectedValue;
+    router.push({ pathname, query }, asPath, { locale: selectedLocale });
+    toggleDrawer("drawer3");
+  };
 
   const handleChange = (event) => {
     setSelectedValue(event.target.value);
@@ -31,12 +43,13 @@ const NeedHelpComponent = () => {
 
   return (
     <Wrapper>
+      <Gap height="1rem" />
       <Section id="section-1">
         <HeaderFaq href="home">
           <img src="/icons/right-arrow.svg" alt="Logo" />
-          <p className="body-01 mx-auto">Profile settings</p>
+          <p className="body-01 mx-auto">{t("profile.settings")}</p>
         </HeaderFaq>
-        <p className="title-main py-3">Personalize your profile</p>
+        <p className="title-main py-3">{t("profile.personalize")}</p>
         <ProfileCardWrapper className="my-3">
           <PaperCard className="item-1 grid-col-3 justify-content-between align-items-center flex-direction-row gap-1 p-3" onClick={() => toggleDrawer("drawer1")}>
             <Avatar>DF</Avatar>
@@ -53,7 +66,7 @@ const NeedHelpComponent = () => {
               <img src="/icons/heel.svg" alt="heel" />
               <img src="/icons/chevron-right.svg" alt="heel" />
             </div>
-            <p className="mb-1">Spouse</p>
+            <p className="mb-1">{t("profile.spouse")}</p>
             <p className="metadata-01 color-brandPrimaryBold">Della Natalia</p>
           </PaperCard>
           <PaperCard className="item-3 p-3">
@@ -61,20 +74,20 @@ const NeedHelpComponent = () => {
               <img src="/icons/meat.svg" alt="meat" />
               <img src="/icons/fish.svg" alt="fish" />
             </div>
-            <p className="mb-1">Meal Preference</p>
+            <p className="mb-1">{t("profile.mealpreference")}</p>
             <p className="metadata-01 color-brandPrimaryBold">Non-vegan</p>
           </PaperCard>
         </ProfileCardWrapper>
         <div>
           <ProfileSettingItem className="d-flex justify-content-between" onClick={() => toggleDrawer("drawer3")}>
-            <p>Language</p>
+            <p>{t("profile.language")}</p>
             <div className="d-flex">
               <p className="mr-3">English</p>
               <img src="/icons/chevron-right.svg" alt="chevron-right" />
             </div>
           </ProfileSettingItem>
           <ProfileSettingItem className="d-flex justify-content-between" onClick={() => toggleDrawer("drawer1")}>
-            <p className="color-alert">Logout</p>
+            <p className="color-alert">{t("profile.logout")}</p>
             <img src="/icons/chevron-right.svg" alt="chevron-right" />
           </ProfileSettingItem>
         </div>
@@ -141,29 +154,29 @@ const NeedHelpComponent = () => {
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>Select language</p>
           <Gap height="1.5rem" />
-          <RadioLanguage onClick={() => setSelectedValue("a")}>
+          <RadioLanguage onClick={() => setSelectedValue("en")}>
             <p>English</p>
             <Radio
-              checked={selectedValue === 'a'}
+              checked={selectedValue === 'en'}
               onChange={handleChange}
-              value="a"
+              value="en"
               name="radio-buttons"
               inputProps={{ 'aria-label': 'A' }}
             />
           </RadioLanguage>
-          <RadioLanguage onClick={() => setSelectedValue("b")}>
+          <RadioLanguage onClick={() => setSelectedValue("id")}>
             <p>Bahasa Indonesia</p>
             <Radio
-              checked={selectedValue === 'b'}
+              checked={selectedValue === 'id'}
               onChange={handleChange}
-              value="b"
+              value="id"
               name="radio-buttons"
               inputProps={{ 'aria-label': 'B' }}
             />
           </RadioLanguage>
         </div>
         <DrawerFooter>
-          <ButtonFullW className="button-primary-brandPrimaryBold">Confirm</ButtonFullW>
+          <Button className="button-primary-brandPrimaryBold" onClick={handleLanguageChange}>Confirm</Button>
         </DrawerFooter>
       </StyledDrawer>
     </Wrapper>
