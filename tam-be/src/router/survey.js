@@ -5,16 +5,18 @@ const pool = require('../config/connect');
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const { program_id, thank_message, thank_description, question } = req.body;
+        const { program_id, finished_message_id, finished_message_en, finished_description_id, finished_description_en, question } = req.body;
 
         const insertQuestion = await connect.query(`
-            INSERT INTO tbl_survey(program_id, thank_message, thank_desc)
-            VALUES($1, $2, $3)   
+            INSERT INTO tbl_survey(program_id, finish_message_title_id, finish_message_title_en, finish_message_description_id, finish_message_description_en)
+            VALUES($1, $2, $3, $4, $5)   
             RETURNING id 
         `, [
             program_id,
-            thank_message ?? '-',
-            thank_description,
+            finished_message_id ?? '-',
+            finished_message_en,
+            finished_description_id,
+            finished_description_en
         ]);
 
         var rules_parse = JSON.parse(question);
@@ -22,13 +24,15 @@ router.post('/create', async (req, res, next) => {
             const e = rules_parse[i];
             console.log(e);
             await connect.query(`
-                    INSERT INTO tbl_survey_question(survey_id, question, type, option_question)
-                    VALUES($1, $2, $3, $4::text[])    
+                    INSERT INTO tbl_survey_question(survey_id, question_id, question_en, type, option_question_id, option_question_en)
+                    VALUES($1, $2, $3, $4, $5::text[], $6)    
                 `, [
                 insertQuestion.rows[0].id,
-                e.question,
+                e.questionID,
+                e.questionEN,
                 e.type,
-                e.answer.split(',').map(item => item.trim()),
+                e.answerID.split(',').map(item => item.trim()),
+                e.answerEN.split(',').map(item => item.trim()),
             ]);
         }
 

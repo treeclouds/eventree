@@ -131,6 +131,8 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
         if (query.search != null) {
             params = await connect.query(`
                 SELECT
+                    tbl_programs.title_id AS program_title_id,
+                    tbl_programs.title_en AS program_title_en,
                     tbl_survey.*,
                     COUNT(tbl_survey_question.id) AS total_question
                 FROM
@@ -139,16 +141,23 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
                     tbl_survey_question
                 ON
                     tbl_survey_question.survey_id=tbl_survey.id
+                LEFT JOIN
+                    tbl_programs
+                ON
+                    tbl_programs.id=tbl_survey.program_id
                 WHERE
                     tbl_survey.thank_message ILIKE '%' || $1 || '%'
                 GROUP BY tbl_survey.id
                 ORDER BY tbl_survey.created_at DESC
             `, [`%${query.search}%`]);
 
+
             return res.json({ data: params.rows });
         } else if (query.page >= 1) {
             params = await connect.query(`
                 SELECT
+                    tbl_programs.title_id AS program_title_id,
+                    tbl_programs.title_en AS program_title_en,
                     tbl_survey.*,
                     COUNT(tbl_survey_question.id) AS total_question
                 FROM
@@ -157,6 +166,10 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
                     tbl_survey_question
                 ON
                     tbl_survey_question.survey_id=tbl_survey.id
+                LEFT JOIN
+                    tbl_programs
+                ON
+                    tbl_programs.id=tbl_survey.program_id
                 GROUP BY tbl_survey.id
                 ORDER BY tbl_survey.created_at DESC
                 LIMIT $1 OFFSET $2
@@ -166,6 +179,8 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
         } else {
             params = await connect.query(`
                 SELECT 
+                    tbl_programs.title_id AS program_title_id,
+                    tbl_programs.title_en AS program_title_en,
                     tbl_survey.*,
                     COUNT(tbl_survey_question.id) AS total_question
                 FROM 
@@ -174,14 +189,20 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
                     tbl_survey_question
                 ON 
                     tbl_survey_question.survey_id=tbl_survey.id
-                GROUP BY tbl_survey.id
+                LEFT JOIN
+                    tbl_programs
+                ON
+                    tbl_programs.id=tbl_survey.program_id
+                GROUP BY tbl_survey.id, tbl_programs.id
                 LIMIT $1 OFFSET $2
             `, [limit, offset]);
 
             res.render('survey/index', { user: req.user, survey: params.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
         }
     } catch (e) {
-        console.log(e);
+        res.redirect('/');
+    } finally {
+        await connect.release();
     }
 });
 

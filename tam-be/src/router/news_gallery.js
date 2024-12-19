@@ -9,15 +9,15 @@ router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const imagePath = 'public/news_gallery/';
-        const { title, description } = req.body;
+        const { title_id, title_en, description_id, description_en } = req.body;
         let upload = [];
         const { images } = req.files;
 
         const insert = await connect.query(`
-            INSERT INTO tbl_news_gallery (title, description) 
-            VALUES($1, $2)   
+            INSERT INTO tbl_news_gallery (title_id, title_en, description_id, description_en) 
+            VALUES($1, $2, $3, $4)   
             RETURNING id
-        `, [title, description]);
+        `, [title_id, title_en, description_id, description_en]);
 
         if (images.length > 1) {
             upload = images;
