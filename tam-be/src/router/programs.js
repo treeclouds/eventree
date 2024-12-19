@@ -224,6 +224,7 @@ router.post('/import-participant/:id', async (req, res, next) => {
 
 router.get('/invite-all/:id', async (req, res, next) => {
     const { id } = req.params;
+    console.log(id);
     const connect = await pool.connect();
     try {
         const userProgram = await connect.query(`

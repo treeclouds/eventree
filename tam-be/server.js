@@ -89,7 +89,7 @@ app.use(process.env.BASE_URL + '/faq', faqRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
-
+    console.log('port: ' + process.env.PORT);
 });
 
 
