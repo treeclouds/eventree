@@ -260,8 +260,9 @@ router.post('/import-participant/:id', async (req, res, next) => {
                         gender,
                         company_name,
                         company_branch,
-                        position)
-                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)  
+                        position,
+                        type)
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)  
                     ON CONFLICT (email, phone) 
                     DO UPDATE SET 
                         fullname = EXCLUDED.fullname,
@@ -346,7 +347,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
                 date: new Date(program_row.date),
                 start_time: program_row.start_time,
                 end_time: program_row.end_time,
-                token: `http://tam-stg.vercel.app/login/magic/${token}`
+                token: `https://tam-stg.vercel.app/login/magic/${token}`
             });
 
             await sendMail([e.email], 'Berhasil invite!', 'YOURE INVITED!', html);
@@ -393,7 +394,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
             date: new Date(program_row.date),
             start_time: program_row.start_time,
             end_time: program_row.end_time,
-            token: `http://tam-stg.vercel.app/login/magic/${token}`
+            token: `https://tam-stg.vercel.app/login/magic/${token}`
         });
 
         // return res.render(html);
