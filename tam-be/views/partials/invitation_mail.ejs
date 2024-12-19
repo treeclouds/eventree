@@ -4,26 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/favicon.ico" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link
-    rel="preconnect"
-    href="https://fonts.gstatic.com"
-    crossOrigin="true"
-  />
-  <link
-    href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@100..900&display=swap"
-    rel="stylesheet"
-  />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@400;700&display=swap" rel="stylesheet">
   <title>Toyota Dealer Convention 2025 Invitation</title>
   <style>
     body {
       margin: 0;
       padding: 0;
-      font-family: Arial, sans-serif;
+      font-family: 'M+ PLUS 2', sans-serif;
       background-color: #f4f4f4;
     }
 
@@ -134,7 +121,7 @@
     }
   </style>
 </head>
-<body>
+<body style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif;">
   <!-- Email Container -->
   <div class="email-container">
    <div class="logo">
@@ -142,14 +129,14 @@
    </div>
     <!-- Header Section -->
     <div class="header">
-      <h1>Toyota Dealer Convention 2025 Invitation</h1>
-      <p>Confirm Your Participation!</p>
+      <h1 style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif; font-weight: 100;">Toyota Dealer Convention 2025 Invitation</h1>
+      <p style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif; font-weight: 400;">Confirm Your Participation!</p>
     </div>
 
     <!-- Body Content -->
     <div class="content">
-      <h2>Dear <span style="color: #d9534f;"><%= fullname %></span>,</h2>
-      <p class="content-message">
+      <h2 style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif; font-weight: 400;">Dear <span style="color: #d9534f;"><%= fullname %></span>,</h2>
+      <p class="content-message" style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif; font-weight: 400;">
         You're invited to <strong><%= program_name %></strong>, taking place on <strong><%= new Date(date).toLocaleDateString('id-ID', {
           day: 'numeric',
           month: 'long',
@@ -158,26 +145,26 @@
       </p>
       <hr style="border:1px solid  #DBDBDB; margin-top: 40px; margin-bottom: 40px;">
       <!-- <p class="custom-message">[Custom Message from Toyota, if any]</p> -->
-      <p class="content-message">
+      <p class="content-message" style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif; font-weight: 400;">
         To confirm your participation, please log in by pressing the button below and complete the process:
       </p>
 
       <!-- Button -->
       <div class="button">
-        <a href="<%= token %>">Log in</a>
+        <a href="<%= token %>" style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif; font-weight: 400;">Log in</a>
       </div>
 
-      <p class="content-message">
+      <p class="content-message" style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif; font-weight: 400;">
         Please note, this link will serve as your login and can be used later as well.
       </p>
 
-      <p class="content-message">We can’t wait to see you there!</p>
+      <p class="content-message" style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif; font-weight: 400;">We can't wait to see you there!</p>
       <!-- <p class="custom-message">[Tagline Toyota]</p> -->
     </div>
 
     <!-- Footer Section -->
     <div class="footer">
-      <p>Need help? <a href="#">Contact Us</a></p>
+      <p style="font-family: 'M+ PLUS 2', sans-serif, Arial, Helvetica, sans-serif; font-weight: 400;">Need help? <a href="#">Contact Us</a></p>
     </div>
   </div>
 </body>

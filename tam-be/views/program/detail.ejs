@@ -3,6 +3,7 @@
 
 <div>
   <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
+  <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
   <%-include("../partials/dashboard/sidebar.ejs")-%>
     <main>
         <div class="p-4 sm:ml-64">
@@ -26,17 +27,17 @@
             </div>
         </div>
           <div class="p-4">
-            <div class="relative overflow-x-auto shadow-md sm:rounded-lg ">
-                <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+            <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
+                <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
                     <caption class="p-5 text-lg font-semibold text-left rtl:text-right text-gray-900 bg-white dark:text-white dark:bg-gray-800">
                         <div class="flex justify-between">
                             Participant
-                <div> 
-                    <button data-modal-target="import-participant-modal" data-modal-toggle="import-participant-modal"  class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800" type="button">Import Participant</button>
-                    <button data-modal-target="add-participant-modal" data-modal-toggle="add-participant-modal"  class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800" type="button">Add Participant</button>
-                    <a href="/programs-dash/invite-all/<%= id  %>" class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">Invite Participant</a>
-                    
-                </div>
+                            <div> 
+                                <button data-modal-target="import-participant-modal" data-modal-toggle="import-participant-modal"  class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800" type="button">Import Participant</button>
+                                <button data-modal-target="add-participant-modal" data-modal-toggle="add-participant-modal"  class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800" type="button">Add Participant</button>
+                                <a href="/programs-dash/invite-all/<%= id  %>" class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">Invite Participant</a>
+                                
+                            </div>
                         </div>
                     </caption>
                     <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
@@ -78,9 +79,7 @@
                                     <a href="/programs-dash/invite/<%= item.id  %>/<%= id  %>" class="font-medium text-blue-600 dark:text-blue-500 hover:underline">Send Invitation</a>
                                 </td>
                             </tr>
-                            <% }) %>
-                    
-                    
+                        <% }) %>
                     </tbody>
                 </table>
               </div> 
@@ -215,6 +214,15 @@
         });
     </script>
 <% } %>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        $('#datatables').DataTable();
+    })
+</script>
 
 <script>
     $(document).ready(function() {

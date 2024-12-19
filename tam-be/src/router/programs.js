@@ -261,7 +261,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
                 date: new Date(program_row.date),
                 start_time: program_row.start_time,
                 end_time: program_row.end_time,
-                token: token
+                token: `http://tam-stg.vercel.app/login/magic/${token}`
             });
 
             await sendMail([e.email], 'Berhasil invite!', 'YOURE INVITED!', html);
@@ -308,7 +308,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
             date: new Date(program_row.date),
             start_time: program_row.start_time,
             end_time: program_row.end_time,
-            token: token
+            token: `http://tam-stg.vercel.app/login/magic/${token}`
         });
 
         // return res.render(html);
@@ -320,7 +320,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
             date: new Date(program_row.date),
             start_time: program_row.start_time,
             end_time: program_row.end_time,
-            token: token
+            token: `http://tam-stg.vercel.app/login/magic/${token}`
         });
 
         // await sendMail([userProgram.rows[0].email], 'Berhasil invite!', 'YOURE INVITED!', html);
