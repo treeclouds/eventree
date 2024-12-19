@@ -18,9 +18,11 @@ import GalleryDetailComponent from "./GalleryDetailComponent";
 import SouvenirComponent from "./SourvenirComponent";
 import SurveyComponent from "./SurveyComponent";
 import Warning from "./Warning";
+import Footer from "./Footer";
 
 export {
   Warning,
+  Footer,
   SurveyComponent,
   SouvenirComponent,
   GalleryDetailComponent,
