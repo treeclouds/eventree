@@ -13,8 +13,92 @@ const jwt = require('jsonwebtoken');
 const { user } = require('pg/lib/defaults');
 const ejs = require('ejs');
 
+router.post('/update', async(req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id, title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules } = req.body;
+
+        if (req.files) {
+            const { program, setting, dress_code_image } = req.files;
+            console.log(setting);
+            if (program) {
+                var randName = getRandFileName();
+                var extension = path.extname(program.name);
+                programImage = randName + extension;
+                program.mv(programPublic + randName + extension);
+            }
+            if (setting) {
+                var randName = getRandFileName();
+                var extension = path.extname(setting.name);
+                settingImage = randName + extension;
+                setting.mv(settingPublic + randName + extension);
+            }
+            if (dress_code_image) {
+                var randName = getRandFileName();
+                var extension = path.extname(dress_code_image.name);
+                dressCodeImage = randName + extension;
+                dress_code_image.mv(dresscodePublic + randName + extension);
+            }
+        }
+
+
+        const updateProgram = await connect.query(`
+            UPDATE tbl_programs SET title_id = $1, title_en = $2, description_id = $3, description_en = $4, address = $5, venue = $6, latitude = $7, longitude = $8, date = $9, start_time = $10, end_time = $11, setting_layout = $12, image = $13, access_pass = $14
+            WHERE id = $14
+        `, [
+            title_id,
+            title_en,
+            description_id,
+            description_en,
+            address,
+            venue,
+            latitude,
+            longitude,
+            date,
+            start_time,
+            end_time,
+            dress_code_description_id,
+            dress_code_description_en,
+            id
+        ]);
+
+        await connect.query(`DELETE FROM tbl_survey_question WHERE survey_id = $1`, [id]);
+
+        var rules_parse = JSON.parse(rules);
+        for (let i = 0; i < rules_parse.length; i++) {
+            const e = rules_parse[i];
+            console.log(e);
+            await connect.query(`
+                    INSERT INTO tbl_survey_question(survey_id, question_id, question_en, type, option_question_id, option_question_en)
+                    VALUES($1, $2, $3, $4, $5::text[], $6)    
+                `, [
+                id,
+                e.questionID,
+                e.questionEN,
+                e.type,
+                e.answerID.split(',').map(item => item.trim()),
+                e.answerEN.split(',').map(item => item.trim()),
+            ]);
+        }
+
+        return res.status(200).send({
+            status: true,
+            message: "Program updated successfully!",
+        });
+    } catch (e) {
+        console.log(e);
+        return res.status(500).send({
+            status: false,
+            message: "Server failure!",
+        });
+    } finally {
+        await connect.release();
+    }
+});
+
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
+    await connect.query('BEGIN');
     try {
         var programPublic = 'public/program/';
         var settingPublic = 'public/setting_layout/';
@@ -91,12 +175,13 @@ router.post('/create', async (req, res, next) => {
                 e.en
             ]);
         }
-
+        await connect.query('COMMIT');
         res.status(200).send({
             status: true,
             message: "Program submitted successfully!",
         });
     } catch (e) {
+        await connect.query('ROLLBACK');
         req.flash('failure', e);
         res.redirect('/program');
     } finally {
