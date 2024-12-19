@@ -1,14 +1,23 @@
 @font-face {
   font-family: "Avenir";
-  src: url("../public/fonts/Avenir/AvenirLTStd-Medium.otf") format("opentype"),
-    url('../public/fonts/Avenir/AvenirLTStd-Medium.woff2') format('woff2'),
-    url('../public/fonts/Avenir/AvenirLTStd-Medium.woff') format('woff'),
-    url('../public/fonts/Avenir/AvenirLTStd-Medium.ttf') format('truetype');
+  src: url("../public/fonts/Avenir/AvenirLTStd-Roman.otf") format("opentype"),
+    url('../public/fonts/Avenir/AvenirLTStd-Roman.woff2') format('woff2'),
+    url('../public/fonts/Avenir/AvenirLTStd-Roman.woff') format('woff'),
+    url('../public/fonts/Avenir/AvenirLTStd-Roman.ttf') format('truetype');
 }
 
 @font-face {
   font-family: "Avenir";
   font-weight: 400;
+  src: url("../public/fonts/Avenir/AvenirLTStd-Book.otf") format("opentype"),
+    url('../public/fonts/Avenir/AvenirLTStd-Book.woff2') format('woff2'),
+    url('../public/fonts/Avenir/AvenirLTStd-Book.woff') format('woff'),
+    url('../public/fonts/Avenir/AvenirLTStd-Book.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: "Avenir";
+  font-weight: 500;
   src: url("../public/fonts/Avenir/AvenirLTStd-Medium.otf") format("opentype"),
     url('../public/fonts/Avenir/AvenirLTStd-Medium.woff2') format('woff2'),
     url('../public/fonts/Avenir/AvenirLTStd-Medium.woff') format('woff'),
@@ -17,20 +26,11 @@
 
 @font-face {
   font-family: "Avenir";
-  font-weight: 500;
+  font-weight: 600;
   src: url("../public/fonts/Avenir/AvenirLTStd-Heavy.otf") format("opentype"),
     url('../public/fonts/Avenir/AvenirLTStd-Heavy.woff2') format('woff2'),
     url('../public/fonts/Avenir/AvenirLTStd-Heavy.woff') format('woff'),
     url('../public/fonts/Avenir/AvenirLTStd-Heavy.ttf') format('truetype');
-}
-
-@font-face {
-  font-family: "Avenir";
-  font-weight: 600;
-  src: url("../public/fonts/Avenir/AvenirLTStd-Black.otf") format("opentype"),
-    url('../public/fonts/Avenir/AvenirLTStd-Black.woff2') format('woff2'),
-    url('../public/fonts/Avenir/AvenirLTStd-Black.woff') format('woff'),
-    url('../public/fonts/Avenir/AvenirLTStd-Black.ttf') format('truetype');
 }
 
 html,
@@ -455,6 +455,8 @@ a {
 
 .w-100 { width: 100%; }
 
+.flex-direction-column { flex-direction: column; }
+.flex-direction-row { flex-direction: row; }
 .justify-items-center {justify-items: center; }
 .justify-content-start {justify-content: start !important; }
 .justify-content-end {justify-content: end; }
@@ -473,3 +475,7 @@ a {
 .align-content-stretch { align-content: stretch; }
 .align-content-between { align-content: space-between !important;}
 .align-self-left { align-self: flex-start !important;}
+
+.border-color-outlineSoft {
+  border-color: #DBDBDB;
+}

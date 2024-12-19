@@ -13,5 +13,13 @@
     "mealpreference": "Meal Preference",
     "language": "Language",
     "logout": "Logout"
+  },
+  "spouse": {
+    "spouse-confirmation": "Spouse Confirmation",
+    "spouse-invitation": "We would like to send your spouse an invitation",
+    "attend": "Will she/he be attend?",
+    "mealpreference": "Meal Preference",
+    "language": "Language",
+    "logout": "Logout"
   }
 }

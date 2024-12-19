@@ -1,4 +1,3 @@
-import { Header, LanguageSwitcher } from "@/components";
 import FaqGeneralComponent from "@/components/FaqGeneralComponent";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import React from "react";
