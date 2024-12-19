@@ -220,6 +220,7 @@ const ProgramDetail = () => {
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 helperText="This is 6-digits numberical code"
+                focused
               />
               <Gap height="2rem" />
               <Button>Confirm</Button>

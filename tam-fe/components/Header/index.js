@@ -13,12 +13,12 @@ const Header = () => {
         </div>
       </div>
       <div className="right-section">
-        <div>
+        <a href="/needhelp">
           <img src="/icons/help-circle.svg" alt="help-circle" />
-        </div>
-        <div>
+        </a>
+        <a href="/profile">
           <img src="/icons/hamburger-icon.svg" alt="hamburger" />
-        </div>
+        </a>
       </div>
     </Wrapper>
   );

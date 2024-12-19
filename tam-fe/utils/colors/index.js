@@ -13,5 +13,6 @@ export const colors = {
   backgroundAlt: "#F5F5F5",
   naturalSoftest: "#F5F5F5",
   outlineBold: "#a3a3a3",
+  alert: "#D42E1C",
   textSubtle: "#3D3D3D",
 };
