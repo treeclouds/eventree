@@ -76,7 +76,7 @@ router.post('/create', async (req, res, next) => {
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
             await connect.query(`
             INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
-            VALUES($1, $2, $3)    
+            VALUES($1, $2, $3, $4)    
         `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
         }
         var rules_parse = JSON.parse(rules);
