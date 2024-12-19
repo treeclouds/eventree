@@ -10,7 +10,7 @@ const Card = ({ data, key }) => {
   };
   return (
     <WrapperCard
-      backgroundImage={data?.background}
+      backgroundimage={data?.background}
       key={key}
       onClick={handleClick}
     >

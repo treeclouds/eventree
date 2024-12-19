@@ -103,6 +103,10 @@ export const SeatingLayoutWrapper = styled.div`
     gap: 1rem;
     align-items: center;
   }
+  text-align: center;
+  img {
+    width: 100%;
+  }
 `;
 
 export const DressCodeWrapper = styled.div`

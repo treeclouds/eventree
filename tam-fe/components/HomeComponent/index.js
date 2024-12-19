@@ -12,6 +12,7 @@ import { useTranslation } from "next-i18next";
 import Card from "../Card";
 import Carousel from "../Carrousel";
 import { CardTitleDate } from "..";
+import Image from "next/image";
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
 
@@ -60,7 +61,7 @@ const HomeComponent = () => {
     title: "Claim your souvenir",
     subTitle: "complete the survey",
     background: "/images/souvenir-bg.png",
-    link: "/souvenir/1",
+    link: "/souvenir",
   };
 
   const otherDummy = [
@@ -130,7 +131,14 @@ const HomeComponent = () => {
             </div>
           </div>
           <div className="right-card">
-            <img src="/icons/logo-scan.svg" alt="phone" />
+            <Image
+              src={"/icons/logo-scan.svg"}
+              alt="logo-scan.svg"
+              layout="intrinsic" // Automatically calculates dimensions
+              objectFit="cover"
+              width={80}
+              height={80}
+            />
           </div>
         </CardProfile>
       </Section>

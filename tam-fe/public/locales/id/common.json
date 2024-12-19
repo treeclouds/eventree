@@ -5,5 +5,13 @@
   "home": {
     "checkin": "Masuk",
     "scanprogram": "Scan untuk masuk program"
+  },
+  "profile": {
+    "settings": "Pengaturan profil",
+    "personalize": "Personalisasi profil Anda",
+    "spouse": "Pasangan",
+    "mealpreference": "Preferensi Makanan",
+    "language": "Bahasa",
+    "logout": "Keluar"
   }
 }
