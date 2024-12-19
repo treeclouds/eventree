@@ -40,6 +40,7 @@ const FaqComponent = () => {
 
   return (
     <Wrapper>
+      <Gap height="1rem" />
       <Section id="section-1">
         <Gap height="1rem" />
         <HeaderFaq href="home">

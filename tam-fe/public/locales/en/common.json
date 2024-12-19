@@ -5,5 +5,13 @@
   "home": {
     "checkin": "Check-in",
     "scanprogram": "Scan to enter program"
+  },
+  "profile": {
+    "settings": "Profile settings",
+    "personalize": "Personalize your profile",
+    "spouse": "Spouse",
+    "mealpreference": "Meal Preference",
+    "language": "Language",
+    "logout": "Logout"
   }
 }
