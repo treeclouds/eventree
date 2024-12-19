@@ -39,17 +39,48 @@ export const SelectionWrapper = styled.div`
   }
 `;
 
+export const HeaderRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+`;
+
 export const ButtonWrapper = styled.div`
-  position: sticky;
+  position: fixed;
   bottom: 0;
+  left: 0;
+  right: 0;
   z-index: 999;
   background-color: #fff;
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
   text-align: center;
-  padding: 5%;
+  padding: 1rem 5%;
 `;
+
 export const PageContainer = styled.div`
   display: flex;
-  flex-direction: column; /* Stack elements vertically */
-  min-height: 80vh; /* Ensures the container takes the full height of the screen */
+  flex-direction: column;
+  min-height: 80vh;
+  position: relative;
+`;
+
+export const LoadingText = styled.div`
+  text-align: center;
+  margin-top: 1rem;
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #666;
+  }
+`;
+
+export const Logo = styled.div`
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
 `;

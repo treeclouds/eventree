@@ -9,6 +9,12 @@ const WarningSpouse = ({ attend, handleCancel }) => {
   const handleBackClick = () => {
     router.back(); // Navigate to the previous page
   };
+
+  const handleContinue = () => {
+    handleCancel();
+    router.push('/meal');
+  };
+
   return (
     <div>
       <Overlay />
@@ -28,7 +34,7 @@ const WarningSpouse = ({ attend, handleCancel }) => {
         </div>
         
         <Divider/>
-        <div className="body-01 py-3" onClick={handleCancel}>
+        <div className="body-01 py-3" onClick={handleContinue}>
           Continue
         </div>
       </AlertBox>

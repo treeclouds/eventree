@@ -28,7 +28,7 @@ export default function MagicLinkLogin() {
         }
         
         // Redirect to home or dashboard
-        router.push('/');
+        router.push('/spouse');
       } catch (error) {
         console.error('Error fetching user profile:', error);
         router.push('/login?error=profile-fetch-failed');
