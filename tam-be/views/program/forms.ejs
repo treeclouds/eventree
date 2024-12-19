@@ -15,14 +15,25 @@
         <div class="w-full max-w-full p-4 bg-white rounded-lg  shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
     
         <form class="mx-auto" method="POST" onsubmit="submitPrograms(event)" enctype="multipart/form-data" id="program-forms">
-    <div class="mb-5">
-        <label for="title" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title<p class="text-red-500">*</p></label>
-        <input type="text" name="title" id="title" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
-    </div>
-    <div class="mb-5">
-        <label for="description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
-        <textarea id="description" rows="4" name="description" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description"></textarea>
-    </div>
+            <!-- TITLE -->
+            <div class="mb-5">
+                <label for="title_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title ID<p class="text-red-500">*</p></label>
+                <input type="text" name="title_id" id="title_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program title in Bahasa" required>
+            </div>
+            <div class="mb-5">
+                <label for="title_en" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title EN<p class="text-red-500">*</p></label>
+                <input type="text" name="title_en" id="title_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program title in Bahasa" required>
+            </div>
+            <!-- Description -->
+            <div class="mb-5">
+                <label for="description_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
+                <textarea id="description_id" rows="4" name="description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in Bahasa"></textarea>
+            </div>
+            <div class="mb-5">
+                <label for="description_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
+                <textarea id="description_en" rows="4" name="description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in English"></textarea>
+            </div>
+            <!--  -->
     <div class="mb-5">
         <label for="address" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Address</label>
         <textarea id="address" rows="4" name="address" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program address"></textarea>
@@ -39,7 +50,8 @@
                   <path d="M20 4a2 2 0 0 0-2-2h-2V1a1 1 0 0 0-2 0v1h-3V1a1 1 0 0 0-2 0v1H6V1a1 1 0 0 0-2 0v1H2a2 2 0 0 0-2 2v2h20V4ZM0 18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8H0v10Zm5-8h10a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z"/>
                 </svg>
             </div>
-            <input id="datepicker-autohide program-date" name="date" datepicker datepicker-autohide datepicker-format="yyyy-mm-dd" type="text" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date">
+            <!-- <input id="datepicker-autohide program-date" name="date" datepicker datepicker-autohide datepicker-format="yyyy-mm-dd" type="text" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date"> -->
+            <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date">         
           </div>
     </div>
     <div class="mb-5 flex">
@@ -94,8 +106,12 @@
             <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="dress_code_image_help">Supported formats: JPG and PNG.</div>
         </div>
         <div class="mb-5">
-            <label for="dress_code_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Dress Code Description</label>
-            <textarea id="dress_code_description" rows="4" name="dress_code_description" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description"></textarea>
+            <label for="dress_code_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
+            <textarea id="dress_code_description_id" rows="4" name="dress_code_description" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in Bahasa"></textarea>
+        </div>
+        <div class="mb-5">
+            <label for="dress_code_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
+            <textarea id="dress_code_description_en" rows="4" name="dress_code_description" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"></textarea>
         </div>
       </div>
     </div>
@@ -114,50 +130,31 @@
                 <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
                 <button onclick="addRules()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
             </div>
-            <input type="text" name="rules_description[]" id="rules_description" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+            <input type="text" name="rules_description_id[]" id="rules_description_id" class="block w-full mb-5 p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with rules description in Bahasa">
+            <input type="text" name="rules_description_en[]" id="rules_description_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with rules description in English">
         </div>
 
 
-<div class="relative overflow-x-auto">
-    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-            <tr>
-                <th scope="col" class="px-6 py-3">
-                    Description
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Action
-                </th>
-            </tr>
-        </thead>
-        <tbody id="rules-tbody">
-            <!-- <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    Apple MacBook Pro 17"
-                </th>
-                <td class="px-6 py-4">
-                    Silver
-                </td>
-            </tr>
-            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    Microsoft Surface Pro
-                </th>
-                <td class="px-6 py-4">
-                    White
-                </td>
-            </tr>
-            <tr class="bg-white dark:bg-gray-800">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    Magic Mouse 2
-                </th>
-                <td class="px-6 py-4">
-                    Black
-                </td>
-            </tr> -->
-        </tbody>
-    </table>
-</div>
+        <div class="relative overflow-x-auto">
+            <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">
+                            Description ID
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            Description EN
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="rules-tbody">
+                
+                </tbody>
+            </table>
+        </div>
 
       </div>
     </div>
@@ -186,21 +183,32 @@
 </div>
 
 <script>
+    const dateInput = document.getElementById('datepicker');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+
     // Fetch and populate data dynamically
     let index = 0;
     let rules_description_data = [];
  function addRules() {
-        const rules_description = document.getElementById('rules_description').value;
+        const rules_description_id = document.getElementById('rules_description_id').value;
+        const rules_description_en = document.getElementById('rules_description_en').value;
         const tbody = document.getElementById('rules-tbody');
         tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${rules_description}
+                ${rules_description_id}
+                </th>
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${rules_description_en}
                 </th>
                 <td class="px-6 py-4">
                     <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                 </td>
             </tr>`;
-            rules_description_data.push(rules_description);
+            rules_description_data.push({
+                en: rules_description_en,
+                id: rules_description_id
+            });
             index++;
             document.getElementById('rules_description').value = '';
     };

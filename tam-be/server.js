@@ -11,13 +11,13 @@ var cookieParser = require('cookie-parser');
 const flash = require('connect-flash');
 
 
-require('dotenv').config();
-
 const app = express();
 
 app.set('views', path.join(__dirname, 'views'));
 
 app.set('view engine', 'ejs');
+
+dotenv.config({ path: './.env' });
 
 // Serve static files from the "public" directory
 app.use(cookieParser());
@@ -89,7 +89,7 @@ app.use(process.env.BASE_URL + '/faq', faqRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
-
+    console.log('port: ' + process.env.PORT);
 });
 
 

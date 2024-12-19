@@ -11,6 +11,7 @@ const { v4: uuidv4 } = require('uuid');
 const { sendMail } = require('../config/mailgun_helpers');
 const jwt = require('jsonwebtoken');
 const { user } = require('pg/lib/defaults');
+const ejs = require('ejs');
 
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
@@ -18,7 +19,7 @@ router.post('/create', async (req, res, next) => {
         var programPublic = 'public/program/';
         var settingPublic = 'public/setting_layout/';
         var dresscodePublic = 'public/dress_code/';
-        const { title, description, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description, rules } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules } = req.body;
 
         let programImage = null;
         let settingImage = null;
@@ -50,12 +51,14 @@ router.post('/create', async (req, res, next) => {
         const accessPass = uuidv4().substring(0, 5).toUpperCase();
 
         const insertProgram = await connect.query(`
-            INSERT INTO tbl_programs(title, description, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass)
-            VALUES($1, $2, $3, $4, NULLIF($5, '')::DOUBLE PRECISION, NULLIF($6, '')::DOUBLE PRECISION, $7, $8, $9, $10, $11, $12)  
+            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass)
+            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14)  
             RETURNING id
         `, [
-            title,
-            description,
+            title_id,
+            title_en,
+            description_id,
+            description_en,
             address,
             venue,
             latitude,
@@ -70,21 +73,22 @@ router.post('/create', async (req, res, next) => {
 
         console.log(accessPass);
 
-        if (dress_code_description && dressCodeImage) {
+        if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
             await connect.query(`
-            INSERT INTO tbl_program_dress_code(program_id, value, image)
+            INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
             VALUES($1, $2, $3)    
-        `, [insertProgram.rows[0].id, dress_code_description, dressCodeImage]);
+        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
         }
         var rules_parse = JSON.parse(rules);
         for (let i = 0; i < rules_parse.length; i++) {
             const e = rules_parse[i];
             await connect.query(`
-                INSERT INTO tbl_program_rules(program_id, value)
-                VALUES($1, $2)    
+                INSERT INTO tbl_program_rules(program_id, title_id, title_en)
+                VALUES($1, $2, $3)    
             `, [
                 insertProgram.rows[0].id,
-                e
+                e.id,
+                e.en
             ]);
         }
 
@@ -106,6 +110,7 @@ router.post('/import-participant/:id', async (req, res, next) => {
         const { id } = req.params;
         const uploadPath = 'public/document/';
         let data = [];
+        let idUser;
         if (!req.files) {
             req.flash('failure', 'No file uploaded!');
             return res.redirect('/program/detail/' + id);
@@ -156,7 +161,7 @@ router.post('/import-participant/:id', async (req, res, next) => {
                 SELECT * FROM tbl_users WHERE email = $1 OR phone = $2  
             `, [email, phone]);
 
-            if (checkUser.rowCount = 0) {
+            if (checkUser.rowCount == 0) {
                 const insert = await connect.query(`
                     INSERT INTO tbl_users(
                         fullname,
@@ -221,11 +226,13 @@ router.post('/import-participant/:id', async (req, res, next) => {
 
 router.get('/invite-all/:id', async (req, res, next) => {
     const { id } = req.params;
+    console.log(id);
     const connect = await pool.connect();
     try {
         const userProgram = await connect.query(`
             SELECT
-                tbl_users.*
+                tbl_users.*,
+                tbl_user_program.*
             FROM 
                 tbl_user_program 
             LEFT JOIN
@@ -237,74 +244,33 @@ router.get('/invite-all/:id', async (req, res, next) => {
 
         for (let i = 0; i < userProgram.rows.length; i++) {
             const e = userProgram.rows[i];
-            var token = jwt.sign(e, process.env.SECRET_KEY);
+            var token = jwt.sign(e.id, process.env.SECRET_KEY);
 
-            const mg = await sendMail([e.email], 'Berhasil invite!', 'YOURE INVITED!',
-                ` <!DOCTYPE html>
-            <html>
-            <head>
-            <title>Magic Link Login</title>
-            <style>
-            body {
-              font-family: Arial, sans-serif;
-              background-color: #f9f9f9;
-              margin: 0;
-              padding: 0;
-            }
-            .email-container {
-              max-width: 600px;
-              margin: 20px auto;
-              background: #ffffff;
-              border: 1px solid #ddd;
-              border-radius: 8px;
-              padding: 20px;
-              box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-            }
-            h1 {
-              color: #333333;
-            }
-            p {
-              color: #555555;
-            }
-            .btn {
-              display: inline-block;
-              padding: 10px 20px;
-              margin-top: 20px;
-              background-color: #007BFF;
-              color: #ffffff;
-              text-decoration: none;
-              border-radius: 5px;
-            }
-            .btn:hover {
-              background-color: #0056b3;
-            }
-            footer {
-              margin-top: 20px;
-              font-size: 12px;
-              color: #777777;
-            }
-            </style>
-            </head>
-            <body>
-            <div class="email-container">
-            <h1>TAM Event Login</h1>
-            <p>Hi ${e.fullname},</p>
-            <p>Click the button below to securely log in:</p>
-            <a href="${token}" class="btn">Log In Now</a>
-            <p>If you didn't request this, you can safely ignore this email.</p>
-            <footer>
-              &copy; 2024 Eventree. All rights reserved.
-            </footer>
-            </div>
-            </body>
-            </html>
-            `
-            );
+            const program_id = e.program_id;
+            const programs = await connect.query(`
+                SELECT * FROM tbl_programs WHERE id = $1    
+            `, [program_id]);
+
+            const program_row = programs.rows[0];
+
+            const html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                fullname: userProgram.rows[0].fullname,
+                program_name: program_row.title_en,
+                location: program_row.address,
+                venue: program_row.venue,
+                date: new Date(program_row.date),
+                start_time: program_row.start_time,
+                end_time: program_row.end_time,
+                token: `http://tam-stg.vercel.app/login/magic/${token}`
+            });
+
+            await sendMail([e.email], 'Berhasil invite!', 'YOURE INVITED!', html);
         }
         req.flash('success', 'Invitation has been sent!');
         return res.redirect('/program/detail/' + id);
     } catch (e) {
         req.flash('failure', e);
+        console.log(e);
         return res.redirect('/program/detail/' + id);
     }
 });
@@ -315,85 +281,57 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
     try {
         const userProgram = await connect.query(`
             SELECT 
-                tbl_users.*
+                tbl_users.*,
+                tbl_user_program.*
             FROM 
                 tbl_user_program
             LEFT JOIN
                 tbl_users
             ON
                 tbl_users.id = tbl_user_program.user_id
-            WHERE user_id = $1    
-        `, [id]);
+            WHERE user_id = $1   AND tbl_user_program.program_id = $2
+        `, [id, id_program]);
 
+        const program_id = userProgram.rows[0].program_id;
+        const programs = await connect.query(`
+            SELECT * FROM tbl_programs WHERE id = $1    
+        `, [program_id]);
+
+        const program_row = programs.rows[0];
         var token = jwt.sign(userProgram.rows[0], process.env.SECRET_KEY);
 
-        const mg = await sendMail([userProgram.rows[0].email], 'Berhasil invite!', 'YOURE INVITED!',
-            ` <!DOCTYPE html>
-        <html>
-        <head>
-        <title>Magic Link Login</title>
-        <style>
-        body {
-          font-family: Arial, sans-serif;
-          background-color: #f9f9f9;
-          margin: 0;
-          padding: 0;
-        }
-        .email-container {
-          max-width: 600px;
-          margin: 20px auto;
-          background: #ffffff;
-          border: 1px solid #ddd;
-          border-radius: 8px;
-          padding: 20px;
-          box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-        }
-        h1 {
-          color: #333333;
-        }
-        p {
-          color: #555555;
-        }
-        .btn {
-          display: inline-block;
-          padding: 10px 20px;
-          margin-top: 20px;
-          background-color: #007BFF;
-          color: #ffffff;
-          text-decoration: none;
-          border-radius: 5px;
-        }
-        .btn:hover {
-          background-color: #0056b3;
-        }
-        footer {
-          margin-top: 20px;
-          font-size: 12px;
-          color: #777777;
-        }
-        </style>
-        </head>
-        <body>
-        <div class="email-container">
-        <h1>TAM Event Login</h1>
-        <p>Hi ${userProgram.rows[0].fullname},</p>
-        <p>Click the button below to securely log in:</p>
-        <a href="${token}" class="btn">Log In Now</a>
-        <p>If you didn't request this, you can safely ignore this email.</p>
-        <footer>
-          &copy; 2024 Eventree. All rights reserved.
-        </footer>
-        </div>
-        </body>
-        </html>
-        `
-        );
+        const html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+            fullname: userProgram.rows[0].fullname,
+            program_name: program_row.title_en,
+            location: program_row.address,
+            venue: program_row.venue,
+            date: new Date(program_row.date),
+            start_time: program_row.start_time,
+            end_time: program_row.end_time,
+            token: `http://tam-stg.vercel.app/login/magic/${token}`
+        });
+
+        // return res.render(html);
+        res.render('partials/invitation_mail', {
+            fullname: userProgram.rows[0].fullname,
+            program_name: program_row.title_en,
+            location: program_row.address,
+            venue: program_row.venue,
+            date: new Date(program_row.date),
+            start_time: program_row.start_time,
+            end_time: program_row.end_time,
+            token: `http://tam-stg.vercel.app/login/magic/${token}`
+        });
+
+        // await sendMail([userProgram.rows[0].email], 'Berhasil invite!', 'YOURE INVITED!', html);
 
         req.flash('success', 'Invitation has been sent!');
         return res.redirect('/program/detail/' + id_program);
     } catch (e) {
         req.flash('failure', e);
         return res.redirect('/program/detail/' + id_program);
+    } finally {
+        await connect.release();
     }
 });
 
