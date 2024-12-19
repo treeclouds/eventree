@@ -312,18 +312,18 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
         });
 
         // return res.render(html);
-        res.render('partials/invitation_mail', {
-            fullname: userProgram.rows[0].fullname,
-            program_name: program_row.title_en,
-            location: program_row.address,
-            venue: program_row.venue,
-            date: new Date(program_row.date),
-            start_time: program_row.start_time,
-            end_time: program_row.end_time,
-            token: `http://tam-stg.vercel.app/login/magic/${token}`
-        });
+        // res.render('partials/invitation_mail', {
+        //     fullname: userProgram.rows[0].fullname,
+        //     program_name: program_row.title_en,
+        //     location: program_row.address,
+        //     venue: program_row.venue,
+        //     date: new Date(program_row.date),
+        //     start_time: program_row.start_time,
+        //     end_time: program_row.end_time,
+        //     token: `http://tam-stg.vercel.app/login/magic/${token}`
+        // });
 
-        // await sendMail([userProgram.rows[0].email], 'Berhasil invite!', 'YOURE INVITED!', html);
+        await sendMail([userProgram.rows[0].email], 'Berhasil invite!', 'YOURE INVITED!', html);
 
         req.flash('success', 'Invitation has been sent!');
         return res.redirect('/program/detail/' + id_program);
