@@ -323,7 +323,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
         //     token: `http://tam-stg.vercel.app/login/magic/${token}`
         // });
 
-        await sendMail([userProgram.rows[0].email], 'Berhasil invite!', 'YOURE INVITED!', html);
+        await sendMail([userProgram.rows[0].email], 'YOURE INVITED!', 'YOURE INVITED!', html);
 
         req.flash('success', 'Invitation has been sent!');
         return res.redirect('/program/detail/' + id_program);
