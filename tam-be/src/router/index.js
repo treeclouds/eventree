@@ -43,6 +43,32 @@ router.get('/users', dashboardMiddleware, async (req, res) => {
     }
 });
 
+router.get('/users/add', dashboardMiddleware, async (req, res) => {
+    const connect = await pool.connect();
+    try {
+        const user = await connect.query(`
+            SELECT 
+                tbl_users.* 
+            FROM 
+                tbl_users 
+            LEFT JOIN
+                tbl_users spouse
+            ON
+                spouse.parent_user::TEXT=tbl_users.id::TEXT
+            WHERE 
+                tbl_users.type = 'MAIN' AND  spouse.id IS NULL
+        `);
+        console.log(req.flash('failure'));
+        res.render('master-users/forms', { user: req.user, parentUser: user.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e);
+        res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
 router.get('/program', dashboardMiddleware, async (req, res) => {
     const connect = await pool.connect();
     try {
@@ -97,11 +123,11 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
     }
 });
 
-router.get('/getRules/:id', async(req, res) => {
+router.get('/getRules/:id', async (req, res) => {
     const { id } = req.params;
     const connect = await pool.connect();
     try {
-        const rules = await connect .query(`
+        const rules = await connect.query(`
             SELECT * FROM tbl_program_rules WHERE program_id = $1
         `, [id]);
         return res.json({ data: rules.rows });
@@ -173,7 +199,7 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_users ORDER BY created_at DESC    
         `);
 
-        res.render('program/detail', {detail: detail.rows[0], id, user: req.user, user: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('program/detail', { detail: detail.rows[0], id, user: req.user, user: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
     }

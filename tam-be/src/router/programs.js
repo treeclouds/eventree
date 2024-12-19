@@ -13,7 +13,7 @@ const jwt = require('jsonwebtoken');
 const { user } = require('pg/lib/defaults');
 const ejs = require('ejs');
 
-router.post('/update', async(req, res, next) => {
+router.post('/update', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id, title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules } = req.body;
