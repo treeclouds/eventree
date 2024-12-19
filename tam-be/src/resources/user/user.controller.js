@@ -131,17 +131,24 @@ module.exports = {
                 FROM 
                     tbl_users
                 LEFT JOIN
-                    (SELECT * FROM tbl_user_survey WHERE ) survey_pending
+                    (SELECT * FROM tbl_user_survey ) survey_pending
                 ON
                     survey_pending.user_id=tbl_users.id
-                WHERE tbl_users.id = '${id}'    
+                WHERE tbl_users.id = $1  
                 GROUP BY tbl_users.id
-            `);
+            `, [id]);
+
+            const spouse = await connect.query(`
+                SELECT * FROM tbl_users WHERE parent_user = $1    
+            `, [id]);
 
             return res.status(200).send({
                 status: false,
                 message: 'SUCCESS',
-                result: user.rows[0] ?? null,
+                result: {
+                    user: user.rows[0] ?? null,
+                    spouse: spouse[0] ?? null
+                }
             });
         } catch (e) {
             console.log(e);
