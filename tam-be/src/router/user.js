@@ -6,6 +6,7 @@ const { getRandFileName } = require('../config/rand_filename');
 const moveFile = require('../config/upload_file');
 const path = require('path');
 var xlsx = require('xlsx');
+const { generateImportRequest } = require('../config/helpers');
 
 router.post('/import-user', async (req, res, next) => {
     const connect = await pool.connect();
@@ -52,12 +53,84 @@ router.post('/import-user', async (req, res, next) => {
             var email = e['10'] ?? '';
             var phone = e['9'] ?? '';
             var name = e.__EMPTY_8 ?? '';
-            var hotel = e.__EMPTY_32;
+            var hotel = e.__EMPTY_32 ?? '';
+            var room_no = e.__EMPTY_33 ?? '';
+            var room_type = e.__EMPTY_34 ?? '';
+            var room_preferences = e.__EMPTY_35 ?? '';
+            var room_remark = e.__EMPTY_36 ?? '';
+            var checkin = `${e.__EMPTY_37 ?? ''} `;
+            var checkout = `${e.__EMPTY_38 ?? ''} `;
 
             let id_accommodation = '';
+            let id_user = '';
+
+
+
+
+            var fields = await generateImportRequest(e);
+
+            if (email != '' && phone != '') {
+                const checkUser = await connect.query(`
+                    SELECT * FROM tbl_users WHERE email = $1 AND phone = $2    
+                `, [email, phone]);
+
+                if (checkUser.rowCount == 0) {
+                    console.log(fields);
+                    const insertUser = await connect.query(`
+                        INSERT INTO tbl_users(
+                            fullname,
+                            email,
+                            phone,
+                            password,
+                            city,
+                            meal_preferences,
+                            parent_user,
+                            category,
+                            gender,
+                            company_name,
+                            company_branch,
+                            position)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)   
+                        RETURNING id
+                    `, fields);
+                    id_user = insertUser.rows[0].id;
+                } else {
+                    id_user = checkUser.rows[0].id;
+                }
+            } else {
+                if (name != '') {
+                    const checkName = await connect.query(`
+                        SELECT * FROM tbl_users WHERE fullname = $1    
+                    `, [name]);
+
+                    if (checkName.rowCount == 0) {
+                        const insertUser = await connect.query(`
+                            INSERT INTO tbl_users(
+                                fullname,
+                                email,
+                                phone,
+                                password,
+                                city,
+                                meal_preferences,
+                                parent_user,
+                                category,
+                                gender,
+                                company_name,
+                                company_branch,
+                                position)
+                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)   
+                            RETURNING id
+                        `, fields);
+
+                        id_user = insertUser.rows[0].id;
+                    } else {
+                        id_user = checkName.rows[0].id;
+                    }
+                }
+            }
 
             const checkHotel = await connect.query(`
-                SELECET * FROM tbl_accommodation WHERE hotel_name = $1    
+                SELECT * FROM tbl_accommodation WHERE hotel_name::TEXT = $1    
             `, [hotel]);
 
             if (checkHotel.rowCount == 0) {
@@ -71,24 +144,24 @@ router.post('/import-user', async (req, res, next) => {
                 id_accommodation = checkHotel.rows[0].id;
             }
 
-            if (email != '' && phone != '') {
-                const checkUser = await connect.query(`
-                    SELECT * FROM tbl_users WHERE email = $1 AND phone = $2    
-                `, [email, phone]);
+            const checkUserAccommodation = await connect.query(`
+                SELECT * FROM tbl_user_accommodation WHERE user_id = $1 AND accommodation_id = $2    
+            `, [id_user, id_accommodation]);
 
-                if (checkUser.rowCount == 0) {
-
-                }
-            } else {
-                if (name != '') {
-                    const checkName = await connect.query(`
-                        SELECT * FROM tbl_users WHERE fullname = $1    
-                    `, [name]);
-
-                    if (checkName.rowCount == 0) {
-
-                    }
-                }
+            if (checkUserAccommodation.rowCount == 0) {
+                await connect.query(`
+                    INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, user_id) 
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8)   
+                `, [
+                    id_accommodation,
+                    room_no,
+                    room_type,
+                    room_preferences,
+                    room_remark,
+                    new Date(checkin * 10000),
+                    new Date(checkout * 10000),
+                    id_user
+                ]);
             }
         });
 
