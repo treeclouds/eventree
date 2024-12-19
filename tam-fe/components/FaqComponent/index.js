@@ -41,10 +41,12 @@ const FaqComponent = () => {
   return (
     <Wrapper>
       <Section id="section-1">
+        <Gap height="1rem" />
         <HeaderFaq href="home">
           <img src="/icons/right-arrow.svg" alt="Logo" />
           <p className="body-01 mx-auto">FAQ</p>
         </HeaderFaq>
+        <Gap height="1rem" />
         <p className="title-main py-3">Have a question?</p>
         <Gap height="1.3rem" />
         <FaqItem href="faq/general">

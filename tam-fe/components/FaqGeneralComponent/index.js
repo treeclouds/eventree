@@ -43,6 +43,7 @@ const FaqGeneralComponent = () => {
   return (
     <Wrapper>
       <Section id="section-1">
+        <Gap height="1rem" />
         <HeaderFaq href="/faq">
           <img src="/icons/right-arrow.svg" alt="Logo" />
           <p className="body-01 mx-auto">FAQ</p>
@@ -54,11 +55,27 @@ const FaqGeneralComponent = () => {
           </p>
           <Divider></Divider>
           <FaqListNumber>
-            <li>Open the email from the Toyota Dealer Convention 2024 and click on the link provided</li>
-            <li>Your username has been automatically filled in and please log in using the password provided via your email</li>
-            <li>If this is your first time, you will be need to confirm several things before you can login to the website</li>
-            <li>If you already confirmed your meal preference you can pressed the finish button, then you will go to the main page of the Toyota dealer convention website</li>
-            <li>Congratulations, you have entered the Toyota Dealer Convention 2024 website</li>
+            <li>
+              Open the email from the Toyota Dealer Convention 2024 and click on
+              the link provided
+            </li>
+            <li>
+              Your username has been automatically filled in and please log in
+              using the password provided via your email
+            </li>
+            <li>
+              If this is your first time, you will be need to confirm several
+              things before you can login to the website
+            </li>
+            <li>
+              If you already confirmed your meal preference you can pressed the
+              finish button, then you will go to the main page of the Toyota
+              dealer convention website
+            </li>
+            <li>
+              Congratulations, you have entered the Toyota Dealer Convention
+              2024 website
+            </li>
           </FaqListNumber>
         </FaqCard>
         <FaqCard className="margin-top">
@@ -67,10 +84,24 @@ const FaqGeneralComponent = () => {
           </p>
           <Divider></Divider>
           <FaqListNumber>
-            <li>Go to www.toyotadealerconvention.com You will be direct to login page</li>
-            <li>Please enter your email address that you registered at the Toyota Dealer Convention then complete the password and press the enter button</li>
-            <li>If this is your first time, you will be need to confirm several things before you can login to the website</li>
-            <li>If you already confirmed your meal preference you can pressed the finish button, then you will go to the main page of the Toyota dealer convention website</li>
+            <li>
+              Go to www.toyotadealerconvention.com You will be direct to login
+              page
+            </li>
+            <li>
+              Please enter your email address that you registered at the Toyota
+              Dealer Convention then complete the password and press the enter
+              button
+            </li>
+            <li>
+              If this is your first time, you will be need to confirm several
+              things before you can login to the website
+            </li>
+            <li>
+              If you already confirmed your meal preference you can pressed the
+              finish button, then you will go to the main page of the Toyota
+              dealer convention website
+            </li>
           </FaqListNumber>
         </FaqCard>
         <FaqCard className="margin-top">
@@ -84,7 +115,10 @@ const FaqGeneralComponent = () => {
             <li>Enable [√] Remember Me to fasten your next login</li>
             <li>Click Login</li>
             <li>In the home page click Access Pass button</li>
-            <li>"On your Access Pass button on your homepage, you will have your personalized QR Code, which we call an QR code Access Pass</li>
+            <li>
+              "On your Access Pass button on your homepage, you will have your
+              personalized QR Code, which we call an QR code Access Pass
+            </li>
             <li>To download you have to click the download symbol</li>
             <li>Save it to your folder so it’s easy to access"</li>
           </FaqListNumber>
