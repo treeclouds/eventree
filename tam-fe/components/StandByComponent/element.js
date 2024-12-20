@@ -38,4 +38,12 @@ export const Container = styled.div`
     gap: 0.4rem;
     flex-direction: row;
   }
+  .title-standby {
+    text-align: center;
+    font-family: "M PLUS 2";
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 300;
+    line-height: 35px;
+  }
 `;
