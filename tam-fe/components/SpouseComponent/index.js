@@ -19,18 +19,21 @@ import { useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 import Button from "@/components/Button";
 import WarningSpouse from "../WarningSpouse";
+import Cookies from "universal-cookie";
 const SpouseComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [selectedValue, setSelectedValue] = React.useState('en');
-  const [selectedAttend, setSelectedAttend] = React.useState('attend');
+  const [selectedValue, setSelectedValue] = React.useState("en");
+  const [selectedAttend, setSelectedAttend] = React.useState("attend");
   const { t } = useTranslation("common");
   const [attendMessage, setAttendMessage] = useState(false);
 
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
+  const cookie = new Cookies();
 
   const handleLanguageChange = () => {
     const selectedLocale = selectedValue;
+    cookie.set("NEXT_LOCALE", selectedLocale, { path: "/" });
     router.push({ pathname, query }, asPath, { locale: selectedLocale });
     toggleDrawer("drawer3");
   };
@@ -55,7 +58,7 @@ const SpouseComponent = () => {
   const handleWarningClose = () => {
     setAttendMessage(false);
   };
-
+  let currentLanguage = cookie.get("NEXT_LOCALE");
   return (
     <Wrapper>
       <Gap height="1rem" />
@@ -63,17 +66,28 @@ const SpouseComponent = () => {
         <HeaderFaq>
           <p className="body-01 mx-auto">{t("spouse.spouse-confirmation")}</p>
           <div className="d-flex">
-            <p className="mr-1">EN</p>
-            <img src="/icons/chevron-down.svg" alt="Logo" onClick={() => toggleDrawer("drawerLanguage")} />
+            <p className="mr-1">{currentLanguage === "id" ? "ID" : "EN"}</p>
+            <img
+              src="/icons/chevron-down.svg"
+              alt="Logo"
+              onClick={() => toggleDrawer("drawerLanguage")}
+            />
           </div>
         </HeaderFaq>
         <p className="title-main py-3">{t("spouse.spouse-invitation")}</p>
         <p className="body-01 mb-4">{t("spouse.attend")}</p>
         <ProfileCardWrapper className="my-3">
-          <PaperCard className="item-1 gap-1 p-3" onClick={() => toggleDrawer("drawer1")}>
+          <PaperCard
+            className="item-1 gap-1 p-3"
+            onClick={() => toggleDrawer("drawer1")}
+          >
             <div className="d-flex justify-content-between align-items-center">
               <p className="body-01 mb-4">Your registered spouse</p>
-              <img className="ml-auto" src="/icons/chevron-right.svg" alt="Logo" />
+              <img
+                className="ml-auto"
+                src="/icons/chevron-right.svg"
+                alt="Logo"
+              />
             </div>
             <div className="grid-col-2 justify-content-between align-items-center flex-direction-row">
               <Avatar>DF</Avatar>
@@ -87,94 +101,139 @@ const SpouseComponent = () => {
         </ProfileCardWrapper>
         <PaperCard className="gap-1 p-3">
           <RadioSpouse onClick={() => setSelectedAttend("attend")}>
-            <p className={selectedAttend === 'attend' ? "active" : ''}>Yes, he/she will attend</p>
+            <p className={selectedAttend === "attend" ? "active" : ""}>
+              Yes, he/she will attend
+            </p>
             <Radio
-              checked={selectedAttend === 'attend'}
+              checked={selectedAttend === "attend"}
               onChange={handleChangeSpouse}
               value="attend"
               name="radio-buttons"
-              inputProps={{ 'aria-label': 'A' }}
+              inputProps={{ "aria-label": "A" }}
             />
           </RadioSpouse>
-          <Divider/>
+          <Divider />
           <RadioSpouse onClick={() => setSelectedAttend("not_attend")}>
-            <p className={selectedAttend === 'attend' ? '' : "active"}>No, he/she will NOT attend</p>
+            <p className={selectedAttend === "attend" ? "" : "active"}>
+              No, he/she will NOT attend
+            </p>
             <Radio
-              checked={selectedAttend === 'not_attend'}
+              checked={selectedAttend === "not_attend"}
               onChange={handleChangeSpouse}
               value="not_attend"
               name="radio-buttons"
-              inputProps={{ 'aria-label': 'B' }}
+              inputProps={{ "aria-label": "B" }}
             />
           </RadioSpouse>
         </PaperCard>
         <PaperCard className="spouse-footer">
-          <Button className="button-primary-brandPrimaryBold" onClick={handleWarningOpen}>Send Invitation</Button>
+          <Button
+            className="button-primary-brandPrimaryBold"
+            onClick={handleWarningOpen}
+          >
+            Send Invitation
+          </Button>
         </PaperCard>
       </Section>
 
-      <StyledDrawer anchor="bottom" open={activeDrawer === "drawer1"} onClose={() => toggleDrawer("drawer1")}>
+      <StyledDrawer
+        anchor="bottom"
+        open={activeDrawer === "drawer1"}
+        onClose={() => toggleDrawer("drawer1")}
+      >
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
             Personal Information
           </p>
           <Gap height="1rem" />
-          <p className="heading-01" style={{ textAlign: "left", fontWeight: 300 }}>
+          <p
+            className="heading-01"
+            style={{ textAlign: "left", fontWeight: 300 }}
+          >
             Review spouse information details
           </p>
           <Gap height="1.5rem" />
           <InputLayout>
             <label>Full Name</label>
-            <input type="text" id="fname" name="fname" placeholder="Denny Fadhel Akbar" />
+            <input
+              type="text"
+              id="fname"
+              name="fname"
+              placeholder="Denny Fadhel Akbar"
+            />
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
             <label>Email address</label>
-            <input type="text" id="fname" name="email" placeholder="dennyfadhelakbar@toyota.co.id" />
+            <input
+              type="text"
+              id="fname"
+              name="email"
+              placeholder="dennyfadhelakbar@toyota.co.id"
+            />
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
             <label>Phone number</label>
-            <input type="text" id="fname" name="phone" placeholder="081212348765" />
+            <input
+              type="text"
+              id="fname"
+              name="phone"
+              placeholder="081212348765"
+            />
           </InputLayout>
           <Gap height="1.5rem" />
           <div className="d-flex flex-direction-column justify-content-center align-items-center">
             <p className="pb-2">Data not match?</p>
-            <div className="d-flex" onClick={() => toggleDrawer("drawerContact")} >
-              <img className="mr-2" src="/icons/call-blue.svg" alt="Logo"/>
+            <div
+              className="d-flex"
+              onClick={() => toggleDrawer("drawerContact")}
+            >
+              <img className="mr-2" src="/icons/call-blue.svg" alt="Logo" />
               <p className="color-brandPrimaryBold">Contact us</p>
             </div>
           </div>
         </div>
       </StyledDrawer>
 
-      <StyledDrawer anchor="bottom" open={activeDrawer === "drawerLanguage"} onClose={() => toggleDrawer("drawerLanguage")}>
+      <StyledDrawer
+        anchor="bottom"
+        open={activeDrawer === "drawerLanguage"}
+        onClose={() => toggleDrawer("drawerLanguage")}
+      >
         <div style={{ padding: "20px" }}>
-          <p className="body-01" style={{ textAlign: "center" }}>Select language</p>
+          <p className="body-01" style={{ textAlign: "center" }}>
+            Select language
+          </p>
           <Gap height="1.5rem" />
           <RadioLanguage className="p-0" onClick={() => setSelectedValue("en")}>
             <p>English</p>
             <Radio
-              checked={selectedValue === 'en'}
+              checked={selectedValue === "en"}
               onChange={handleChange}
               value="en"
               name="radio-buttons"
-              inputProps={{ 'aria-label': 'A' }}
+              inputProps={{ "aria-label": "A" }}
             />
           </RadioLanguage>
           <RadioLanguage className="p-0" onClick={() => setSelectedValue("id")}>
             <p>Bahasa Indonesia</p>
             <Radio
-              checked={selectedValue === 'id'}
+              checked={selectedValue === "id"}
               onChange={handleChange}
               value="id"
               name="radio-buttons"
-              inputProps={{ 'aria-label': 'B' }}
+              inputProps={{ "aria-label": "B" }}
             />
           </RadioLanguage>
         </div>
         <DrawerFooter>
-          <Button className="button-primary-brandPrimaryBold" onClick={handleLanguageChange}>Confirm</Button>
+          <Button
+            className="button-primary-brandPrimaryBold"
+            onClick={handleLanguageChange}
+          >
+            Confirm
+          </Button>
         </DrawerFooter>
       </StyledDrawer>
 

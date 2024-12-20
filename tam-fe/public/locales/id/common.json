@@ -14,6 +14,14 @@
     "language": "Bahasa",
     "logout": "Keluar"
   },
+  "spouse": {
+    "spouse-confirmation": "Konfirmasi Pasangan",
+    "spouse-invitation": "Kami ingin mengirimkan undangan untuk pasangan Anda",
+    "attend": "Apakah dia akan hadir?",
+    "mealpreference": "Preferensi Makanan",
+    "language": "Bahasa",
+    "logout": "Keluar"
+  },
   "mealplan": {
     "header": "Preferensi Makanan"
   }

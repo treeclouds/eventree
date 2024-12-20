@@ -55,7 +55,7 @@ const NeedHelpComponent = () => {
 
   const handleLanguageChange = () => {
     const selectedLocale = selectedValue;
-    cookies.set("NEXT_LOCALE", selectedLocale); // Store language in cookies
+    cookie.set("NEXT_LOCALE", selectedLocale, { path: "/" });
     router.push({ pathname, query }, asPath, { locale: selectedLocale });
     toggleDrawer("drawer3");
   };

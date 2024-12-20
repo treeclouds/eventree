@@ -20,6 +20,7 @@ import Radio from "@mui/material/Radio";
 
 import { useTranslation } from "next-i18next";
 import Button from "../Button";
+import Cookies from "universal-cookie";
 
 const MealPlan = () => {
   const { t } = useTranslation("common");
@@ -67,8 +68,12 @@ const MealPlan = () => {
   };
 
   const { locale, pathname, asPath, query } = router;
+  const cookie = new Cookies();
+  let currentLanguage = cookie.get("NEXT_LOCALE");
+
   const handleLanguageChange = () => {
     const selectedLocale = selectedValue;
+    cookie.set("NEXT_LOCALE", selectedLocale, { path: "/" });
     router.push({ pathname, query }, asPath, { locale: selectedLocale });
     toggleDrawer("drawer3");
   };
@@ -106,7 +111,7 @@ const MealPlan = () => {
             <HeaderMealPlan>
               <p className="body-01 mx-auto">{t("mealplan.header")}</p>
               <div className="d-flex">
-                <p className="mr-1">{selectedValue?.toLocaleUpperCase()}</p>
+                <p className="mr-1">{currentLanguage === "id" ? "ID" : "EN"}</p>
                 <img
                   src="/icons/chevron-down.svg"
                   alt="Logo"
