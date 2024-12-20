@@ -19,6 +19,7 @@ import { useRouter } from "next/router";
 import Button from "@/components/Button";
 import { fetchUserProfile } from "@/services/api";
 import Cookies from "universal-cookie";
+import { WarningLogout } from "..";
 const NeedHelpComponent = () => {
   const cookies = new Cookies();
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -26,7 +27,7 @@ const NeedHelpComponent = () => {
   const [profileData, setProfileData] = useState(null);
   const [error, setError] = useState(null);
   const { t } = useTranslation("common");
-
+  const [logoutWarning, setLogoutWarning] = useState(false);
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
 
@@ -70,243 +71,250 @@ const NeedHelpComponent = () => {
       prevDrawer === drawerId ? null : drawerId
     );
   };
-
+  const handleCancelLogout = () => {
+    setLogoutWarning(false);
+  };
   return (
-    <Wrapper>
-      <Gap height="1rem" />
-      <Section id="section-1">
-        <HeaderFaq href="home">
-          <img src="/icons/right-arrow.svg" alt="Logo" />
-          <p className="body-01 mx-auto">{t("profile.settings")}</p>
-        </HeaderFaq>
-        <p className="title-main py-3">{t("profile.personalize")}</p>
-        <ProfileCardWrapper className="my-3">
-          <PaperCard
-            className="item-1 grid-col-3 justify-content-between align-items-center flex-direction-row gap-1 p-3"
-            onClick={() => toggleDrawer("drawer1")}
-          >
-            <Avatar>
-              {profileData?.user?.fullname?.substring(0, 2) || "NA"}
-            </Avatar>
-            <div>
-              <p className="body-01 bold pb-2">
-                {displayValue(profileData?.user?.fullname)}
+    <>
+      {logoutWarning && <WarningLogout handleCancel={handleCancelLogout} />}
+      <Wrapper>
+        <Gap height="1rem" />
+        <Section id="section-1">
+          <HeaderFaq href="home">
+            <img src="/icons/right-arrow.svg" alt="Logo" />
+            <p className="body-01 mx-auto">{t("profile.settings")}</p>
+          </HeaderFaq>
+          <p className="title-main py-3">{t("profile.personalize")}</p>
+          <ProfileCardWrapper className="my-3">
+            <PaperCard
+              className="item-1 grid-col-3 justify-content-between align-items-center flex-direction-row gap-1 p-3"
+              onClick={() => toggleDrawer("drawer1")}
+            >
+              <Avatar>
+                {profileData?.user?.fullname?.substring(0, 2) || "NA"}
+              </Avatar>
+              <div>
+                <p className="body-01 bold pb-2">
+                  {displayValue(profileData?.user?.fullname)}
+                </p>
+                <p className="body-02 pb-1">
+                  {displayValue(profileData?.user?.email)}
+                </p>
+                <p className="body-02 pb-1">
+                  {displayValue(profileData?.user?.phone)}
+                </p>
+                <p className="body-02">
+                  {displayValue(profileData?.user?.company_name)}
+                </p>
+              </div>
+              <img
+                className="mx-auto"
+                src="/icons/chevron-right.svg"
+                alt="Logo"
+              />
+            </PaperCard>
+            <PaperCard
+              className="item-2 p-3"
+              onClick={() => toggleDrawer("drawer2")}
+            >
+              <div className="d-flex justify-content-between mb-3">
+                <img src="/icons/heel.svg" alt="heel" />
+                <img src="/icons/chevron-right.svg" alt="heel" />
+              </div>
+              <p className="mb-1">{t("profile.spouse")}</p>
+              <p className="metadata-01 color-brandPrimaryBold">
+                {displayValue(profileData?.spouse)}
               </p>
-              <p className="body-02 pb-1">
-                {displayValue(profileData?.user?.email)}
+            </PaperCard>
+            <PaperCard className="item-3 p-3">
+              <div className="d-flex gap-1 mb-3">
+                <img src="/icons/meat.svg" alt="meat" />
+                <img src="/icons/fish.svg" alt="fish" />
+              </div>
+              <p className="mb-1">{t("profile.mealpreference")}</p>
+              <p className="metadata-01 color-brandPrimaryBold">
+                {displayValue(profileData?.user?.meal_preferences)}
               </p>
-              <p className="body-02 pb-1">
-                {displayValue(profileData?.user?.phone)}
-              </p>
-              <p className="body-02">
-                {displayValue(profileData?.user?.company_name)}
-              </p>
-            </div>
-            <img
-              className="mx-auto"
-              src="/icons/chevron-right.svg"
-              alt="Logo"
-            />
-          </PaperCard>
-          <PaperCard
-            className="item-2 p-3"
-            onClick={() => toggleDrawer("drawer2")}
-          >
-            <div className="d-flex justify-content-between mb-3">
-              <img src="/icons/heel.svg" alt="heel" />
-              <img src="/icons/chevron-right.svg" alt="heel" />
-            </div>
-            <p className="mb-1">{t("profile.spouse")}</p>
-            <p className="metadata-01 color-brandPrimaryBold">
-              {displayValue(profileData?.spouse)}
-            </p>
-          </PaperCard>
-          <PaperCard className="item-3 p-3">
-            <div className="d-flex gap-1 mb-3">
-              <img src="/icons/meat.svg" alt="meat" />
-              <img src="/icons/fish.svg" alt="fish" />
-            </div>
-            <p className="mb-1">{t("profile.mealpreference")}</p>
-            <p className="metadata-01 color-brandPrimaryBold">
-              {displayValue(profileData?.user?.meal_preferences)}
-            </p>
-          </PaperCard>
-        </ProfileCardWrapper>
-        <div>
-          <ProfileSettingItem
-            className="d-flex justify-content-between"
-            onClick={() => toggleDrawer("drawer3")}
-          >
-            <p>{t("profile.language")}</p>
-            <div className="d-flex">
-              <p className="mr-3">
-                {cookies.get("NEXT_LOCALE") === "id" ? "Indonesia" : "English"}
-              </p>
+            </PaperCard>
+          </ProfileCardWrapper>
+          <div>
+            <ProfileSettingItem
+              className="d-flex justify-content-between"
+              onClick={() => toggleDrawer("drawer3")}
+            >
+              <p>{t("profile.language")}</p>
+              <div className="d-flex">
+                <p className="mr-3">
+                  {cookies.get("NEXT_LOCALE") === "id"
+                    ? "Indonesia"
+                    : "English"}
+                </p>
+                <img src="/icons/chevron-right.svg" alt="chevron-right" />
+              </div>
+            </ProfileSettingItem>
+            <ProfileSettingItem
+              className="d-flex justify-content-between"
+              onClick={() => setLogoutWarning(true)}
+            >
+              <p className="color-alert">{t("profile.logout")}</p>
               <img src="/icons/chevron-right.svg" alt="chevron-right" />
-            </div>
-          </ProfileSettingItem>
-          <ProfileSettingItem
-            className="d-flex justify-content-between"
-            onClick={() => toggleDrawer("drawer1")}
-          >
-            <p className="color-alert">{t("profile.logout")}</p>
-            <img src="/icons/chevron-right.svg" alt="chevron-right" />
-          </ProfileSettingItem>
-        </div>
-      </Section>
+            </ProfileSettingItem>
+          </div>
+        </Section>
 
-      <StyledDrawer
-        anchor="bottom"
-        open={activeDrawer === "drawer1"}
-        onClose={() => toggleDrawer("drawer1")}
-      >
-        <div style={{ padding: "20px" }}>
-          <p className="body-01" style={{ textAlign: "center" }}>
-            Personal Information
-          </p>
-          <Gap height="1rem" />
-          <p
-            className="heading-01"
-            style={{ textAlign: "left", fontWeight: 300 }}
-          >
-            Your personal details
-          </p>
-          <Gap height="1.5rem" />
-          <InputLayout>
-            <label>Name</label>
-            <input
-              type="text"
-              id="fname"
-              name="fname"
-              placeholder={displayValue(profileData?.user?.fullname)}
-            />
-          </InputLayout>
-          <Gap height="1.5rem" />
-          <InputLayout>
-            <label>Email address</label>
-            <input
-              type="text"
-              id="fname"
-              name="email"
-              placeholder={displayValue(profileData?.user?.email)}
-            />
-          </InputLayout>
-          <Gap height="1.5rem" />
-          <InputLayout>
-            <label>Phone number</label>
-            <input
-              type="text"
-              id="fname"
-              name="phone"
-              placeholder={displayValue(profileData?.user?.phone)}
-            />
-          </InputLayout>
-          <Gap height="1.5rem" />
-          <InputLayout>
-            <label>Company</label>
-            <input
-              type="text"
-              id="fname"
-              name="fname"
-              placeholder={displayValue(profileData?.user?.company_name)}
-            />
-          </InputLayout>
-          <Gap height="1.5rem" />
-        </div>
-      </StyledDrawer>
+        <StyledDrawer
+          anchor="bottom"
+          open={activeDrawer === "drawer1"}
+          onClose={() => toggleDrawer("drawer1")}
+        >
+          <div style={{ padding: "20px" }}>
+            <p className="body-01" style={{ textAlign: "center" }}>
+              Personal Information
+            </p>
+            <Gap height="1rem" />
+            <p
+              className="heading-01"
+              style={{ textAlign: "left", fontWeight: 300 }}
+            >
+              Your personal details
+            </p>
+            <Gap height="1.5rem" />
+            <InputLayout>
+              <label>Name</label>
+              <input
+                type="text"
+                id="fname"
+                name="fname"
+                placeholder={displayValue(profileData?.user?.fullname)}
+              />
+            </InputLayout>
+            <Gap height="1.5rem" />
+            <InputLayout>
+              <label>Email address</label>
+              <input
+                type="text"
+                id="fname"
+                name="email"
+                placeholder={displayValue(profileData?.user?.email)}
+              />
+            </InputLayout>
+            <Gap height="1.5rem" />
+            <InputLayout>
+              <label>Phone number</label>
+              <input
+                type="text"
+                id="fname"
+                name="phone"
+                placeholder={displayValue(profileData?.user?.phone)}
+              />
+            </InputLayout>
+            <Gap height="1.5rem" />
+            <InputLayout>
+              <label>Company</label>
+              <input
+                type="text"
+                id="fname"
+                name="fname"
+                placeholder={displayValue(profileData?.user?.company_name)}
+              />
+            </InputLayout>
+            <Gap height="1.5rem" />
+          </div>
+        </StyledDrawer>
 
-      <StyledDrawer
-        anchor="bottom"
-        open={activeDrawer === "drawer2"}
-        onClose={() => toggleDrawer("drawer2")}
-      >
-        <div style={{ padding: "20px" }}>
-          <p className="body-01" style={{ textAlign: "center" }}>
-            Spouse
-          </p>
-          <Gap height="1rem" />
-          <p
-            className="heading-01"
-            style={{ textAlign: "left", fontWeight: 300 }}
-          >
-            Spouse details
-          </p>
-          <Gap height="1.5rem" />
-          <InputLayout>
-            <label>Name</label>
-            <input
-              type="text"
-              id="fname"
-              name="fname"
-              placeholder={displayValue(profileData?.spouse)}
-            />
-          </InputLayout>
-          <Gap height="1.5rem" />
-          <InputLayout>
-            <label>Email address</label>
-            <input
-              type="text"
-              id="fname"
-              name="email"
-              placeholder={displayValue(profileData?.user?.email)}
-            />
-          </InputLayout>
-          <Gap height="1.5rem" />
-          <InputLayout>
-            <label>Phone number</label>
-            <input
-              type="text"
-              id="fname"
-              name="phone"
-              placeholder={displayValue(profileData?.user?.phone)}
-            />
-          </InputLayout>
-          <Gap height="1.5rem" />
-        </div>
-      </StyledDrawer>
+        <StyledDrawer
+          anchor="bottom"
+          open={activeDrawer === "drawer2"}
+          onClose={() => toggleDrawer("drawer2")}
+        >
+          <div style={{ padding: "20px" }}>
+            <p className="body-01" style={{ textAlign: "center" }}>
+              Spouse
+            </p>
+            <Gap height="1rem" />
+            <p
+              className="heading-01"
+              style={{ textAlign: "left", fontWeight: 300 }}
+            >
+              Spouse details
+            </p>
+            <Gap height="1.5rem" />
+            <InputLayout>
+              <label>Name</label>
+              <input
+                type="text"
+                id="fname"
+                name="fname"
+                placeholder={displayValue(profileData?.spouse)}
+              />
+            </InputLayout>
+            <Gap height="1.5rem" />
+            <InputLayout>
+              <label>Email address</label>
+              <input
+                type="text"
+                id="fname"
+                name="email"
+                placeholder={displayValue(profileData?.user?.email)}
+              />
+            </InputLayout>
+            <Gap height="1.5rem" />
+            <InputLayout>
+              <label>Phone number</label>
+              <input
+                type="text"
+                id="fname"
+                name="phone"
+                placeholder={displayValue(profileData?.user?.phone)}
+              />
+            </InputLayout>
+            <Gap height="1.5rem" />
+          </div>
+        </StyledDrawer>
 
-      <StyledDrawer
-        anchor="bottom"
-        open={activeDrawer === "drawer3"}
-        onClose={() => toggleDrawer("drawer3")}
-      >
-        <div style={{ padding: "20px" }}>
-          <p className="body-01" style={{ textAlign: "center" }}>
-            Select language
-          </p>
-          <Gap height="1.5rem" />
-          <RadioLanguage onClick={() => setSelectedValue("en")}>
-            <p>English</p>
-            <Radio
-              checked={selectedValue === "en"}
-              onChange={handleChange}
-              value="en"
-              name="radio-buttons"
-              inputProps={{ "aria-label": "A" }}
-            />
-          </RadioLanguage>
-          <RadioLanguage onClick={() => setSelectedValue("id")}>
-            <p>Bahasa Indonesia</p>
-            <Radio
-              checked={selectedValue === "id"}
-              onChange={handleChange}
-              value="id"
-              name="radio-buttons"
-              inputProps={{ "aria-label": "B" }}
-            />
-          </RadioLanguage>
-        </div>
-        <DrawerFooter>
-          <Button
-            className="button-primary-brandPrimaryBold"
-            onClick={handleLanguageChange}
-          >
-            Confirm
-          </Button>
-        </DrawerFooter>
-      </StyledDrawer>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-    </Wrapper>
+        <StyledDrawer
+          anchor="bottom"
+          open={activeDrawer === "drawer3"}
+          onClose={() => toggleDrawer("drawer3")}
+        >
+          <div style={{ padding: "20px" }}>
+            <p className="body-01" style={{ textAlign: "center" }}>
+              Select language
+            </p>
+            <Gap height="1.5rem" />
+            <RadioLanguage onClick={() => setSelectedValue("en")}>
+              <p>English</p>
+              <Radio
+                checked={selectedValue === "en"}
+                onChange={handleChange}
+                value="en"
+                name="radio-buttons"
+                inputProps={{ "aria-label": "A" }}
+              />
+            </RadioLanguage>
+            <RadioLanguage onClick={() => setSelectedValue("id")}>
+              <p>Bahasa Indonesia</p>
+              <Radio
+                checked={selectedValue === "id"}
+                onChange={handleChange}
+                value="id"
+                name="radio-buttons"
+                inputProps={{ "aria-label": "B" }}
+              />
+            </RadioLanguage>
+          </div>
+          <DrawerFooter>
+            <Button
+              className="button-primary-brandPrimaryBold"
+              onClick={handleLanguageChange}
+            >
+              Confirm
+            </Button>
+          </DrawerFooter>
+        </StyledDrawer>
+        {error && <p style={{ color: "red" }}>{error}</p>}
+      </Wrapper>
+    </>
   );
 };
 

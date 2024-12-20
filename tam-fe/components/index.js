@@ -19,8 +19,14 @@ import SouvenirComponent from "./SourvenirComponent";
 import SurveyComponent from "./SurveyComponent";
 import Warning from "./Warning";
 import Footer from "./Footer";
+import StandByComponent from "./StandByComponent";
+import WarningStandby from "./WarningStandby";
+import WarningLogout from "./WarningLogOut";
 
 export {
+  WarningLogout,
+  WarningStandby,
+  StandByComponent,
   Warning,
   Footer,
   SurveyComponent,
