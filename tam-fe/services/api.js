@@ -1,8 +1,31 @@
 const API_BASE_URL = 'https://dev.toyotadealerconvention.com/api/v1';
 
+const getStoredToken = () => {
+  try {
+    return localStorage.getItem('token');
+  } catch (error) {
+    console.warn('Failed to access localStorage:', error);
+    return null;
+  }
+};
+
+const setStoredToken = (token) => {
+  try {
+    if (token) {
+      localStorage.setItem('token', token);
+    } else {
+      localStorage.removeItem('token');
+    }
+    return true;
+  } catch (error) {
+    console.warn('Failed to modify localStorage:', error);
+    return false;
+  }
+};
+
 const handleUnauthorized = () => {
   if (typeof window !== 'undefined') {
-    localStorage.removeItem('token');
+    setStoredToken(null);
     window.location.href = '/login';
   }
 };
@@ -13,7 +36,7 @@ const apiClient = async (endpoint, options = {}) => {
   }
 
   try {
-    const token = localStorage.getItem('token');
+    const token = getStoredToken();
     
     if (!token) {
       handleUnauthorized();
@@ -42,13 +65,16 @@ const apiClient = async (endpoint, options = {}) => {
     return data.result;
   } catch (error) {
     console.error('API request error:', error);
+    if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+      throw new Error('Network error: Please check your internet connection');
+    }
     throw error;
   }
 };
 
 export const fetchUserProfile = async () => {
   try {
-    return await apiClient('/user/profile', {
+    return await apiClient('/user/profile/', {
       method: 'GET'
     });
   } catch (error) {
