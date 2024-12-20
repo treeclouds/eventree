@@ -4,6 +4,12 @@
 <div>
   <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
   <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+  <style>
+    .dataTables_length select {
+        width: 60px;
+        height: auto;
+    }
+   </style>
   <%-include("../partials/dashboard/sidebar.ejs")-%>
   <main>
   <div class="p-4 sm:ml-64">
