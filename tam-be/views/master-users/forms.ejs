@@ -65,26 +65,24 @@
                         <input type="number" name="phone" id="phone"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
                     <% } %>
                 </div>
-
+                <% if(is_edit != 1) { %>
                 <div class="mb-5">
                     <label for="password" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Password<p class="text-red-500">*</p></label>
-                    <% if(is_edit == 1) { %>
-                        <input type="password" name="password" id="password"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" readonly value="<%= userData.password %>" required>
-                    <% } else { %>
                         <input type="text" name="password" id="password"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
-                    <% } %>
                 </div>
+                <% } %>
 
                 <div class="mb-5">
-                    <label for="meal_prefereneces" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Meal Preferences<p class="text-red-500">*</p></label>
+                    <label for="meal_prefereneces" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Meal Preferences</label>
                     <% if(is_edit == 1) { %>
                         <select name="meal_prefereneces" id="meal_prefereneces"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <option <%= userData.meal_prefereneces === "" ? "selected" : "" %>  >Choose meal preferences</option>
                             <option <%= userData.meal_prefereneces === "VEGAN" ? "selected" : "" %> value="VEGAN">Vegan</option>
                             <option <%= userData.meal_prefereneces === "NON-VEGAN" ? "selected" : "" %> value="NON-VEGAN">Non-Vegan</option>
                         </select>
                     <% } else { %>
                         <select name="meal_prefereneces" id="meal_prefereneces"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
-                            <option value="" selected disabled>Choose meal preferences</option>
+                            <option value="" selected>Choose meal preferences</option>
                             <option value="VEGAN">Vegan</option>
                             <option value="NON-VEGAN">Non-Vegan</option>
                         </select>
