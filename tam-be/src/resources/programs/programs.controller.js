@@ -225,11 +225,13 @@ module.exports = {
                 if (req.query.lang == 'ID') {
                     filter_lang = `
                         tbl_programs.title_id AS program_name,
-                        tbl_programs.description_id AS program_description,`;
+                        tbl_programs.description_id AS program_description,
+                        tbl_programs.image AS program_image,`;
                 } else {
                     filter_lang = `
                     tbl_programs.title_en as program_name,
-                    tbl_programs.description_en AS program_description,`;
+                    tbl_programs.description_en AS program_description,
+                    tbl_programs.image AS program_image,`;
                 }
             }
 
