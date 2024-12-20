@@ -5,8 +5,8 @@ import React from "react";
 const LoginPage = () => {
   return (
     <div style={{ backgroundColor: "white", minHeight: "100vh" }}>
-      <MealPlan />
-      {/* <LoginForm /> */}
+      {/* <MealPlan /> */}
+      <LoginForm />
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Wrapper,
   Section,
@@ -17,13 +17,40 @@ import Radio from '@mui/material/Radio';
 import { useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 import Button from "@/components/Button";
+import { fetchUserProfile } from "@/services/api";
+
 const NeedHelpComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [selectedValue, setSelectedValue] = React.useState('en');
+  const [profileData, setProfileData] = useState(null);
+  const [error, setError] = useState(null);
   const { t } = useTranslation("common");
 
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
+
+  useEffect(() => {
+    const getProfileData = async () => {
+      try {
+        const result = await fetchUserProfile();
+        if (result) {
+          setProfileData(result);
+          setError(null);
+        } else {
+          setError('Unable to fetch profile data');
+          // Optionally redirect to login if token is invalid
+          // router.push('/login');
+        }
+      } catch (error) {
+        setError(error.message);
+        console.error('Error loading profile:', error);
+      }
+    };
+
+    getProfileData();
+  }, []);
+
+  const displayValue = (value) => value || "NA";
 
   const handleLanguageChange = () => {
     const selectedLocale = selectedValue;
@@ -52,12 +79,12 @@ const NeedHelpComponent = () => {
         <p className="title-main py-3">{t("profile.personalize")}</p>
         <ProfileCardWrapper className="my-3">
           <PaperCard className="item-1 grid-col-3 justify-content-between align-items-center flex-direction-row gap-1 p-3" onClick={() => toggleDrawer("drawer1")}>
-            <Avatar>DF</Avatar>
+            <Avatar>{profileData?.user?.fullname?.substring(0, 2) || 'NA'}</Avatar>
             <div>
-              <p className="body-01 bold pb-2">Denny Fadhel Akbar</p>
-              <p className="body-02 pb-1">dennyfadhelakbar@toyota.co.id</p>
-              <p className="body-02 pb-1">081212348765</p>
-              <p className="body-02">Agung Toyota Batam</p>
+              <p className="body-01 bold pb-2">{displayValue(profileData?.user?.fullname)}</p>
+              <p className="body-02 pb-1">{displayValue(profileData?.user?.email)}</p>
+              <p className="body-02 pb-1">{displayValue(profileData?.user?.phone)}</p>
+              <p className="body-02">{displayValue(profileData?.user?.company_name)}</p>
             </div>
             <img className="mx-auto" src="/icons/chevron-right.svg" alt="Logo" />
           </PaperCard>
@@ -67,7 +94,7 @@ const NeedHelpComponent = () => {
               <img src="/icons/chevron-right.svg" alt="heel" />
             </div>
             <p className="mb-1">{t("profile.spouse")}</p>
-            <p className="metadata-01 color-brandPrimaryBold">Della Natalia</p>
+            <p className="metadata-01 color-brandPrimaryBold">{displayValue(profileData?.spouse)}</p>
           </PaperCard>
           <PaperCard className="item-3 p-3">
             <div className="d-flex gap-1 mb-3">
@@ -75,7 +102,7 @@ const NeedHelpComponent = () => {
               <img src="/icons/fish.svg" alt="fish" />
             </div>
             <p className="mb-1">{t("profile.mealpreference")}</p>
-            <p className="metadata-01 color-brandPrimaryBold">Non-vegan</p>
+            <p className="metadata-01 color-brandPrimaryBold">{displayValue(profileData?.user?.meal_preferences)}</p>
           </PaperCard>
         </ProfileCardWrapper>
         <div>
@@ -105,22 +132,22 @@ const NeedHelpComponent = () => {
           <Gap height="1.5rem" />
           <InputLayout>
             <label>Name</label>
-            <input type="text" id="fname" name="fname" placeholder="Denny Fadhel Akbar" />
+            <input type="text" id="fname" name="fname" placeholder={displayValue(profileData?.user?.fullname)} />
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
             <label>Email address</label>
-            <input type="text" id="fname" name="email" placeholder="dennyfadhelakbar@toyota.co.id" />
+            <input type="text" id="fname" name="email" placeholder={displayValue(profileData?.user?.email)} />
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
             <label>Phone number</label>
-            <input type="text" id="fname" name="phone" placeholder="081212348765" />
+            <input type="text" id="fname" name="phone" placeholder={displayValue(profileData?.user?.phone)} />
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
-            <label>Dealer</label>
-            <input type="text" id="fname" name="fname" placeholder="Agung Toyota Batam" />
+            <label>Company</label>
+            <input type="text" id="fname" name="fname" placeholder={displayValue(profileData?.user?.company_name)} />
           </InputLayout>
           <Gap height="1.5rem" />
         </div>
@@ -134,17 +161,17 @@ const NeedHelpComponent = () => {
           <Gap height="1.5rem" />
           <InputLayout>
             <label>Name</label>
-            <input type="text" id="fname" name="fname" placeholder="Denny Fadhel Akbar" />
+            <input type="text" id="fname" name="fname" placeholder={displayValue(profileData?.spouse)} />
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
             <label>Email address</label>
-            <input type="text" id="fname" name="email" placeholder="dennyfadhelakbar@toyota.co.id" />
+            <input type="text" id="fname" name="email" placeholder={displayValue(profileData?.user?.email)} />
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
             <label>Phone number</label>
-            <input type="text" id="fname" name="phone" placeholder="081212348765" />
+            <input type="text" id="fname" name="phone" placeholder={displayValue(profileData?.user?.phone)} />
           </InputLayout>
           <Gap height="1.5rem" />
         </div>
@@ -179,6 +206,7 @@ const NeedHelpComponent = () => {
           <Button className="button-primary-brandPrimaryBold" onClick={handleLanguageChange}>Confirm</Button>
         </DrawerFooter>
       </StyledDrawer>
+      {error && <p style={{ color: 'red' }}>{error}</p>}
     </Wrapper>
   );
 };

@@ -3,12 +3,13 @@ import { Overlay, AlertBox, Divider } from "./element"; // Assuming the styles a
 import Gap from "../Gap";
 import { useRouter } from "next/router";
 
-const WarningSpouse = ({ attend, handleCancel }) => {
+const WarningSpouse = ({ attend }) => {
   const router = useRouter();
 
   const handleContinue = () => {
     router.push("/mealplan"); // Navigate to the previous page
   };
+
   return (
     <div>
       <Overlay />
@@ -30,7 +31,6 @@ const WarningSpouse = ({ attend, handleCancel }) => {
             </p>
           )}
         </div>
-
         <Divider />
         <div className="body-01 py-3" onClick={handleContinue}>
           Continue

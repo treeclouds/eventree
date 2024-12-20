@@ -2,34 +2,69 @@ import styled from "styled-components";
 import { screensize } from "@/utils/screen";
 
 export const Container = styled.div`
-  display: grid;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8e8e8 0%, #e8eaf8 100%);
+  padding: 20px;
+`;
 
-  @media ${screensize.desktopUp} {
-    /* Any desktop-specific styles can go here */
+export const Logo = styled.div`
+  margin-bottom: 2rem;
+  text-align: center;
+  
+  img, svg {
+    width: 120px;
+    height: auto;
+    object-fit: contain;
+  }
+`;
+
+export const LoadingText = styled.div`
+  text-align: center;
+  margin-top: 2rem;
+  
+  h2 {
+    font-size: 24px;
+    color: #333;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    font-size: 18px;
+    color: #666;
+    margin: 0;
+  }
+`;
+
+export const MessageText = styled.div`
+  text-align: center;
+  margin-top: 2rem;
+  
+  h2 {
+    font-size: 24px;
+    color: #333;
+    font-weight: 400;
+    margin-bottom: 1rem;
+  }
+  
+  p {
+    font-size: 18px;
+    color: #666;
+    margin: 0;
+    line-height: 1.5;
   }
 `;
 
 export const Form = styled.form`
-  background-color: #fff;
-  padding: 2rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
   max-width: 400px;
-
-  /* Tablet and mobile responsiveness */
-  @media ${screensize.tabletUp} {
-    max-width: 350px;
-    padding: 1.5rem;
-  }
-
-  @media ${screensize.mobile} {
-    max-width: 320px;
-    padding: 1rem;
-  }
 `;
 
 export const Title = styled.h1`
@@ -106,5 +141,26 @@ export const Button = styled.button`
   @media ${screensize.mobile} {
     font-size: 14px;
     padding: 8px;
+  }
+`;
+
+export const EmailButton = styled.a`
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 12px 24px;
+  background-color: #ff5733;
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: #e64a2e;
+  }
+  
+  &:active {
+    background-color: #cc4229;
   }
 `;
