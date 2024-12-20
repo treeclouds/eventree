@@ -13,5 +13,8 @@
     "mealpreference": "Preferensi Makanan",
     "language": "Bahasa",
     "logout": "Keluar"
+  },
+  "mealplan": {
+    "header": "Preferensi Makanan"
   }
 }

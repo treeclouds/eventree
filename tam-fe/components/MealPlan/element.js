@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { screensize } from "@/utils/screen";
 import { colors } from "@/utils/colors";
+import { Drawer } from "@mui/material";
 
 export const Wrapper = styled.div`
   display: grid;
@@ -83,4 +84,40 @@ export const Logo = styled.div`
   display: flex;
   justify-content: center;
   margin-bottom: 2rem;
+`;
+
+export const HeaderMealPlan = styled.div`
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0;
+`;
+
+export const StyledDrawer = styled(Drawer)`
+  .MuiDrawer-paper {
+    border-radius: 20px 20px 0 0; /* Apply border radius to the top corners */
+    width: 100%; /* Full width */
+    position: fixed;
+    bottom: 0;
+    box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.2); /* Optional shadow for the drawer */
+  }
+  .content-pic {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between; /* Space between first and last element */
+    align-items: center; /* Vertically center-align all items */
+    background-color: ${colors.backgroundAlt};
+    border-radius: 14px;
+    padding: 5%;
+  }
+`;
+export const DrawerFooter = styled.div`
+  padding: 1.5rem 1rem;
+  box-shadow: 0px -5px 10px -2px #10182814;
+`;
+export const RadioLanguage = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 0.5rem 0;
 `;

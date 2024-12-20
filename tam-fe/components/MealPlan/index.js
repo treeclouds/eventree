@@ -9,12 +9,23 @@ import {
   SelectionWrapper,
   ButtonWrapper,
   PageContainer,
-  HeaderRow,
+  RadioLanguage,
+  StyledDrawer,
   LoadingText,
   Logo,
+  HeaderMealPlan,
+  DrawerFooter,
 } from "./element";
+import Radio from "@mui/material/Radio";
+
+import { useTranslation } from "next-i18next";
+import Button from "../Button";
 
 const MealPlan = () => {
+  const { t } = useTranslation("common");
+  const [activeDrawer, setActiveDrawer] = useState(null);
+  const [selectedValue, setSelectedValue] = React.useState("en");
+
   const router = useRouter();
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -34,7 +45,9 @@ const MealPlan = () => {
       description: "Includes meat, dairy, and animal products",
     },
   ];
-
+  const handleChange = (event) => {
+    setSelectedValue(event.target.value);
+  };
   const handleClick = async () => {
     setLoading(true);
     try {
@@ -46,13 +59,39 @@ const MealPlan = () => {
       setLoading(false);
     }
   };
+
+  const toggleDrawer = (drawerId) => {
+    setActiveDrawer((prevDrawer) =>
+      prevDrawer === drawerId ? null : drawerId
+    );
+  };
+
+  const { locale, pathname, asPath, query } = router;
+  const handleLanguageChange = () => {
+    const selectedLocale = selectedValue;
+    router.push({ pathname, query }, asPath, { locale: selectedLocale });
+    toggleDrawer("drawer3");
+  };
   return (
     <>
       {loading ? (
         <PageContainer>
-          <Wrapper style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+          <Wrapper
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
             <Logo>
-              <Image src={LogoSvg} alt="Company Logo" width={120} height={120} priority />
+              <Image
+                src={LogoSvg}
+                alt="Company Logo"
+                width={120}
+                height={120}
+                priority
+              />
             </Logo>
             <LoadingComponent type="hashloader" size={50} color="#ff5733" />
             <LoadingText>
@@ -64,10 +103,17 @@ const MealPlan = () => {
       ) : (
         <PageContainer>
           <Wrapper>
-            <HeaderRow>
-              <Header2 />
-              <LanguageSwitcher />
-            </HeaderRow>
+            <HeaderMealPlan>
+              <p className="body-01 mx-auto">{t("mealplan.header")}</p>
+              <div className="d-flex">
+                <p className="mr-1">{selectedValue?.toLocaleUpperCase()}</p>
+                <img
+                  src="/icons/chevron-down.svg"
+                  alt="Logo"
+                  onClick={() => toggleDrawer("drawerLanguage")}
+                />
+              </div>
+            </HeaderMealPlan>
 
             <Gap height="1rem" />
 
@@ -86,7 +132,9 @@ const MealPlan = () => {
                 >
                   <img
                     src={
-                      selected === item.id ? item.selectedIcon : item.defaultIcon
+                      selected === item.id
+                        ? item.selectedIcon
+                        : item.defaultIcon
                     }
                     alt={item.label}
                   />
@@ -108,6 +156,42 @@ const MealPlan = () => {
           </ButtonWrapper>
         </PageContainer>
       )}
+
+      <StyledDrawer
+        anchor="bottom"
+        open={activeDrawer === "drawerLanguage"}
+        onClose={() => toggleDrawer("drawerLanguage")}
+      >
+        <div style={{ padding: "20px" }}>
+          <p className="body-01" style={{ textAlign: "center" }}>
+            Select language
+          </p>
+          <Gap height="1.5rem" />
+          <RadioLanguage className="p-0" onClick={() => setSelectedValue("en")}>
+            <p>English</p>
+            <Radio
+              checked={selectedValue === "en"}
+              onChange={handleChange}
+              value="en"
+              name="radio-buttons"
+              inputProps={{ "aria-label": "A" }}
+            />
+          </RadioLanguage>
+          <RadioLanguage className="p-0" onClick={() => setSelectedValue("id")}>
+            <p>Bahasa Indonesia</p>
+            <Radio
+              checked={selectedValue === "id"}
+              onChange={handleChange}
+              value="id"
+              name="radio-buttons"
+              inputProps={{ "aria-label": "B" }}
+            />
+          </RadioLanguage>
+        </div>
+        <DrawerFooter>
+          <Button onClick={handleLanguageChange}>Confirm</Button>
+        </DrawerFooter>
+      </StyledDrawer>
     </>
   );
 };

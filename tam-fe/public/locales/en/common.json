@@ -21,5 +21,8 @@
     "mealpreference": "Meal Preference",
     "language": "Language",
     "logout": "Logout"
+  },
+  "mealplan": {
+    "header": "Meal Preference"
   }
 }
