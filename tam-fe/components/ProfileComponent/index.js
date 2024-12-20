@@ -20,7 +20,7 @@ import Button from "@/components/Button";
 import { fetchUserProfile } from "@/services/api";
 import Cookies from "universal-cookie";
 const NeedHelpComponent = () => {
-  const cookies = new Cookies();
+  const cookie = new Cookies();
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [selectedValue, setSelectedValue] = React.useState("en");
   const [profileData, setProfileData] = useState(null);
