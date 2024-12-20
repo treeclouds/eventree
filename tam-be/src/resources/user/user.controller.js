@@ -1,5 +1,8 @@
 const pool = require('../../config/connect');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const ejs = require('ejs');
+const { sendMail } = require('../../config/mailgun_helpers');
 
 module.exports = {
     getUserLists: async (req, res, next) => {
@@ -77,13 +80,13 @@ module.exports = {
                 passBcrypted,
                 null,
                 null,
-                null,
                 id,
+                req.user.category,
                 null,
                 null,
                 null,
                 null,
-                'SPOUSE',
+                'SPOUSE'
             ]);
 
             return res.status(200).send({
@@ -92,6 +95,7 @@ module.exports = {
                 spouse_id: insertSpouse.rows[0].id ?? null,
             });
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
@@ -107,7 +111,7 @@ module.exports = {
             const { gender } = req.body;
 
             await connect.query(`
-                UPDATE tbl_users SET gender = '${gender}' WHERE id = '${spouse_id}'
+                UPDATE tbl_users SET gender = '${gender}' WHERE id::TEXT = '${spouse_id}'
             `);
 
             return res.status(200).send({
@@ -127,7 +131,6 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
-            console.log(id);
 
             const user = await connect.query(`
                 SELECT 
@@ -142,17 +145,20 @@ module.exports = {
                 WHERE tbl_users.id = $1  
                 GROUP BY tbl_users.id
             `, [id]);
+            console.log(`SELECT * FROM tbl_users WHERE parent_user = '${id}'`);
 
             const spouse = await connect.query(`
-                SELECT * FROM tbl_users WHERE parent_user = $1    
-            `, [id]);
+                SELECT * FROM tbl_users WHERE parent_user = '${id}' 
+            `,);
+
+            console.log(spouse.rows);
 
             return res.status(200).send({
                 status: false,
                 message: 'SUCCESS',
                 result: {
                     user: user.rows[0] ?? null,
-                    spouse: spouse[0] ?? null
+                    spouse: spouse.rows[0] ?? null
                 }
             });
         } catch (e) {
@@ -176,7 +182,7 @@ module.exports = {
                     tbl_users     
                 SET 
                     meal_preferences = '${preference}'
-                WHERE id = '${id}'
+                WHERE id::TEXT = '${id}'
             `);
 
             return res.status(200).send({
@@ -187,6 +193,70 @@ module.exports = {
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    sendSpouseInvitation: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { spouse_id } = req.body;
+
+            const checkSpouse = await connect.query(`
+                SELECT * FROM tbl_users WHERE id::TEXT = $1
+            `, [spouse_id]);
+
+            console.log(spouse_id);
+            console.log(checkSpouse.rows);
+
+            if (checkSpouse.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "Spouse not found!",
+                });
+            }
+
+            var token = jwt.sign({ id: checkSpouse.rows[0].id }, process.env.SECRET_KEY);
+
+            if (!checkSpouse.rows[0].email) {
+                // Send Email to main USER
+                var data = checkSpouse.rows[0];
+                var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                    fullname: data.fullname,
+                    token: `http://tam-stg.vercel.app/login/magic/${token}`
+                });
+
+                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+
+                return res.status(200).send({
+                    status: true,
+                    message: "Email has been sent to " + data.email
+                });
+            }
+
+            const mainUser = await connect.query(`
+                SELECT * FROM tbl_users WHERE id::TEXT = $1    
+            `, [checkSpouse.rows[0].id]);
+
+            var data = mainUser.rows[0];
+
+            var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                fullname: data.fullname,
+                token: `http://tam-stg.vercel.app/login/magic/${token}`
+            });
+
+            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+
+            return res.status(200).send({
+                status: true,
+                message: "Email has been sent to " + data.email
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: "Server failure!",
             });
         } finally {
             await connect.release();

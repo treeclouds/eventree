@@ -7,7 +7,6 @@ exports.tokenValidation = async (req, res, next) => {
             token = await req.headers.authorization.split(" ")[1];
 
             const decodeToken = jwt.verify(token, process.env.SECRET_KEY);
-            console.log(decodeToken);
             if (decodeToken.id) {
                 req.user = decodeToken;
 

@@ -125,7 +125,7 @@ module.exports = {
             }
 
             const check = await connect.query(`
-                SELECT * FROM tbl_programs WHERE id = '${id}'    
+                SELECT * FROM tbl_programs WHERE id::TEXT = '${id}'    
             `);
 
             if (check.rowCount == 0) {
@@ -178,7 +178,7 @@ module.exports = {
             const { user_id, venue_gate, venue_seat } = req.body;
 
             const checkUser = await connect.query(`
-                SELECT * FROM tbl_users WHERE id = '${user_id}'    
+                SELECT * FROM tbl_users WHERE id::TEXT = '${user_id}'    
             `);
 
             if (checkUser.rowCount == 0) {

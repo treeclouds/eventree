@@ -48,7 +48,7 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
         const user = await connect.query(`
-            SELECT * FROM tbl_users WHERE id = $1
+            SELECT * FROM tbl_users WHERE id::TEXT = $1
         `, [id]);
 
         console.log(user.rows[0]);
@@ -176,7 +176,7 @@ router.get('/program/editData/:id', async (req, res) => {
     const connect = await pool.connect();
     try {
         const program = await connect.query(`
-            SELECT * FROM tbl_programs WHERE id = $1
+            SELECT * FROM tbl_programs WHERE id::TEXT = $1
         `, [id]);
 
         const rules = await connect.query(`
@@ -429,6 +429,19 @@ router.get('/login', (req, res) => {
 
 router.get('/invitation-mail', (req, res) => {
     res.render('partials/invitation_mail');
+});
+
+router.get('/accommodation', async (req, res) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
+        `);
+        res.render('accommodation/index', { user: req.user, successMessage: req.flash('success')[0], data: data.rows, });
+    } catch (e) {
+        req.flash('failure', e.error);
+        res.redirect('/');
+    }
 });
 
 module.exports = router;
