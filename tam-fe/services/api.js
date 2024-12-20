@@ -109,4 +109,21 @@ export const updateMealPreference = async (preference) => {
   }
 };
 
+export const inviteSpouse = async (spouseId) => {
+  try {
+    return await apiClient('/user/invite-spouse', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        spouse_id: spouseId
+      })
+    });
+  } catch (error) {
+    console.error('Error inviting spouse:', error);
+    throw error;
+  }
+};
+
 export { apiClient };

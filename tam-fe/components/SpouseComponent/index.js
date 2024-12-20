@@ -20,16 +20,33 @@ import { useRouter } from "next/router";
 import Button from "@/components/Button";
 import WarningSpouse from "../WarningSpouse";
 import Cookies from "universal-cookie";
+import { inviteSpouse } from "@/services/api";
+
 const SpouseComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [selectedValue, setSelectedValue] = React.useState("en");
   const [selectedAttend, setSelectedAttend] = React.useState("attend");
+  const [spouseData, setSpouseData] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const { t } = useTranslation("common");
   const [attendMessage, setAttendMessage] = useState(false);
 
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
   const cookie = new Cookies();
+
+  useEffect(() => {
+    try {
+      const userData = JSON.parse(localStorage.getItem('user'));
+      if (userData?.spouse) {
+        setSpouseData(userData.spouse);
+      }
+    } catch (error) {
+      console.error('Error getting spouse data:', error);
+    }
+  }, []);
+
+  const displayValue = (value) => value || "NA";
 
   const handleLanguageChange = () => {
     const selectedLocale = selectedValue;
@@ -58,6 +75,24 @@ const SpouseComponent = () => {
   const handleWarningClose = () => {
     setAttendMessage(false);
   };
+
+  const handleSendInvitation = async () => {
+    if (selectedAttend === "attend") {
+      try {
+        setIsLoading(true);
+        await inviteSpouse(spouseData.id);
+        router.push('/mealplan');
+      } catch (error) {
+        console.error('Error sending invitation:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      // If not attending, just continue to meal plan
+      router.push('/mealplan');
+    }
+  };
+
   let currentLanguage = cookie.get("NEXT_LOCALE");
   return (
     <Wrapper>
@@ -90,11 +125,11 @@ const SpouseComponent = () => {
               />
             </div>
             <div className="grid-col-2 justify-content-between align-items-center flex-direction-row">
-              <Avatar>DF</Avatar>
+              <Avatar>{spouseData?.fullname?.substring(0, 2) || "NA"}</Avatar>
               <div>
-                <p className="body-01 bold pb-2">Denny Fadhel Akbar</p>
-                <p className="body-02 pb-1">dennyfadhelakbar@toyota.co.id</p>
-                <p className="body-02 pb-1">081212348765</p>
+                <p className="body-01 bold pb-2">{displayValue(spouseData?.fullname)}</p>
+                <p className="body-02 pb-1">{displayValue(spouseData?.email)}</p>
+                <p className="body-02 pb-1">{displayValue(spouseData?.phone)}</p>
               </div>
             </div>
           </PaperCard>
@@ -129,9 +164,10 @@ const SpouseComponent = () => {
         <PaperCard className="spouse-footer">
           <Button
             className="button-primary-brandPrimaryBold"
-            onClick={handleWarningOpen}
+            onClick={handleSendInvitation}
+            disabled={isLoading}
           >
-            Send Invitation
+            {isLoading ? "Sending..." : (selectedAttend === "attend" ? "Send Invitation" : "Continue")}
           </Button>
         </PaperCard>
       </Section>
