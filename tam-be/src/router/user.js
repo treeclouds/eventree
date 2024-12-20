@@ -185,6 +185,56 @@ router.post('/import-user', async (req, res, next) => {
     }
 });
 
+router.post('/update/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+        const { fullname, email, phone, city, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type } = req.body;
+
+        await connect.query(`
+            UPDATE tbl_users SET
+                fullname = $1,
+                email = $2,
+                phone = $3,
+                city = $4,
+                meal_preferences = $5,
+                parent_user = $6,
+                category = $7,
+                gender = $8,
+                company_name = $9,
+                company_branch = $10,
+                position = $11,
+                type = $12
+            WHERE id = $13
+        `, [
+            fullname,
+            email,
+            phone,
+            city,
+            meal_preferences,
+            main_user,
+            category,
+            gender,
+            company,
+            company_branch,
+            detail_position,
+            user_type,
+            id
+        ]);
+
+        return res.json({
+            status: true,
+            message: 'User updated successfully!'
+        });
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e.error);
+        res.redirect('/users/edit/' + id);
+    } finally {
+        await connect.release();
+    }
+});
+
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
@@ -250,7 +300,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
         if (user.rowCount > 0) {
             var token = jwt.sign({ id: user.rows[0].id }, process.env.SECRET_KEY);
             var data = user.rows[0];
-            var html = ejs.renderFile('views/partials/invitation_mail.ejs', {
+            var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
                 fullname: data.fullname,
                 token: `http://tam-stg.vercel.app/login/magic/${token}`
             });
@@ -260,6 +310,15 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
 
         req.flash('success', user.rows[0].fullname + ' invitation has been sent!');
         return res.redirect('/users');
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/users');
+    }
+});
+
+router.post('/delete-user/:id', async (req, res, next) => {
+    try {
+
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/users');
