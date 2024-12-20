@@ -11,8 +11,8 @@
         <div class="flex justify-between pb-5">
             <h1 class="font-bold text-xl sm:text-2xl">Users</h1>
            <div class="flex">
-            <button data-modal-target="import-user-modal" data-modal-toggle="import-user-modal"  class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800" type="button">Import User</button>
-            <a href="/users/add" class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">Add +</a>
+            <button data-modal-target="import-user-modal" data-modal-toggle="import-user-modal"  class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-green-500 dark:text-green-500 dark:hover:text-white dark:hover:bg-green-600 dark:focus:ring-green-800" type="button">Import User</button>
+            <a href="/users/add" class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-500 dark:focus:ring-blue-800">Add +</a>
            </div>
         </div>
         <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
@@ -73,9 +73,9 @@
                             </td>
                             <td class="px-6 py-4 flex">
                                 <% if(item.category != 'SUPERADMIN') { %>
-                                    <a href="/users/edit/<%= item.id %>" class="focus:outline-none text-white bg-yellow-700 hover:bg-yellow-800 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-yellow-600 dark:hover:bg-yellow-700 dark:focus:ring-yellow-900" aria-label="View details of program">Edit</a>
+                                    <a href="/users/edit/<%= item.id %>" class="text-yellow-400 hover:text-white border border-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:outline-none focus:ring-yellow-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-yellow-300 dark:text-yellow-300 dark:hover:text-white dark:hover:bg-yellow-400 dark:focus:ring-yellow-900 h-10" aria-label="View details of program">Edit</a>
                                 <% } %>
-                                <a href="#" class="font-medium text-blue-600 dark:text-blue-500 hover:underline px-5 py-2.5 me-2">Send Invitation</a>
+                                <a href="/user-dash/invite-user/<%= item.id  %>" class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-500 dark:focus:ring-blue-800">Send Invitation</a>
                             </td>
                         </tr>
                         <% }) %>
