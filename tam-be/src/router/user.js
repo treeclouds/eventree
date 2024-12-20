@@ -185,7 +185,7 @@ router.post('/import-user', async (req, res, next) => {
     }
 });
 
-router.post('/update/:id', async(req, res, next) => {
+router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
@@ -310,6 +310,15 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
 
         req.flash('success', user.rows[0].fullname + ' invitation has been sent!');
         return res.redirect('/users');
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/users');
+    }
+});
+
+router.post('/delete-user/:id', async (req, res, next) => {
+    try {
+
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/users');
