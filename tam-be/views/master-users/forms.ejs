@@ -43,6 +43,7 @@
 
                     <% if(is_edit == 1) { %>
                         <input type="text" name="fullname" id="fullname" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.fullname %>" required>
+                        <input type="hidden" name="id_user" id="id_user" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.id %>" required>
                     <% } else { %>
                         <input type="text" name="fullname" id="fullname"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
                     <% } %>
@@ -189,9 +190,9 @@
         e.preventDefault();
 
         const form = document.getElementById('user-forms');
+        const id_user = document.getElementById('id_user').value;
         const formData = new FormData(form);
-        console.log(formData);
-        const response = await fetch('/user-update/update', {
+        const response = await fetch(`/user-dash/update/${id_user}`, {
             method: 'POST',
             body: formData, 
         });
@@ -202,7 +203,20 @@
         }
 
         const responseData = await response.json();
-        console.log(responseData);
+        if(responseData.status) {
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Success',
+                text: 'Updated Success',
+                icon: 'success',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            }).then((e) => {
+                window.location.href = '/users';
+            })
+        }
     }
 </script>
 
