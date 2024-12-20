@@ -300,7 +300,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
         if (user.rowCount > 0) {
             var token = jwt.sign({ id: user.rows[0].id }, process.env.SECRET_KEY);
             var data = user.rows[0];
-            var html = ejs.renderFile('views/partials/invitation_mail.ejs', {
+            var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
                 fullname: data.fullname,
                 token: `http://tam-stg.vercel.app/login/magic/${token}`
             });
