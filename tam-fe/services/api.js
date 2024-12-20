@@ -48,7 +48,7 @@ const apiClient = async (endpoint, options = {}) => {
 
 export const fetchUserProfile = async () => {
   try {
-    return await apiClient('/user/profile', {
+    return await apiClient('/user/profile/', {
       method: 'GET'
     });
   } catch (error) {
