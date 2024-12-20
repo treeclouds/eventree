@@ -39,7 +39,7 @@ const MealPlan = () => {
     setLoading(true);
     try {
       // Here you can add API call to save the meal preference if needed
-      await router.push("/");
+      await router.push("/home");
     } catch (error) {
       console.error("Navigation error:", error);
     } finally {
