@@ -43,6 +43,39 @@ router.get('/users', dashboardMiddleware, async (req, res) => {
     }
 });
 
+router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+        const user = await connect.query(`
+            SELECT * FROM tbl_users WHERE id = $1
+        `, [id]);
+
+        console.log(user.rows[0]);
+
+        const userParent = await connect.query(`
+            SELECT 
+                tbl_users.* 
+            FROM 
+                tbl_users 
+            LEFT JOIN
+                tbl_users spouse
+            ON
+                spouse.parent_user::TEXT=tbl_users.id::TEXT
+            WHERE 
+                spouse.id IS NULL
+        `);
+
+        res.render('master-users/forms', { user: req.user, userData: user.rows[0], data: user.rows[0], parentUser: userParent.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+    } catch (e) {
+        req.flash('failure', e);
+        console.log(e);
+        res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
 router.get('/users/add', dashboardMiddleware, async (req, res) => {
     const connect = await pool.connect();
     try {
@@ -59,7 +92,7 @@ router.get('/users/add', dashboardMiddleware, async (req, res) => {
                 tbl_users.type = 'MAIN' AND  spouse.id IS NULL
         `);
         console.log(req.flash('failure'));
-        res.render('master-users/forms', { user: req.user, parentUser: user.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('master-users/forms', { user: req.user, parentUser: user.rows, is_edit: 0, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
         req.flash('failure', e);
