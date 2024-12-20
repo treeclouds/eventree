@@ -9,6 +9,7 @@ const pool = require('./src/config/connect');
 const PgSession = require('connect-pg-simple')(session);
 var cookieParser = require('cookie-parser');
 const flash = require('connect-flash');
+var cors = require('cors')
 
 
 const app = express();
@@ -20,6 +21,7 @@ app.set('view engine', 'ejs');
 dotenv.config({ path: './.env' });
 
 // Serve static files from the "public" directory
+app.use(cors())
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());

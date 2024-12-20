@@ -1,5 +1,5 @@
 
-<%-include("../partials/header.ejs",{ title: "Progam" })-%>
+<%-include("../partials/header.ejs",{ title: "Program" })-%>
 
 <div>
   <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
@@ -155,7 +155,7 @@
             <input  name="dress_code_image" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="dress_code_image_help" id="dress_code_image" type="file">
             <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="dress_code_image_help">Supported formats: JPG and PNG.</div>
 
-            <% if (is_edit == 1) { %>
+            <% if (is_edit == 1 && dressCode.image !== null) { %>
                 <a href="/dress_code/<%= dressCode.image  %>" target="_blank">
                     <img src="/dress_code/<%= dressCode.image  %>" alt="program.image" class="w-20 h-20 object-cover">
                 </a>

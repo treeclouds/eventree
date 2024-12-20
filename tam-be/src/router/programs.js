@@ -260,8 +260,9 @@ router.post('/import-participant/:id', async (req, res, next) => {
                         gender,
                         company_name,
                         company_branch,
-                        position)
-                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)  
+                        position,
+                        type)
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)  
                     ON CONFLICT (email, phone) 
                     DO UPDATE SET 
                         fullname = EXCLUDED.fullname,
@@ -316,6 +317,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
     try {
         const userProgram = await connect.query(`
             SELECT
+                tbl_users.id  AS user_id,
                 tbl_users.*,
                 tbl_user_program.*
             FROM 
@@ -329,7 +331,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
 
         for (let i = 0; i < userProgram.rows.length; i++) {
             const e = userProgram.rows[i];
-            var token = jwt.sign(e.id, process.env.SECRET_KEY);
+            var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
 
             const program_id = e.program_id;
             const programs = await connect.query(`
@@ -346,7 +348,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
                 date: new Date(program_row.date),
                 start_time: program_row.start_time,
                 end_time: program_row.end_time,
-                token: `http://tam-stg.vercel.app/login/magic/${token}`
+                token: `https://tam-stg.vercel.app/login/magic/${token}`
             });
 
             await sendMail([e.email], 'Berhasil invite!', 'YOURE INVITED!', html);
@@ -366,6 +368,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
     try {
         const userProgram = await connect.query(`
             SELECT 
+                tbl_users.id AS user_id,
                 tbl_users.*,
                 tbl_user_program.*
             FROM 
@@ -383,7 +386,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
         `, [program_id]);
 
         const program_row = programs.rows[0];
-        var token = jwt.sign(userProgram.rows[0], process.env.SECRET_KEY);
+        var token = jwt.sign({ id: userProgram.rows[0].user_id }, process.env.SECRET_KEY);
 
         const html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
             fullname: userProgram.rows[0].fullname,
@@ -393,7 +396,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
             date: new Date(program_row.date),
             start_time: program_row.start_time,
             end_time: program_row.end_time,
-            token: `http://tam-stg.vercel.app/login/magic/${token}`
+            token: `https://tam-stg.vercel.app/login/magic/${token}`
         });
 
         // return res.render(html);

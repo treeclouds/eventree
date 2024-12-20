@@ -7,7 +7,10 @@ const moveFile = require('../config/upload_file');
 const path = require('path');
 var xlsx = require('xlsx');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const ejs = require('ejs');
 const { generateImportRequest } = require('../config/helpers');
+const { sendMail } = require('../config/mailgun_helpers');
 
 router.post('/import-user', async (req, res, next) => {
     const connect = await pool.connect();
@@ -279,6 +282,37 @@ router.post('/create', async (req, res, next) => {
         res.redirect('/users/add');
     } finally {
         await connect.release();
+    }
+});
+
+router.get('/invite-user/:id_user', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id_user } = req.params;
+        const user = await connect.query(`
+            SELECT 
+                tbl_users.*
+            FROM 
+                tbl_users
+            WHERE id = $1
+        `, [id_user]);
+
+        if (user.rowCount > 0) {
+            var token = jwt.sign({ id: user.rows[0].id }, process.env.SECRET_KEY);
+            var data = user.rows[0];
+            var html = ejs.renderFile('views/partials/invitation_mail.ejs', {
+                fullname: data.fullname,
+                token: `http://tam-stg.vercel.app/login/magic/${token}`
+            });
+
+            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+        }
+
+        req.flash('success', user.rows[0].fullname + ' invitation has been sent!');
+        return res.redirect('/users');
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/users');
     }
 });
 
