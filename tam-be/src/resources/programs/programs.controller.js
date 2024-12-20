@@ -219,9 +219,23 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+            let filter_lang = '';
+
+            if (req.query) {
+                if (req.query.lang == 'ID') {
+                    filter_lang = `
+                        tbl_programs.title_id AS program_name,
+                        tbl_programs.description_id AS program_description,`;
+                } else {
+                    filter_lang = `
+                    tbl_programs.title_en as program_name,
+                    tbl_programs.description_en AS program_description,`;
+                }
+            }
 
             const data = await connect.query(`
                 SELECT 
+                    ${filter_lang}
                     tbl_user_program.* 
                 FROM 
                     tbl_user_program 
@@ -233,12 +247,14 @@ module.exports = {
                     tbl_user_program.user_id='${id}'
             `);
 
+
             return res.status(200).send({
                 status: true,
                 message: 'SUCCESS',
                 result: data.rows,
             });
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
