@@ -21,7 +21,7 @@ export const SelectionWrapper = styled.div`
   column-gap: 1rem;
 
   img {
-    width: 160px;
+    width: 100%;
     height: auto;
     object-fit: contain;
   }
