@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import LoginForm from '@/components/LoginForm';
+import { fetchUserProfile } from '@/services/api';
 
 export default function MagicLinkLogin() {
   const router = useRouter();
@@ -14,28 +15,25 @@ export default function MagicLinkLogin() {
     localStorage.setItem('token', token);
     
     // Optionally fetch user profile here using the token
-    const fetchUserProfile = async () => {
+    const fetchProfile = async () => {
       try {
-        const response = await fetch('/api/user/profile', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        
-        if (response.ok) {
-          const userData = await response.json();
+        const userData = await fetchUserProfile();
+        if (userData) {
           localStorage.setItem('user', JSON.stringify(userData));
+          // Redirect based on meal preferences
+          if (userData.meal_preferences) {
+            router.push('/home');
+          } else {
+            router.push('/spouse');
+          }
         }
-        
-        // Redirect to home or dashboard
-        router.push('/spouse');
       } catch (error) {
         console.error('Error fetching user profile:', error);
         router.push('/login?error=profile-fetch-failed');
       }
     };
 
-    fetchUserProfile();
+    fetchProfile();
   }, [token, router]);
 
   return <LoginForm />;

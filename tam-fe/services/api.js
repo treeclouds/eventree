@@ -43,13 +43,20 @@ const apiClient = async (endpoint, options = {}) => {
       return null;
     }
 
+    // Set default headers
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+      ...options.headers
+    };
+
+    // Only add Content-Type if not FormData
+    if (!(options.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+    }
+
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        ...options.headers,
-      }
+      headers
     });
 
     if (!response.ok) {
@@ -62,7 +69,8 @@ const apiClient = async (endpoint, options = {}) => {
     }
 
     const data = await response.json();
-    return data.result;
+    // Return the entire response data if no result property
+    return data.result !== undefined ? data.result : data;
   } catch (error) {
     console.error('API request error:', error);
     if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
@@ -82,3 +90,23 @@ export const fetchUserProfile = async () => {
     return null;
   }
 };
+
+export const updateMealPreference = async (preference) => {
+  try {
+    const formData = new FormData();
+    // Send the preference value with single quotes as required by the API
+    formData.append('preference', preference);
+    
+    const response = await apiClient('/user/update-meal-preferences', {
+      method: 'POST',
+      body: formData
+    });
+    
+    return response;
+  } catch (error) {
+    console.error('Error updating meal preference:', error);
+    throw error;
+  }
+};
+
+export { apiClient };
