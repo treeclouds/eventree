@@ -238,6 +238,9 @@ module.exports = {
             const data = await connect.query(`
                 SELECT 
                     ${filter_lang}
+                    TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
+                    TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
+                    CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
                     tbl_user_program.* 
                 FROM 
                     tbl_user_program 
