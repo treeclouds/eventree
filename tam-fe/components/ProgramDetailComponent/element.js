@@ -175,6 +175,9 @@ export const ScheduleWrapper = styled.div`
     gap: 8rem;
     margin-bottom: 1rem;
   }
+  .align-right {
+    text-align: right;
+  }
   overflow-y: auto;
 `;
 

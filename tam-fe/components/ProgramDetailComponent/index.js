@@ -100,50 +100,6 @@ const ProgramDetail = () => {
         </div>
       </StyledDrawer>
 
-      <StyledDrawer
-        type="drawer2"
-        anchor="bottom"
-        open={activeDrawer === "drawer3"}
-        onClose={() => toggleDrawer("drawer3")}
-      >
-        <div style={{ padding: "20px", margin: "0 auto", textAlign: "center" }}>
-          <p className="body-01">Rundown</p>
-          <Gap height="1rem" />
-          <p className="heading-01">Dealer People Award</p>
-          <Gap height="1rem" />
-          <ScheduleWrapper>
-            <div className="item-schedule">
-              <p className="body-02 subtle">5:30</p>
-              <p className="bold body-01">Welcoming & Foyer Activity</p>
-            </div>
-            <div className="item-schedule">
-              <p className="body-02 subtle">6:30</p>
-              <p className="bold body-01">Opening ballrom</p>
-            </div>
-            <div className="item-schedule">
-              <p className="body-02 subtle">7:30</p>
-              <p className="bold body-01">Opening</p>
-            </div>
-            <div className="item-schedule">
-              <p className="body-02 subtle">8:30</p>
-              <p className="bold body-01">Opening speech</p>
-            </div>
-            <div className="item-schedule">
-              <p className="body-02 subtle">9:30</p>
-              <p className="bold body-01">Awarding</p>
-            </div>
-            <div className="item-schedule">
-              <p className="body-02 subtle">10:30</p>
-              <p className="bold body-01">Entertainment</p>
-            </div>
-            <div className="item-schedule">
-              <p className="body-02 subtle">12:30</p>
-              <p className="bold body-01">Lunch</p>
-            </div>
-          </ScheduleWrapper>
-        </div>
-      </StyledDrawer>
-
       <StyledDrawerTab
         anchor="bottom"
         open={activeDrawer === "drawer4"}
@@ -314,13 +270,43 @@ const ProgramDetail = () => {
             </div>
           </RulesWrapper>
           <Gap height="1rem" />
-          <div
-            className="rundown-wrapper"
-            onClick={() => toggleDrawer("drawer3")}
-          >
-            <p>Rundown</p>
-            <img src="/icons/chevron-right.svg" alt="right" />
-          </div>
+
+          <RulesWrapper>
+            <p className="heading-01">Rundown</p>
+            <Gap height="1rem" />
+            <ScheduleWrapper>
+              <div className="item-schedule">
+                <p className="body-02 subtle">5:30</p>
+                <p className="bold body-01 align-right">
+                  Welcoming & Foyer Activity
+                </p>
+              </div>
+              <div className="item-schedule">
+                <p className="body-02 subtle">6:30</p>
+                <p className="bold body-01 align-right">Opening ballrom</p>
+              </div>
+              <div className="item-schedule">
+                <p className="body-02 subtle">7:30</p>
+                <p className="bold body-01 align-right">Opening</p>
+              </div>
+              <div className="item-schedule">
+                <p className="body-02 subtle">8:30</p>
+                <p className="bold body-01 align-right">Opening speech</p>
+              </div>
+              <div className="item-schedule">
+                <p className="body-02 subtle">9:30</p>
+                <p className="bold body-01 align-right">Awarding</p>
+              </div>
+              <div className="item-schedule">
+                <p className="body-02 subtle">10:30</p>
+                <p className="bold body-01 align-right">Entertainment</p>
+              </div>
+              <div className="item-schedule">
+                <p className="body-02 subtle">12:30</p>
+                <p className="bold body-01 align-right">Lunch</p>
+              </div>
+            </ScheduleWrapper>
+          </RulesWrapper>
         </div>
       </ContentWrapper>
       <ButtonWrapper>
