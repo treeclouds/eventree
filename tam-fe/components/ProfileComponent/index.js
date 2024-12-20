@@ -20,7 +20,7 @@ import Button from "@/components/Button";
 import { fetchUserProfile } from "@/services/api";
 import Cookies from "universal-cookie";
 const NeedHelpComponent = () => {
-  const cookie = new Cookies();
+  const cookies = new Cookies();
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [selectedValue, setSelectedValue] = React.useState("en");
   const [profileData, setProfileData] = useState(null);
@@ -55,7 +55,8 @@ const NeedHelpComponent = () => {
 
   const handleLanguageChange = () => {
     const selectedLocale = selectedValue;
-    cookie.set("NEXT_LOCALE", selectedLocale, { path: "/" });
+    cookies.set("NEXT_LOCALE", selectedLocale, { path: "/" });
+
     router.push({ pathname, query }, asPath, { locale: selectedLocale });
     toggleDrawer("drawer3");
   };
