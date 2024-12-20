@@ -64,7 +64,7 @@ const MealPlan = () => {
             </div>
           ))}
         </SelectionWrapper>
-        <Gap height="22rem" />
+        <Gap height="25rem" />
       </Wrapper>
       <ButtonWrapper>
         <CustomButton
@@ -74,7 +74,6 @@ const MealPlan = () => {
           {loading ? "Please wait..." : "Confirm"}
         </CustomButton>
       </ButtonWrapper>
-      <Footer />
     </PageContainer>
   );
 };
