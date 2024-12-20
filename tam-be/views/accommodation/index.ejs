@@ -1,0 +1,100 @@
+
+<%-include("../partials/header.ejs",{ title: "Program" })-%>
+
+<div>
+  <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
+  <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+  <style>
+    .dataTables_length select {
+        width: 60px;
+        height: auto;
+    }
+   </style>
+  <%-include("../partials/dashboard/sidebar.ejs")-%>
+  <main>
+  <div class="p-4 sm:ml-64">
+    <div class="p-4 mt-14 ">
+        <div class="flex justify-between pb-5">
+            <h1 class="font-bold text-xl sm:text-2xl">Accommodation</h1>
+            <a href="#" class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-500 dark:focus:ring-blue-800">Add +</a>
+        </div>
+        <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
+              
+            <label for="table-search" class="sr-only">Search</label>
+        </div>
+        <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
+           
+            <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                    <tr>
+                        <th scope="col" class="p-4">
+                            No
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            Hotel Name
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            Image
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% data.forEach((item, index) => { %>
+                        <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                            <td class="px-6 py-4">
+                                <%= index+1 %>.
+                            </td>
+                            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                              <div>
+                                <%= item.hotel_name  %>
+                              </div>
+                            </th>
+                            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                <div>
+                                  <%= item.image  %>
+                                </div>
+                              </th>
+                            <td class="px-6 py-4 flex">
+                                <a href="#" class="text-gray-900 hover:text-white border border-gray-800 hover:bg-gray-900 focus:ring-4 focus:outline-none focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-gray-600 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-800" aria-label="View details of program">Detail</a>
+                                <a href="#" class="text-yellow-400 hover:text-white border border-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:outline-none focus:ring-yellow-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-yellow-300 dark:text-yellow-300 dark:hover:text-white dark:hover:bg-yellow-400 dark:focus:ring-yellow-900">Edit</a>
+                                <button data-modal-target="delete-program-<%= item.id  %>" data-modal-toggle="delete-program-<%= item.id  %>"  type="button" class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900">Delete</button>
+                            </td>
+                        </tr>
+                        <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+  </div>
+</main>
+</div>
+
+
+<!-- datatables -->
+
+<script>
+    $(document).ready(function() {
+        $('#datatables').DataTable();
+    })
+</script>
+
+
+<% if (successMessage) { %>
+    <script>
+     Swal.fire({
+       toast: true,
+       timerProgressBar: true,
+       title: 'Success',
+       text: '<%= successMessage %>',
+       icon: 'success',
+       position: "top-end",
+       showConfirmButton: false,
+       timer: 3000,
+     });
+   </script>
+<% } %>
+
+<%-include("../partials/footer.ejs")-%>

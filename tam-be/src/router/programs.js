@@ -44,7 +44,7 @@ router.post('/update', async (req, res, next) => {
 
         const updateProgram = await connect.query(`
             UPDATE tbl_programs SET title_id = $1, title_en = $2, description_id = $3, description_en = $4, address = $5, venue = $6, latitude = $7, longitude = $8, date = $9, start_time = $10, end_time = $11, setting_layout = $12, image = $13, access_pass = $14
-            WHERE id = $14
+            WHERE id::TEXT = $14
         `, [
             title_id,
             title_en,
@@ -211,7 +211,7 @@ router.post('/import-participant/:id', async (req, res, next) => {
         }
 
         const program = await connect.query(`
-            SELECT * FROM tbl_programs WHERE id = $1    
+            SELECT * FROM tbl_programs WHERE id::TEXT = $1    
         `, [id]);
 
         var randName = getRandFileName();
@@ -335,7 +335,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
 
             const program_id = e.program_id;
             const programs = await connect.query(`
-                SELECT * FROM tbl_programs WHERE id = $1    
+                SELECT * FROM tbl_programs WHERE id::TEXT = $1    
             `, [program_id]);
 
             const program_row = programs.rows[0];
@@ -382,7 +382,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
 
         const program_id = userProgram.rows[0].program_id;
         const programs = await connect.query(`
-            SELECT * FROM tbl_programs WHERE id = $1    
+            SELECT * FROM tbl_programs WHERE id::TEXT = $1    
         `, [program_id]);
 
         const program_row = programs.rows[0];
@@ -444,7 +444,7 @@ router.post('/delete-program/:id', async (req, res, next) => {
     try {
         const { id } = req.params;
         await connect.query(`
-            DELETE FROM tbl_programs WHERE id = $1    
+            DELETE FROM tbl_programs WHERE id::TEXT = $1    
         `, [id]);
 
         await connect.query(`

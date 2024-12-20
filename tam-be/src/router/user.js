@@ -11,6 +11,7 @@ const jwt = require('jsonwebtoken');
 const ejs = require('ejs');
 const { generateImportRequest } = require('../config/helpers');
 const { sendMail } = require('../config/mailgun_helpers');
+const { connect } = require('http2');
 
 router.post('/import-user', async (req, res, next) => {
     const connect = await pool.connect();
@@ -205,7 +206,7 @@ router.post('/update/:id', async (req, res, next) => {
                 company_branch = $10,
                 position = $11,
                 type = $12
-            WHERE id = $13
+            WHERE id::TEXT = $13
         `, [
             fullname,
             email,
@@ -294,7 +295,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
                 tbl_users.*
             FROM 
                 tbl_users
-            WHERE id = $1
+            WHERE id::TEXT = $1
         `, [id_user]);
 
         if (user.rowCount > 0) {
@@ -317,9 +318,30 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
 });
 
 router.post('/delete-user/:id', async (req, res, next) => {
+    const connect = await pool.connect();
     try {
+        const { id } = req.params;
 
+        await connect.query(`
+            DELETE FROM tbl_users WHERE id::TEXT = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_user_survey WHERE user_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_user_program WHERE user_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_user_accommodation WHERE user_id = $1    
+        `, [id]);
+
+        req.flash('success', 'User deleted successfully!');
+        return res.redirect('/users');
     } catch (e) {
+        console.log(e);
         req.flash('failure', e.error);
         return res.redirect('/users');
     }
