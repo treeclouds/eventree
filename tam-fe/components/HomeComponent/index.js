@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   Wrapper,
   CardProfile,
@@ -15,7 +15,7 @@ import { CardTitleDate } from "..";
 import Image from "next/image";
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
-
+  const wrapperRef = useRef(null);
   const { t } = useTranslation("common");
   const dummyProgram = [
     {
@@ -80,6 +80,41 @@ const HomeComponent = () => {
       link: "/faq",
     },
   ];
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!wrapperRef.current) return;
+
+      const scrollTop = wrapperRef.current.scrollTop; // Scrolled distance in the container
+      const scrollHeight = wrapperRef.current.scrollHeight; // Total scrollable height of the container
+      const clientHeight = wrapperRef.current.clientHeight; // Visible height of the container
+      const scrollPercentage =
+        (scrollTop / (scrollHeight - clientHeight)) * 100; // Calculate percentage scrolled
+
+      // console.log("Scroll Percentage:", scrollPercentage);
+
+      // Update button text based on scroll percentage
+      if (scrollPercentage >= 42) {
+        setButtonText("Go to Top");
+      } else {
+        setButtonText("See More");
+      }
+    };
+
+    const wrapperElement = wrapperRef.current;
+
+    // Attach scroll event listener to the Wrapper div
+    if (wrapperElement) {
+      wrapperElement.addEventListener("scroll", handleScroll);
+    }
+
+    // Clean up event listener on component unmount
+    return () => {
+      if (wrapperElement) {
+        wrapperElement.removeEventListener("scroll", handleScroll);
+      }
+    };
+  }, []);
+
   const handleClick = () => {
     const sections = [
       document.getElementById("section-1"),
@@ -112,7 +147,7 @@ const HomeComponent = () => {
   };
 
   return (
-    <Wrapper>
+    <Wrapper ref={wrapperRef}>
       <Section id="section-1">
         <Profile>
           <p className="title-main">Welcome,</p>
