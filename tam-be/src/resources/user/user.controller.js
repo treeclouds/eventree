@@ -151,6 +151,10 @@ module.exports = {
                 SELECT * FROM tbl_users WHERE parent_user = '${id}' 
             `,);
 
+            const additionalInformation = await connect.query(`
+                SELECT * FROM tbl_user_additional_info WHERE user_id::TEXT = $1    
+            `, [id]);
+
             console.log(spouse.rows);
 
             return res.status(200).send({
@@ -158,7 +162,8 @@ module.exports = {
                 message: 'SUCCESS',
                 result: {
                     user: user.rows[0] ?? null,
-                    spouse: spouse.rows[0] ?? null
+                    spouse: spouse.rows[0] ?? null,
+                    additionalInformation: additionalInformation[0] ?? null
                 }
             });
         } catch (e) {

@@ -2,6 +2,11 @@ var express = require('express');
 const { dashboardMiddleware } = require('../config/dashboard_middleware');
 var router = express.Router();
 const pool = require('../config/connect');
+const { getFile } = require('../config/get_file');
+const { uploadFile } = require('../config/upload_configuration');
+const { getRandFileName } = require('../config/rand_filename');
+const path = require('path');
+
 
 router.get('/', dashboardMiddleware, async (req, res) => {
     const connect = await pool.connect();
@@ -186,11 +191,13 @@ router.get('/program/editData/:id', async (req, res) => {
         const dressCode = await connect.query(`
             SELECT * FROM tbl_program_dress_code WHERE program_id = $1`, [id]);
 
+        console.log(dressCode.rows[0]);
+
         return res.render('program/forms', {
             user: req.user,
-            program: program.rows[0],
+            program: program.rows[0] ?? null,
             rules: rules.rows,
-            dressCode: dressCode.rows[0],
+            dressCode: dressCode.rows[0] ?? null,
             is_edit: 1
         });
     } catch (e) {
@@ -201,7 +208,7 @@ router.get('/program/editData/:id', async (req, res) => {
 });
 
 router.get('/program/add', dashboardMiddleware, (req, res) => {
-    res.render('program/forms', { user: req.user, is_edit: 0 });
+    res.render('program/forms', { user: req.user, is_edit: 0, program: null, });
 });
 
 router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
@@ -438,6 +445,19 @@ router.get('/accommodation', async (req, res) => {
             SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
         `);
         res.render('accommodation/index', { user: req.user, successMessage: req.flash('success')[0], data: data.rows, });
+    } catch (e) {
+        req.flash('failure', e.error);
+        res.redirect('/');
+    }
+});
+
+router.get('/accommodation/add', async (req, res) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
+        `);
+        res.render('accommodation/forms', { user: req.user, successMessage: req.flash('success')[0], data: data.rows, });
     } catch (e) {
         req.flash('failure', e.error);
         res.redirect('/');

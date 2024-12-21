@@ -1,6 +1,7 @@
 var express = require('express');
 var router = express.Router();
 const pool = require('../config/connect');
+const { uploadFile } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 
@@ -8,7 +9,7 @@ const path = require('path');
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const imagePath = 'public/news_gallery/';
+        const imagePath = 'news_gallery/';
         const { title_id, title_en, description_id, description_en } = req.body;
         let upload = [];
         const { images } = req.files;
@@ -28,12 +29,13 @@ router.post('/create', async (req, res, next) => {
         upload.forEach(async (e) => {
             var randName = getRandFileName();
             var extension = path.extname(e.name);
-            e.mv(imagePath + randName + extension);
+            var imageName = imagePath + randName + extension;
+            uploadFile(e, imageName);
 
             await connect.query(`
                 INSERT INTO tbl_news_gallery_image(image, ng_id)
                 VALUES($1, $2)    
-            `, [randName + extension, insert.rows[0].id]);
+            `, [imageName, insert.rows[0].id]);
             console.log(e);
         });
 

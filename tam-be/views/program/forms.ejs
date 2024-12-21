@@ -122,8 +122,8 @@
         <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
 
         <% if (is_edit == 1) { %>
-            <a href="/setting_layout/<%= program.setting_layout  %>" target="_blank">
-                <img src="/setting_layout/<%= program.setting_layout  %>" alt="program.image" class="w-20 h-20 object-cover">
+            <a href="/media?key=<%= program.setting_layout ?? ''  %>" target="_blank">
+                <img src="/media?key=<%= program.setting_layout ?? ''  %>" alt="program.image" class="w-20 h-20 object-cover">
             </a>
         <% } %>
     </div>
@@ -133,8 +133,8 @@
         <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="program_thumbnail_help">Supported formats: JPG and PNG.</div>
 
         <% if (is_edit == 1) { %>
-            <a href="/program/<%= program.image  %>" target="_blank">
-                <img src="/program/<%= program.image  %>" alt="program.image" class="w-20 h-20 object-cover">
+            <a href="/media?key=<%= program.image ?? '' %>" target="_blank">
+                <img src="/media?key=<%= program.image ?? ''  %>" alt="program.image" class="w-20 h-20 object-cover">
             </a>
         <% } %>
     </div>
@@ -155,16 +155,16 @@
             <input  name="dress_code_image" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="dress_code_image_help" id="dress_code_image" type="file">
             <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="dress_code_image_help">Supported formats: JPG and PNG.</div>
 
-            <% if (is_edit == 1 && dressCode.image !== null) { %>
-                <a href="/dress_code/<%= dressCode.image  %>" target="_blank">
-                    <img src="/dress_code/<%= dressCode.image  %>" alt="program.image" class="w-20 h-20 object-cover">
+            <% if (is_edit == 1 && dressCode) { %>
+                <a href="/media?key=<%= dressCode.image || '' %>" target="_blank">
+                    <img src="/media?key=<%= dressCode.image || ''   %>" alt="program.image" class="w-20 h-20 object-cover">
                 </a>
             <% } %>
         </div>
         <div class="mb-5">
             <label for="dress_code_description_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
 
-            <% if (is_edit == 1) { %>
+            <% if (is_edit == 1 && dressCode) { %>
                 <textarea id="dress_code_description_id" rows="4" name="dress_code_description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in Bahasa"><%= dressCode.title_id %></textarea>
             <% } else { %>
                 <textarea id="dress_code_description_id" rows="4" name="dress_code_description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in Bahasa"></textarea>
@@ -173,7 +173,7 @@
         <div class="mb-5">
             <label for="dress_code_description_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
 
-            <% if (is_edit == 1) { %>
+            <% if (is_edit == 1 && dressCode) { %>
                 <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"><%= dressCode.title_en %></textarea>
             <% } else { %>
                 <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"></textarea>
@@ -282,8 +282,9 @@
                 </td>
             </tr>`;
             rules_description_data.push({
-                en: element.title_en,
-                id: element.title_id
+                id: element.id,
+                rulesEN: element.title_en,
+                rulesID: element.title_id
             });
             index++;
         }
@@ -369,45 +370,50 @@
                 });
             });   
         } else {
-            const response = await fetch('/programs-dash/update', {
+            formData.append('rules',JSON.stringify(rules_description_data));
+            const response = await fetch('/programs-dash/update/<% program ? program.id : 0%>', {
                 method: 'POST',
                 body: formData, 
-            });
-
-            if (!response.ok) {
-                console.error(`Error: ${response.statusText}`);
-                return;
-            }
-
-            const responseData = await response.json();
-            console.log(responseData);
-            //  .then((data) => {
-            //     console.log(data);
-
-            // Swal.fire({
-            //     toast: true,
-            //     timerProgressBar: true,
-            //     title: 'Success',
-            //     text: data.message,
-            //     icon: 'success',
-            //     position: "top-end",
-            //     showConfirmButton: false,
-            //     timer: 3000,
-            //     }).then((e) => {
-            //         // window.location.href = '/program';
-            //     });
-            // }).catch((error) => {
-            //     Swal.fire({
-            //         toast: true,
-            //         timerProgressBar: true,
-            //         title: 'Failure',
-            //         text:  error.message,
-            //         icon: 'error',
-            //         position: "top-end",
-            //         showConfirmButton: false,
-            //         timer: 3000,
-            //     });
-            // }); 
+            })
+             .then((data) => {
+                console.log(data);
+                if(data.status) {
+                    Swal.fire({
+                        toast: true,
+                        timerProgressBar: true,
+                        title: 'Success',
+                        text: data.message,
+                        icon: 'success',
+                        position: "top-end",
+                        showConfirmButton: false,
+                        timer: 3000,
+                    }).then((e) => {
+                        window.location.href = '/program';
+                    });
+                } else {
+                    Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Failure',
+                    text:  data.message,
+                    icon: 'error',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 3000,
+                });
+                }
+            }).catch((error) => {
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Failure',
+                    text:  error.message,
+                    icon: 'error',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 3000,
+                });
+            }); 
         }
     }
 </script>

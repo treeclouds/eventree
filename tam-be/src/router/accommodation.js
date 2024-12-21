@@ -1,0 +1,44 @@
+var express = require('express');
+var router = express.Router();
+const pool = require('../config/connect');
+const path = require('path');
+const { getRandFileName } = require('../config/rand_filename');
+const { uploadFile } = require('../config/upload_configuration')
+
+var basePath = 'accommodation/';
+
+router.post('/create', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        let fileExName = null;
+        const { name, address } = req.body;
+        if (req.files) {
+            const { images } = req.files;
+            var filename = getRandFileName();
+            var extension = await path.extname(images.name);
+            fileExName = basePath + filename + extension;
+
+            uploadFile(images, fileExName);
+        }
+
+        await connect.query(`
+            INSERT INTO tbl_accommodation(hotel_name, image, address)
+            VALUES($1, $2, $3)    
+        `, [name, fileExName, address]);
+
+        req.flash('succes', 'Accommodation created successfully!');
+        res.redirect('/accommodation');
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e.error);
+        res.redirect('/accommodation');
+        // return res.status(500).send({
+        //     status: false,
+        //     message: 'Server failure!',
+        // });
+    } finally {
+        await connect.release();
+    }
+});
+
+module.exports = router;
