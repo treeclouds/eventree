@@ -73,6 +73,8 @@ var faqDashboardRouter = require('./src/router/faq');
 var faqRouter = require('./src/resources/faq/faq.router');
 var newsGallery = require('./src/router/news_gallery');
 var userDashRouter = require('./src/router/user');
+var mediaRouter = require('./src/resources/media/media.router');
+var accommodationDashRouter = require('./src/router/accommodation');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
@@ -82,6 +84,10 @@ app.use('/authentication', authenticationDashboardRouter);
 app.use('/faq-dash', faqDashboardRouter);
 app.use('/news_gallery', newsGallery);
 app.use('/user-dash', userDashRouter);
+app.use('/accommodation-dash', accommodationDashRouter);
+
+// MEDIA ROUTER
+app.use('/media', mediaRouter);
 
 // API ROUTER
 app.use(process.env.BASE_URL + '/registration', registrationRouter);

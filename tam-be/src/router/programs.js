@@ -12,39 +12,58 @@ const { sendMail } = require('../config/mailgun_helpers');
 const jwt = require('jsonwebtoken');
 const { user } = require('pg/lib/defaults');
 const ejs = require('ejs');
+const { uploadFile } = require('../config/upload_configuration');
 
-router.post('/update', async (req, res, next) => {
+router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const { id, title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules } = req.body;
-
+        const { id } = req.params;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules } = req.body;
+        let programPublic = 'program/';
+        let settingPublic = 'setting_layout/';
+        let dresscodePublic = 'dress_code/';
+        let programImage = null;
+        let settingImage = null;
+        let dressCodeImage = null;
+        console.log(title_id);
         if (req.files) {
             const { program, setting, dress_code_image } = req.files;
-            console.log(setting);
             if (program) {
+
                 var randName = getRandFileName();
                 var extension = path.extname(program.name);
-                programImage = randName + extension;
-                program.mv(programPublic + randName + extension);
+                programImage = programPublic + randName + extension;
+                uploadFile(program, programImage);
             }
             if (setting) {
                 var randName = getRandFileName();
                 var extension = path.extname(setting.name);
-                settingImage = randName + extension;
-                setting.mv(settingPublic + randName + extension);
+                settingImage = settingImage + randName + extension;
+                uploadFile(setting, settingImage);
             }
             if (dress_code_image) {
                 var randName = getRandFileName();
                 var extension = path.extname(dress_code_image.name);
-                dressCodeImage = randName + extension;
-                dress_code_image.mv(dresscodePublic + randName + extension);
+                dressCodeImage = dressCodeImage + randName + extension;
+                uploadFile(dress_code_image, dressCodeImage);
             }
         }
 
 
         const updateProgram = await connect.query(`
-            UPDATE tbl_programs SET title_id = $1, title_en = $2, description_id = $3, description_en = $4, address = $5, venue = $6, latitude = $7, longitude = $8, date = $9, start_time = $10, end_time = $11, setting_layout = $12, image = $13, access_pass = $14
-            WHERE id::TEXT = $14
+            UPDATE tbl_programs SET 
+            title_id = $1,
+            title_en = $2,
+            description_id = $3,
+            description_en = $4,
+            address = $5,
+            venue = $6,
+            latitude = $7,
+            longitude = $8,
+            date = $9,
+            start_time = $10,
+            end_time = $11
+            WHERE id::TEXT = $12
         `, [
             title_id,
             title_en,
@@ -57,28 +76,57 @@ router.post('/update', async (req, res, next) => {
             date,
             start_time,
             end_time,
-            dress_code_description_id,
-            dress_code_description_en,
             id
         ]);
 
-        await connect.query(`DELETE FROM tbl_survey_question WHERE survey_id = $1`, [id]);
-
-        var rules_parse = JSON.parse(rules);
-        for (let i = 0; i < rules_parse.length; i++) {
-            const e = rules_parse[i];
-            console.log(e);
+        if (programImage) {
             await connect.query(`
-                    INSERT INTO tbl_survey_question(survey_id, question_id, question_en, type, option_question_id, option_question_en)
-                    VALUES($1, $2, $3, $4, $5::text[], $6)    
-                `, [
-                id,
-                e.questionID,
-                e.questionEN,
-                e.type,
-                e.answerID.split(',').map(item => item.trim()),
-                e.answerEN.split(',').map(item => item.trim()),
-            ]);
+                update tbl_programs SET image = $1 WHERE id::TEXT = $2    
+            `, [programImage, id]);
+        }
+
+        if (settingImage) {
+            await connect.query(`
+                update tbl_programs SET setting_layout = $1 WHERE id::TEXT = $2    
+            `, [settingImage, id]);
+        }
+
+        await connect.query(`
+            DELETE FROM tbl_program_rules WHERE program_id = $1  
+        `, [id]);
+
+        const programDressCode = await connect.query(`
+            SELECT * FROM tbl_program_dress_code WHERE program_id = $1    
+        `, [id]);
+
+        if (programDressCode.rowCount == 0) {
+            await connect.query(`
+                INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
+                VALUES($1, $2, $3, $4)    
+            `, [id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
+        } else {
+            await connect.query(`
+                    UPDATE tbl_program_dress_code SET title_id = $1, title_en = $2
+                    WHERE id = $3
+                `, [dress_code_description_id, dress_code_description_en, programDressCode.rows[0].id]);
+
+            if (dressCodeImage) {
+                await connect.query(`
+                        UPDATE tbl_program_dress_code SET image = $1
+                        WHERE id = $2
+                    `, [dressCodeImage, programDressCode.rows[0].id]);
+            }
+        }
+
+        var rules_parse = rules;
+        for (let i = 0; i < rules_parse.length; i++) {
+            const e = JSON.parse(rules_parse[i]);
+            const rulesEN = e.rulesEN;
+            const rulesID = e.rulesID;
+            await connect.query(`
+                INSERT INTO tbl_program_rules(program_id, title_id, title_en)
+                VALUES($1, $2, $3)    
+            `, [id, rulesID, rulesEN]);
         }
 
         return res.status(200).send({
@@ -100,9 +148,9 @@ router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     await connect.query('BEGIN');
     try {
-        var programPublic = 'public/program/';
-        var settingPublic = 'public/setting_layout/';
-        var dresscodePublic = 'public/dress_code/';
+        var programPublic = 'program/';
+        var settingPublic = 'setting_layout/';
+        var dresscodePublic = 'dress_code/';
         const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules } = req.body;
 
         let programImage = null;
@@ -111,24 +159,24 @@ router.post('/create', async (req, res, next) => {
 
         if (req.files) {
             const { program, setting, dress_code_image } = req.files;
-            console.log(setting);
+
             if (program) {
                 var randName = getRandFileName();
                 var extension = path.extname(program.name);
-                programImage = randName + extension;
-                program.mv(programPublic + randName + extension);
+                programImage = programPublic + randName + extension;
+                uploadFile(program, programImage);
             }
             if (setting) {
                 var randName = getRandFileName();
                 var extension = path.extname(setting.name);
-                settingImage = randName + extension;
-                setting.mv(settingPublic + randName + extension);
+                settingImage = settingPublic + randName + extension;
+                uploadFile(setting, settingImage);
             }
             if (dress_code_image) {
                 var randName = getRandFileName();
                 var extension = path.extname(dress_code_image.name);
-                dressCodeImage = randName + extension;
-                dress_code_image.mv(dresscodePublic + randName + extension);
+                dressCodeImage = dresscodePublic + randName + extension;
+                uploadFile(dress_code_image, dressCodeImage);
             }
         }
 
@@ -155,7 +203,7 @@ router.post('/create', async (req, res, next) => {
             accessPass
         ]);
 
-        console.log(accessPass);
+
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
             await connect.query(`
@@ -181,6 +229,7 @@ router.post('/create', async (req, res, next) => {
             message: "Program submitted successfully!",
         });
     } catch (e) {
+        console.log(e);
         await connect.query('ROLLBACK');
         req.flash('failure', e);
         res.redirect('/program');

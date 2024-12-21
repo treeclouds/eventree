@@ -53,7 +53,7 @@ router.post('/import-user', async (req, res, next) => {
                 }
             }
         }
-
+        connect.query(`BEGIN`);
 
         data.forEach(async (e) => {
             var email = e['10'] ?? '';
@@ -69,7 +69,11 @@ router.post('/import-user', async (req, res, next) => {
 
             let id_accommodation = '';
             let id_user = '';
+            if (e.__EMPTY_46 != 'NO SPOUSE ') {
+                console.log(e);
+            }
 
+            var passSpouse = await bcrypt.hash('12345678', 10);
 
             var fields = await generateImportRequest(e);
 
@@ -134,7 +138,6 @@ router.post('/import-user', async (req, res, next) => {
                     }
                 }
             }
-            console.log(hotel);
 
             const checkHotel = await connect.query(`
                 SELECT * FROM tbl_accommodation WHERE LOWER(TRIM(hotel_name)) = LOWER(TRIM($1))   
@@ -174,7 +177,74 @@ router.post('/import-user', async (req, res, next) => {
                     id_user
                 ]);
             }
+
+            const checkSpouse = await connect.query(`
+                SELECT * FROM tbl_users WHERE parent_user = $1 AND type = $2    
+            `, [id_user, 'SPOUSE']);
+
+            if (checkSpouse.rowCount == 0 && e.__EMPTY_17) {
+                let emailSpouse = e.__EMPTY_21;
+                let phoneSpouse = e.__EMPTY_20;
+                if (emailSpouse == 'NA') {
+                    emailSpouse = null;
+                }
+                if (phoneSpouse == 'NA') {
+                    phoneSpouse = null;
+                }
+                await connect.query(`
+                        INSERT INTO tbl_users(
+                            fullname,
+                            email,
+                            phone,
+                            password,
+                            parent_user,
+                            type)
+                        VALUES($1, $2, $3, $4, $5, $6)
+                        RETURNING id  
+                `, [e.__EMPTY_17, emailSpouse, phoneSpouse, passSpouse, id_user, 'SPOUSE']);
+            }
+
+
+            const checkUserAdditional = await connect.query(`
+                SELECT * FROM tbl_user_additional_info WHERE user_id = $1    
+            `, [id_user]);
+
+            if (checkUserAdditional.rowCount == 0) {
+                await connect.query(`
+                    INSERT INTO tbl_user_additional_info(
+                        lang,
+                        secretary_name,
+                        secretary_mail,
+                        secretary_phone,
+                        arrival_flight,
+                        est_arrival_date,
+                        est_arrival_time,
+                        departure_flight,
+                        est_departure_date,
+                        est_departure_time,
+                        user_id,
+                        transport) 
+                    VALUES($1, $2, $3, $4, $5, DATE '1900-01-01' + ($6 - 2) * INTERVAL '1 day', $7, $8, DATE '1900-01-01' + ($9 - 2) * INTERVAL '1 day', $10, $11, $12)   
+                `, [
+                    e.__EMPTY_49 ?? null,
+                    e.__EMPTY_51 ?? null,
+                    e.__EMPTY_52 ?? null,
+                    e.__EMPTY_53 ?? null,
+                    e.__EMPTY_54 ?? null,
+                    e.__EMPTY_55 ?? null,
+                    e.__EMPTY_56 ?? null,
+                    e.__EMPTY_58 ?? null,
+                    e.__EMPTY_59 ?? null,
+                    e.__EMPTY_60 ?? null,
+                    id_user,
+                    e.__EMPTY_57 ?? null,
+                ]);
+            }
+
+
         });
+
+        connect.query(`COMMIT`);
 
         req.flash('success', 'Import user success!');
         return res.redirect('/users');
