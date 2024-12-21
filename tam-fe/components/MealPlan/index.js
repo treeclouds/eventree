@@ -22,6 +22,9 @@ import { useTranslation } from "next-i18next";
 import Button from "../Button";
 import Cookies from "universal-cookie";
 
+import { updateMealPreference } from "../../services/api";
+
+
 const MealPlan = () => {
   const { t } = useTranslation("common");
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -33,17 +36,17 @@ const MealPlan = () => {
   const items = [
     {
       id: 1,
-      defaultIcon: "/icons/vegan-grey.svg",
-      selectedIcon: "/icons/vegan-blue.svg",
-      label: "Vegan",
-      description: "Plant-based, no animal products",
-    },
-    {
-      id: 2,
       defaultIcon: "/icons/non-vegan-grey.svg",
       selectedIcon: "/icons/non-vegan-blue.svg",
       label: "Non-Vegan",
       description: "Includes meat, dairy, and animal products",
+    },
+    {
+      id: 2,
+      defaultIcon: "/icons/vegan-grey.svg",
+      selectedIcon: "/icons/vegan-blue.svg",
+      label: "Vegan",
+      description: "Plant-based, no animal products",
     },
   ];
   const handleChange = (event) => {
@@ -52,10 +55,15 @@ const MealPlan = () => {
   const handleClick = async () => {
     setLoading(true);
     try {
-      // Here you can add API call to save the meal preference if needed
+      // Get the selected meal preference from the items array
+      const selectedItem = items.find(item => item.id === selected);
+      if (selectedItem) {
+        // Call the updateMealPreference API before navigation
+        await updateMealPreference(selectedItem.label.toUpperCase());
+      }
       await router.push("/home");
     } catch (error) {
-      console.error("Navigation error:", error);
+      console.error("Error:", error);
     } finally {
       setLoading(false);
     }
