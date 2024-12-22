@@ -258,10 +258,12 @@ router.post('/import-user', async (req, res, next) => {
 
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
+    const { id } = req.params;
     try {
-        const { id } = req.params;
-        const { fullname, email, phone, city, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type } = req.body;
 
+        const { fullname, email, phone, city, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out } = req.body;
+        console.log(check_in);
+        console.log(check_out);
         await connect.query(`
             UPDATE tbl_users SET
                 fullname = $1,
@@ -293,6 +295,40 @@ router.post('/update/:id', async (req, res, next) => {
             id
         ]);
 
+        const checkAccommodation = await connect.query(`
+            SELECT * FROM tbl_user_accommodation WHERE user_id::TEXT = $1    
+        `, [id]);
+
+        if (checkAccommodation.rowCount == 0) {
+            await connect.query(`
+                INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, user_id)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+            `, [
+                accommodation_id,
+                room_no,
+                room_type,
+                room_preferences,
+                room_remark,
+                check_in,
+                check_out,
+                id
+            ]);
+        } else {
+            await connect.query(`
+                UPDATE tbl_user_accommodation SET accommodation_id = $1, room_no = $2, room_type = $3, room_preferences = $4, room_remark = $5, check_in = $6, check_out = $7, user_id = $8 WHERE id = $9
+            `, [
+                accommodation_id,
+                room_no,
+                room_type,
+                room_preferences,
+                room_remark,
+                check_in,
+                check_out,
+                id,
+                checkAccommodation.rows[0].id
+            ]);
+        }
+
         return res.json({
             status: true,
             message: 'User updated successfully!'
@@ -309,10 +345,10 @@ router.post('/update/:id', async (req, res, next) => {
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type } = req.body;
+        const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation, room_no, room_type, room_preferences, room_remark, check_in, check_out } = req.body;
 
         var passBcrypted = await bcrypt.hash(password, 10);
-        await connect.query(`
+        const insertUser = await connect.query(`
                INSERT INTO tbl_users(
                     fullname,
                     email,
@@ -343,6 +379,20 @@ router.post('/create', async (req, res, next) => {
             company_branch,
             detail_position,
             user_type
+        ]);
+
+        await connect.query(`
+            INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out,user_id)
+            VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+        `, [
+            accommodation,
+            room_no,
+            room_type,
+            room_preferences,
+            room_remark,
+            check_in,
+            check_out,
+            insertUser.rows[0].id
         ]);
 
         req.flash('success', 'User created successfully!');
