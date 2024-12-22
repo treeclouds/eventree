@@ -53,8 +53,10 @@ module.exports = {
                     gender,
                     company_name,
                     company_branch,
-                    position)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)  
+                    position,
+                    type,
+                    is_eligible_spouse)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)  
                 ON CONFLICT (email, phone) 
                 DO UPDATE SET 
                     fullname = EXCLUDED.fullname,
@@ -128,8 +130,9 @@ module.exports = {
                     company_name,
                     company_branch,
                     position,
-                    type)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)    
+                    type,
+                    is_eligible_spouse)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)    
             `, [
                 fullname,
                 email,
@@ -143,7 +146,8 @@ module.exports = {
                 company_name,
                 company_branch,
                 category,
-                'MAIN'
+                'MAIN',
+                true
             ]);
 
             return res.status(200).send({

@@ -29,7 +29,7 @@ router.post('/create', async (req, res, next) => {
         req.flash('succes', 'Accommodation created successfully!');
         res.redirect('/accommodation');
     } catch (e) {
-        console.log(e);
+
         req.flash('failure', e.error);
         res.redirect('/accommodation');
         // return res.status(500).send({
@@ -38,6 +38,27 @@ router.post('/create', async (req, res, next) => {
         // });
     } finally {
         await connect.release();
+    }
+});
+
+router.post('/delete/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+
+        await connect.query(`
+            DELETE FROM tbl_accommodation WHERE id::TEXT = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_user_accommodation WHERE accommodation_id::TEXT = $1    
+        `, [id]);
+
+        req.flash('success', 'Accommodation deleted successfully!');
+        res.redirect('/accommodation');
+    } catch (e) {
+        req.flash('failure', e.error);
+        res.redirect('/accommodation');
     }
 });
 

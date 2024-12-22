@@ -98,8 +98,9 @@ router.post('/import-user', async (req, res, next) => {
                             company_name,
                             company_branch,
                             position,
-                            type)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)   
+                            type,
+                            is_eligible_spouse)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)   
                         RETURNING id
                     `, fields);
                     id_user = insertUser.rows[0].id;
@@ -127,8 +128,9 @@ router.post('/import-user', async (req, res, next) => {
                                 company_name,
                                 company_branch,
                                 position,
-                                type)
-                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)   
+                                type,
+                                is_eligible_spouse)
+                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)   
                             RETURNING id
                         `, fields);
 
@@ -198,10 +200,11 @@ router.post('/import-user', async (req, res, next) => {
                             phone,
                             password,
                             parent_user,
-                            type)
-                        VALUES($1, $2, $3, $4, $5, $6)
+                            type,
+                            is_eligible_spouse)
+                        VALUES($1, $2, $3, $4, $5, $6, $7)
                         RETURNING id  
-                `, [e.__EMPTY_17, emailSpouse, phoneSpouse, passSpouse, id_user, 'SPOUSE']);
+                `, [e.__EMPTY_17, emailSpouse, phoneSpouse, passSpouse, id_user, 'SPOUSE', false]);
             }
 
 
@@ -261,9 +264,8 @@ router.post('/update/:id', async (req, res, next) => {
     const { id } = req.params;
     try {
 
-        const { fullname, email, phone, city, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out } = req.body;
-        console.log(check_in);
-        console.log(check_out);
+        const { fullname, email, phone, city, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, is_eligible_spouse } = req.body;
+
         await connect.query(`
             UPDATE tbl_users SET
                 fullname = $1,
@@ -277,8 +279,9 @@ router.post('/update/:id', async (req, res, next) => {
                 company_name = $9,
                 company_branch = $10,
                 position = $11,
-                type = $12
-            WHERE id::TEXT = $13
+                type = $12,
+                is_eligible_spouse = $13
+            WHERE id::TEXT = $14
         `, [
             fullname,
             email,
@@ -292,6 +295,7 @@ router.post('/update/:id', async (req, res, next) => {
             company_branch,
             detail_position,
             user_type,
+            is_eligible_spouse ?? false,
             id
         ]);
 
@@ -345,7 +349,7 @@ router.post('/update/:id', async (req, res, next) => {
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation, room_no, room_type, room_preferences, room_remark, check_in, check_out } = req.body;
+        const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation, room_no, room_type, room_preferences, room_remark, check_in, check_out, is_eligible_spouse } = req.body;
 
         var passBcrypted = await bcrypt.hash(password, 10);
         const insertUser = await connect.query(`
@@ -362,8 +366,9 @@ router.post('/create', async (req, res, next) => {
                     company_name,
                     company_branch,
                     position,
-                    type)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)   
+                    type,
+                    is_eligible_spouse)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)   
                 RETURNING id
         `, [
             fullname,
@@ -378,7 +383,8 @@ router.post('/create', async (req, res, next) => {
             company,
             company_branch,
             detail_position,
-            user_type
+            user_type,
+            is_eligible_spouse ?? false
         ]);
 
         await connect.query(`
