@@ -422,15 +422,21 @@ router.get('/news_gallery', dashboardMiddleware, async (req, res, next) => {
             ORDER BY 
                 created_at DESC    
         `);
-        res.render('news_gallery/index', { user: req.user, data: data.rows });
+
+
+        res.render('news_gallery/index', { user: req.user, data: data.rows, });
     } catch (e) {
         console.log(e);
     }
 });
 
 router.get('/news_gallery/add', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
     try {
-        res.render('news_gallery/forms', { user: req.user });
+        const program = await connect.query(`
+            SELECT * FROM tbl_programs ORDER BY created_at DESC
+        `);
+        res.render('news_gallery/forms', { user: req.user, program: program.rows });
     } catch (e) {
         console.log(e);
     }

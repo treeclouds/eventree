@@ -15,6 +15,16 @@
       
           <form class="mx-auto" method="POST" onsubmit="submitPrograms(event)" enctype="multipart/form-data" id="program-forms">
             <div class="mb-5">
+                <label for="program_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Program <p class="text-red-500">*</p></label>
+                    <select name="program_id" id="program_id" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
+                        <option value="" selected disabled>Choose program</option>
+                        <% program.forEach(e => { %>
+                            <option value="<%= e.id %>"><%= e.title_id %></option>
+                        <% }); %>
+                    </select>
+
+            </div>
+            <div class="mb-5">
                 <label for="title_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title ID<p class="text-red-500">*</p></label>
                 <input type="text" name="title_id" id="title_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
             </div>
@@ -98,11 +108,13 @@
         var titleEN =   $('#title_en').val();
         var description_id = $('#description_id').val();
         var description_en = $('#description_en').val();
+        var program_id = $('#program_id').val();
         const formData = new FormData();
         formData.append('title_id', titleID);
         formData.append('title_en', titleEN);
         formData.append('description_id', description_id);
         formData.append('description_en', description_en);
+        formData.append('program_id', program_id);
         images.forEach((image, index) => {
             formData.append(`images`, image);
         });
@@ -129,8 +141,18 @@
             
             },
             error: function (jqXHR, textStatus, errorThrown) {
-                console.error("Upload failed:", textStatus, errorThrown);
-                $("#status").text(`Error: ${textStatus}`);
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Error',
+                    text: errorThrown,
+                    icon: 'error',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 2000,
+                    }).then((e) => {
+
+                    });
             },
         });
         console.log(title);
