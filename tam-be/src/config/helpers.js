@@ -37,7 +37,8 @@ module.exports = {
             company_name,
             company_branch,
             position,
-            'MAIN'
+            'MAIN',
+            true
         ];
 
         return fields;

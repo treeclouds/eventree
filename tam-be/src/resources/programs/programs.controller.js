@@ -259,7 +259,7 @@ module.exports = {
                 result: data.rows,
             });
         } catch (e) {
-            console.log(e);
+
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
@@ -286,7 +286,7 @@ module.exports = {
                     message: "Access pass not registered!"
                 });
             }
-            console.log(` SELECT * FROM tbl_user_program WHERE user_id = '${id}' AND program_id = '${checkResult.rows[0].id}' `);
+
             const userPrograms = await connect.query(`
                 SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
             `, [id, checkResult.rows[0].id]);

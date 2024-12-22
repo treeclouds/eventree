@@ -19,7 +19,6 @@
                 <% } %>
                 <div class="mb-5">
                     <label for="user_type" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">User Type <p class="text-red-500">*</p></label>
-
                     <% if(is_edit == 1) { %>
                         <select name="user_type" id="user_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
                             <option <%= userData.type === "MAIN" ? "selected" : "" %> value="MAIN">Main User</option>
@@ -33,6 +32,16 @@
                         </select>
                     <% } %>
                 </div>
+
+                <div class="flex items-center ps-4 border border-gray-200 rounded dark:border-gray-700">
+                    <% if(is_edit == 1) { %>
+                        <input id="is_eligible_spouse" type="checkbox" value="true" name="is_eligible_spouse" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" <%= userData.is_eligible_spouse  ? "checked" : "" %>>
+                    <% } else { %>
+                            <input id="is_eligible_spouse" type="checkbox" value="true" name="is_eligible_spouse" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" checked>
+                    <% } %>
+                    <label for="is_eligible_spouse" class="w-full py-4 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Is eligible for spouse</label>
+                </div>
+                
 
                 <div class="mb-5" id="parent_user">
                    

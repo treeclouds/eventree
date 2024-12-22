@@ -70,8 +70,9 @@ module.exports = {
                     company_name,
                     company_branch,
                     position,
-                    type)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)   
+                    type,
+                    is_eligible_spouse)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)   
                 RETURNING id
             `, [
                 name,
@@ -86,7 +87,8 @@ module.exports = {
                 null,
                 null,
                 null,
-                'SPOUSE'
+                'SPOUSE',
+                false
             ]);
 
             return res.status(200).send({
