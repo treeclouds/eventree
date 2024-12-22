@@ -56,7 +56,14 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_users WHERE id::TEXT = $1
         `, [id]);
 
-        console.log(user.rows[0]);
+        const userAccommodation = await connect.query(`
+            SELECT * FROM tbl_user_accommodation WHERE user_id::TEXT = $1    
+        `, [id]);
+
+
+        const accommodation = await connect.query(`
+            SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
+        `);
 
         const userParent = await connect.query(`
             SELECT 
@@ -71,7 +78,7 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
                 spouse.id IS NULL
         `);
 
-        res.render('master-users/forms', { user: req.user, userData: user.rows[0], data: user.rows[0], parentUser: userParent.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('master-users/forms', { user: req.user, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0], data: user.rows[0], parentUser: userParent.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         req.flash('failure', e);
         console.log(e);
@@ -96,8 +103,11 @@ router.get('/users/add', dashboardMiddleware, async (req, res) => {
             WHERE 
                 tbl_users.type = 'MAIN' AND  spouse.id IS NULL
         `);
-        console.log(req.flash('failure'));
-        res.render('master-users/forms', { user: req.user, parentUser: user.rows, is_edit: 0, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+
+        const accommodation = await connect.query(`
+            SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
+        `);
+        res.render('master-users/forms', { user: req.user, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
         req.flash('failure', e);

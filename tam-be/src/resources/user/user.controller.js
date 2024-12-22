@@ -155,7 +155,21 @@ module.exports = {
                 SELECT * FROM tbl_user_additional_info WHERE user_id::TEXT = $1    
             `, [id]);
 
-            console.log(spouse.rows);
+            const accommodation = await connect.query(`
+                    SELECT 
+                        tbl_accommodation.hotel_name AS hotel_name,
+                        tbl_accommodation.address AS hotel_address,
+                        tbl_accommodation.image AS hotel_image,
+                        tbl_user_accommodation.* 
+                    FROM 
+                        tbl_user_accommodation 
+                    LEFT JOIN
+                        tbl_accommodation
+                    ON
+                        tbl_accommodation.id=tbl_user_accommodation.accommodation_id
+                    WHERE 
+                        user_id::TEXT = $1    
+                `, [id]);
 
             return res.status(200).send({
                 status: false,
@@ -163,7 +177,8 @@ module.exports = {
                 result: {
                     user: user.rows[0] ?? null,
                     spouse: spouse.rows[0] ?? null,
-                    additionalInformation: additionalInformation[0] ?? null
+                    additionalInformation: additionalInformation[0] ?? null,
+                    accommodation: accommodation.rows[0] ?? null,
                 }
             });
         } catch (e) {
