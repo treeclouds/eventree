@@ -24,13 +24,15 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules } = req.body;
         let programPublic = 'program/';
         let settingPublic = 'setting_layout/';
         let dresscodePublic = 'dress_code/';
         let programImage = null;
         let settingImage = null;
         let dressCodeImage = null;
+
+        await connect.query(`BEGIN`);
 
         if (req.files) {
             const { program, setting, dress_code_image } = req.files;
@@ -90,23 +92,25 @@ router.post('/update/:id', async (req, res, next) => {
 
 
 
-        var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
+        if (checkProgram.rows[0].qr_data) {
+            var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
 
-        setTimeout((async () => {
-            const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
-            const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
-            console.log(data);
-            console.log(fileBuffer);
-            var file = {
-                data: fileBuffer,
-                mimetype: 'image/png',
-            };
-            uploadFile(file, generatedQR.key);
-            await connect.query(`
+            setTimeout((async () => {
+                const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
+                const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
+                console.log(data);
+                console.log(fileBuffer);
+                var file = {
+                    data: fileBuffer,
+                    mimetype: 'image/png',
+                };
+                uploadFile(file, generatedQR.key);
+                await connect.query(`
                     UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
                 `, [generatedQR.key, id]);
-            fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
-        }), 3000)
+                fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
+            }), 3000);
+        }
 
 
         if (programImage) {
@@ -133,6 +137,10 @@ router.post('/update/:id', async (req, res, next) => {
 
         await connect.query(`
             DELETE FROM tbl_program_rundown WHERE program_id = $1  
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_dress_code_rules WHERE program_id = $1    
         `, [id]);
 
         const programDressCode = await connect.query(`
@@ -170,8 +178,13 @@ router.post('/update/:id', async (req, res, next) => {
             rundown_parse = JSON.parse(rundown);
         }
 
+        let dress_code_parse = null;
+
+        if (dress_code_rules.length > 0) {
+            dress_code_parse = JSON.parse(dress_code_rules);
+        }
+
         if (rules_parse) {
-            console.log(rules_parse);
             for (let i = 0; i < rules_parse.length; i++) {
                 const e = rules_parse[i];
                 console.log(e.en);
@@ -185,7 +198,6 @@ router.post('/update/:id', async (req, res, next) => {
         }
 
         if (rundown_parse) {
-            console.log(rundown_parse);
             for (let i = 0; i < rundown_parse.length; i++) {
                 const e = rundown_parse[i];
 
@@ -199,6 +211,18 @@ router.post('/update/:id', async (req, res, next) => {
             }
         }
 
+        if (dress_code_parse) {
+            for (let i = 0; i < dress_code_parse.length; i++) {
+                const e = dress_code_parse[i];
+                const rules_id = e.rules_id;
+                const rules_en = e.rules_en;
+                await connect.query(`
+                    INSERT INTO tbl_program_dress_code_rules(program_id, title_id, title_en)
+                    VALUES($1, $2, $3)
+                `, [id, rules_id, rules_en]);
+            }
+        }
+        await connect.query(`COMMIT`);
 
         return res.status(200).send({
             status: true,
@@ -222,8 +246,8 @@ router.post('/create', async (req, res, next) => {
         var programPublic = 'program/';
         var settingPublic = 'setting_layout/';
         var dresscodePublic = 'dress_code/';
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown } = req.body;
-        console.log(rundown);
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules } = req.body;
+
         let programImage = null;
         let settingImage = null;
         let dressCodeImage = null;
@@ -279,7 +303,16 @@ router.post('/create', async (req, res, next) => {
 
         await connect.query(`
             UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
-        `, [generatedQR, insertProgram.rows[0].id]);
+        `, [generatedQR.key, insertProgram.rows[0].id]);
+
+        var dress_code_rules_parse = JSON.parse(dress_code_rules);
+        for (let i = 0; i < dress_code_rules_parse.length; i++) {
+            const e = dress_code_rules_parse[i];
+            await connect.query(`
+                INSERT INTO tbl_program_dress_code_rules(title_id, title_en, program_id)
+                VALUES($1, $2, $3)    
+            `, [e.rules_id, e.rules_en, insertProgram.rows[0].id]);
+        }
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
             await connect.query(`

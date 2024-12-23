@@ -183,6 +183,34 @@
                 <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"></textarea>
             <% } %>
         </div>
+        <div class="mb-5">
+            <div class="flex justify-between">
+                <label for="dress_code_rules" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Dress Code Rules</label>
+                <button onclick="addDressCodeRules()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
+            </div>
+            <input type="text" name="dress_code_rules_id" id="dress_code_rules_id" class="block w-full mb-5 p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with rules dress code ID">
+            <input type="text" name="dress_code_rules_en" id="dress_code_rules_en" class="block w-full  p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with rules dress code EN">
+        </div>
+        <div class="relative overflow-x-auto">
+            <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">
+                            Description ID
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            Description EN
+                        </th>
+                        <th scope="col" class="px-6 py-3">
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="dress-code-rules-tbody">
+                
+                </tbody>
+            </table>
+        </div>
       </div>
     </div>
     <h2 id="accordion-collapse-heading-2">
@@ -299,6 +327,41 @@
     if(id.value == 1) {
         getRules();
         getRundown();
+        getDressCodeRules();
+    }
+
+    async function getDressCodeRules() {
+        const id = document.getElementById('program_id');
+        const tbody = document.getElementById('dress-code-rules-tbody');
+        const response = await fetch(`/getDresscodeRules/${id.value}`);
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const result = data.data;
+
+        for (let i = 0; i < result.length; i++) {
+            const e = result[i];
+            var titleId = e.title_id;
+            var titleEn = e.title_en;
+            tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${titleId}
+                </th>
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${titleEn}
+                </th>
+                <td class="px-6 py-4">
+                    <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                </td>
+            </tr>`;
+            dress_code_rules_data.push({
+                rules_id: titleId,
+                rules_en: titleEn,
+            });
+        }
     }
 
     async function getRules() {
@@ -323,7 +386,7 @@
                 ${element.title_en}
                 </th>
                 <td class="px-6 py-4">
-                    <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                    <button type="button" onclick="removeDressCodeRules(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                 </td>
             </tr>`;
             rules_description_data.push({
@@ -335,7 +398,7 @@
         
     }
 
-   async function getRundown() {
+    async function getRundown() {
         const id = document.getElementById('program_id');
         const response = await fetch(`/getRundown/${id.value}`);
         if (!response.ok) {
@@ -372,11 +435,46 @@
        
     }
 
+
     // Fetch and populate data dynamically
     let index = 0;
     let rundownIndex = 0;
+    let dressCodeIndex = 0;
     let rules_description_data = [];
     let rundown_description_data = [];
+    let dress_code_rules_data = [];
+
+    function addDressCodeRules() {
+      var dressCodeRulesId = $('#dress_code_rules_id').val();
+      var dressCodeRulesEn = $('#dress_code_rules_en').val();
+      const tbody = document.getElementById('dress-code-rules-tbody');
+      dress_code_rules_data.push({
+        rules_id: dressCodeRulesId,
+        rules_en: dressCodeRulesEn,
+      });
+      tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${dressCodeRulesId}
+                </th>
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${dressCodeRulesEn}
+                </th>
+                <td class="px-6 py-4">
+                    <button type="button" onclick="removeDressCodeRules(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                </td>
+            </tr>`;
+            $('#dress_code_rules_id').val('');
+            $('#dress_code_rules_en').val('');
+            dressCodeIndex++;
+    }
+
+    function removeDressCodeRules(button, index) {
+        const row = button.parentElement.parentElement;
+        delete dress_code_rules_data[index];
+        dress_code_rules_data.splice(index, 1);
+        row.remove();
+        dressCodeIndex--;
+    }
 
     function addRules() {
         const rules_description_id = document.getElementById('rules_description_id').value;
@@ -464,7 +562,7 @@
 
         formData.append('rules',JSON.stringify(rules_description_data));
         formData.append('rundown', JSON.stringify(rundown_description_data));
-        
+        formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
         
         if(id.value == 0) {
             const response = await fetch('/programs-dash/create', {
@@ -506,6 +604,7 @@
 
         formData.append('rules',JSON.stringify(rules_description_data));
         formData.append('rundown',JSON.stringify(rundown_description_data));
+        formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
             const response = await fetch('/programs-dash/update/<%= program ? program.id : 0%>', {
                 method: 'POST',
                 body: formData, 
