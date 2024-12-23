@@ -52,12 +52,28 @@ export const ContentWrapper = styled.div`
 
 export const ButtonWrapper = styled.div`
   position: sticky;
-  bottom: 0;
+  bottom: 0px;
   z-index: 999; /* Ensures the button stays on top of content */
   background-color: #fff; /* Matches the app's background */
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow above the button */
   text-align: center; /* Center the button if needed */
   padding: 5%;
+`;
+
+export const SuccessCheckinWrapper = styled.div`
+  position: sticky;
+  bottom: 100px; /* Adjust this value to create a gap above ButtonWrapper */
+  z-index: 1000; /* Ensure it is above ButtonWrapper */
+  background-color: ${colors.brandPrimaryBold}; /* Matches the app's background */
+  text-align: center; /* Center the button if needed */
+  padding: 5%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  align-items: center;
+  border-radius: 10px;
+  color: white;
+  margin: 0 5%;
 `;
 
 export const LocationWrapper = styled.div`

@@ -67,23 +67,25 @@ const apiClient = async (endpoint, options = {}) => {
         return null;
       }
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.message || `API request failed: ${response.statusText}`
+      console.log(
+        "API request failed:",
+        errorData.message || response.statusText
       );
+      return null;
     }
 
     const data = await response.json();
     // Return the entire response data if no result property
     return data.result !== undefined ? data.result : data;
   } catch (error) {
-    console.error("API request error:", error);
+    console.log("API request error:", error);
     if (
       error.name === "TypeError" &&
       error.message.includes("Failed to fetch")
     ) {
-      throw new Error("Network error: Please check your internet connection");
+      console.log("Network error: Please check your internet connection");
     }
-    throw error;
+    return null;
   }
 };
 
@@ -156,14 +158,9 @@ export const fetchMyProgramDetail = async (id) => {
 };
 
 export const getScanQRCode = async (qrCode) => {
-  try {
-    return await apiClient(`programs/check-in/${qrCode}`, {
-      method: "GET",
-    });
-  } catch (error) {
-    console.error("Error getScanQRCode:", error);
-    return null;
-  }
+  return await apiClient(`/programs/check-in/${qrCode}`, {
+    method: "GET",
+  });
 };
 
 export { apiClient };

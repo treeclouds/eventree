@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ButtonOutlined, Gap, HeaderBack } from "..";
+import CloseIcon from "@mui/icons-material/Close";
 import {
   HeaderWrapper,
   ContentWrapper,
@@ -12,26 +13,29 @@ import {
   StyledDrawer,
   ScheduleWrapper,
   StyledDrawerTab,
+  SuccessCheckinWrapper,
 } from "./element";
 import Button from "../Button";
 import QrScanner from "react-qr-scanner";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
-import { fetchMyProgramDetail } from "@/services/api";
+import { fetchMyProgramDetail, getScanQRCode } from "@/services/api";
 const ProgramDetail = (id) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [qrData, setQrData] = useState("");
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [value, setValue] = useState("");
+  const [successCheckin, setSuccessCheckin] = useState(false);
 
+  const [errorMsg, setErrorMsg] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   useEffect(() => {
     if (!id?.id) return; // Ensure id is fully defined before making the call
 
     const getDetailProgram = async () => {
       try {
         const result = await fetchMyProgramDetail(id.id);
-        console.log("getDetailProgram", result);
         if (result) {
           setResult(result);
           setError(null);
@@ -47,10 +51,49 @@ const ProgramDetail = (id) => {
     getDetailProgram();
   }, [id]);
 
-  const handleScan = (data) => {
-    if (data) {
-      alert(data?.text || "not detected");
-      setQrData(data.text);
+  const handleScan = async (data) => {
+    if (data?.text) {
+      try {
+        const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
+
+        if (response) {
+          toggleDrawer("drawer4");
+          setSuccessCheckin(true);
+          console.log("QR Code scanned successfully:", response);
+          // Process the successful response here, e.g., update UI
+        } else {
+          console.error("Failed to scan QR Code or no data found.");
+          // Handle the error here, e.g., show an error message
+          setSuccessCheckin(false);
+        }
+      } catch (error) {
+        console.error("Error occurred while scanning QR Code:", error);
+        // Handle errors gracefully, e.g., show an error notification or set state
+      }
+    } else {
+      console.error("Invalid QR Code data.");
+    }
+  };
+
+  const handleInputCodeManually = async () => {
+    if (value !== "") {
+      const uppercaseValue = value.toUpperCase();
+      const response = await getScanQRCode(uppercaseValue); // Call your async function
+      if (response) {
+        console.log("QR Code scanned successfully:", response);
+        toggleDrawer("drawer4");
+        setSuccessCheckin(true);
+        setError(false); // Clear error state on success
+        setErrorMessage(""); // Clear any error message
+        // Process the successful response here, e.g., update the UI
+      } else {
+        setError(true); // Show error in TextField
+        setSuccessCheckin(false);
+        setErrorMessage("Failed to scan QR Code or no data found.");
+      }
+    } else {
+      setError(true); // Show error in TextField
+      setErrorMessage("Please input a valid code text");
     }
   };
 
@@ -71,8 +114,6 @@ const ProgramDetail = (id) => {
     { id: 1, label: "Scan QR Code" },
     { id: 2, label: "Input Code" },
   ];
-
-  const [value, setValue] = useState("");
 
   const handleClear = () => {
     setValue("");
@@ -175,7 +216,7 @@ const ProgramDetail = (id) => {
               </div>
 
               {/* Scanned Data */}
-              {qrData && (
+              {/* {qrData && (
                 <div
                   style={{
                     position: "absolute",
@@ -189,7 +230,7 @@ const ProgramDetail = (id) => {
                 >
                   <strong>Scanned Data:</strong> {qrData}
                 </div>
-              )}
+              )} */}
             </div>
           ) : (
             <div>
@@ -201,11 +242,14 @@ const ProgramDetail = (id) => {
                 variant="standard" // Standard variant
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                helperText="This is 6-digits numberical code"
+                error={error} // Controls the red outline
+                helperText={
+                  error ? errorMessage : "This is 6-digits numberical code"
+                } // Displays helper or error text
                 focused
               />
               <Gap height="2rem" />
-              <Button>Confirm</Button>
+              <Button onClick={handleInputCodeManually}>Confirm</Button>
             </div>
           )}
         </div>
@@ -335,6 +379,16 @@ const ProgramDetail = (id) => {
           </RulesWrapper>
         </div>
       </ContentWrapper>
+
+      {successCheckin && (
+        <SuccessCheckinWrapper>
+          <img src="/icons/user-check.svg" alt="icon" />
+          <p className="body-02">
+            Check-in to <strong>Dealer People Award</strong> Successful!
+          </p>
+          <CloseIcon fontSize="small" onClick={() => setSuccess(false)} />
+        </SuccessCheckinWrapper>
+      )}
       <ButtonWrapper>
         <Button disabled={false} onClick={() => toggleDrawer("drawer4")}>
           Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}
