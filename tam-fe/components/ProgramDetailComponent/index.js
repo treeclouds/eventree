@@ -44,6 +44,7 @@ const ProgramDetail = (id) => {
     const getDetailProgram = async () => {
       try {
         const result = await fetchMyProgramDetail(id?.id);
+        console.log(result);
         if (result) {
           setResult(result?.data);
           setError(null);
@@ -115,7 +116,6 @@ const ProgramDetail = (id) => {
     setError(false);
     setErrorMessage(""); // Clear any error message
   };
-  
 
   const handleError = (err) => {
     console.error("Error scanning QR code: ", err);
@@ -428,7 +428,10 @@ const ProgramDetail = (id) => {
         </SuccessCheckinWrapper>
       )}
       <ButtonWrapper>
-        <Button disabled={false} onClick={() => toggleDrawer("drawer4")}>
+        <Button
+          disabled={result?.checkin_date ? true : false}
+          onClick={() => toggleDrawer("drawer4")}
+        >
           Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}
         </Button>
       </ButtonWrapper>
