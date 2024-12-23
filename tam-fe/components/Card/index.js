@@ -2,14 +2,20 @@ import React from "react";
 import { WrapperCard } from "./element";
 import Gap from "../Gap";
 import { useRouter } from "next/router";
+import { IMAGE_URL_BASE } from "@/services/api";
 
 const Card = ({ data, key }) => {
   const router = useRouter();
   const handleClick = () => {
-    router.push("/programdetail/123");
+    router.push(`/programdetail/${data.id}`);
   };
+  const backgroundImg = `${IMAGE_URL_BASE}${data?.program_image}`;
   return (
-    <WrapperCard key={key} onClick={handleClick}>
+    <WrapperCard
+      backgroundImage={backgroundImg}
+      key={key}
+      onClick={handleClick}
+    >
       <div className="item1">
         <div className="info-data">
           <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up next
@@ -20,7 +26,7 @@ const Card = ({ data, key }) => {
         <p className="body-02">{data?.time}</p>
         <p className="metadata dim">{data?.location}</p>
         <Gap height="1rem" />
-        <p className="heading-01 semibold">{data?.title}</p>
+        <p className="heading-01 semibold">{data?.program_name}</p>
       </div>
     </WrapperCard>
   );

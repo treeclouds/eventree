@@ -1,10 +1,12 @@
 const API_BASE_URL = 'https://dev.toyotadealerconvention.com/api/v1';
+export const IMAGE_URL_BASE =
+  "https://dev.toyotadealerconvention.com/media?key=";
 
 const getStoredToken = () => {
   try {
-    return localStorage.getItem('token');
+    return localStorage.getItem("token");
   } catch (error) {
-    console.warn('Failed to access localStorage:', error);
+    console.warn("Failed to access localStorage:", error);
     return null;
   }
 };
@@ -12,32 +14,32 @@ const getStoredToken = () => {
 const setStoredToken = (token) => {
   try {
     if (token) {
-      localStorage.setItem('token', token);
+      localStorage.setItem("token", token);
     } else {
-      localStorage.removeItem('token');
+      localStorage.removeItem("token");
     }
     return true;
   } catch (error) {
-    console.warn('Failed to modify localStorage:', error);
+    console.warn("Failed to modify localStorage:", error);
     return false;
   }
 };
 
 const handleUnauthorized = () => {
-  if (typeof window !== 'undefined') {
+  if (typeof window !== "undefined") {
     setStoredToken(null);
-    window.location.href = '/login';
+    window.location.href = "/login";
   }
 };
 
 const apiClient = async (endpoint, options = {}) => {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return null;
   }
 
   try {
     const token = getStoredToken();
-    
+
     if (!token) {
       handleUnauthorized();
       return null;
@@ -45,18 +47,18 @@ const apiClient = async (endpoint, options = {}) => {
 
     // Set default headers
     const headers = {
-      'Authorization': `Bearer ${token}`,
-      ...options.headers
+      Authorization: `Bearer ${token}`,
+      ...options.headers,
     };
 
     // Only add Content-Type if not FormData
     if (!(options.body instanceof FormData)) {
-      headers['Content-Type'] = 'application/json';
+      headers["Content-Type"] = "application/json";
     }
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
-      headers
+      headers,
     });
 
     if (!response.ok) {
@@ -65,16 +67,21 @@ const apiClient = async (endpoint, options = {}) => {
         return null;
       }
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `API request failed: ${response.statusText}`);
+      throw new Error(
+        errorData.message || `API request failed: ${response.statusText}`
+      );
     }
 
     const data = await response.json();
     // Return the entire response data if no result property
     return data.result !== undefined ? data.result : data;
   } catch (error) {
-    console.error('API request error:', error);
-    if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
-      throw new Error('Network error: Please check your internet connection');
+    console.error("API request error:", error);
+    if (
+      error.name === "TypeError" &&
+      error.message.includes("Failed to fetch")
+    ) {
+      throw new Error("Network error: Please check your internet connection");
     }
     throw error;
   }
@@ -82,11 +89,11 @@ const apiClient = async (endpoint, options = {}) => {
 
 export const fetchUserProfile = async () => {
   try {
-    return await apiClient('/user/profile/', {
-      method: 'GET'
+    return await apiClient("/user/profile/", {
+      method: "GET",
     });
   } catch (error) {
-    console.error('Error fetching profile:', error);
+    console.error("Error fetching profile:", error);
     return null;
   }
 };
@@ -95,34 +102,56 @@ export const updateMealPreference = async (preference) => {
   try {
     const formData = new FormData();
     // Send the preference value with single quotes as required by the API
-    formData.append('preference', preference);
-    
-    const response = await apiClient('/user/update-meal-preferences', {
-      method: 'POST',
-      body: formData
+    formData.append("preference", preference);
+
+    const response = await apiClient("/user/update-meal-preferences", {
+      method: "POST",
+      body: formData,
     });
-    
+
     return response;
   } catch (error) {
-    console.error('Error updating meal preference:', error);
+    console.error("Error updating meal preference:", error);
     throw error;
   }
 };
 
 export const inviteSpouse = async (spouseId) => {
   try {
-    return await apiClient('/user/invite-spouse', {
-      method: 'POST',
+    return await apiClient("/user/invite-spouse", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json'
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        spouse_id: spouseId
-      })
+        spouse_id: spouseId,
+      }),
     });
   } catch (error) {
-    console.error('Error inviting spouse:', error);
+    console.error("Error inviting spouse:", error);
     throw error;
+  }
+};
+
+export const fetchMyProgramList = async () => {
+  try {
+    return await apiClient("/programs/my-program", {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+export const getScanQRCode = async (qrCode) => {
+  try {
+    return await apiClient(`programs/check-in/${qrCode}`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
   }
 };
 

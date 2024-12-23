@@ -13,42 +13,35 @@ import Card from "../Card";
 import Carousel from "../Carrousel";
 import { CardTitleDate } from "..";
 import Image from "next/image";
+import { fetchMyProgramList } from "@/services/api";
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
   const wrapperRef = useRef(null);
   const { t } = useTranslation("common");
-  const dummyProgram = [
-    {
-      date: "Tue, 6 Feb 2024",
-      time: "08:30 - 11:30",
-      location: "Pecatu Hall - Bali Nusa Dua Convention Centre 2",
-      title: "Dealer People Award",
-    },
-    {
-      date: "Wed, 7 Feb 2024",
-      time: "10:00 - 12:00",
-      location: "Garuda Room - Grand Bali Resort",
-      title: "Annual Sales Conference",
-    },
-    {
-      date: "Thu, 8 Feb 2024",
-      time: "14:00 - 16:00",
-      location: "Kintamani Room - Bali Hyatt",
-      title: "Marketing Strategy Workshop",
-    },
-    {
-      date: "Fri, 9 Feb 2024",
-      time: "09:00 - 11:00",
-      location: "Legian Hall - Beachside Convention Center",
-      title: "Leadership Training Session",
-    },
-    {
-      date: "Sat, 10 Feb 2024",
-      time: "16:30 - 18:30",
-      location: "Ubud Pavilion - Cultural Center",
-      title: "Product Launch Event",
-    },
-  ];
+  const [myProgramData, setMyProgramData] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const getMyProgramList = async () => {
+      try {
+        const result = await fetchMyProgramList();
+        if (result) {
+          setMyProgramData(result);
+          setError(null);
+        } else {
+          setError("Unable to fetch profile data");
+          // Optionally redirect to login if token is invalid
+          // router.push('/login');
+        }
+      } catch (error) {
+        setError(error.message);
+        console.error("Error loading profile:", error);
+      }
+    };
+
+    getMyProgramList();
+  }, []);
+
   const accomodationDummy = {
     info: "6-9 Feb",
     title: "Mulia Resort Nusa Dua Bali",
@@ -188,7 +181,7 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel>
-          {dummyProgram.map((val, index) => {
+          {myProgramData?.map((val, index) => {
             return <Card data={val} key={"program_" + index} />;
           })}
         </Carousel>
