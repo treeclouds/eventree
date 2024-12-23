@@ -40,6 +40,8 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 meal_preferences_total: 0
             }
         });
+    } finally {
+        await connect.release();
     }
 });
 
@@ -264,6 +266,8 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
         res.render('program/detail', { detail: detail.rows[0], id, user: req.user, user: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
+    } finally {
+        await connect.release();
     }
 });
 
@@ -370,7 +374,7 @@ router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
         `);
         res.render('survey/forms', { user: req.user, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, programs: programs.rows });
     } catch (e) {
-        console.log(e);
+        res.redirect('/');
     } finally {
         await connect.release();
     }
@@ -404,7 +408,9 @@ router.get('/faq', dashboardMiddleware, async (req, res, next) => {
         }
 
     } catch (e) {
-
+        res.redirect('/');
+    } finally {
+        await connect.release();
     }
 });
 
@@ -413,7 +419,7 @@ router.get('/faq/add', dashboardMiddleware, async (req, res, next) => {
     try {
         res.render('faq/forms', { user: req.user });
     } catch (e) {
-
+        res.redirect('/');
     }
 });
 
@@ -438,7 +444,9 @@ router.get('/news_gallery', dashboardMiddleware, async (req, res, next) => {
 
         res.render('news_gallery/index', { user: req.user, data: data.rows, });
     } catch (e) {
-        console.log(e);
+        res.redirect('/');
+    } finally {
+        await connect.release();
     }
 });
 
@@ -450,7 +458,9 @@ router.get('/news_gallery/add', dashboardMiddleware, async (req, res, next) => {
         `);
         res.render('news_gallery/forms', { user: req.user, program: program.rows });
     } catch (e) {
-        console.log(e);
+        res.redirect('/');
+    } finally {
+        await connect.release();
     }
 });
 
@@ -476,6 +486,8 @@ router.get('/accommodation', async (req, res) => {
     } catch (e) {
         req.flash('failure', e.error);
         res.redirect('/');
+    } finally {
+        await connect.release();
     }
 });
 
@@ -489,6 +501,8 @@ router.get('/accommodation/add', async (req, res) => {
     } catch (e) {
         req.flash('failure', e.error);
         res.redirect('/');
+    } finally {
+        await connect.release();
     }
 });
 
