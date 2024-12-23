@@ -373,7 +373,11 @@ module.exports = {
             `, [id]);
 
             const rundown = await connect.query(`
-                SELECT * FROM tbl_program_rundown
+                SELECT 
+                    tbl_program_rundown.start_time AS time,
+                    tbl_program_rundown.activity_en AS activity 
+                FROM 
+                    tbl_program_rundown
                 WHERE program_id = $1    
             `, [id]);
 
