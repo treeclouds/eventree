@@ -16,11 +16,14 @@ const Card = ({ data, key }) => {
       key={key}
       onClick={handleClick}
     >
-      <div className="item1">
-        <div className="info-data">
-          <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up next
+      {data?.status && (
+        <div className="item1">
+          <div className="info-data">
+            <img src={"/icons/circle-dot.svg"} alt="circle-dot" />{" "}
+            {data?.status_text}
+          </div>
         </div>
-      </div>
+      )}
       <div className="item2">
         <p className="body-02">{data?.date}</p>
         <p className="body-02">{data?.time}</p>

@@ -7,7 +7,7 @@ const ProgramDetail = () => {
   const { slug } = router.query;
   return (
     <div>
-      <ProgramDetailComponent />
+      <ProgramDetailComponent id={slug} />
     </div>
   );
 };

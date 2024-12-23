@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ButtonOutlined, Gap, HeaderBack } from "..";
 import {
   HeaderWrapper,
@@ -17,14 +17,40 @@ import Button from "../Button";
 import QrScanner from "react-qr-scanner";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
-const ProgramDetail = () => {
+import { fetchMyProgramDetail } from "@/services/api";
+const ProgramDetail = (id) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [qrData, setQrData] = useState("");
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!id?.id) return; // Ensure id is fully defined before making the call
+
+    const getDetailProgram = async () => {
+      try {
+        const result = await fetchMyProgramDetail(id.id);
+        console.log("getDetailProgram", result);
+        if (result) {
+          setResult(result);
+          setError(null);
+        } else {
+          setError("Unable to fetch profile data");
+        }
+      } catch (error) {
+        setError(error.message);
+        console.error("Error loading profile:", error);
+      }
+    };
+
+    getDetailProgram();
+  }, [id]);
 
   const handleScan = (data) => {
     if (data) {
-      setQrData(data.text); // QR Code data
+      alert(data?.text || "not detected");
+      setQrData(data.text);
     }
   };
 
@@ -190,7 +216,7 @@ const ProgramDetail = () => {
           <HeaderBack toggleDrawer={() => toggleDrawer("drawer1")} />
           <div className="title-section">
             <div className="info-data">
-              <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up next
+              <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up nextss
             </div>
             <p className="heading-01">Dealer People Award</p>
           </div>

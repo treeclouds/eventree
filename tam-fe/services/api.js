@@ -144,13 +144,24 @@ export const fetchMyProgramList = async () => {
   }
 };
 
+export const fetchMyProgramDetail = async (id) => {
+  try {
+    return await apiClient(`/programs/detail/${id}`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetchMyProgramDetail :", error);
+    return null;
+  }
+};
+
 export const getScanQRCode = async (qrCode) => {
   try {
     return await apiClient(`programs/check-in/${qrCode}`, {
       method: "GET",
     });
   } catch (error) {
-    console.error("Error fetching profile:", error);
+    console.error("Error getScanQRCode:", error);
     return null;
   }
 };

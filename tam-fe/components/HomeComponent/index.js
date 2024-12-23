@@ -25,6 +25,7 @@ const HomeComponent = () => {
     const getMyProgramList = async () => {
       try {
         const result = await fetchMyProgramList();
+        console.log(result);
         if (result) {
           setMyProgramData(result);
           setError(null);
