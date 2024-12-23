@@ -44,7 +44,6 @@ const ProgramDetail = (id) => {
     const getDetailProgram = async () => {
       try {
         const result = await fetchMyProgramDetail(id?.id);
-        console.log(result);
         if (result) {
           setResult(result?.data);
           setError(null);
@@ -66,7 +65,7 @@ const ProgramDetail = (id) => {
       return;
     }
 
-    if (result.access_pass !== data.text) {
+    if (result?.access_pass !== data.text) {
       console.error("QR Code is not valid.");
       setSuccessCheckin(false);
       return;
@@ -94,7 +93,7 @@ const ProgramDetail = (id) => {
 
     const uppercaseValue = value.toUpperCase();
 
-    if (result.access_pass !== uppercaseValue) {
+    if (result?.access_pass !== uppercaseValue) {
       setError(true);
       setSuccessCheckin(false);
       setErrorMessage("QR Code is not valid");
