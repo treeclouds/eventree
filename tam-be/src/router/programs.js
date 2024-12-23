@@ -12,20 +12,22 @@ const { sendMail } = require('../config/mailgun_helpers');
 const jwt = require('jsonwebtoken');
 const { user } = require('pg/lib/defaults');
 const ejs = require('ejs');
+const QRCode = require('qrcode');
 const { uploadFile } = require('../config/upload_configuration');
+const { generateQr } = require('../config/generate_qr');
 
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id } = req.body;
         let programPublic = 'program/';
         let settingPublic = 'setting_layout/';
         let dresscodePublic = 'dress_code/';
         let programImage = null;
         let settingImage = null;
         let dressCodeImage = null;
-        console.log(title_id);
+        console.log(id);
         if (req.files) {
             const { program, setting, dress_code_image } = req.files;
             if (program) {
@@ -38,17 +40,18 @@ router.post('/update/:id', async (req, res, next) => {
             if (setting) {
                 var randName = getRandFileName();
                 var extension = path.extname(setting.name);
-                settingImage = settingImage + randName + extension;
+                settingImage = settingPublic + randName + extension;
                 uploadFile(setting, settingImage);
             }
             if (dress_code_image) {
                 var randName = getRandFileName();
                 var extension = path.extname(dress_code_image.name);
-                dressCodeImage = dressCodeImage + randName + extension;
+                dressCodeImage = dresscodePublic + randName + extension;
                 uploadFile(dress_code_image, dressCodeImage);
             }
         }
-
+        console.log(date);
+        console.log(program_id);
 
         const updateProgram = await connect.query(`
             UPDATE tbl_programs SET 
@@ -91,6 +94,12 @@ router.post('/update/:id', async (req, res, next) => {
             `, [settingImage, id]);
         }
 
+        if (dressCodeImage) {
+            await connect.query(`
+                UPDATE tbl_program_dress_code SET image = $1 WHERE program_id = $2    
+            `, [dressCodeImage, id]);
+        }
+
         await connect.query(`
             DELETE FROM tbl_program_rules WHERE program_id = $1  
         `, [id]);
@@ -118,15 +127,24 @@ router.post('/update/:id', async (req, res, next) => {
             }
         }
 
-        var rules_parse = rules;
-        for (let i = 0; i < rules_parse.length; i++) {
-            const e = JSON.parse(rules_parse[i]);
-            const rulesEN = e.rulesEN;
-            const rulesID = e.rulesID;
-            await connect.query(`
-                INSERT INTO tbl_program_rules(program_id, title_id, title_en)
-                VALUES($1, $2, $3)    
-            `, [id, rulesID, rulesEN]);
+        let rules_parse = null;
+        console.log(rules);
+        if (rules.length > 0) {
+            rules_parse = JSON.parse(rules);
+        }
+        console.log(rules_parse);
+        if (rules_parse) {
+            console.log(rules_parse);
+            for (let i = 0; i < rules_parse.length; i++) {
+                const e = rules_parse[i];
+                console.log(e.en);
+                const rulesEN = e.en;
+                const rulesID = e.id;
+                await connect.query(`
+                    INSERT INTO tbl_program_rules(program_id, title_id, title_en)
+                    VALUES($1, $2, $3)    
+                `, [program_id, rulesID, rulesEN]);
+            }
         }
 
         return res.status(200).send({
@@ -203,7 +221,11 @@ router.post('/create', async (req, res, next) => {
             accessPass
         ]);
 
+        var generatedQR = await generateQr(accessPass, insertProgram.rows[0].id);
 
+        await connect.query(`
+            UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
+        `, [generatedQR, insertProgram.rows[0].id]);
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
             await connect.query(`

@@ -6,6 +6,7 @@ const { getFile } = require('../config/get_file');
 const { uploadFile } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
+const { generateQr } = require('../config/generate_qr');
 
 // router.post('/upload-file', async (req, res) => {
 //     const { image } = req.files;
@@ -17,6 +18,18 @@ const path = require('path');
 //         message: 'SUCCESS'
 //     });
 // });
+
+router.post('/generate-qr', async (req, res, next) => {
+    try {
+        generateQr('test');
+        return res.status(200).send({
+            status: true,
+            message: 'GENERATED'
+        });
+    } catch (e) {
+
+    }
+});
 
 router.get('/', dashboardMiddleware, async (req, res) => {
     const connect = await pool.connect();
@@ -226,6 +239,7 @@ router.get('/program/editData/:id', async (req, res) => {
         });
     } catch (e) {
         console.log(e);
+        res.redirect('/program');
     } finally {
         await connect.release();
     }
