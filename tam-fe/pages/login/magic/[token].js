@@ -20,11 +20,13 @@ export default function MagicLinkLogin() {
         const userData = await fetchUserProfile();
         if (userData) {
           localStorage.setItem('user', JSON.stringify(userData));
-          // Redirect based on meal preferences
-          if (userData.meal_preferences) {
-            router.push('/home');
-          } else {
+          // Redirect based on conditions
+          if (userData.is_eligible_spouse === true) {
             router.push('/spouse');
+          } else if (userData.meal_preferences === null) {
+            router.push('/mealplan');
+          } else {
+            router.push('/home');
           }
         }
       } catch (error) {
