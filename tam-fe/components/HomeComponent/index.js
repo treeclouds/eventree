@@ -14,19 +14,35 @@ import Carousel from "../Carrousel";
 import { CardTitleDate } from "..";
 import Image from "next/image";
 import { fetchMyProgramList } from "@/services/api";
+import { useRouter } from "next/router";
+import moment from "moment";
+
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
   const wrapperRef = useRef(null);
   const { t } = useTranslation("common");
   const [myProgramData, setMyProgramData] = useState(null);
   const [error, setError] = useState(null);
-
+  const [latestIDProgram, setLatestIdProgram] = useState("");
+  const router = useRouter();
+  const profileDetail = localStorage.getItem("user");
+  const user = profileDetail ? JSON.parse(profileDetail) : null;
+  const getNearestProgramId = (programs) => {
+    const today = moment(); // Get today's date using moment
+    return programs.reduce((nearest, current) =>
+      moment(current.date).isSameOrAfter(today) &&
+      moment(current.date).diff(today) < moment(nearest.date).diff(today)
+        ? current
+        : nearest
+    ).program_id;
+  };
   useEffect(() => {
     const getMyProgramList = async () => {
       try {
         const result = await fetchMyProgramList();
-        console.log(result);
         if (result) {
+          const nearestProgramId = getNearestProgramId(result);
+          setLatestIdProgram(nearestProgramId);
           setMyProgramData(result);
           setError(null);
         } else {
@@ -140,26 +156,35 @@ const HomeComponent = () => {
     }
   };
 
+  const goToLatestProgram = () => {
+    router.push(`/programdetail/${latestIDProgram}`);
+  };
+
   return (
     <Wrapper ref={wrapperRef}>
       <Section id="section-1">
         <Profile>
           <p className="title-main">Welcome,</p>
-          <p className="title-main">Doe</p>
+          <p className="title-main">{user?.user?.fullname}</p>
         </Profile>
         <Gap height="1.3rem" />
         <CardProfile>
           <div className="left-card">
             <div>
-              <p className="body-01 semibold">John Doe</p>
-              <p className="sub-title dim">Depok Motor Megah</p>
+              <p className="body-01 semibold">
+                {user?.user?.gender}
+                {user?.user?.fullname}
+              </p>
+              <p className="sub-title dim">
+                {user?.user?.company_branch}, {user?.user?.company_name}
+              </p>
             </div>
             <div>
               <p className="status">{t("home.checkin")}</p>
               <p className="sub-title subtle">{t("home.scanprogram")}</p>
             </div>
           </div>
-          <div className="right-card">
+          <div className="right-card" onClick={goToLatestProgram}>
             <Image
               src={"/icons/logo-scan.svg"}
               alt="logo-scan.svg"

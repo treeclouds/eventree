@@ -19,7 +19,14 @@ import Button from "../Button";
 import QrScanner from "react-qr-scanner";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
-import { fetchMyProgramDetail, getScanQRCode } from "@/services/api";
+import {
+  fetchMyProgramDetail,
+  getScanQRCode,
+  IMAGE_URL_BASE,
+} from "@/services/api";
+import Cookies from "universal-cookie";
+import moment from "moment";
+
 const ProgramDetail = (id) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
@@ -27,7 +34,8 @@ const ProgramDetail = (id) => {
   const [error, setError] = useState(null);
   const [value, setValue] = useState("");
   const [successCheckin, setSuccessCheckin] = useState(false);
-
+  const cookie = new Cookies();
+  const languageCurrent = cookie.get("NEXT_LOCALE") || "en";
   const [errorMsg, setErrorMsg] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   useEffect(() => {
@@ -35,9 +43,9 @@ const ProgramDetail = (id) => {
 
     const getDetailProgram = async () => {
       try {
-        const result = await fetchMyProgramDetail(id.id);
+        const result = await fetchMyProgramDetail(id?.id);
         if (result) {
-          setResult(result);
+          setResult(result?.data);
           setError(null);
         } else {
           setError("Unable to fetch profile data");
@@ -113,6 +121,11 @@ const ProgramDetail = (id) => {
   const handleClear = () => {
     setValue("");
   };
+
+  const formatTime = (time) => {
+    return time?.split(":")?.slice(0, 2)?.join(":");
+  };
+
   const [activeTab, setActiveTab] = useState(0);
   return (
     <div>
@@ -158,7 +171,7 @@ const ProgramDetail = (id) => {
         <div style={{ padding: "20px", margin: "0 auto", textAlign: "center" }}>
           <p className="body-01">Seating Layout</p>
           <Gap height="1rem" />
-          <img src={"/images/seating-layout.jpg"} alt="bg" />
+          <img src={`${IMAGE_URL_BASE}${result?.setting_layout}`} alt="bg" />
         </div>
       </StyledDrawer>
 
@@ -255,9 +268,11 @@ const ProgramDetail = (id) => {
           <HeaderBack toggleDrawer={() => toggleDrawer("drawer1")} />
           <div className="title-section">
             <div className="info-data">
-              <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up nextss
+              <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up next
             </div>
-            <p className="heading-01">Dealer People Award</p>
+            <p className="heading-01">
+              {languageCurrent === "en" ? result?.title_en : result?.title_id}
+            </p>
           </div>
         </HeaderWrapper>
 
@@ -268,7 +283,7 @@ const ProgramDetail = (id) => {
                 <img src={"/icons/location.svg"} alt="place" />
               </div>
               <div>
-                <p>Pecatu Hall - Bali Nusa Dua Convention Centre 2</p>
+                <p>{result?.venue}</p>
               </div>
             </div>
             <hr />
@@ -277,19 +292,27 @@ const ProgramDetail = (id) => {
                 <img src={"/icons/calendar.svg"} alt="calendar" />
               </div>
               <div>
-                <p>Tue, 6 Feb 2024</p>
-                <p>07:30 - 11:00</p>
+                <p>{moment(result?.date).format("ddd, D MMM YYYY")}</p>
+                <p>
+                  {formatTime(result?.start_time)} -
+                  {formatTime(result?.end_time)}
+                </p>
               </div>
             </div>
           </LocationWrapper>
           <Gap height="1rem" />
           <WarningWrapper>
-            <p className="body-01 sub-title">Gate A</p>
-            <p className="heading-01 title">Seat: A13</p>
+            <p className="body-01 sub-title">{result?.venue_gate || "-"} </p>
+            <p className="heading-01 title">
+              Seat: {result?.venue_seat || "-"}
+            </p>
           </WarningWrapper>
           <Gap height="1rem" />
           <SeatingLayoutWrapper>
-            <img src={"/images/seating-layout.jpg"} alt="seating" />
+            <img
+              src={`${IMAGE_URL_BASE}${result?.setting_layout}`}
+              alt="seating"
+            />
             <div
               style={{ padding: "5%", marginTop: "1rem" }}
               onClick={() => toggleDrawer("drawer2")}
