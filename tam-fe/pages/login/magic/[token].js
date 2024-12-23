@@ -21,9 +21,9 @@ export default function MagicLinkLogin() {
         if (userData) {
           localStorage.setItem('user', JSON.stringify(userData));
           // Redirect based on conditions
-          if (userData.is_eligible_spouse === true) {
+          if (userData.user.is_eligible_spouse == true) {
             router.push('/spouse');
-          } else if (userData.meal_preferences === null) {
+          } else if (userData.user.meal_preferences == null) {
             router.push('/mealplan');
           } else {
             router.push('/home');
