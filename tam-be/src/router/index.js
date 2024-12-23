@@ -136,7 +136,7 @@ router.get('/users/add', dashboardMiddleware, async (req, res) => {
         const accommodation = await connect.query(`
             SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
         `);
-        res.render('master-users/forms', { user: req.user, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('master-users/forms', { user: req.user, listUser: null, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
         req.flash('failure', e);
