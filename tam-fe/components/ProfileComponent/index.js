@@ -35,7 +35,6 @@ const NeedHelpComponent = () => {
     const getProfileData = async () => {
       try {
         const result = await fetchUserProfile();
-        console.log(result);
         if (result) {
           setProfileData(result);
           setError(null);
