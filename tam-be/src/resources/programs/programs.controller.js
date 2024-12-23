@@ -357,10 +357,27 @@ module.exports = {
                     tbl_user_program.user_id = $2
             `, [id, req.user.id]);
 
+            const dressCode = await connect.query(`
+                SELECT 
+                    tbl_program_dress_code.title_en AS title,
+                    tbl_program_dress_code.image AS dress_code_image
+                FROM tbl_program_dress_code 
+                WHERE program_id = $1
+            `, [id]);
+
+            const rules = await connect.query(`
+                SELECT 
+                    tbl_program_rules.title_en AS title
+                FROM tbl_program_rules 
+                WHERE program_id = $1    
+            `, [id]);
+
             return res.status(200).send({
                 status: true,
                 message: 'SUCCESS',
-                data: program.rows[0] ?? null
+                data: program.rows[0] ?? null,
+                dress_code: dressCode.rows[0] ?? null,
+                rules: rules.rows ?? null
             });
         } catch (e) {
             console.log(e);
