@@ -53,28 +53,23 @@ const ProgramDetail = (id) => {
 
   const handleScan = async (data) => {
     if (data?.text) {
-      try {
-        const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
+      const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
 
-        if (response) {
-          toggleDrawer("drawer4");
-          setSuccessCheckin(true);
-          console.log("QR Code scanned successfully:", response);
-          // Process the successful response here, e.g., update UI
-        } else {
-          console.error("Failed to scan QR Code or no data found.");
-          // Handle the error here, e.g., show an error message
-          setSuccessCheckin(false);
-        }
-      } catch (error) {
-        console.error("Error occurred while scanning QR Code:", error);
-        // Handle errors gracefully, e.g., show an error notification or set state
+      if (response) {
+        toggleDrawer("drawer4");
+        setSuccessCheckin(true);
+        console.log("QR Code scanned successfully:", response);
+        // Process the successful response here, e.g., update the UI
+      } else {
+        console.error("Failed to scan QR Code or no data found.");
+        setSuccessCheckin(false);
+        // Handle the error here, e.g., show an error message
       }
     } else {
       console.error("Invalid QR Code data.");
     }
   };
-
+  
   const handleInputCodeManually = async () => {
     if (value !== "") {
       const uppercaseValue = value.toUpperCase();
