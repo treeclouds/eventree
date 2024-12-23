@@ -60,45 +60,62 @@ const ProgramDetail = (id) => {
   }, [id]);
 
   const handleScan = async (data) => {
-    if (data?.text) {
-      const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
-
-      if (response) {
-        toggleDrawer("drawer4");
-        setSuccessCheckin(true);
-        console.log("QR Code scanned successfully:", response);
-        // Process the successful response here, e.g., update the UI
-      } else {
-        console.error("Failed to scan QR Code or no data found.");
-        setSuccessCheckin(false);
-        // Handle the error here, e.g., show an error message
-      }
-    } else {
+    if (!data?.text) {
       console.error("Invalid QR Code data.");
+      return;
     }
+
+    if (result?.access_pass !== data.text) {
+      console.error("QR Code is not valid.");
+      setSuccessCheckin(false);
+      return;
+    }
+
+    const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
+
+    if (!response) {
+      console.error("Failed to scan QR Code or no data found.");
+      setSuccessCheckin(false);
+      return;
+    }
+
+    console.log("QR Code scanned successfully:", response);
+    toggleDrawer("drawer4");
+    setSuccessCheckin(true);
   };
 
   const handleInputCodeManually = async () => {
-    if (value !== "") {
-      const uppercaseValue = value.toUpperCase();
-      const response = await getScanQRCode(uppercaseValue); // Call your async function
-      if (response) {
-        console.log("QR Code scanned successfully:", response);
-        toggleDrawer("drawer4");
-        setSuccessCheckin(true);
-        setError(false); // Clear error state on success
-        setErrorMessage(""); // Clear any error message
-        // Process the successful response here, e.g., update the UI
-      } else {
-        setError(true); // Show error in TextField
-        setSuccessCheckin(false);
-        setErrorMessage("Failed to scan QR Code or no data found.");
-      }
-    } else {
-      setError(true); // Show error in TextField
+    if (!value) {
+      setError(true);
       setErrorMessage("Please input a valid code text");
+      return;
     }
+
+    const uppercaseValue = value.toUpperCase();
+
+    if (result?.access_pass !== uppercaseValue) {
+      setError(true);
+      setSuccessCheckin(false);
+      setErrorMessage("QR Code is not valid");
+      return;
+    }
+
+    const response = await getScanQRCode(uppercaseValue); // Call your async function
+
+    if (!response) {
+      setError(true);
+      setSuccessCheckin(false);
+      setErrorMessage("Failed to scan QR Code or no data found.");
+      return;
+    }
+
+    console.log("QR Code scanned successfully:", response);
+    toggleDrawer("drawer4");
+    setSuccessCheckin(true);
+    setError(false);
+    setErrorMessage(""); // Clear any error message
   };
+  
 
   const handleError = (err) => {
     console.error("Error scanning QR code: ", err);

@@ -26,7 +26,6 @@ const SpouseComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [selectedValue, setSelectedValue] = React.useState("en");
   const [selectedAttend, setSelectedAttend] = React.useState("attend");
-  const [spouseData, setSpouseData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const { t } = useTranslation("common");
   const [attendMessage, setAttendMessage] = useState(false);
@@ -35,16 +34,10 @@ const SpouseComponent = () => {
   const { locale, pathname, asPath, query } = router;
   const cookie = new Cookies();
 
-  useEffect(() => {
-    try {
-      const userData = JSON.parse(localStorage.getItem('user'));
-      if (userData?.spouse) {
-        setSpouseData(userData.spouse);
-      }
-    } catch (error) {
-      console.error('Error getting spouse data:', error);
-    }
-  }, []);
+  const result = JSON.parse(localStorage.getItem("user"));
+  const spouseData = result.spouse;
+
+  console.log("spouse", spouseData);
 
   const displayValue = (value) => value || "NA";
 
@@ -81,15 +74,15 @@ const SpouseComponent = () => {
       try {
         setIsLoading(true);
         await inviteSpouse(spouseData.id);
-        router.push('/mealplan');
+        router.push("/mealplan");
       } catch (error) {
-        console.error('Error sending invitation:', error);
+        console.error("Error sending invitation:", error);
       } finally {
         setIsLoading(false);
       }
     } else {
       // If not attending, just continue to meal plan
-      router.push('/mealplan');
+      router.push("/mealplan");
     }
   };
 
@@ -127,9 +120,15 @@ const SpouseComponent = () => {
             <div className="grid-col-2 justify-content-between align-items-center flex-direction-row">
               <Avatar>{spouseData?.fullname?.substring(0, 2) || "NA"}</Avatar>
               <div>
-                <p className="body-01 bold pb-2">{displayValue(spouseData?.fullname)}</p>
-                <p className="body-02 pb-1">{displayValue(spouseData?.email)}</p>
-                <p className="body-02 pb-1">{displayValue(spouseData?.phone)}</p>
+                <p className="body-01 bold pb-2">
+                  {displayValue(spouseData?.fullname)}
+                </p>
+                <p className="body-02 pb-1">
+                  {displayValue(spouseData?.email)}
+                </p>
+                <p className="body-02 pb-1">
+                  {displayValue(spouseData?.phone)}
+                </p>
               </div>
             </div>
           </PaperCard>
@@ -167,7 +166,11 @@ const SpouseComponent = () => {
             onClick={handleSendInvitation}
             disabled={isLoading}
           >
-            {isLoading ? "Sending..." : (selectedAttend === "attend" ? "Send Invitation" : "Continue")}
+            {isLoading
+              ? "Sending..."
+              : selectedAttend === "attend"
+              ? "Send Invitation"
+              : "Continue"}
           </Button>
         </PaperCard>
       </Section>
@@ -196,6 +199,7 @@ const SpouseComponent = () => {
               id="fname"
               name="fname"
               placeholder="Denny Fadhel Akbar"
+              value={spouseData?.fullname}
             />
           </InputLayout>
           <Gap height="1.5rem" />
@@ -206,6 +210,7 @@ const SpouseComponent = () => {
               id="fname"
               name="email"
               placeholder="dennyfadhelakbar@toyota.co.id"
+              value={spouseData?.email}
             />
           </InputLayout>
           <Gap height="1.5rem" />
@@ -215,6 +220,7 @@ const SpouseComponent = () => {
               type="text"
               id="fname"
               name="phone"
+              value={spouseData?.phone}
               placeholder="081212348765"
             />
           </InputLayout>
