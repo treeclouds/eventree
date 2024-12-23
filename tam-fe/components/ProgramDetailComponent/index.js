@@ -26,7 +26,7 @@ const ProgramDetail = (id) => {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [value, setValue] = useState("");
-  const [successCheckin, setSuccessCheckin] = useState(false);
+  const [successCheckin, setSuccessCheckin] = useState(true);
 
   const [errorMsg, setErrorMsg] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -69,7 +69,7 @@ const ProgramDetail = (id) => {
       console.error("Invalid QR Code data.");
     }
   };
-  
+
   const handleInputCodeManually = async () => {
     if (value !== "") {
       const uppercaseValue = value.toUpperCase();
@@ -381,7 +381,10 @@ const ProgramDetail = (id) => {
           <p className="body-02">
             Check-in to <strong>Dealer People Award</strong> Successful!
           </p>
-          <CloseIcon fontSize="small" onClick={() => setSuccess(false)} />
+          <CloseIcon
+            fontSize="medium"
+            onClick={() => setSuccessCheckin(false)}
+          />
         </SuccessCheckinWrapper>
       )}
       <ButtonWrapper>
