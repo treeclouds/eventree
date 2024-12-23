@@ -26,7 +26,7 @@ const ProgramDetail = (id) => {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [value, setValue] = useState("");
-  const [successCheckin, setSuccessCheckin] = useState(true);
+  const [successCheckin, setSuccessCheckin] = useState(false);
 
   const [errorMsg, setErrorMsg] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");

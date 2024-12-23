@@ -7,7 +7,7 @@ import { IMAGE_URL_BASE } from "@/services/api";
 const Card = ({ data, key }) => {
   const router = useRouter();
   const handleClick = () => {
-    router.push(`/programdetail/${data.id}`);
+    router.push(`/programdetail/${data.program_id}`);
   };
   const backgroundImg = `${IMAGE_URL_BASE}${data?.program_image}`;
   return (
