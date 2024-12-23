@@ -44,7 +44,6 @@ const ProgramDetail = (id) => {
     const getDetailProgram = async () => {
       try {
         const result = await fetchMyProgramDetail(id?.id);
-        console.log(result);
         if (result) {
           setResult(result?.data);
           setError(null);
