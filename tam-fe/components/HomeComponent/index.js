@@ -36,12 +36,35 @@ const HomeComponent = () => {
         : nearest
     ).program_id;
   };
+
+  const [welcomeText, setWelcomeText] = useState("");
   useEffect(() => {
     const getMyProgramList = async () => {
       try {
         const result = await fetchMyProgramList();
         if (result) {
           const nearestProgramId = getNearestProgramId(result);
+          const today = moment(); // Get today's date using moment
+
+          const nearestProgram = result.reduce((nearest, current) =>
+            moment(current.date).isSameOrAfter(today) &&
+            moment(current.date).diff(today) < moment(nearest.date).diff(today)
+              ? current
+              : nearest
+          );
+
+          const nearestProgramDate = moment(nearestProgram.date);
+
+          if (nearestProgramDate.isSame(today, "day")) {
+            setWelcomeText(
+              `Your next program starts at ${nearestProgram.time}`
+            ); // if the program is today
+          } else if (nearestProgramDate.isSame(today.add(1, "days"), "day")) {
+            setWelcomeText("The convention starts tomorrow"); // if the program is tomorrow
+          } else {
+            setWelcomeText(`Welcome,\n${user?.user?.fullname}`);
+          }
+
           setLatestIdProgram(nearestProgramId);
           setMyProgramData(result);
           setError(null);
@@ -164,8 +187,9 @@ const HomeComponent = () => {
     <Wrapper ref={wrapperRef}>
       <Section id="section-1">
         <Profile>
-          <p className="title-main">Welcome,</p>
-          <p className="title-main">{user?.user?.fullname}</p>
+          <p className="title-main" style={{ whiteSpace: "pre-line" }}>
+            {welcomeText}
+          </p>
         </Profile>
         <Gap height="1.3rem" />
         <CardProfile>
