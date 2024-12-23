@@ -4,18 +4,21 @@ module.exports = {
     getImage: async (req, res, next) => {
         const { key } = req.query;
 
-        if (key) {
-            var image = await getFile(key);
-            res.setHeader('Content-Type', image.content || 'application/octet-stream');
+        try {
+            if (key) {
+                var image = await getFile(key);
+                res.setHeader('Content-Type', image.content || 'application/octet-stream');
 
-
-            if (image.body instanceof Readable) {
-                image.body.pipe(res);
+                if (image.body instanceof Readable) {
+                    image.body.pipe(res);
+                } else {
+                    return res.status(500).send('Error loading images');
+                }
             } else {
-                res.status(500).send('Error loading images');
+                return res.status(500).send('Error loading images');
             }
-        } else {
-            res.status(500).send('Error loading images');
+        } catch (e) {
+            return res.status(500).send('Error loading images');
         }
     },
 };

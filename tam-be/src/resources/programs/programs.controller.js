@@ -367,8 +367,13 @@ module.exports = {
 
             const rules = await connect.query(`
                 SELECT 
-                    tbl_program_rules.title_en AS title
+                    ARRAY_AGG(tbl_program_rules.title_en) as rules
                 FROM tbl_program_rules 
+                WHERE program_id = $1    
+            `, [id]);
+
+            const rundown = await connect.query(`
+                SELECT * FROM tbl_program_rundown
                 WHERE program_id = $1    
             `, [id]);
 
@@ -377,7 +382,8 @@ module.exports = {
                 message: 'SUCCESS',
                 data: program.rows[0] ?? null,
                 dress_code: dressCode.rows[0] ?? null,
-                rules: rules.rows ?? null
+                rules: rules.rows[0].rules ?? null,
+                rundown: rundown.rows,
             });
         } catch (e) {
             console.log(e);

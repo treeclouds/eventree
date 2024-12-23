@@ -215,7 +215,22 @@ router.get('/getRules/:id', async (req, res) => {
     } finally {
         await connect.release();
     }
-})
+});
+
+router.get('/getRundown/:id', async (req, res, next) => {
+    const { id } = req.params;
+    const connect = await pool.connect();
+    try {
+        const rules = await connect.query(`
+            SELECT * FROM tbl_program_rundown WHERE program_id = $1
+        `, [id]);
+        return res.json({ data: rules.rows });
+    } catch (e) {
+        console.log(e);
+    } finally {
+        await connect.release();
+    }
+});
 
 router.get('/program/editData/:id', async (req, res) => {
     const { id } = req.params;
@@ -229,15 +244,18 @@ router.get('/program/editData/:id', async (req, res) => {
             SELECT * FROM tbl_program_rules WHERE program_id = $1
         `, [id]);
 
+        const rundown = await connect.query(`
+            SELECT * FROM tbl_program_rundown WHERE program_id = $1    
+        `, [id]);
+
         const dressCode = await connect.query(`
             SELECT * FROM tbl_program_dress_code WHERE program_id = $1`, [id]);
-
-        console.log(dressCode.rows[0]);
 
         return res.render('program/forms', {
             user: req.user,
             program: program.rows[0] ?? null,
             rules: rules.rows,
+            rundown: rundown.rows,
             dressCode: dressCode.rows[0] ?? null,
             is_edit: 1
         });
