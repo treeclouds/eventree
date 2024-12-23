@@ -82,7 +82,7 @@
                 </svg>
             </div>
             <% if (is_edit == 1) { %>
-                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date" value="<%= new Date(program.date).toISOString().split('T')[0] %>">
+                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date" value="<%= new Date(program.date).toLocaleDateString('en-CA') %>">
             <% } else { %>
                 <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date">         
             <% } %>
@@ -286,9 +286,8 @@
                 </td>
             </tr>`;
             rules_description_data.push({
-                id: element.id,
-                rulesEN: element.title_en,
-                rulesID: element.title_id
+                en: element.title_en,
+                id: element.title_id
             });
             index++;
         }
@@ -373,9 +372,16 @@
                     timer: 3000,
                 });
             });   
-        } else {
-            formData.append('rules',JSON.stringify(rules_description_data));
-            const response = await fetch('/programs-dash/update/<% program ? program.id : 0%>', {
+        }
+    }
+
+    async function updateProgram(event) {
+        event.preventDefault();
+        const form = document.getElementById('program-forms');
+        const formData = new FormData(form);
+
+        formData.append('rules',JSON.stringify(rules_description_data));
+            const response = await fetch('/programs-dash/update/<%= program ? program.id : 0%>', {
                 method: 'POST',
                 body: formData, 
             })
@@ -392,7 +398,7 @@
                         showConfirmButton: false,
                         timer: 3000,
                     }).then((e) => {
-                        window.location.href = '/program';
+                        // window.location.href = '/program';
                     });
                 } else {
                     Swal.fire({
@@ -418,7 +424,7 @@
                     timer: 3000,
                 });
             }); 
-        }
+
     }
 </script>
 
