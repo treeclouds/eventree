@@ -30,6 +30,7 @@ module.exports = {
         };
         console.log(id + '.png');
         uploadFile(file, 'programQR/' + id + '.png');
+        fs.unlinkSync(path);
         return 'programQR/' + id + '.png';
     },
 };
