@@ -381,11 +381,25 @@ module.exports = {
                 WHERE program_id = $1    
             `, [id]);
 
+            const dresscoderules = await connect.query(`
+                SELECT * FROM tbl_program_dress_code_rules WHERE program_id = $1    
+            `, [id]);
+            let listDressCodeRules = [];
+
+            for (let i = 0; i < dresscoderules.rows.length; i++) {
+                const e = dresscoderules.rows[i];
+                listDressCodeRules.push(e.title_en);
+            }
+
             return res.status(200).send({
                 status: true,
                 message: 'SUCCESS',
                 data: program.rows[0] ?? null,
-                dress_code: dressCode.rows[0] ?? null,
+                dress_code: {
+                    dress_code_image: dressCode.rows[0] ? dressCode.rows[0].dress_code_image : null,
+                    title: dressCode.rows[0] ? dressCode.rows[0].title : null,
+                    dress_rules: listDressCodeRules
+                },
                 rules: rules.rows[0].rules ?? null,
                 rundown: rundown.rows,
             });

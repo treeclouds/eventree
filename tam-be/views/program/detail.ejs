@@ -26,7 +26,11 @@
                         <p class="mb-3 font-normal text-gray-700 dark:text-gray-400"><%= detail.venue  %></p>
                     </div>
                     <% if(detail.qr_data) { %>
-                    <img src="/media?key=<%= detail.qr_data  %>" alt="" class="w-20 h-20 p-5">
+                        <div class="flex">
+                            <a href="/media?key=<%= detail.qr_data  %>" target="_blank">
+                                <img src="/media?key=<%= detail.qr_data  %>" alt="" class="w-30 h-30 p-5">
+                            </a>
+                        </div>
                     <% } %>
                 </div>
             </div>
