@@ -35,6 +35,7 @@ const NeedHelpComponent = () => {
     const getProfileData = async () => {
       try {
         const result = await fetchUserProfile();
+        console.log(result);
         if (result) {
           setProfileData(result);
           setError(null);
@@ -85,6 +86,7 @@ const NeedHelpComponent = () => {
             <p className="body-01 mx-auto">{t("profile.settings")}</p>
           </HeaderFaq>
           <p className="title-main py-3">{t("profile.personalize")}</p>
+
           <ProfileCardWrapper className="my-3">
             <PaperCard
               className="item-1 grid-col-3 justify-content-between align-items-center flex-direction-row gap-1 p-3"
@@ -123,7 +125,7 @@ const NeedHelpComponent = () => {
               </div>
               <p className="mb-1">{t("profile.spouse")}</p>
               <p className="metadata-01 color-brandPrimaryBold">
-                {displayValue(profileData?.spouse)}
+                {displayValue(profileData?.spouse?.fullname)}
               </p>
             </PaperCard>
             <PaperCard className="item-3 p-3">
@@ -137,6 +139,7 @@ const NeedHelpComponent = () => {
               </p>
             </PaperCard>
           </ProfileCardWrapper>
+
           <div>
             <ProfileSettingItem
               className="d-flex justify-content-between"
@@ -245,7 +248,7 @@ const NeedHelpComponent = () => {
                 type="text"
                 id="fname"
                 name="fname"
-                placeholder={displayValue(profileData?.spouse)}
+                placeholder={displayValue(profileData?.spouse?.fullname)}
               />
             </InputLayout>
             <Gap height="1.5rem" />
@@ -255,7 +258,7 @@ const NeedHelpComponent = () => {
                 type="text"
                 id="fname"
                 name="email"
-                placeholder={displayValue(profileData?.user?.email)}
+                placeholder={displayValue(profileData?.spouse?.email)}
               />
             </InputLayout>
             <Gap height="1.5rem" />
@@ -265,7 +268,7 @@ const NeedHelpComponent = () => {
                 type="text"
                 id="fname"
                 name="phone"
-                placeholder={displayValue(profileData?.user?.phone)}
+                placeholder={displayValue(profileData?.spouse?.phone)}
               />
             </InputLayout>
             <Gap height="1.5rem" />
