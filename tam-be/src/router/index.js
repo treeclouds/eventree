@@ -19,17 +19,17 @@ const { generateQr } = require('../config/generate_qr');
 //     });
 // });
 
-router.post('/generate-qr', async (req, res, next) => {
-    try {
-        generateQr('test');
-        return res.status(200).send({
-            status: true,
-            message: 'GENERATED'
-        });
-    } catch (e) {
+// router.post('/generate-qr', async (req, res, next) => {
+//     try {
+//         generateQr('test');
+//         return res.status(200).send({
+//             status: true,
+//             message: 'GENERATED'
+//         });
+//     } catch (e) {
 
-    }
-});
+//     }
+// });
 
 router.get('/', dashboardMiddleware, async (req, res) => {
     const connect = await pool.connect();
