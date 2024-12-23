@@ -104,7 +104,7 @@ router.post('/update/:id', async (req, res, next) => {
             uploadFile(file, generatedQR.key);
             await connect.query(`
                     UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
-                `, [generatedQR, id]);
+                `, [generatedQR.key, id]);
             fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
         }), 3000)
 
