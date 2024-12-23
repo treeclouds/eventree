@@ -11,7 +11,8 @@ module.exports = {
             const data = await connect.query(`
                 SELECT 
                     tbl_programs.*,
-                    tbl_program_dress_code.value AS dress_code,
+                    tbl_program_dress_code.title_en AS dress_code_en,
+                    tbl_program_dress_code.title_id AS dress_code_id,
                     tbl_program_dress_code.image AS dress_code_image
                 FROM 
                     tbl_programs 
@@ -28,7 +29,7 @@ module.exports = {
                 result: data.rows,
             });
         } catch (e) {
-
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
@@ -238,6 +239,11 @@ module.exports = {
             const data = await connect.query(`
                 SELECT 
                     ${filter_lang}
+                    tbl_programs.date > NOW() AS status,
+                    CASE 
+                        WHEN  tbl_programs.date  > NOW() THEN 'Up Next'
+                        ELSE 'Finished'
+                    END AS status_text,
                     TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
                     TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
                     CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
@@ -259,7 +265,7 @@ module.exports = {
                 result: data.rows,
             });
         } catch (e) {
-
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
@@ -326,6 +332,42 @@ module.exports = {
             });
         } finally {
             await connect.release();
+        }
+    },
+    detail: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.params;
+
+            const program = await connect.query(`
+                SELECT 
+                    tbl_programs.*,
+                    tbl_user_program.venue_gate AS venue_gate,
+                    tbl_user_program.venue_seat AS venue_seat,
+                    tbl_user_program.checkin_date AS checkin_date
+                FROM 
+                    tbl_programs
+                LEFT JOIN
+                    tbl_user_program
+                ON 
+                    tbl_user_program.program_id=tbl_programs.id
+                WHERE 
+                    tbl_programs.id::TEXT = $1  
+                AND 
+                    tbl_user_program.user_id = $2
+            `, [id, req.user.id]);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                data: program.rows[0] ?? null
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: "Server failure!",
+            });
         }
     },
 }

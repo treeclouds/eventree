@@ -7,6 +7,16 @@ const { uploadFile } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 
+// router.post('/upload-file', async (req, res) => {
+//     const { image } = req.files;
+//     console.log(image);
+//     uploadFile(image, image.name);
+
+//     return res.status(200).send({
+//         status: true,
+//         message: 'SUCCESS'
+//     });
+// });
 
 router.get('/', dashboardMiddleware, async (req, res) => {
     const connect = await pool.connect();
@@ -129,6 +139,7 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
             program = await connect.query(`
                 SELECT 
                     tbl_programs.*,
+                    TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date_parsed,
                     COUNT(tbl_user_program.id) AS total_participant
                 FROM 
                     tbl_programs   
@@ -150,6 +161,7 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
             program = await connect.query(`
                 SELECT 
                     tbl_programs.*,
+                    TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date_parsed,
                     COUNT(tbl_user_program.id) AS total_participant
                 FROM 
                     tbl_programs   
