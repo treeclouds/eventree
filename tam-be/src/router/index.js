@@ -232,6 +232,30 @@ router.get('/getRundown/:id', async (req, res, next) => {
     }
 });
 
+router.get('/getDresscodeRules/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    const { id } = req.params;
+    try {
+        const dressCodeRules = await connect.query(`
+            SELECT * FROM tbl_program_dress_code_rules WHERE program_id = $1    
+        `, [id]);
+
+        return res.status(200).send({
+            status: true,
+            message: "SUCCESS",
+            data: dressCodeRules.rows,
+        });
+    } catch (e) {
+        console.log(e);
+        return res.status(500).send({
+            status: false,
+            message: "Server failure!",
+        });
+    } finally {
+        await connect.release();
+    }
+});
+
 router.get('/program/editData/:id', async (req, res) => {
     const { id } = req.params;
     const connect = await pool.connect();
