@@ -1,10 +1,12 @@
 const QRCode = require('qrcode');
 const fs = require('fs');
+const { getRandFileName } = require('../config/rand_filename');
 const { uploadFile } = require('../config/upload_configuration');
 
 module.exports = {
     generateQr: async (data, id) => {
-        var path = 'qr.png';
+        var rand = await getRandFileName();
+        var path = rand + '.png';
         const options = {
             errorCorrectionLevel: 'H', // High error correction
             type: 'image/png',
@@ -15,7 +17,7 @@ module.exports = {
                 light: '#ffffff', // Light background color
             },
         };
-        QRCode.toFile(path, data, options, (err) => {
+        await QRCode.toFile('./public/' + path, data, options, (err) => {
             if (err) {
                 console.error('Error generating custom QR Code', err);
                 return;
@@ -23,14 +25,10 @@ module.exports = {
             console.log('Custom QR Code saved to ' + path);
         });
 
-        const fileBuffer = fs.readFileSync(path);
-        var file = {
-            data: fileBuffer,
-            mimetype: 'image/png',
+
+        return {
+            key: 'programQR/' + path,
+            name: path,
         };
-        console.log(id + '.png');
-        uploadFile(file, 'programQR/' + id + '.png');
-        fs.unlinkSync(path);
-        return 'programQR/' + id + '.png';
     },
 };

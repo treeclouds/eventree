@@ -16,6 +16,9 @@ const QRCode = require('qrcode');
 const { uploadFile } = require('../config/upload_configuration');
 const { generateQr } = require('../config/generate_qr');
 const crypto = require('crypto');
+const fs = require('fs');
+const { publicFolderPath } = require('../../config');
+
 
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
@@ -85,13 +88,26 @@ router.post('/update/:id', async (req, res, next) => {
             id
         ]);
 
-        // if (checkProgram.rowCount > 0) {
+
+
         var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
 
-        await connect.query(`
-                UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
-            `, [generatedQR, id]);
-        // }
+        setTimeout((async () => {
+            const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
+            const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
+            console.log(data);
+            console.log(fileBuffer);
+            var file = {
+                data: fileBuffer,
+                mimetype: 'image/png',
+            };
+            uploadFile(file, generatedQR.key);
+            await connect.query(`
+                    UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
+                `, [generatedQR, id]);
+            fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
+        }), 3000)
+
 
         if (programImage) {
             await connect.query(`
