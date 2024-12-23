@@ -15,6 +15,7 @@ const ejs = require('ejs');
 const QRCode = require('qrcode');
 const { uploadFile } = require('../config/upload_configuration');
 const { generateQr } = require('../config/generate_qr');
+const crypto = require('crypto');
 
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
@@ -52,7 +53,7 @@ router.post('/update/:id', async (req, res, next) => {
         }
 
         const checkProgram = await connect.query(`
-            SELECT * FROM tbl_programs WHERE id::TEXT = $1    
+            SELECT * FROM tbl_programs WHERE id = $1    
         `, [id]);
 
         const updateProgram = await connect.query(`
@@ -84,13 +85,13 @@ router.post('/update/:id', async (req, res, next) => {
             id
         ]);
 
-        if (checkProgram.rowCount > 0) {
-            var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
+        // if (checkProgram.rowCount > 0) {
+        var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
 
-            await connect.query(`
+        await connect.query(`
                 UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
             `, [generatedQR, id]);
-        }
+        // }
 
         if (programImage) {
             await connect.query(`
@@ -234,7 +235,8 @@ router.post('/create', async (req, res, next) => {
             }
         }
 
-        const accessPass = uuidv4().substring(0, 5).toUpperCase();
+        const uniquePass = uuidv4().substring(0, 5).toUpperCase();
+        const accessPass = crypto.createHash('sha256').update(uniquePass).digest('hex').substring(0, 5).toUpperCase();
 
         const insertProgram = await connect.query(`
             INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass)
