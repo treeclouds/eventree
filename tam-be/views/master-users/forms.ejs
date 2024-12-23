@@ -268,12 +268,23 @@
     $(document).ready(function() {
         var parentUserForm = $('#parent_user');
         $('#accommodation').select2();
+        let user_type = $('#user_type').val();
+        console.log(user_type);
         console.log(parentUserForm);
+        if(user_type == 'SPOUSE') {
+            parentUserForm.append(`<div  id="main_user_container" class="mt-5"> <label for="main_user" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Main Users<p class="text-red-500">*</p></label>
+                        <select name="main_user" id="main_user"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
+                            <option value="" selected disabled>Choose main user</option>
+                            <% listUser.forEach(e => { %>
+                                  <option value="<%= e.id %>" <%= userData.parent_user === e.id ? 'selected' : '' %> ><%= e.fullname %></option>
+                                <% }); %>
+                        </select></div>`);
+                        $('#main_user').select2();
+        }
         $('#user_type').on('change', function() {
             console.log( this.value );
             if(this.value ==='SPOUSE') {
-                console.log('here');
-                parentUserForm.append(`<div  id="main_user_container"> <label for="main_user" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Main Users<p class="text-red-500">*</p></label>
+                parentUserForm.append(`<div  id="main_user_container" class="mt-5"> <label for="main_user" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Main Users<p class="text-red-500">*</p></label>
                         <select name="main_user" id="main_user"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
                             <option value="" selected disabled>Choose main user</option>
                             <% parentUser.forEach(e => { %>

@@ -81,6 +81,10 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_users WHERE id::TEXT = $1
         `, [id]);
 
+        const users = await connect.query(`
+            SELECT * FROM tbl_users ORDER BY created_at DESC
+        `);
+
         const userAccommodation = await connect.query(`
             SELECT * FROM tbl_user_accommodation WHERE user_id::TEXT = $1    
         `, [id]);
@@ -103,7 +107,7 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
                 spouse.id IS NULL
         `);
 
-        res.render('master-users/forms', { user: req.user, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0], data: user.rows[0], parentUser: userParent.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('master-users/forms', { user: req.user, listUser: users.rows, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0], data: user.rows[0], parentUser: userParent.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         req.flash('failure', e);
         console.log(e);

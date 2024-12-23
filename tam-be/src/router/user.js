@@ -350,7 +350,6 @@ router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation, room_no, room_type, room_preferences, room_remark, check_in, check_out, is_eligible_spouse } = req.body;
-
         var passBcrypted = await bcrypt.hash(password, 10);
         const insertUser = await connect.query(`
                INSERT INTO tbl_users(
@@ -402,11 +401,11 @@ router.post('/create', async (req, res, next) => {
         ]);
 
         req.flash('success', 'User created successfully!');
-        res.redirect('/users');
+        return res.redirect('/users');
     } catch (e) {
         console.log(e);
         req.flash('failure', e.error);
-        res.redirect('/users/add');
+        return res.redirect('/users/add');
     } finally {
         await connect.release();
     }
