@@ -38,6 +38,10 @@ const ProgramDetail = (id) => {
   const languageCurrent = cookie.get("NEXT_LOCALE") || "en";
   const [errorMsg, setErrorMsg] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [dressCode, setDressCode] = useState(null);
+  const [rules, setRules] = useState(null);
+  const [rundown, setRundown] = useState(null);
+
   useEffect(() => {
     if (!id?.id) return; // Ensure id is fully defined before making the call
 
@@ -46,6 +50,9 @@ const ProgramDetail = (id) => {
         const result = await fetchMyProgramDetail(id?.id);
         if (result) {
           setResult(result?.data);
+          setDressCode(result?.dress_code);
+          setRules(result?.rules);
+          setRundown(result?.rundown);
           setError(null);
         } else {
           setError("Unable to fetch profile data");
@@ -79,9 +86,10 @@ const ProgramDetail = (id) => {
       return;
     }
 
-    console.log("QR Code scanned successfully:", response);
-    toggleDrawer("drawer4");
+    setActiveDrawer(null);
     setSuccessCheckin(true);
+    setError(false);
+    setErrorMessage(""); // Clear any error message
   };
 
   const handleInputCodeManually = async () => {
@@ -109,8 +117,7 @@ const ProgramDetail = (id) => {
       return;
     }
 
-    console.log("QR Code scanned successfully:", response);
-    toggleDrawer("drawer4");
+    setActiveDrawer(null);
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
@@ -338,15 +345,17 @@ const ProgramDetail = (id) => {
           </SeatingLayoutWrapper>
           <Gap height="1rem" />
           <DressCodeWrapper>
-            <img src={"/images/design.png"} alt="seating" />
+            <img
+              src={`${IMAGE_URL_BASE}${dressCode?.dress_code_image}`}
+              alt="seating"
+            />
             <div className="dress-code-section">
-              <p className="heading-01">Dress code</p>
+              <p className="heading-01">{dressCode?.title}</p>
               <div className="body-02 listing">
                 <ul>
-                  <li>Navy/Dark Blazer</li>
-                  <li>Shirt (No Tie)</li>
-                  <li>Formal Pants</li>
-                  <li>Formal Shoes</li>
+                  {dressCode?.dress_rules?.map((val, index) => {
+                    return <li key={index}>{val}</li>;
+                  })}
                 </ul>
               </div>
             </div>
@@ -357,19 +366,9 @@ const ProgramDetail = (id) => {
             <p className="heading-01">Rules & Procedures</p>
             <div className="body-02 listing">
               <ul>
-                <li>
-                  Participant must arrive at the location no later than 15
-                  minutes before the event starts.
-                </li>
-                <li>Participant MUST wear the specified dress code.</li>
-                <li>Participant MUST sit in the assigned seat number.</li>
-                <li>
-                  All participants MUST follow the series of events from start
-                  to finish
-                </li>
-                <li>
-                  Participants MUST adhere to health protocol during the event
-                </li>
+                {rules?.map((val, index) => {
+                  return <li key={index}>{val}</li>;
+                })}
               </ul>
             </div>
           </RulesWrapper>
@@ -379,36 +378,14 @@ const ProgramDetail = (id) => {
             <p className="heading-01">Rundown</p>
             <Gap height="1rem" />
             <ScheduleWrapper>
-              <div className="item-schedule">
-                <p className="body-02 subtle">5:30</p>
-                <p className="bold body-01 align-right">
-                  Welcoming & Foyer Activity
-                </p>
-              </div>
-              <div className="item-schedule">
-                <p className="body-02 subtle">6:30</p>
-                <p className="bold body-01 align-right">Opening ballrom</p>
-              </div>
-              <div className="item-schedule">
-                <p className="body-02 subtle">7:30</p>
-                <p className="bold body-01 align-right">Opening</p>
-              </div>
-              <div className="item-schedule">
-                <p className="body-02 subtle">8:30</p>
-                <p className="bold body-01 align-right">Opening speech</p>
-              </div>
-              <div className="item-schedule">
-                <p className="body-02 subtle">9:30</p>
-                <p className="bold body-01 align-right">Awarding</p>
-              </div>
-              <div className="item-schedule">
-                <p className="body-02 subtle">10:30</p>
-                <p className="bold body-01 align-right">Entertainment</p>
-              </div>
-              <div className="item-schedule">
-                <p className="body-02 subtle">12:30</p>
-                <p className="bold body-01 align-right">Lunch</p>
-              </div>
+              {rundown?.map((val, index) => {
+                return (
+                  <div className="item-schedule">
+                    <p className="body-02 subtle">{val?.time?.slice(0, 5)}</p>
+                    <p className="bold body-01 align-right">{val?.activity}</p>
+                  </div>
+                );
+              })}
             </ScheduleWrapper>
           </RulesWrapper>
         </div>
