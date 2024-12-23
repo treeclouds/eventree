@@ -53,6 +53,10 @@ router.post('/update/:id', async (req, res, next) => {
         console.log(date);
         console.log(program_id);
 
+        const checkProgram = await connect.query(`
+            SELECT * FROM tbl_programs WHERE id::TEXT = $1    
+        `, [id]);
+
         const updateProgram = await connect.query(`
             UPDATE tbl_programs SET 
             title_id = $1,
@@ -81,6 +85,14 @@ router.post('/update/:id', async (req, res, next) => {
             end_time,
             id
         ]);
+
+        if (checkProgram.rowCount > 0) {
+            var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
+
+            await connect.query(`
+                UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
+            `, [generatedQR, id]);
+        }
 
         if (programImage) {
             await connect.query(`
