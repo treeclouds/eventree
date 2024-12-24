@@ -11,11 +11,11 @@ module.exports = {
                     ARRAY_AGG(tbl_news_gallery_image.image) AS images
                 FROM 
                     tbl_user_program
-                LEFT JOIN
+                INNER JOIN
                     tbl_news_gallery
                 ON
                     tbl_news_gallery.program_id=tbl_user_program.program_id
-                LEFT JOIN 
+                INNER JOIN 
                     tbl_news_gallery_image
                 ON
                     tbl_news_gallery_image.ng_id=tbl_news_gallery.id
