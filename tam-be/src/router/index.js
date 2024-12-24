@@ -510,6 +510,26 @@ router.get('/news_gallery', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
+router.get('/news_gallery/detail/:id', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+        const data = await connect.query(`
+            SELECT * FROM tbl_news_gallery WHERE id = $1        
+        `, [id]);
+
+        const image = await connect.query(`
+            SELECT * FROM tbl_news_gallery_image WHERE ng_id = $1    
+        `, [id]);
+
+        res.render('news_gallery/detail', { data: data.rows[0] ?? null, image: image.rows, user: req.user });
+    } catch (e) {
+        res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
 router.get('/news_gallery/add', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
