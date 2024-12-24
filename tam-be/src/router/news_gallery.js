@@ -54,4 +54,27 @@ router.post('/create', async (req, res, next) => {
     }
 });
 
+router.post('/delete/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+
+        await connect.query(`
+            DELETE FROM tbl_news_gallery WHERE id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_news_gallery_image WHERE ng_id = $1    
+        `, [id]);
+
+        req.flash('success');
+        return res.redirect('/news_gallery');
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/news_gallery');
+    } finally {
+        await connect.release();
+    }
+});
+
 module.exports = router;
