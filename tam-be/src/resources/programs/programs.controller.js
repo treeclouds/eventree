@@ -284,8 +284,6 @@ module.exports = {
                 SELECT * FROM tbl_programs WHERE access_pass = $1    
             `, [qr_result]);
 
-
-
             if (checkResult.rowCount == 0) {
                 return res.status(403).send({
                     status: false,
@@ -314,6 +312,7 @@ module.exports = {
             `, [checkResult.rows[0].id]);
 
             if (checkSurvey.rowCount > 0) {
+                console.log('here');
                 await connect.query(`
                     INSERT INTO tbl_user_survey(survey_id, user_id, status)    
                     VALUES($1, $2, $3)
