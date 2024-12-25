@@ -77,6 +77,7 @@ var mediaRouter = require('./src/resources/media/media.router');
 var accommodationDashRouter = require('./src/router/accommodation');
 var accommodaitonRouter = require('./src/resources/accommodation/accommodation.router');
 var newsGalleryResourceReouter = require('./src/resources/news_gallery/news_gallery.router');
+var surveyRouter = require('./src/resources/survey/survey.router');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
@@ -99,6 +100,7 @@ app.use(process.env.BASE_URL + '/programs', programsRouter);
 app.use(process.env.BASE_URL + '/faq', faqRouter);
 app.use(process.env.BASE_URL + '/accommodation', accommodaitonRouter);
 app.use(process.env.BASE_URL + '/news_gallery', newsGalleryResourceReouter);
+app.use(process.env.BASE_URL + '/survey', surveyRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
