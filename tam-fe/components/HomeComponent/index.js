@@ -85,18 +85,13 @@ const HomeComponent = () => {
 
   useEffect(() => {
     const getAccommodationData = async () => {
-      console.log("Fetching accommodation data...");
       try {
         const result = await fetchAccommodation();
-        console.log("Accommodation API response:", result);
         if (result?.data?.length > 0) {
-          console.log("Setting accommodation data:", result.data[0]);
           setAccommodationData(result.data[0]);
         } else {
-          console.log("No accommodation data in response:", result);
         }
       } catch (error) {
-        console.error("Error fetching accommodation:", error);
       }
     };
 
@@ -104,9 +99,7 @@ const HomeComponent = () => {
   }, []);
 
   const getAccommodationCard = () => {
-    console.log("Current accommodation data:", accommodationData);
     if (!accommodationData) {
-      console.log("Using default accommodation data");
       return {
         info: "6-9 Feb",
         title: "Mulia Resort Nusa Dua Bali",
@@ -116,7 +109,6 @@ const HomeComponent = () => {
       };
     }
 
-    console.log("Using API accommodation data");
     return {
       info: `6 - 9 Feb`,
       title: accommodationData.hotel_name,
@@ -127,7 +119,6 @@ const HomeComponent = () => {
   };
 
   const accommodationCard = getAccommodationCard();
-  console.log("Final accommodation card data:", accommodationCard);
 
   const souvenirDummy = {
     info: "2 Survey Available",

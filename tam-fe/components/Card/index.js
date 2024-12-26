@@ -12,7 +12,7 @@ const Card = ({ data, key }) => {
   const backgroundImg = `${IMAGE_URL_BASE}${data?.program_image}`;
   return (
     <WrapperCard
-      backgroundImage={backgroundImg}
+      $bgImage={backgroundImg}
       key={key}
       onClick={handleClick}
     >
