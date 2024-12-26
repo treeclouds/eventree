@@ -15,8 +15,8 @@ module.exports = {
                     tbl_user_accommodation.room_type AS room_type,
                     tbl_user_accommodation.room_preferences AS room_preferences,
                     tbl_user_accommodation.room_remark AS room_remark,
-                    tbl_user_accommodation.check_in AS checkin,
-                    tbl_user_accommodation.check_out AS checkout
+                    COALESCE(tbl_user_accommodation.check_in,tbl_accommodation.check_in) AS checkin,
+                    COALESCE(tbl_user_accommodation.check_out,tbl_accommodation.check_out) AS checkout
                 FROM 
                     tbl_user_accommodation
                 LEFT JOIN

@@ -11,7 +11,7 @@ router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         let fileExName = null;
-        const { name, address } = req.body;
+        const { name, address, latitude, longitude, check_in, check_out } = req.body;
         if (req.files) {
             const { images } = req.files;
             var filename = getRandFileName();
@@ -22,9 +22,9 @@ router.post('/create', async (req, res, next) => {
         }
 
         await connect.query(`
-            INSERT INTO tbl_accommodation(hotel_name, image, address)
-            VALUES($1, $2, $3)    
-        `, [name, fileExName, address]);
+            INSERT INTO tbl_accommodation(hotel_name, image, address, latitude, longitude, check_in, check_out)
+            VALUES($1, $2, $3, $4, $5, $6, $7)    
+        `, [name, fileExName, address, latitude, longitude, check_in, check_out]);
 
         req.flash('succes', 'Accommodation created successfully!');
         res.redirect('/accommodation');
@@ -66,7 +66,7 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     const { id } = req.params;
     try {
-        const { name, address } = req.body;
+        const { name, address, latitude, longitude, check_in, check_out } = req.body;
         let fileExName = null;
         if (req.files) {
             const { images } = req.files;
@@ -78,9 +78,9 @@ router.post('/update/:id', async (req, res, next) => {
         }
 
         await connect.query(`
-            UPDATE tbl_accommodation SET hotel_name = $1, address = $2
-            WHERE id = $3    
-        `, [name, address, id]);
+            UPDATE tbl_accommodation SET hotel_name = $1, address = $2, latitude = $3, longitude = $4, check_in = $5, check_out = $6
+            WHERE id = $7    
+        `, [name, address, latitude, longitude, check_in, check_out, id]);
 
         if (fileExName) {
             await connect.query(`

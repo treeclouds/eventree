@@ -13,14 +13,45 @@
   
           <div class="w-full max-w-full p-4 bg-white rounded-lg  shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
       
-          <form class="mx-auto" method="POST" action="<%= data ? `/accommodation-dash/update/${id}` : '/accommodation-dash/create' %>" enctype="multipart/form-data" id="accommodation-forms">
+          <form class="mx-auto" method="POST" action="<%= data && id ? `/accommodation-dash/update/${id}` : '/accommodation-dash/create' %>" enctype="multipart/form-data" id="accommodation-forms">
             <div class="mb-5">
                 <label for="name" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Name<p class="text-red-500">*</p></label>
                 <input type="text" value="<%= data ? data.hotel_name : '' %>" name="name" id="name" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
             </div>
             <div class="mb-5">
                 <label for="address" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Address</label>
-                <textarea id="address"  rows="4" name="address" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with accommodation detailed address"><%= data ? data.address : '' %></textarea>
+                <input id="search-box" type="text" placeholder="Search for a location" class="mb-5 block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                <div id="map" class="mb-5"></div>
+                <input type="hidden" id="latitude" name="latitude" value="<%= data && id ? data.latitude : '' %>">
+                <input type="hidden" id="longitude" name="longitude" value="<%= data && id ? data.longitude : '' %>">
+            </div>
+            <div class="mb-5">
+                <textarea id="address"  rows="4" name="address" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with accommodation detailed address"><%= data && id  ? data.address : '' %></textarea>
+            </div>
+
+            <div class="mb-5 flex">
+                <div class="w-2/3 mr-5">
+                    <label for="check_in" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check In</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                            <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                            <input type="time" id="check_in" name="check_in" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" value="<%= data && id && data.check_in ? data.check_in.slice(0, 5) : '00:00' %>" required />
+                    </div>
+                </div>
+                <div class="w-2/3 ml-5">
+                    <label for="end-time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check Out</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                            <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                            <input type="time" id="check_out" name="check_out" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" value="<%= data && id  && data.check_out? data.check_out.slice(0, 5) : '00:00' %>" required />
+                    </div>
+                </div>
             </div>
      
             <div class="mb-5">
@@ -30,8 +61,10 @@
             </div>
 
             <% if(data && data.image){ %>
-                <img src="/media?key=<%= data.image %>" alt="" class="w-15 h-15">
+                <img src="/media?key=<%= data.image %>" alt="" class="w-15 h-15 mb-5">
             <% } %>
+
+            
 
             <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
           </form>
@@ -74,4 +107,94 @@
             },
         });
     }
+
+        let map;
+        let marker;
+        let autocomplete;
+        let defaultLocation = { lat: -34.397, lng: 150.644 };
+
+        function initMap() {
+            setTimeout(() => {
+            const data = <%- JSON.stringify(data || null) %>;
+            const id = <%- JSON.stringify(id || null) %>;
+
+            if (data && id) {
+                const newLocation = {
+                    lat: Number(data.latitude),
+                    lng: Number(data.longitude),
+                };
+
+                // Update the map and marker with the new location
+                map.setCenter(newLocation);
+                map.setZoom(15);
+                marker.setPosition(newLocation);
+                console.log("Map and marker updated with dynamic data:", newLocation);
+            } else {
+                console.log("Default location used as no dynamic data was available.");
+            }
+        }, 2000);
+        
+
+                map = new google.maps.Map(document.getElementById("map"), {
+                    center: defaultLocation,
+                    zoom: 8,
+                });
+
+                marker = new google.maps.Marker({
+                    position: defaultLocation,
+                    map: map,
+                    draggable: true,
+                });
+
+
+            // Initialize autocomplete for the search box
+            const input = document.getElementById('search-box');
+            autocomplete = new google.maps.places.Autocomplete(input);
+            autocomplete.bindTo('bounds', map);
+
+            // Update marker and map position when a place is selected
+            autocomplete.addListener('place_changed', () => {
+                const place = autocomplete.getPlace();
+                console.log(place);
+                document.getElementById('address').value = place.formatted_address;
+                if (!place.geometry || !place.geometry.location) {
+                    alert("No details available for the selected location!");
+                    return;
+                }
+
+                // Move the map and marker to the selected place
+                map.setCenter(place.geometry.location);
+                map.setZoom(15); // Adjust zoom level as needed
+                marker.setPosition(place.geometry.location);
+
+                // Update hidden inputs
+                document.getElementById('latitude').value = place.geometry.location.lat();
+                document.getElementById('longitude').value = place.geometry.location.lng();
+            });
+
+            // Update hidden inputs when the marker is dragged
+            google.maps.event.addListener(marker, 'dragend', function () {
+                const position = marker.getPosition();
+                document.getElementById('latitude').value = position.lat();
+                document.getElementById('longitude').value = position.lng();
+            });
+
+            // Update marker position when clicking on the map
+            google.maps.event.addListener(map, 'click', function (event) {
+                marker.setPosition(event.latLng);
+                document.getElementById('latitude').value = event.latLng.lat();
+                document.getElementById('longitude').value = event.latLng.lng();
+            });
+
+            // Initialize form inputs with default values
+            document.getElementById('latitude').value = defaultLocation.lat;
+            document.getElementById('longitude').value = defaultLocation.lng;
+
+            marker.setPosition(defaultLocation); 
+            map.setCenter(defaultLocation);
+        }
+
+        // Load the map
+        window.onload = initMap;
   </script>
+
