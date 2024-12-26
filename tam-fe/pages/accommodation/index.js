@@ -1,7 +1,8 @@
 import React from "react";
+import AccommodationComponent from "@/components/AccommodationComponent";
 
-const accommodation = () => {
-  return <div>accommodation</div>;
+const Accommodation = () => {
+  return <AccommodationComponent />;
 };
 
-export default accommodation;
+export default Accommodation;

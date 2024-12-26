@@ -12,7 +12,7 @@ import HeaderBack from "./HeaderBack";
 import ProgramDetailComponent from "./ProgramDetailComponent";
 import ButtonOutlined from "./ButtonOutlined";
 import CardTitleDate from "./CardTitleDate";
-import accommodationComponent from "./accommodationComponent";
+import accommodationComponent from "./AccommodationComponent";
 import GalleryComponent from "./GalleryComponent";
 import GalleryDetailComponent from "./GalleryDetailComponent";
 import SouvenirComponent from "./SourvenirComponent";
