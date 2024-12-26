@@ -13,7 +13,7 @@ import Card from "../Card";
 import Carousel from "../Carrousel";
 import { CardTitleDate } from "..";
 import Image from "next/image";
-import { fetchMyProgramList } from "@/services/api";
+import { fetchMyProgramList, fetchAccommodation, IMAGE_URL_BASE } from "@/services/api";
 import { useRouter } from "next/router";
 import moment from "moment";
 
@@ -22,6 +22,7 @@ const HomeComponent = () => {
   const wrapperRef = useRef(null);
   const { t } = useTranslation("common");
   const [myProgramData, setMyProgramData] = useState(null);
+  const [accommodationData, setAccommodationData] = useState(null);
   const [error, setError] = useState(null);
   const [latestIDProgram, setLatestIdProgram] = useState("");
   const router = useRouter();
@@ -82,13 +83,52 @@ const HomeComponent = () => {
     getMyProgramList();
   }, []);
 
-  const accomodationDummy = {
-    info: "6-9 Feb",
-    title: "Mulia Resort Nusa Dua Bali",
-    subTitle: "",
-    background: "/images/accomodation-bg.png",
-    link: "/accomodation/2",
+  useEffect(() => {
+    const getAccommodationData = async () => {
+      console.log("Fetching accommodation data...");
+      try {
+        const result = await fetchAccommodation();
+        console.log("Accommodation API response:", result);
+        if (result?.data?.length > 0) {
+          console.log("Setting accommodation data:", result.data[0]);
+          setAccommodationData(result.data[0]);
+        } else {
+          console.log("No accommodation data in response:", result);
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+
+    getAccommodationData();
+  }, []);
+
+  const getAccommodationCard = () => {
+    console.log("Current accommodation data:", accommodationData);
+    if (!accommodationData) {
+      console.log("Using default accommodation data");
+      return {
+        info: "6-9 Feb",
+        title: "Mulia Resort Nusa Dua Bali",
+        subTitle: "",
+        background: "/images/accomodation-bg.png",
+        link: "/accommodation",
+      };
+    }
+
+    console.log("Using API accommodation data");
+    return {
+      info: `6 - 9 Feb`,
+      title: accommodationData.hotel_name,
+      subTitle: accommodationData.accommodation_address,
+      background: accommodationData.accommodation_image ? `${IMAGE_URL_BASE}${accommodationData.accommodation_image}` : "/images/accomodation-bg.png",
+      link: "/accommodation"
+    };
   };
+
+  const accommodationCard = getAccommodationCard();
+  console.log("Final accommodation card data:", accommodationCard);
+
   const souvenirDummy = {
     info: "2 Survey Available",
     title: "Claim your souvenir",
@@ -246,7 +286,7 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <CardTitleDate data={accomodationDummy} />
+        <CardTitleDate data={accommodationCard} />
       </Section>
 
       {/* Section 3 */}

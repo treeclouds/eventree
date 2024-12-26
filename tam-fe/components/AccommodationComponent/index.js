@@ -96,7 +96,7 @@ const ProgramDetail = () => {
       <ContentWrapper>
         <HeaderBack
           toggleDrawer={() => toggleDrawer("drawer1")}
-          title="Accomodation"
+          title="accommodation"
           type="dark"
         />
 

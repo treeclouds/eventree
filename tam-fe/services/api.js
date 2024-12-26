@@ -163,4 +163,19 @@ export const getScanQRCode = async (qrCode) => {
   });
 };
 
+export const fetchAccommodation = async () => {
+  try {
+    return await apiClient(`/accommodation/`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetchAccommodation :", error);
+    return null;
+  }
+};
+
+
+
+
+
 export { apiClient };

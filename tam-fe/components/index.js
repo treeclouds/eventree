@@ -12,7 +12,7 @@ import HeaderBack from "./HeaderBack";
 import ProgramDetailComponent from "./ProgramDetailComponent";
 import ButtonOutlined from "./ButtonOutlined";
 import CardTitleDate from "./CardTitleDate";
-import AccomodationComponent from "./AccomodationComponent";
+import accommodationComponent from "./accommodationComponent";
 import GalleryComponent from "./GalleryComponent";
 import GalleryDetailComponent from "./GalleryDetailComponent";
 import SouvenirComponent from "./SourvenirComponent";
@@ -33,7 +33,7 @@ export {
   SouvenirComponent,
   GalleryDetailComponent,
   GalleryComponent,
-  AccomodationComponent,
+  accommodationComponent,
   CardTitleDate,
   EditProfile,
   ButtonOutlined,
