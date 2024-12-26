@@ -586,4 +586,22 @@ router.get('/accommodation/add', async (req, res) => {
     }
 });
 
+router.get('/accommodation/edit/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+        const accommodation = await connect.query(`
+            SELECT * FROM tbl_accommodation WHERE id = $1    
+        `, [id]);
+
+        return res.render('accommodation/forms', { data: accommodation.rows[0] ?? null, id: id, user: req.user });
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
 module.exports = router;

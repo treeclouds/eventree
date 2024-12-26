@@ -62,4 +62,41 @@ router.post('/delete/:id', async (req, res, next) => {
     }
 });
 
+router.post('/update/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    const { id } = req.params;
+    try {
+        const { name, address } = req.body;
+        let fileExName = null;
+        if (req.files) {
+            const { images } = req.files;
+            var filename = getRandFileName();
+            var extension = await path.extname(images.name);
+            fileExName = basePath + filename + extension;
+
+            uploadFile(images, fileExName);
+        }
+
+        await connect.query(`
+            UPDATE tbl_accommodation SET hotel_name = $1, address = $2
+            WHERE id = $3    
+        `, [name, address, id]);
+
+        if (fileExName) {
+            await connect.query(`
+                UPDATE tbl_accommodation SET image = $1
+                WHERE id = $2
+                `, [fileExName, id]);
+        }
+
+        req.flash('success', 'Accommodation updated successfully!');
+        return res.redirect('/accommodation');
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/accommodation/edit/' + id);
+    } finally {
+        await connect.release();
+    }
+});
+
 module.exports = router;
