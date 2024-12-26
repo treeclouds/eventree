@@ -562,10 +562,10 @@ router.get('/accommodation', async (req, res) => {
         const data = await connect.query(`
             SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
         `);
-        res.render('accommodation/index', { user: req.user, successMessage: req.flash('success')[0], data: data.rows, });
+        return res.render('accommodation/index', { user: req.user, successMessage: req.flash('success')[0] ?? null, data: data.rows, });
     } catch (e) {
         req.flash('failure', e.error);
-        res.redirect('/');
+        return res.redirect('/');
     } finally {
         await connect.release();
     }
@@ -577,7 +577,7 @@ router.get('/accommodation/add', async (req, res) => {
         const data = await connect.query(`
             SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
         `);
-        res.render('accommodation/forms', { user: req.user, successMessage: req.flash('success')[0], data: data.rows, });
+        res.render('accommodation/forms', { user: req.user, data: null, id: null, successMessage: req.flash('success')[0], data: data.rows, });
     } catch (e) {
         req.flash('failure', e.error);
         res.redirect('/');
