@@ -1,4 +1,4 @@
-import { accommodationComponent, HeaderBack } from "@/components";
+import { AccommodationComponent, HeaderBack } from "@/components";
 import { useRouter } from "next/router";
 import React from "react";
 
@@ -7,7 +7,7 @@ const accommodation = () => {
   const { slug } = router.query;
   return (
     <div>
-      <accommodationComponent />
+      <AccommodationComponent />
     </div>
   );
 };

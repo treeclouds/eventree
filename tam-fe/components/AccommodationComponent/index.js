@@ -2,48 +2,39 @@ import React, { useState } from "react";
 import { ButtonOutlined, Gap, HeaderBack } from "..";
 import {
   TabSection,
-  HeaderWrapper,
   ContentWrapper,
-  ButtonWrapper,
   LocationWrapper,
-  WarningWrapper,
-  SeatingLayoutWrapper,
-  DressCodeWrapper,
-  RulesWrapper,
   StyledDrawer,
   ScheduleWrapper,
-  StyledDrawerTab,
   InstructionsWrapper,
   MapWrapper,
 } from "./element";
-import Button from "../Button";
-import QrScanner from "react-qr-scanner";
-import TextField from "@mui/material/TextField";
-import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
-const ProgramDetail = () => {
+
+import { IMAGE_URL_BASE } from "@/services/api";
+import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
+
+
+
+
+const ProgramDetail = ({ data, loading, error }) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [qrData, setQrData] = useState("");
-  const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
+  const [facingMode, setFacingMode] = useState("environment");
+  const [activeTab, setActiveTab] = useState(0);
+  const [value, setValue] = useState("");
 
-  const handleScan = (data) => {
-    if (data) {
-      setQrData(data.text); // QR Code data
-    }
-  };
+  // Default coordinates for Mulia Resort Nusa Dua Bali
+  const defaultPosition = { lat: -8.803554693667097, lng: 115.18891661525103 };
+  const [mapCenter, setMapCenter] = useState(defaultPosition);
 
-  const handleError = (err) => {
-    console.error("Error scanning QR code: ", err);
-  };
-
-  const toggleCamera = () => {
-    // Switch between 'user' (front) and 'environment' (rear)
-    setFacingMode(facingMode === "environment" ? "user" : "environment");
-  };
   const toggleDrawer = (drawerId) => {
-    setActiveDrawer((prevDrawer) =>
-      prevDrawer === drawerId ? null : drawerId
-    );
+    setActiveDrawer((prevDrawer) => (prevDrawer === drawerId ? null : drawerId));
   };
+
+  const handleGetDirections = () => {
+    const address = data?.accommodation_address || "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362";
+    window.location.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+  };
+
   const tabs = [
     { id: 1, time: "10:00", day: "Tue" },
     { id: 2, time: "10:00", day: "Wed" },
@@ -51,13 +42,6 @@ const ProgramDetail = () => {
     { id: 4, time: "10:00", day: "Sat" },
   ];
 
-  const [value, setValue] = useState("");
-
-  const handleGetDirections = () => {
-    window.location.href =
-      "https://www.google.com/maps/dir/?api=1&destination=Kawasan+Sawangan,+Jl.+Raya+Nusa+Dua+Selatan+Jl.+Nusa+Dua,+Benoa,+Kec.+Kuta+Sel.,+Kabupaten+Badung,+Bali+80362";
-  };
-  const [activeTab, setActiveTab] = useState(0);
   return (
     <div>
       <StyledDrawer
@@ -100,109 +84,113 @@ const ProgramDetail = () => {
           type="dark"
         />
 
-        <p className="heading-01">Mulia Resort Nusa Dua Bali</p>
-        <Gap height="1rem" />
-        <div className="img-section">
-          <img src="/images/accomodation-bg.png" alt="location" />
-        </div>
-        <Gap height="1rem" />
-        <LocationWrapper>
-          <div className="left-location body-02">
-            <p>Check-in</p>
-            <p className="dim">Fri, 6 Feb 2025</p>
-            <p className="dim">15:00</p>
-          </div>
-
-          <div className="right-location body-02">
-            <p>Check-out</p>
-            <p className="dim">Fri, 6 Feb 2025</p>
-            <p className="dim">15:00</p>
-          </div>
-        </LocationWrapper>
-        <Gap height="1rem" />
-
-        <InstructionsWrapper>
-          <p className="heading-01">Notes & Instructions</p>
-          <ul>
-            <li>
-              <strong>Check-In Area:</strong> JUNIOR BALLROOM 1, 3rd Floor
-            </li>
-            <li>
-              <strong>Hospitality Desk:</strong> Lobby Area
-            </li>
-            <li>
-              <strong>Breakfast Time:</strong> 06:00
-            </li>
-            <li>
-              <strong>Breakfast Location:</strong> The Stones Kitchen Restaurant
-            </li>
-          </ul>
-        </InstructionsWrapper>
-        <Gap height="1rem" />
-        <MapWrapper>
-          <div className="map-section">
-            <iframe
-              title="Google Map"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3944.7604427378987!2d115.18891661525103!3d-8.803554693667097!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd24102fa4a90d3%3A0xe60d9fc0da50b721!2sKawasan%20Sawangan%2C%20Jl.%20Raya%20Nusa%20Dua%20Selatan%20Jl.%20Nusa%20Dua%2C%20Benoa%2C%20Kec.%20Kuta%20Sel.%2C%20Kabupaten%20Badung%2C%20Bali%2080362!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid"
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              allowFullScreen=""
-              loading="lazy"
-            ></iframe>
-          </div>
-          <div className="bottom-section">
-            <h2 className="heading-01">Hotel Address</h2>
-            <p className="body-02">
-              Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa,
-              Kec. Kuta Sel., Kabupaten Badung, Bali 80362
-            </p>
-            <ButtonOutlined onClick={handleGetDirections}>
-              Get Directions
-            </ButtonOutlined>
-          </div>
-        </MapWrapper>
-        <Gap height="1rem" />
-        <p className="heading-01">Shuttle Information</p>
-
-        <TabSection>
-          <div className="tab-buttons">
-            {tabs.map((tab, index) => (
-              <div
-                key={index}
-                className={`tab-div body-02 ${
-                  activeTab === index ? "active" : ""
-                }`}
-                onClick={() => setActiveTab(index)}
-              >
-                <p>{tab.day}</p>
-                <p>{tab.time}</p>
+        {loading ? (
+          <p>Loading accommodation details...</p>
+        ) : error ? (
+          <p>Error loading accommodation details: {error}</p>
+        ) : data ? (
+          <>
+            <p className="heading-01">{data.hotel_name}</p>
+            <Gap height="1rem" />
+            <div className="img-section">
+              <img 
+                src={data.accommodation_image ? `${IMAGE_URL_BASE}${data.accommodation_image}` : "/images/accomodation-bg.png"} 
+                alt="location" 
+              />
+            </div>
+            <Gap height="1rem" />
+            <LocationWrapper>
+              <div className="left-location body-02">
+                <p>Check-in</p>
+                <p className="dim">{data.check_in_date || "Fri, 6 Feb 2025"}</p>
+                <p className="dim">{data.checkin}</p>
               </div>
-            ))}
-          </div>
-        </TabSection>
 
-        <Gap height="1rem" />
-        <p className="body-01">20 Shuttle Available</p>
-        <Gap height="1rem" />
+              <div className="right-location body-02">
+                <p>Check-out</p>
+                <p className="dim">{data.check_out_date || "Mon, 9 Feb 2025"}</p>
+                <p className="dim">{data.checkout}</p>
+              </div>
+            </LocationWrapper>
+            <Gap height="1rem" />
 
-        <ScheduleWrapper>
-          <div className="item-schedule">08:00</div>
-          <div className="item-schedule">08:15</div>
-          <div className="item-schedule">08:45</div>
-          <div className="item-schedule">09:30</div>
-          <div className="item-schedule">10:00</div>
-          <div className="item-schedule">10:30</div>
-          <div className="item-schedule">11:15</div>
-          <div className="item-schedule">12:00</div>
-          <div className="item-schedule">12:45</div>
-          <div className="item-schedule">13:30</div>
-          <div className="item-schedule">14:15</div>
-          <div className="item-schedule">15:00</div>
-          <div className="item-schedule">15:45</div>
-          <div className="item-schedule">16:30</div>
-          <div className="item-schedule">17:15</div>
-        </ScheduleWrapper>
+            <InstructionsWrapper>
+              <p className="heading-01">Notes & Instructions</p>
+              {!data?.notes || data.notes.length === 0 ? (
+                <p>Please contact admin for more information</p>
+              ) : (
+                <ul>
+                  {data.notes.map((note, index) => (
+                    <li key={index}>{note}</li>
+                  ))}
+                </ul>
+              )}
+            </InstructionsWrapper>
+            <Gap height="1rem" />
+            <MapWrapper>
+              <div className="map-section" style={{ width: '100%', height: '100%' }}>
+                <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
+                  <Map
+                    defaultCenter={mapCenter}
+                    defaultZoom={15}
+                    gestureHandling={'greedy'}
+                    style={{ width: '100%', height: '100%' }}
+                  >
+                    <Marker position={mapCenter} />
+                  </Map>
+                </APIProvider>
+              </div>
+              <div className="bottom-section">
+                <h2 className="heading-01">Hotel Address</h2>
+                <p className="body-02">{data?.accommodation_address || "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362"}</p>
+                <ButtonOutlined onClick={handleGetDirections}>
+                  Get Directions
+                </ButtonOutlined>
+              </div>
+            </MapWrapper>
+            <Gap height="1rem" />
+            <p className="heading-01">Shuttle Information</p>
+
+            <TabSection>
+              <div className="tab-buttons">
+                {tabs.map((tab, index) => (
+                  <div
+                    key={index}
+                    className={`tab-div body-02 ${
+                      activeTab === index ? "active" : ""
+                    }`}
+                    onClick={() => setActiveTab(index)}
+                  >
+                    <p>{tab.day}</p>
+                    <p>{tab.time}</p>
+                  </div>
+                ))}
+              </div>
+            </TabSection>
+
+            <Gap height="1rem" />
+            <p className="body-01">20 Shuttle Available</p>
+            <Gap height="1rem" />
+
+            <ScheduleWrapper>
+              <div className="item-schedule">08:00</div>
+              <div className="item-schedule">08:15</div>
+              <div className="item-schedule">08:45</div>
+              <div className="item-schedule">09:30</div>
+              <div className="item-schedule">10:00</div>
+              <div className="item-schedule">10:30</div>
+              <div className="item-schedule">11:15</div>
+              <div className="item-schedule">12:00</div>
+              <div className="item-schedule">12:45</div>
+              <div className="item-schedule">13:30</div>
+              <div className="item-schedule">14:15</div>
+              <div className="item-schedule">15:00</div>
+              <div className="item-schedule">15:45</div>
+              <div className="item-schedule">16:30</div>
+              <div className="item-schedule">17:15</div>
+            </ScheduleWrapper>
+          </>
+        ) : null}
       </ContentWrapper>
     </div>
   );
