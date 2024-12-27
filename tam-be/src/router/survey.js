@@ -5,18 +5,19 @@ const pool = require('../config/connect');
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const { program_id, finished_message_id, finished_message_en, finished_description_id, finished_description_en, question } = req.body;
+        const { program_id, finished_message_id, finished_message_en, finished_description_id, finished_description_en, question, is_required } = req.body;
 
         const insertQuestion = await connect.query(`
-            INSERT INTO tbl_survey(program_id, finish_message_title_id, finish_message_title_en, finish_message_description_id, finish_message_description_en)
-            VALUES($1, $2, $3, $4, $5)   
+            INSERT INTO tbl_survey(program_id, finish_message_title_id, finish_message_title_en, finish_message_description_id, finish_message_description_en, is_required)
+            VALUES($1, $2, $3, $4, $5, $6)   
             RETURNING id 
         `, [
             program_id,
             finished_message_id ?? '-',
             finished_message_en,
             finished_description_id,
-            finished_description_en
+            finished_description_en,
+            is_required ?? false,
         ]);
 
         var rules_parse = JSON.parse(question);
