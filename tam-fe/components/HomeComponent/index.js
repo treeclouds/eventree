@@ -6,6 +6,7 @@ import {
   ContentWrapper,
   Section,
   ShowMoreButton,
+  EndScrollMessage
 } from "./element";
 import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
@@ -89,9 +90,9 @@ const HomeComponent = () => {
         const result = await fetchAccommodation();
         if (result?.data?.length > 0) {
           setAccommodationData(result.data[0]);
-        } else {
         }
       } catch (error) {
+        console.error("Error fetching accommodation:", error);
       }
     };
 
@@ -99,15 +100,7 @@ const HomeComponent = () => {
   }, []);
 
   const getAccommodationCard = () => {
-    if (!accommodationData) {
-      return {
-        info: "6-9 Feb",
-        title: "Mulia Resort Nusa Dua Bali",
-        subTitle: "",
-        background: "/images/accomodation-bg.png",
-        link: "/accommodation",
-      };
-    }
+    if (!accommodationData) return null;
 
     return {
       info: `6 - 9 Feb`,
@@ -269,16 +262,17 @@ const HomeComponent = () => {
       </Section>
 
       {/* Section 2 */}
-      <Section id="section-3">
-        <Gap height="1.3rem" />
-        <ContentWrapper>
-          <p className="body-02 title">Accommodation</p>
-          <p className="body-02">All the details, right here</p>
-        </ContentWrapper>
-        <Gap height="1rem" />
-
-        <CardTitleDate data={accommodationCard} />
-      </Section>
+      {accommodationData && (
+        <Section id="section-3">
+          <Gap height="1.3rem" />
+          <ContentWrapper>
+            <p className="body-02 title">Accommodation</p>
+            <p className="body-02">All the details, right here</p>
+          </ContentWrapper>
+          <Gap height="1rem" />
+          <CardTitleDate data={accommodationCard} />
+        </Section>
+      )}
 
       {/* Section 3 */}
       <Section id="section-4">
@@ -305,6 +299,14 @@ const HomeComponent = () => {
             return <CardTitleDate data={val} key={"other_" + index} />;
           })}
         </Carousel>
+      </Section>
+
+      {/* Section 5 */}
+      <Section id="section-6">
+        <Gap height="1.3rem" />
+        <ContentWrapper>
+          <EndScrollMessage>That's all from us</EndScrollMessage>
+        </ContentWrapper>
       </Section>
 
       <Gap height="100rem" />
