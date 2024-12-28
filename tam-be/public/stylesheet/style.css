@@ -1759,9 +1759,6 @@ input:checked + .toggle-bg {
 .min-w-60 {
   min-width: 15rem;
 }
-.max-w-2xl {
-  max-width: 42rem;
-}
 .max-w-full {
   max-width: 100%;
 }
@@ -2155,10 +2152,6 @@ input:checked + .toggle-bg {
 .py-12 {
   padding-top: 3rem;
   padding-bottom: 3rem;
-}
-.py-16 {
-  padding-top: 4rem;
-  padding-bottom: 4rem;
 }
 .py-2 {
   padding-top: 0.5rem;
@@ -2870,16 +2863,6 @@ input:checked + .toggle-bg {
     padding: 2rem;
   }
 
-  .sm\:px-6 {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-
-  .sm\:py-24 {
-    padding-top: 6rem;
-    padding-bottom: 6rem;
-  }
-
   .sm\:text-center {
     text-align: center;
   }
@@ -2938,10 +2921,6 @@ input:checked + .toggle-bg {
 
   .lg\:h-80 {
     height: 20rem;
-  }
-
-  .lg\:max-w-7xl {
-    max-width: 80rem;
   }
 
   .lg\:grid-cols-3 {
