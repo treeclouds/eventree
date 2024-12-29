@@ -1,7 +1,7 @@
 // next-i18next.config.js
 module.exports = {
   i18n: {
-    locales: ["en", "en"], // List of languages (English and Indonesian)
+    locales: ["en", "id"], // List of languages (English and Indonesian)
     defaultLocale: "en", // Default language (Indonesian)
     localeDetection: false, // Disables automatic locale detection (you can enable it if desired)
   },

@@ -10,8 +10,11 @@ export const WrapperCard = styled.div`
   padding: 5%;
 
   color: white;
-  /* background-image: ${({ backgroundImage }) => `url(${backgroundImage})`}; */
-  background-image: url("/images/program-bg.png"); /* Use the image from public/images */
+
+  background-image: ${({ backgroundImage }) =>
+    backgroundImage
+      ? `url(${backgroundImage})`
+      : `url("/images/program-bg.png")`};
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

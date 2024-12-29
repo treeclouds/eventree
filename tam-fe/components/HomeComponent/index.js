@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   Wrapper,
   CardProfile,
@@ -11,42 +11,143 @@ import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
 import Card from "../Card";
 import Carousel from "../Carrousel";
+import { CardTitleDate } from "..";
+import Image from "next/image";
+import { fetchMyProgramList } from "@/services/api";
+import { useRouter } from "next/router";
+import moment from "moment";
+
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
-
+  const wrapperRef = useRef(null);
   const { t } = useTranslation("common");
-  const dummyProgram = [
+  const [myProgramData, setMyProgramData] = useState(null);
+  const [error, setError] = useState(null);
+  const [latestIDProgram, setLatestIdProgram] = useState("");
+  const router = useRouter();
+  const profileDetail = localStorage.getItem("user");
+  const user = profileDetail ? JSON.parse(profileDetail) : null;
+  const getNearestProgramId = (programs) => {
+    const today = moment(); // Get today's date using moment
+    return programs.reduce((nearest, current) =>
+      moment(current.date).isSameOrAfter(today) &&
+      moment(current.date).diff(today) < moment(nearest.date).diff(today)
+        ? current
+        : nearest
+    ).program_id;
+  };
+
+  const [welcomeText, setWelcomeText] = useState("");
+  useEffect(() => {
+    const getMyProgramList = async () => {
+      try {
+        const result = await fetchMyProgramList();
+        if (result) {
+          const nearestProgramId = getNearestProgramId(result);
+          const today = moment(); // Get today's date using moment
+
+          const nearestProgram = result.reduce((nearest, current) =>
+            moment(current.date).isSameOrAfter(today) &&
+            moment(current.date).diff(today) < moment(nearest.date).diff(today)
+              ? current
+              : nearest
+          );
+
+          const nearestProgramDate = moment(nearestProgram.date);
+
+          if (nearestProgramDate.isSame(today, "day")) {
+            setWelcomeText(
+              `Your next program starts at ${nearestProgram.time}`
+            ); // if the program is today
+          } else if (nearestProgramDate.isSame(today.add(1, "days"), "day")) {
+            setWelcomeText("The convention starts tomorrow"); // if the program is tomorrow
+          } else {
+            setWelcomeText(`Welcome,\n${user?.user?.fullname}`);
+          }
+
+          setLatestIdProgram(nearestProgramId);
+          setMyProgramData(result);
+          setError(null);
+        } else {
+          setError("Unable to fetch profile data");
+          // Optionally redirect to login if token is invalid
+          // router.push('/login');
+        }
+      } catch (error) {
+        setError(error.message);
+        console.error("Error loading profile:", error);
+      }
+    };
+
+    getMyProgramList();
+  }, []);
+
+  const accomodationDummy = {
+    info: "6-9 Feb",
+    title: "Mulia Resort Nusa Dua Bali",
+    subTitle: "",
+    background: "/images/accomodation-bg.png",
+    link: "/accomodation/2",
+  };
+  const souvenirDummy = {
+    info: "2 Survey Available",
+    title: "Claim your souvenir",
+    subTitle: "complete the survey",
+    background: "/images/souvenir-bg.png",
+    link: "/souvenir",
+  };
+
+  const otherDummy = [
     {
-      date: "Tue, 6 Feb 2024",
-      time: "08:30 - 11:30",
-      location: "Pecatu Hall - Bali Nusa Dua Convention Centre 2",
-      title: "Dealer People Award",
+      info: "",
+      title: "News & Gallery",
+      subTitle: "",
+      background: "/images/gallery.png",
+      link: "/gallery",
     },
     {
-      date: "Wed, 7 Feb 2024",
-      time: "10:00 - 12:00",
-      location: "Garuda Room - Grand Bali Resort",
-      title: "Annual Sales Conference",
-    },
-    {
-      date: "Thu, 8 Feb 2024",
-      time: "14:00 - 16:00",
-      location: "Kintamani Room - Bali Hyatt",
-      title: "Marketing Strategy Workshop",
-    },
-    {
-      date: "Fri, 9 Feb 2024",
-      time: "09:00 - 11:00",
-      location: "Legian Hall - Beachside Convention Center",
-      title: "Leadership Training Session",
-    },
-    {
-      date: "Sat, 10 Feb 2024",
-      time: "16:30 - 18:30",
-      location: "Ubud Pavilion - Cultural Center",
-      title: "Product Launch Event",
+      info: "",
+      title: "Frequently Asked Question",
+      subTitle: "",
+      background: "/images/faq.png",
+      link: "/faq",
     },
   ];
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!wrapperRef.current) return;
+
+      const scrollTop = wrapperRef.current.scrollTop; // Scrolled distance in the container
+      const scrollHeight = wrapperRef.current.scrollHeight; // Total scrollable height of the container
+      const clientHeight = wrapperRef.current.clientHeight; // Visible height of the container
+      const scrollPercentage =
+        (scrollTop / (scrollHeight - clientHeight)) * 100; // Calculate percentage scrolled
+
+      // console.log("Scroll Percentage:", scrollPercentage);
+
+      // Update button text based on scroll percentage
+      if (scrollPercentage >= 42) {
+        setButtonText("Go to Top");
+      } else {
+        setButtonText("See More");
+      }
+    };
+
+    const wrapperElement = wrapperRef.current;
+
+    // Attach scroll event listener to the Wrapper div
+    if (wrapperElement) {
+      wrapperElement.addEventListener("scroll", handleScroll);
+    }
+
+    // Clean up event listener on component unmount
+    return () => {
+      if (wrapperElement) {
+        wrapperElement.removeEventListener("scroll", handleScroll);
+      }
+    };
+  }, []);
+
   const handleClick = () => {
     const sections = [
       document.getElementById("section-1"),
@@ -78,27 +179,44 @@ const HomeComponent = () => {
     }
   };
 
+  const goToLatestProgram = () => {
+    router.push(`/programdetail/${latestIDProgram}`);
+  };
+
   return (
-    <Wrapper>
+    <Wrapper ref={wrapperRef}>
       <Section id="section-1">
         <Profile>
-          <p className="title-main">Welcome,</p>
-          <p className="title-main">Doe</p>
+          <p className="title-main" style={{ whiteSpace: "pre-line" }}>
+            {welcomeText}
+          </p>
         </Profile>
         <Gap height="1.3rem" />
         <CardProfile>
           <div className="left-card">
             <div>
-              <p className="body-01 semibold">John Doe</p>
-              <p className="sub-title dim">Depok Motor Megah</p>
+              <p className="body-01 semibold">
+                {user?.user?.gender}
+                {user?.user?.fullname}
+              </p>
+              <p className="sub-title dim">
+                {user?.user?.company_branch}, {user?.user?.company_name}
+              </p>
             </div>
             <div>
               <p className="status">{t("home.checkin")}</p>
               <p className="sub-title subtle">{t("home.scanprogram")}</p>
             </div>
           </div>
-          <div className="right-card">
-            <img src="/icons/logo-scan.svg" alt="phone" />
+          <div className="right-card" onClick={goToLatestProgram}>
+            <Image
+              src={"/icons/logo-scan.svg"}
+              alt="logo-scan.svg"
+              layout="intrinsic" // Automatically calculates dimensions
+              objectFit="cover"
+              width={80}
+              height={80}
+            />
           </div>
         </CardProfile>
       </Section>
@@ -113,7 +231,7 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel>
-          {dummyProgram.map((val, index) => {
+          {myProgramData?.map((val, index) => {
             return <Card data={val} key={"program_" + index} />;
           })}
         </Carousel>
@@ -128,7 +246,7 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <Card />
+        <CardTitleDate data={accomodationDummy} />
       </Section>
 
       {/* Section 3 */}
@@ -140,7 +258,7 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <Card />
+        <CardTitleDate data={souvenirDummy} />
       </Section>
 
       {/* Section 4 */}
@@ -152,8 +270,8 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel>
-          {dummyProgram.map((val, index) => {
-            return <Card data={val} key={"program_" + index} />;
+          {otherDummy.map((val, index) => {
+            return <CardTitleDate data={val} key={"other_" + index} />;
           })}
         </Carousel>
       </Section>
