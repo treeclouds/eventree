@@ -1,7 +1,8 @@
 const routes = require('express').Router();
-const { getUserLists, addSpouse, updateSpouseGender, getUserProfile, updateMealPreferences, sendSpouseInvitation } = require('./user.controller');
+const { getUserLists, addSpouse, updateSpouseGender, getUserProfile, updateMealPreferences, sendSpouseInvitation, validateUserToken } = require('./user.controller');
 const { tokenValidation } = require('../../config/token_validation');
 
+routes.get('/validate-token', validateUserToken);
 routes.get('/profile', tokenValidation, getUserProfile);
 routes.get('/', getUserLists);
 routes.post('/update-meal-preferences', tokenValidation, updateMealPreferences);
