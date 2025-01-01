@@ -1,24 +1,57 @@
 const { getFile } = require('../../config/get_file');
 const { Readable } = require('stream');
+
 module.exports = {
-    getImage: async (req, res, next) => {
+    getImage: async (req, res) => {
         const { key } = req.query;
+        
+        if (!key) {
+            return res.status(400).send('Image key is required');
+        }
 
         try {
-            if (key) {
-                var image = await getFile(key);
-                res.setHeader('Content-Type', image.content || 'application/octet-stream');
-
-                if (image.body instanceof Readable) {
-                    image.body.pipe(res);
-                } else {
-                    return res.status(500).send('Error loading images');
-                }
-            } else {
-                return res.status(500).send('Error loading images');
+            const image = await getFile(key);
+            
+            if (!image || !image.body) {
+                return res.status(404).send('Image not found');
             }
-        } catch (e) {
-            return res.status(500).send('Error loading images');
+
+            // Set response headers
+            res.setHeader('Content-Type', image.content || 'application/octet-stream');
+            res.setHeader('Cache-Control', 'public, max-age=31536000'); // Cache for 1 year
+
+            if (!(image.body instanceof Readable)) {
+                return res.status(500).send('Invalid image data');
+            }
+
+            // Handle streaming errors
+            image.body.on('error', (error) => {
+                console.error('Stream error:', error);
+                if (!res.headersSent) {
+                    res.status(500).send('Error streaming image');
+                }
+            });
+
+            // Clean up on finish
+            res.on('finish', () => {
+                image.body.destroy();
+            });
+
+            // Stream the image
+            image.body.pipe(res);
+            
+        } catch (error) {
+            console.error('Error in getImage:', error);
+            
+            // Handle specific error cases
+            if (error.$metadata?.httpStatusCode === 403) {
+                return res.status(403).send('Access denied');
+            }
+            if (error.$metadata?.httpStatusCode === 404) {
+                return res.status(404).send('Image not found');
+            }
+            
+            return res.status(500).send('Error loading image');
         }
     },
 };
