@@ -1,22 +1,38 @@
+// get_file.js
 const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
-const fs = require('fs');
-const { get } = require('http');
-
 const s3 = require('../config/s3_config');
 
-module.exports = {
-    getFile: async (fileKey) => {
-        try {
-            const command = new GetObjectCommand({ Bucket: process.env.S3_BUCKET_NAME, Key: fileKey });
-            const { Body, ContentType } = await s3.send(command);
+const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-            return {
-                body: Body,
-                content: ContentType,
-                filename: fileKey,
-            };
-        } catch (error) {
-            console.error('Error fetching file:', error.message);
+module.exports = {
+    getFile: async (fileKey, maxRetries = 3) => {
+        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+            try {
+                const command = new GetObjectCommand({ 
+                    Bucket: process.env.S3_BUCKET_NAME, 
+                    Key: fileKey 
+                });
+                
+                const response = await s3.send(command);
+                
+                if (!response.Body || !response.ContentType) {
+                    throw new Error('Invalid response from S3');
+                }
+
+                return {
+                    body: response.Body,
+                    content: response.ContentType,
+                    filename: fileKey,
+                };
+            } catch (error) {
+                console.error(`Attempt ${attempt} failed for ${fileKey}:`, error.message);
+                
+                if (attempt === maxRetries) {
+                    throw error;
+                }
+                
+                await wait(Math.pow(2, attempt) * 100);
+            }
         }
     }
-}
+};
