@@ -1,41 +1,57 @@
 // pages/index.js
-import { LanguageSwitcher } from "@/components";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/router";
-import Cookies from "universal-cookie";
+import { fetchUserProfile } from "@/services/api";
+import { AuthLoadingComponent } from "@/components/AuthLoadingComponent";
 
 export default function Home() {
-  const cookies = new Cookies();
-
   const { t } = useTranslation("common");
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(false);
 
   useEffect(() => {
-    const checkToken = async () => {
-      const userToken = cookies.get("token");
-      if (!userToken) {
-        router.push("/login/magic/:token");
-      } else {
-        router.push("/home");
+    const verifyToken = async () => {
+      const token = localStorage.getItem('token');
+      
+      if (!token) {
+        router.push("/login");
+        return;
+      }
+
+      try {
+        const userData = await fetchUserProfile();
+        
+        if (!userData || !userData.user) {
+          throw new Error('Invalid user data received');
+        }
+
+        localStorage.setItem('user', JSON.stringify(userData));
+        const { meal_preferences, is_eligible_spouse } = userData.user;
+
+        if (meal_preferences === null) {
+          if (is_eligible_spouse) {
+            router.push('/spouse');
+          } else {
+            router.push('/mealplan');
+          }
+        } else {
+          router.push('/home');
+        }
+      } catch (error) {
+        // Only remove token if it's a 400 error
+        if (error.status === 400) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+        }
+        router.push('/login');
       }
     };
 
-    checkToken();
-  }, [cookies]);
+    verifyToken();
+  }, [router]);
 
-  if (loading) {
-    return <p>{t("loading")}</p>; // Show a loading message while checking token
-  }
-
-  return (
-    <div>
-      <LanguageSwitcher />
-    </div>
-  );
+  return <AuthLoadingComponent />;
 }
 
 export async function getStaticProps({ locale }) {
