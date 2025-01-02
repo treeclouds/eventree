@@ -90,6 +90,7 @@ const ProgramDetail = (id) => {
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
+    window.location.reload();
   };
 
   const handleInputCodeManually = async () => {
@@ -121,6 +122,7 @@ const ProgramDetail = (id) => {
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
+    window.location.reload();
   };
 
   const handleError = (err) => {
@@ -306,7 +308,7 @@ const ProgramDetail = (id) => {
                 <img src={"/icons/location.svg"} alt="place" />
               </div>
               <div>
-                <p>{result?.venue}</p>
+                <p>{result?.address}</p>
               </div>
             </div>
             <hr />
@@ -325,10 +327,16 @@ const ProgramDetail = (id) => {
           </LocationWrapper>
           <Gap height="1rem" />
           <WarningWrapper>
-            <p className="body-01 sub-title">{result?.venue_gate || "-"} </p>
-            <p className="heading-01 title">
-              Seat: {result?.venue_seat || "-"}
-            </p>
+            {result?.checkin_date ? (
+              <>
+                <p className="body-01 sub-title">{result?.venue_gate || "-"} </p>
+                <p className="heading-01 title">
+                  Seat: {result?.venue_seat || "-"}
+                </p>
+              </>
+            ) : (
+              <p className="heading-01 title">Please check-in to get Seating Number</p>
+            )}
           </WarningWrapper>
           <Gap height="1rem" />
           <SeatingLayoutWrapper>

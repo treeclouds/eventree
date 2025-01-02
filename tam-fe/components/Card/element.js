@@ -11,9 +11,9 @@ export const WrapperCard = styled.div`
 
   color: white;
 
-  background-image: ${({ backgroundImage }) =>
-    backgroundImage
-      ? `url(${backgroundImage})`
+  background-image: ${({ $bgImage }) =>
+    $bgImage
+      ? `url(${$bgImage})`
       : `url("/images/program-bg.png")`};
   background-size: cover;
   background-position: center;

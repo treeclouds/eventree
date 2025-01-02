@@ -37,8 +37,6 @@ const SpouseComponent = () => {
   const result = JSON.parse(localStorage.getItem("user"));
   const spouseData = result.spouse;
 
-  console.log("spouse", spouseData);
-
   const displayValue = (value) => value || "NA";
 
   const handleLanguageChange = () => {

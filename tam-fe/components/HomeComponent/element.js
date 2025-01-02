@@ -60,11 +60,26 @@ export const CardProfile = styled.div`
   }
 `;
 
+export const EndScrollMessage = styled.p`
+  color: var(--Content-Text-Dim, #707070);
+  font-family: var(--typeface-Body, Avenir);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: var(--weight-Regular, 400);
+  line-height: 22px;
+  text-align: center;
+  width: 100%;
+`;
+
 export const ContentWrapper = styled.div`
   display: grid;
 
   .title {
     color: ${colors.blue700};
+  }
+
+  .body-02 {
+    ${EndScrollMessage}
   }
 `;
 
