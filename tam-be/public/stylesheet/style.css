@@ -1614,9 +1614,12 @@ input:checked + .toggle-bg {
 .ms-3 {
   margin-inline-start: 0.75rem;
 }
+<<<<<<< HEAD
+=======
 .ms-auto {
   margin-inline-start: auto;
 }
+>>>>>>> origin/lutfi-dev
 .mt-1 {
   margin-top: 0.25rem;
 }
@@ -2299,18 +2302,24 @@ input:checked + .toggle-bg {
   --tw-text-opacity: 1;
   color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
+<<<<<<< HEAD
+=======
 .text-green-700 {
   --tw-text-opacity: 1;
   color: rgb(4 108 78 / var(--tw-text-opacity, 1));
 }
+>>>>>>> origin/lutfi-dev
 .text-red-500 {
   --tw-text-opacity: 1;
   color: rgb(240 82 82 / var(--tw-text-opacity, 1));
 }
+<<<<<<< HEAD
+=======
 .text-red-700 {
   --tw-text-opacity: 1;
   color: rgb(200 30 30 / var(--tw-text-opacity, 1));
 }
+>>>>>>> origin/lutfi-dev
 .text-white {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
@@ -2746,10 +2755,13 @@ input:checked + .toggle-bg {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(63 131 248 / var(--tw-ring-opacity, 1));
 }
+<<<<<<< HEAD
+=======
 .dark\:focus\:ring-blue-600:focus:is(.dark *) {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(28 100 242 / var(--tw-ring-opacity, 1));
 }
+>>>>>>> origin/lutfi-dev
 .dark\:focus\:ring-blue-800:focus:is(.dark *) {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(30 66 159 / var(--tw-ring-opacity, 1));
