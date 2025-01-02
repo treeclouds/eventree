@@ -174,8 +174,19 @@ export const fetchAccommodation = async () => {
   }
 };
 
-
-
-
+export const validateToken = async (token) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/user/validate-token`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    return response.status === 200;
+  } catch (error) {
+    console.error('Token validation failed:', error);
+    return false;
+  }
+};
 
 export { apiClient };

@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { StandByComponent } from '@/components';
-import { fetchUserProfile } from '@/services/api';
+import { fetchUserProfile, validateToken } from '@/services/api';
 import { AuthLoadingComponent } from '@/components/AuthLoadingComponent';
 
 export default function MagicLinkLogin() {
@@ -26,10 +26,22 @@ export default function MagicLinkLogin() {
 
   const verifyToken = async (tokenToVerify) => {
     try {
+      // First validate the token
+      const isValidToken = await validateToken(tokenToVerify);
+      if (!isValidToken) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        router.push('/login');
+        return;
+      }
+
       const userData = await fetchUserProfile();
       
       if (!userData || !userData.user) {
-        throw new Error('Invalid user data received');
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        router.push('/login');
+        return;
       }
 
       localStorage.setItem('user', JSON.stringify(userData));
@@ -49,8 +61,8 @@ export default function MagicLinkLogin() {
       console.error('Error fetching user profile:', error);
       // Only remove token if it's a 400 error
       if (error.status === 400) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
       }
       const errorMessage = error.message || 'profile-fetch-failed';
       router.push(`/login?error=${encodeURIComponent(errorMessage)}`);
