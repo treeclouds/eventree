@@ -642,22 +642,42 @@ router.post('/add-participant/:id', async (req, res, next) => {
         if (!Array.isArray(userList)) {
             userList = [userList];
         }
-        for (let i = 0; i < userList.length; i++) {
-            const e = userList[i];
-            const checkUserProgram = await connect.query(`
-                SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
-            `, [e, id]);
+        const checkSurvey = await connect.query(`
+            SELECT * FROM tbl_survey WHERE program_id = $1    
+        `, [id]);
+        console.log(id);
 
-            if (checkUserProgram.rowCount == 0) {
-                await connect.query(`
-                    INSERT INTO tbl_user_program(user_id, program_id)    
-                    VALUES($1, $2)
+        if (checkSurvey.rowCount > 0) {
+            for (let i = 0; i < userList.length; i++) {
+                const e = userList[i];
+                const checkUserProgram = await connect.query(`
+                    SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
                 `, [e, id]);
-            }
-        }
 
-        req.flash('success', 'Add participant success!');
-        return res.redirect('/program/detail/' + id);
+                const checkUserSurvey = await connect.query(`
+                    SELECT * FROM tbl_user_survey WHERE user_id = $1 AND survey_id = $2    
+                `, [e, checkSurvey.rows[0].id]);
+
+                if (checkUserSurvey.rows == 0) {
+                    await connect.query(`
+                        INSERT INTO tbl_user_survey(survey_id, user_id, status)
+                        VALUES($1, $2, $3)    
+                    `, [checkSurvey.rows[0].id, e, 'PENDING']);
+                }
+
+                if (checkUserProgram.rowCount == 0) {
+                    await connect.query(`
+                        INSERT INTO tbl_user_program(user_id, program_id)    
+                        VALUES($1, $2)
+                    `, [e, id]);
+                }
+            }
+            req.flash('success', 'Add participant success!');
+            return res.redirect('/program/detail/' + id);
+        } else {
+            req.flash('failure', 'Please add survey to this program then try again!');
+            return res.redirect('/program/detail/' + id);
+        }
     } catch (e) {
         console.log(e);
         req.flash('failure', e);
