@@ -1,16 +1,17 @@
-// mediaController.js
 const { getFile } = require('../../config/get_file');
 const { Readable } = require('stream');
 
 module.exports = {
     getImage: async (req, res) => {
         const { key } = req.query;
+
         if (!key) {
             return res.status(400).send('Image key is required');
         }
 
         try {
             const image = await getFile(key);
+
             if (!image || !image.body) {
                 return res.status(404).send('Image not found');
             }
@@ -27,7 +28,7 @@ module.exports = {
             image.body.on('error', (error) => {
                 console.error('Stream error:', error);
                 if (!res.headersSent) {
-                    res.status(500).send('Error streaming image');
+                    return res.status(500).send('Error streaming image');
                 }
             });
 
@@ -38,8 +39,10 @@ module.exports = {
 
             // Stream the image
             image.body.pipe(res);
+
         } catch (error) {
             console.error('Error in getImage:', error);
+
             // Handle specific error cases
             if (error.$metadata?.httpStatusCode === 403) {
                 return res.status(403).send('Access denied');
@@ -47,7 +50,9 @@ module.exports = {
             if (error.$metadata?.httpStatusCode === 404) {
                 return res.status(404).send('Image not found');
             }
+
             return res.status(500).send('Error loading image');
         }
     },
 };
+
