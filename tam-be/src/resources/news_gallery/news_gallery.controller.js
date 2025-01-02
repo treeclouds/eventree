@@ -46,7 +46,8 @@ module.exports = {
             const { id } = req.params;
             const detail = await connect.query(`
                 SELECT 
-                    tbl_news_gallery.*,
+                    tbl_news_gallery.title_en AS title,
+                    tbl_news_gallery.description_en AS description,
                     COUNT(tbl_news_gallery_image.id) AS total_image,  
                     ARRAY_AGG(tbl_news_gallery_image.image) AS images
                 FROM 
@@ -55,7 +56,7 @@ module.exports = {
                     tbl_news_gallery_image
                 ON
                     tbl_news_gallery_image.ng_id=tbl_news_gallery.id
-                WHERE id = $1    
+                WHERE tbl_news_gallery.id = $1    
                 GROUP BY tbl_news_gallery.id
             `, [id]);
 
