@@ -1,3 +1,4 @@
+// get_file.js
 const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
 const s3 = require('../config/s3_config');
 
@@ -35,3 +36,4 @@ module.exports = {
         }
     }
 };
+
