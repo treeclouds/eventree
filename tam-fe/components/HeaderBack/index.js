@@ -2,17 +2,31 @@ import { colors } from "@/utils/colors";
 import React from "react";
 import styled from "styled-components";
 import { useRouter } from "next/router";
-const Header = ({ title = "Program", toggleDrawer }) => {
+const Header = ({
+  title = "Program",
+  toggleDrawer,
+  type = "light",
+  disableHelp = false,
+}) => {
   const router = useRouter();
 
   const handleBackClick = () => {
     router.back(); // Navigate to the previous page
   };
+  const iconArrow =
+    type === "dark" ? "/icons/arrow-left-dark.svg" : "/icons/arrow-left.svg";
+  const iconHelp =
+    type === "dark" ? "/icons/help-circle-dark.svg" : "/icons/help-circle.svg";
+
   return (
     <HeaderContainer>
-      <Icon src="/icons/arrow-left.svg" alt="Back" onClick={handleBackClick} />
-      <Title>{title}</Title>
-      <Icon src="/icons/help-circle.svg" alt="Help" onClick={toggleDrawer} />
+      <Icon src={iconArrow} alt="Back" onClick={handleBackClick} />
+      <Title type={type}>{title}</Title>
+      {disableHelp ? (
+        <div></div>
+      ) : (
+        <Icon src={iconHelp} alt="Help" onClick={toggleDrawer} />
+      )}
     </HeaderContainer>
   );
 };
@@ -37,7 +51,7 @@ const Title = styled.h1`
   font-size: 1rem;
   font-weight: 400;
   line-height: 22px;
-  color: ${colors.white};
+  color: ${({ type }) => (type === "dark" ? colors.default : colors.white)};
   text-align: center;
 
   flex: 1; /* Fills available space to ensure title stays centered */

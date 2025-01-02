@@ -6,7 +6,8 @@ const nextConfig = {
   },
   i18n: {
     locales: ["en", "id"], // Supported languages
-    defaultLocale: "en", // Default language (Indonesian)
+    defaultLocale: "en", // Default language
+    localeDetection: false, // Turn off automatic language detection
   },
 };
 

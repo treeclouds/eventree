@@ -5,6 +5,42 @@ const ejs = require('ejs');
 const { sendMail } = require('../../config/mailgun_helpers');
 
 module.exports = {
+    validateUserToken: async (req, res, next) => {
+        try {
+            if (req.headers.authorization) {
+                let token = '';
+                token = await req.headers.authorization.split(" ")[1];
+
+                const decodeToken = jwt.verify(token, process.env.SECRET_KEY, { ignoreExpiration: true });
+                if (decodeToken.id) {
+                    req.user = decodeToken;
+
+                    return res.status(200).send({
+                        status: true,
+                        message: "SUCCESS",
+                    });
+                } else {
+                    return res.status(401).send({
+                        status: false,
+                        message: 'Innvalid Token Credentials!',
+                    });
+                }
+            } else {
+                return res.status(401).send({
+                    status: false,
+                    message: 'Invalid Token Credentials!',
+                });
+            }
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Invalid Token Credentials!',
+            });
+        } finally {
+
+        }
+    },
     getUserLists: async (req, res, next) => {
         const connect = await pool.connect();
         try {
@@ -97,7 +133,6 @@ module.exports = {
                 spouse_id: insertSpouse.rows[0].id ?? null,
             });
         } catch (e) {
-            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',

@@ -4,7 +4,7 @@ import styled from "styled-components";
 
 const StyledButton = styled.button`
   background-color: ${(props) =>
-    props.disabled ? `${colors.blue100}` : `${colors.blue500}`};
+    props.disabled ? `${colors.blue100}` : `${colors.blue700}`};
   color: ${colors.white};
   border: none;
   border-radius: 20px;

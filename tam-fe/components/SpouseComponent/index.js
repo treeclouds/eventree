@@ -1,0 +1,325 @@
+import React, { useEffect, useState } from "react";
+import {
+  Wrapper,
+  Section,
+  HeaderFaq,
+  PaperCard,
+  Avatar,
+  ProfileCardWrapper,
+  StyledDrawer,
+  InputLayout,
+  RadioLanguage,
+  DrawerFooter,
+  Divider,
+  RadioSpouse,
+} from "./element";
+import Gap from "../Gap";
+import Radio from '@mui/material/Radio';
+import { useTranslation } from "next-i18next";
+import { useRouter } from "next/router";
+import Button from "@/components/Button";
+import WarningSpouse from "../WarningSpouse";
+import Cookies from "universal-cookie";
+import { inviteSpouse } from "@/services/api";
+
+const SpouseComponent = () => {
+  const [activeDrawer, setActiveDrawer] = useState(null);
+  const [selectedValue, setSelectedValue] = React.useState("en");
+  const [selectedAttend, setSelectedAttend] = React.useState("attend");
+  const [isLoading, setIsLoading] = useState(false);
+  const { t } = useTranslation("common");
+  const [attendMessage, setAttendMessage] = useState(false);
+
+  const router = useRouter();
+  const { locale, pathname, asPath, query } = router;
+  const cookie = new Cookies();
+
+  const result = JSON.parse(localStorage.getItem("user"));
+  const spouseData = result.spouse;
+
+  console.log("spouse", spouseData);
+
+  const displayValue = (value) => value || "NA";
+
+  const handleLanguageChange = () => {
+    const selectedLocale = selectedValue;
+    cookie.set("NEXT_LOCALE", selectedLocale, { path: "/" });
+    router.push({ pathname, query }, asPath, { locale: selectedLocale });
+    toggleDrawer("drawer3");
+  };
+
+  const handleChange = (event) => {
+    setSelectedValue(event.target.value);
+  };
+
+  const handleChangeSpouse = (event) => {
+    setSelectedValue(event.target.value);
+  };
+
+  const toggleDrawer = (drawerId) => {
+    setActiveDrawer((prevDrawer) =>
+      prevDrawer === drawerId ? null : drawerId
+    );
+  };
+
+  const handleWarningOpen = () => {
+    setAttendMessage(true);
+  };
+  const handleWarningClose = () => {
+    setAttendMessage(false);
+  };
+
+  const handleSendInvitation = async () => {
+    if (selectedAttend === "attend") {
+      try {
+        setIsLoading(true);
+        await inviteSpouse(spouseData.id);
+        router.push("/mealplan");
+      } catch (error) {
+        console.error("Error sending invitation:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      // If not attending, just continue to meal plan
+      router.push("/mealplan");
+    }
+  };
+
+  let currentLanguage = cookie.get("NEXT_LOCALE");
+  return (
+    <Wrapper>
+      <Gap height="1rem" />
+      <Section id="section-1">
+        <HeaderFaq>
+          <p className="body-01 mx-auto">{t("spouse.spouse-confirmation")}</p>
+          <div className="d-flex">
+            <p className="mr-1">{currentLanguage === "id" ? "ID" : "EN"}</p>
+            <img
+              src="/icons/chevron-down.svg"
+              alt="Logo"
+              onClick={() => toggleDrawer("drawerLanguage")}
+            />
+          </div>
+        </HeaderFaq>
+        <p className="title-main py-3">{t("spouse.spouse-invitation")}</p>
+        <p className="body-01 mb-4">{t("spouse.attend")}</p>
+        <ProfileCardWrapper className="my-3">
+          <PaperCard
+            className="item-1 gap-1 p-3"
+            onClick={() => toggleDrawer("drawer1")}
+          >
+            <div className="d-flex justify-content-between align-items-center">
+              <p className="body-01 mb-4">Your registered spouse</p>
+              <img
+                className="ml-auto"
+                src="/icons/chevron-right.svg"
+                alt="Logo"
+              />
+            </div>
+            <div className="grid-col-2 justify-content-between align-items-center flex-direction-row">
+              <Avatar>{spouseData?.fullname?.substring(0, 2) || "NA"}</Avatar>
+              <div>
+                <p className="body-01 bold pb-2">
+                  {displayValue(spouseData?.fullname)}
+                </p>
+                <p className="body-02 pb-1">
+                  {displayValue(spouseData?.email)}
+                </p>
+                <p className="body-02 pb-1">
+                  {displayValue(spouseData?.phone)}
+                </p>
+              </div>
+            </div>
+          </PaperCard>
+        </ProfileCardWrapper>
+        <PaperCard className="gap-1 p-3">
+          <RadioSpouse onClick={() => setSelectedAttend("attend")}>
+            <p className={selectedAttend === "attend" ? "active" : ""}>
+              Yes, he/she will attend
+            </p>
+            <Radio
+              checked={selectedAttend === "attend"}
+              onChange={handleChangeSpouse}
+              value="attend"
+              name="radio-buttons"
+              inputProps={{ "aria-label": "A" }}
+            />
+          </RadioSpouse>
+          <Divider />
+          <RadioSpouse onClick={() => setSelectedAttend("not_attend")}>
+            <p className={selectedAttend === "attend" ? "" : "active"}>
+              No, he/she will NOT attend
+            </p>
+            <Radio
+              checked={selectedAttend === "not_attend"}
+              onChange={handleChangeSpouse}
+              value="not_attend"
+              name="radio-buttons"
+              inputProps={{ "aria-label": "B" }}
+            />
+          </RadioSpouse>
+        </PaperCard>
+        <PaperCard className="spouse-footer">
+          <Button
+            className="button-primary-brandPrimaryBold"
+            onClick={handleSendInvitation}
+            disabled={isLoading}
+          >
+            {isLoading
+              ? "Sending..."
+              : selectedAttend === "attend"
+              ? "Send Invitation"
+              : "Continue"}
+          </Button>
+        </PaperCard>
+      </Section>
+
+      <StyledDrawer
+        anchor="bottom"
+        open={activeDrawer === "drawer1"}
+        onClose={() => toggleDrawer("drawer1")}
+      >
+        <div style={{ padding: "20px" }}>
+          <p className="body-01" style={{ textAlign: "center" }}>
+            Personal Information
+          </p>
+          <Gap height="1rem" />
+          <p
+            className="heading-01"
+            style={{ textAlign: "left", fontWeight: 300 }}
+          >
+            Review spouse information details
+          </p>
+          <Gap height="1.5rem" />
+          <InputLayout>
+            <label>Full Name</label>
+            <input
+              type="text"
+              id="fname"
+              name="fname"
+              placeholder="Denny Fadhel Akbar"
+              value={spouseData?.fullname}
+            />
+          </InputLayout>
+          <Gap height="1.5rem" />
+          <InputLayout>
+            <label>Email address</label>
+            <input
+              type="text"
+              id="fname"
+              name="email"
+              placeholder="dennyfadhelakbar@toyota.co.id"
+              value={spouseData?.email}
+            />
+          </InputLayout>
+          <Gap height="1.5rem" />
+          <InputLayout>
+            <label>Phone number</label>
+            <input
+              type="text"
+              id="fname"
+              name="phone"
+              value={spouseData?.phone}
+              placeholder="081212348765"
+            />
+          </InputLayout>
+          <Gap height="1.5rem" />
+          <div className="d-flex flex-direction-column justify-content-center align-items-center">
+            <p className="pb-2">Data not match?</p>
+            <div
+              className="d-flex"
+              onClick={() => toggleDrawer("drawerContact")}
+            >
+              <img className="mr-2" src="/icons/call-blue.svg" alt="Logo" />
+              <p className="color-brandPrimaryBold">Contact us</p>
+            </div>
+          </div>
+        </div>
+      </StyledDrawer>
+
+      <StyledDrawer
+        anchor="bottom"
+        open={activeDrawer === "drawerLanguage"}
+        onClose={() => toggleDrawer("drawerLanguage")}
+      >
+        <div style={{ padding: "20px" }}>
+          <p className="body-01" style={{ textAlign: "center" }}>
+            Select language
+          </p>
+          <Gap height="1.5rem" />
+          <RadioLanguage className="p-0" onClick={() => setSelectedValue("en")}>
+            <p>English</p>
+            <Radio
+              checked={selectedValue === "en"}
+              onChange={handleChange}
+              value="en"
+              name="radio-buttons"
+              inputProps={{ "aria-label": "A" }}
+            />
+          </RadioLanguage>
+          <RadioLanguage className="p-0" onClick={() => setSelectedValue("id")}>
+            <p>Bahasa Indonesia</p>
+            <Radio
+              checked={selectedValue === "id"}
+              onChange={handleChange}
+              value="id"
+              name="radio-buttons"
+              inputProps={{ "aria-label": "B" }}
+            />
+          </RadioLanguage>
+        </div>
+        <DrawerFooter>
+          <Button
+            className="button-primary-brandPrimaryBold"
+            onClick={handleLanguageChange}
+          >
+            Confirm
+          </Button>
+        </DrawerFooter>
+      </StyledDrawer>
+
+      <StyledDrawer
+        anchor="bottom"
+        open={activeDrawer === "drawerContact"}
+        onClose={() => toggleDrawer("drawerContact")}
+      >
+        <div style={{ padding: "20px" }}>
+          <p className="body-01" style={{ textAlign: "center" }}>
+            Need Help?
+          </p>
+          <Gap height="1rem" />
+          <p className="heading-01" style={{ textAlign: "left" }}>
+            You can call or chat us
+          </p>
+          <Gap height="1rem" />
+          <div className="content-pic">
+            <div className="flex-inline gap-1">
+              <img src={"/icons/phone.svg"} alt="phone" />
+              <p>Call PIC</p>
+            </div>
+            <img src={"/icons/chevron-right.svg"} alt="phone" />
+          </div>
+          <Gap height="1rem" />
+
+          <div className="content-pic">
+            <div className="flex-inline gap-1">
+              <img src={"/icons/whatsapp.svg"} alt="phone" />
+              <p>WhatsApp PIC</p>
+            </div>
+            <img src={"/icons/chevron-right.svg"} alt="phone" />
+          </div>
+        </div>
+      </StyledDrawer>
+
+      {attendMessage && (
+        <WarningSpouse
+          handleCancel={handleWarningClose}
+          attend={selectedAttend == "attend" ? true : false}
+        />
+      )}
+    </Wrapper>
+  );
+};
+
+export default SpouseComponent;
