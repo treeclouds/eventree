@@ -9,7 +9,7 @@ module.exports = {
                 SELECT 
                     tbl_news_gallery.id AS id,
                     tbl_news_gallery.title_en AS title,
-                    ARRAY_AGG(tbl_news_gallery_image.image LIMIT 3) AS images
+                    ARRAY_AGG(tbl_news_gallery_image.image) AS images
                 FROM 
                     tbl_user_program
                 INNER JOIN
