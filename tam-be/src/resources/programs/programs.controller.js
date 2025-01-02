@@ -307,16 +307,14 @@ module.exports = {
             `, [new Date(), checkResult.rows[0].id],
             );
 
-            const checkSurvey = await connect.query(`
-                SELECT * FROM tbl_survey WHERE program_id = $1    
-            `, [checkResult.rows[0].id]);
+            const checkUserSurvey = await connect.query(`
+                SELECT * FROM tbl_user_survey WHERE user_id = $1    
+            `, [id]);
 
-            if (checkSurvey.rowCount > 0) {
-                console.log('here');
+            if (checkUserSurvey.rowCount > 0) {
                 await connect.query(`
-                    INSERT INTO tbl_user_survey(survey_id, user_id, status)    
-                    VALUES($1, $2, $3)
-                `, [checkSurvey.rows[0].id, id, 'PENDING']);
+                    UPDATE tbl_user_survey SET status = $1 WHERE survey_id = $2 AND user_id = $3
+                `, ['AVAILABLE', checkUserSurvey.rows[0].id, id,]);
             }
 
             return res.status(200).send({
