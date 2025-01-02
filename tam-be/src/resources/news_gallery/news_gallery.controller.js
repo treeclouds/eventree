@@ -7,8 +7,9 @@ module.exports = {
             const { id } = req.user;
             const data = await connect.query(`
                 SELECT 
+                    tbl_news_gallery.id AS id,
                     tbl_news_gallery.title_en AS title,
-                    ARRAY_AGG(tbl_news_gallery_image.image) AS images
+                    ARRAY_AGG(tbl_news_gallery_image.image LIMIT 3) AS images
                 FROM 
                     tbl_user_program
                 INNER JOIN
@@ -31,6 +32,39 @@ module.exports = {
             });
         } catch (e) {
             console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    detail: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.params;
+            const detail = await connect.query(`
+                SELECT 
+                    tbl_news_gallery.*,
+                    COUNT(tbl_news_gallery_image.id) AS total_image,  
+                    ARRAY_AGG(tbl_news_gallery_image.image LIMIT 3) AS images
+                FROM 
+                    tbl_news_gallery
+                INNER JOIN 
+                    tbl_news_gallery_image
+                ON
+                    tbl_news_gallery_image.ng_id=tbl_news_gallery.id
+                WHERE id = $1    
+                GROUP BY tbl_news_gallery.id
+            `, [id]);
+
+            return res.status(200).send({
+                status: true,
+                message: "SUCCESS",
+                result: detail.rows[0] ?? null
+            });
+        } catch (e) {
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
