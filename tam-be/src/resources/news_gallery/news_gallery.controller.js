@@ -48,7 +48,7 @@ module.exports = {
                 SELECT 
                     tbl_news_gallery.*,
                     COUNT(tbl_news_gallery_image.id) AS total_image,  
-                    ARRAY_AGG(tbl_news_gallery_image.image ORDER BY tbl_news_gallery_image.created_at ASC LIMIT 4) AS images
+                    ARRAY_AGG(tbl_news_gallery_image.image ORDER BY tbl_news_gallery_image.created_at DESC) AS images
                 FROM 
                     tbl_news_gallery
                 INNER JOIN 
