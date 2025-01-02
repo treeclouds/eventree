@@ -189,4 +189,27 @@ export const validateToken = async (token) => {
   }
 };
 
+export const fetchGalleryNews = async () => {
+  try {
+    return await apiClient("/news_gallery", {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+export const fetchGalleryDetail = async (id) => {
+  try {
+    return await apiClient(`/news_gallery/detail/${id}`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+
 export { apiClient };
