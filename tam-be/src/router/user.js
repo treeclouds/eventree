@@ -50,6 +50,7 @@ router.post('/import-user', async (req, res, next) => {
                 const e = datas[idx];
                 if (idx > 1 && e.__EMPTY_4 != null) {
                     data.push(e);
+                    console.log(e);
                 }
             }
         }
@@ -66,8 +67,12 @@ router.post('/import-user', async (req, res, next) => {
             var room_remark = e.__EMPTY_36 ?? '';
             var checkin = `${e.__EMPTY_37 ?? ''} `;
             var checkout = `${e.__EMPTY_38 ?? ''} `;
+            var souvenir_name = e.__EMPTY_41 ?? null;
+            var souvenir_location = e.__EMPTY_42 ?? null;
+            var spouse_souvenir = e.__EMPTY_45 ? e.__EMPTY_45 != 'NO SPOUSE' ? e.__EMPTY_45 : null : null;
 
             let id_accommodation = '';
+            let id_souvenir = '';
             let id_user = '';
             if (e.__EMPTY_46 != 'NO SPOUSE ') {
                 console.log(e);
@@ -144,7 +149,6 @@ router.post('/import-user', async (req, res, next) => {
             const checkHotel = await connect.query(`
                 SELECT * FROM tbl_accommodation WHERE LOWER(TRIM(hotel_name)) = LOWER(TRIM($1))   
             `, [hotel]);
-            console.log(checkHotel.rows);
 
             if (checkHotel.rowCount == 0) {
                 const hotelInsert = await connect.query(`
@@ -158,6 +162,50 @@ router.post('/import-user', async (req, res, next) => {
                 id_accommodation = hotelInsert.rows[0].id;
             } else {
                 id_accommodation = checkHotel.rows[0].id;
+            }
+
+            const checkSouvenir = await connect.query(`
+                SELECT * FROM tbl_souvenir WHERE LOWER(TRIM(name)) = LOWER(TRIM($1))  
+            `, [souvenir_name]);
+
+            if (checkSouvenir.rowCount == 0) {
+                const insertSouvenir = await connect.query(`
+                    INSERT INTO tbl_souvenir(name, image, total_claim)
+                    VALUES($1, $2, $3)  
+                    ON CONFLICT (name) 
+                    DO UPDATE 
+                    SET name = EXCLUDED.name 
+                    RETURNING id  
+                `, [
+                    souvenir_name,
+                    null,
+                    0
+                ]);
+                id_souvenir = insertSouvenir.rows[0].id;
+            } else {
+                id_souvenir = checkSouvenir.rows[0].id;
+            }
+
+            const checkUserSouvenir = await connect.query(`
+                SELECT * FROM tbl_user_souvenir WHERE user_id = $1 AND souvenir_id = $2    
+            `, [id_user, id_souvenir]);
+
+            if (checkUserSouvenir.rowCount == 0 && souvenir_location) {
+                const dateObject = e.__EMPTY_43 ? new Date(e.__EMPTY_43.replace('Februari', 'February')) : null;
+                const formattedDate = e.__EMPTY_43 ? dateObject.toISOString().split('T')[0] : null;
+                const startTime = e.__EMPTY_44 ? e.__EMPTY_44.split('-')[0] : null;
+                const endTime = e.__EMPTY_44 ? e.__EMPTY_44.split('-')[1] : null;
+                await connect.query(`
+                    INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location)   
+                    VALUES($1, $2, $3, $4, $5, $6) 
+                `, [
+                    id_user,
+                    id_souvenir,
+                    formattedDate,
+                    startTime,
+                    endTime,
+                    souvenir_location
+                ]);
             }
 
             const checkUserAccommodation = await connect.query(`
@@ -187,13 +235,20 @@ router.post('/import-user', async (req, res, next) => {
             if (checkSpouse.rowCount == 0 && e.__EMPTY_17) {
                 let emailSpouse = e.__EMPTY_21;
                 let phoneSpouse = e.__EMPTY_20;
+                let spouse_souvenir_id = '';
                 if (emailSpouse == 'NA') {
                     emailSpouse = null;
                 }
                 if (phoneSpouse == 'NA') {
                     phoneSpouse = null;
                 }
-                await connect.query(`
+
+                const dateObject = new Date(e.__EMPTY_47.replace('Februari', 'February'));
+                const formattedDate = e.__EMPTY_47 ? dateObject.toISOString().split('T')[0] : null;
+                const startTime = e.__EMPTY_48.split('-')[0];
+                const endTime = e.__EMPTY_48.split('-')[1];
+
+                const insertSpouse = await connect.query(`
                         INSERT INTO tbl_users(
                             fullname,
                             email,
@@ -205,8 +260,48 @@ router.post('/import-user', async (req, res, next) => {
                         VALUES($1, $2, $3, $4, $5, $6, $7)
                         RETURNING id  
                 `, [e.__EMPTY_17, emailSpouse, phoneSpouse, passSpouse, id_user, 'SPOUSE', false]);
-            }
 
+                const checkSpouseSouvenir = await connect.query(`
+                    SELECT * FROM tbl_user_souvenir LOWER(TRIM(name)) = LOWER(TRIM($1))   
+                `, [spouse_souvenir]);
+
+                if (checkSpouseSouvenir.rowCount == 0) {
+                    const insertSpouseSouvenir = await connect.query(`
+                        INSERT INTO tbl_souvenir(name, image, total_claim)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT (name) 
+                        DO UPDATE 
+                        SET name = EXCLUDED.name
+                        RETURNING id
+                    `, [
+                        spouse_souvenir,
+                        null,
+                        0
+                    ]);
+
+                    spouse_souvenir_id = insertSpouseSouvenir.rows[0].id;
+                } else {
+                    spouse_souvenir_id = checkSpouseSouvenir.rows[0].id;
+                }
+
+
+                const checkSpouseUserSouvenir = await connect.query(`
+                    SELECT * from tbl_user_souvenir WHERE user_id = $1 AND souvenir_id = $2
+                `, [insertSpouse.rows[0].id, spouse_souvenir_id]);
+
+                if (checkSpouseUserSouvenir.rowCount == 0) {
+                    await connect.query(`
+                        INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location)
+                        VALUES($1, $2, $3, $4, $5, $6)    
+                    `, [
+                        insertSpouse.rows[0].id,
+                        spouse_souvenir_id,
+                        formattedDate,
+                        startTime,
+                        endTime
+                    ]);
+                }
+            }
 
             const checkUserAdditional = await connect.query(`
                 SELECT * FROM tbl_user_additional_info WHERE user_id = $1    
