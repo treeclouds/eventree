@@ -45,4 +45,67 @@ module.exports = {
             await connect.release();
         }
     },
+    detail: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.user;
+            const { id_accommodation } = req.params;
+
+            const accommodation = await connect.query(`
+                SELECT 
+                    tbl_accommodation.hotel_name AS hotel_name,
+                    tbl_accommodation.image AS image,
+                    tbl_accommodation.address AS address,
+                    tbl_accommodation.latitude AS latitude,
+                    tbl_accommodation.longitude AS longitude,
+                    tbl_accommodation.check_in AS default_checkin,
+                    tbl_accommodation.check_out AS default_checkout
+                FROM tbl_accommodation WHERE id = $1    
+            `, [id_accommodation]);
+
+            const accommodationInstruction = await connect.query(`
+                SELECT 
+                    tbl_accommodation_instruction.title_en AS title,
+                    tbl_accommodation_instruction.description_en AS description
+                FROM 
+                    tbl_accommodation_instruction 
+                WHERE 
+                    accommodation_id = $1    
+            `, [id_accommodation]);
+
+            const accommodationShuttle = await connect.query(`
+                SELECT 
+                    tbl_accommodation_shuttle.date AS date,
+                    json_agg(TO_CHAR(time, 'HH24:MI:SS')) AS times
+                FROM tbl_accommodation_shuttle
+                WHERE accommodation_id = $1    
+                GROUP BY 
+                    date
+                ORDER BY 
+                    date ASC
+            `, [id_accommodation]);
+
+            const userAccommodation = await connect.query(`
+                SELECT * FROM tbl_user_accommodation WHERE user_id = $1    
+            `, [id]);
+
+            return res.status(200).send({
+                status: true,
+                message: "SUCCESS",
+                data: {
+                    accommodation: accommodation.rows[0] ?? null,
+                    instruction: accommodationInstruction.rows,
+                    shuttle: accommodationShuttle.rows
+                }
+            });
+
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
 };
