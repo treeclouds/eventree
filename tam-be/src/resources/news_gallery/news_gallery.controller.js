@@ -65,6 +65,7 @@ module.exports = {
                 result: detail.rows[0] ?? null
             });
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
