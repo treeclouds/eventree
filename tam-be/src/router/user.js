@@ -70,6 +70,9 @@ router.post('/import-user', async (req, res, next) => {
             var souvenir_name = e.__EMPTY_41 ?? null;
             var souvenir_location = e.__EMPTY_42 ?? null;
             var spouse_souvenir = e.__EMPTY_45 ? e.__EMPTY_45 != 'NO SPOUSE' ? e.__EMPTY_45 : null : null;
+            const startDate = new Date(1900, 0, 1); // January 1, 1900
+            const actualCheckin = new Date(startDate.getTime() + (checkin - 1) * 24 * 60 * 60 * 1000);
+            const actualCheckout = new Date(startDate.getTime() + (checkout - 1) * 24 * 60 * 60 * 1000);
 
             let id_accommodation = '';
             let id_souvenir = null;
@@ -152,13 +155,15 @@ router.post('/import-user', async (req, res, next) => {
 
             if (checkHotel.rowCount == 0) {
                 const hotelInsert = await connect.query(`
-                    INSERT INTO tbl_accommodation(hotel_name) 
-                    VALUES($1) 
+                    INSERT INTO tbl_accommodation(hotel_name, check_in, check_out) 
+                    VALUES($1, $2, $3) 
                     ON CONFLICT (hotel_name) 
                     DO UPDATE 
-                    SET hotel_name = EXCLUDED.hotel_name 
+                    SET hotel_name = EXCLUDED.hotel_name,
+                    check_in = EXCLUDED.check_in,
+                    check_out = EXCLUDED.check_out
                     RETURNING id;
-                `, [hotel]);
+                `, [hotel, actualCheckin, actualCheckout]);
                 id_accommodation = hotelInsert.rows[0].id;
             } else {
                 id_accommodation = checkHotel.rows[0].id;
@@ -218,6 +223,8 @@ router.post('/import-user', async (req, res, next) => {
                 SELECT * FROM tbl_user_accommodation WHERE user_id = $1 AND accommodation_id = $2    
             `, [id_user, id_accommodation]);
 
+
+
             if (checkUserAccommodation.rowCount == 0) {
                 await connect.query(`
                     INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, user_id) 
@@ -228,8 +235,8 @@ router.post('/import-user', async (req, res, next) => {
                     room_type,
                     room_preferences,
                     room_remark,
-                    new Date(checkin * 10000),
-                    new Date(checkout * 10000),
+                    actualCheckin,
+                    actualCheckout,
                     id_user
                 ]);
             }
@@ -411,34 +418,38 @@ router.post('/update/:id', async (req, res, next) => {
             SELECT * FROM tbl_user_accommodation WHERE user_id::TEXT = $1    
         `, [id]);
 
-        if (checkAccommodation.rowCount == 0) {
-            await connect.query(`
-                INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, user_id)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8)
-            `, [
-                accommodation_id,
-                room_no,
-                room_type,
-                room_preferences,
-                room_remark,
-                check_in,
-                check_out,
-                id
-            ]);
-        } else {
-            await connect.query(`
-                UPDATE tbl_user_accommodation SET accommodation_id = $1, room_no = $2, room_type = $3, room_preferences = $4, room_remark = $5, check_in = $6, check_out = $7, user_id = $8 WHERE id = $9
-            `, [
-                accommodation_id,
-                room_no,
-                room_type,
-                room_preferences,
-                room_remark,
-                check_in,
-                check_out,
-                id,
-                checkAccommodation.rows[0].id
-            ]);
+        if (accommodation_id) {
+            console.log(checkAccommodation.rows);
+            if (checkAccommodation.rowCount == 0) {
+                await connect.query(`
+                    INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, user_id)
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+                `, [
+                    accommodation_id,
+                    room_no,
+                    room_type,
+                    room_preferences,
+                    room_remark,
+                    check_in,
+                    check_out,
+                    id
+                ]);
+            } else {
+                console.log(check_in);
+                await connect.query(`
+                    UPDATE tbl_user_accommodation SET accommodation_id = $1, room_no = $2, room_type = $3, room_preferences = $4, room_remark = $5, check_in = $6, check_out = $7, user_id = $8 WHERE id = $9
+                `, [
+                    accommodation_id,
+                    room_no,
+                    room_type,
+                    room_preferences,
+                    room_remark,
+                    check_in,
+                    check_out,
+                    id,
+                    checkAccommodation.rows[0].id
+                ]);
+            }
         }
 
         return res.json({

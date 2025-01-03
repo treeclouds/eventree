@@ -576,10 +576,10 @@ router.get('/accommodation/add', async (req, res) => {
         const data = await connect.query(`
             SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
         `);
-        res.render('accommodation/forms', { user: req.user, data: null, id: null, successMessage: req.flash('success')[0], data: data.rows, });
+        return res.render('accommodation/forms', { user: req.user, data: null, id: null, successMessage: req.flash('success')[0], data: data.rows, });
     } catch (e) {
         req.flash('failure', e.error);
-        res.redirect('/');
+        return res.redirect('/');
     } finally {
         await connect.release();
     }
