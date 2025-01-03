@@ -59,8 +59,8 @@ module.exports = {
                     tbl_accommodation.address AS address,
                     tbl_accommodation.latitude AS latitude,
                     tbl_accommodation.longitude AS longitude,
-                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in::TEXT) AS default_checkin,
-                    tbl_accommodation.check_out AS default_checkout
+                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in) AS default_checkin,
+                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_out) AS default_checkout
                 FROM  
                     tbl_accommodation 
                 LEFT JOIN
