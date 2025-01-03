@@ -7,15 +7,20 @@ module.exports = {
             const { id } = req.user;
 
             const survey = await connect.query(`
-                SELECT * FROM tbl_user_survey WHERE user_id = $1    
-            `, [id]);
+                SELECT 
+                    COUNT(id) AS total 
+                FROM 
+                    tbl_user_survey WHERE user_id = $1 AND status = $2 
+            `, [id, 'AVAILABLE']);
 
             return res.status(200).send({
                 status: true,
                 message: "SUCCESS",
-                count: survey.rowCount,
+                count: survey.rows[0].total,
+                thumbnail: 'souvenir.png',
             });
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
@@ -162,6 +167,58 @@ module.exports = {
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    getSurveyProgress: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.user;
+            const mandatorySurvey = await connect.query(`
+                SELECT 
+                    COUNT(tbl_survey.id) AS total_survey 
+                FROM 
+                    tbl_user_survey
+                LEFT JOIN
+                    tbl_survey
+                ON
+                    tbl_survey.id=tbl_user_survey.survey_id
+                WHERE 
+                    tbl_user_survey.user_id = $1     
+                AND
+                    tbl_survey.is_required = $2
+                GROUP BY tbl_user_survey.id
+            `, [id, true]);
+
+            const completedSurvey = await connect.query(`
+                SELECT 
+                    COUNT(tbl_user_survey.id) AS total_survey 
+                FROM    
+                    tbl_user_survey
+                WHERE 
+                    user_id = $1
+                AND 
+                    status = $2
+            `, [id, 'COMPLETED']);
+
+            var total_mandatory = mandatorySurvey.rows[0] ? mandatorySurvey.rows[0].total_survey : 0;
+            var total_completed = completedSurvey.rows[0] ? completedSurvey.rows[0].total_survey : 0;
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                result: {
+                    total_mandatory: total_mandatory,
+                    total_completed: total_completed,
+                    status_completed: total_mandatory == total_completed ? true : false,
+                }
+            });
+        } catch (e) {
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
             });
         } finally {
             await connect.release();

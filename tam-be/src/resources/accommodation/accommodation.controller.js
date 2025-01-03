@@ -8,6 +8,7 @@ module.exports = {
 
             const accommodation = await connect.query(`
                 SELECT 
+                    tbl_accommodation.id AS id,
                     tbl_accommodation.hotel_name AS hotel_name,
                     tbl_accommodation.image AS accommodation_image,
                     tbl_accommodation.address AS accommodation_address, 
@@ -58,10 +59,17 @@ module.exports = {
                     tbl_accommodation.address AS address,
                     tbl_accommodation.latitude AS latitude,
                     tbl_accommodation.longitude AS longitude,
-                    tbl_accommodation.check_in AS default_checkin,
+                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in::TEXT) AS default_checkin,
                     tbl_accommodation.check_out AS default_checkout
-                FROM tbl_accommodation WHERE id = $1    
-            `, [id_accommodation]);
+                FROM  
+                    tbl_accommodation 
+                LEFT JOIN
+                    tbl_user_accommodation
+                ON
+                    tbl_user_accommodation.accommodation_id=tbl_accommodation.id
+                WHERE tbl_accommodation.id = $1    
+                AND tbl_user_accommodation.user_id = $2
+            `, [id_accommodation, id]);
 
             const accommodationInstruction = await connect.query(`
                 SELECT 
@@ -100,6 +108,7 @@ module.exports = {
             });
 
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',

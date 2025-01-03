@@ -8,16 +8,15 @@ const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 const { generateQr } = require('../config/generate_qr');
 
-// router.post('/upload-file', async (req, res) => {
-//     const { image } = req.files;
-//     console.log(image);
-//     uploadFile(image, image.name);
+router.post('/upload-file', async (req, res) => {
+    const { image } = req.files;
+    uploadFile(image, image.name);
 
-//     return res.status(200).send({
-//         status: true,
-//         message: 'SUCCESS'
-//     });
-// });
+    return res.status(200).send({
+        status: true,
+        message: 'SUCCESS'
+    });
+});
 
 // router.post('/generate-qr', async (req, res, next) => {
 //     try {
@@ -601,6 +600,31 @@ router.get('/accommodation/edit/:id', async (req, res, next) => {
         return res.redirect('/');
     } finally {
         await connect.release();
+    }
+});
+
+router.get('/souvenir', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT * FROM tbl_souvenir ORDER BY created_at DESC    
+        `);
+
+        return res.render('souvenir/index', { user: req.user, data: data.rows });
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
+router.get('/souvenir/add', async (req, res, next) => {
+    try {
+        return res.render('souvenir/forms', { user: req.user });
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/');
     }
 });
 
