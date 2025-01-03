@@ -26,7 +26,6 @@ const Souvenir = () => {
     const getSurveyAvailable = async () => {
       try {
         const result = await fetchSurveyList();
-        console.log(result);
         if (result) {
           let { pending, available } = result.data;
           setSurveyPending(pending);

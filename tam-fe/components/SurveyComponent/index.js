@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   TitleWrapper,
   Wrapper,
@@ -10,50 +10,48 @@ import Gap from "../Gap";
 import CloseIcon from "@mui/icons-material/Close";
 import Button from "../Button";
 import Warning from "../Warning";
+import { useRouter } from "next/router";
+import { fetchSurveyDetail, IMAGE_URL_BASE } from "@/services/api";
 
 const Survey = () => {
-  const surveyData = [
-    {
-      type: "essay",
-      question: "What is your opinion on sustainable energy?",
-      answer: "",
-    },
-    {
-      type: "multiple",
-      question: "How satisfied are you with our service?",
-      options: [
-        "Very Satisfied",
-        "Satisfied",
-        "Neutral",
-        "Dissatisfied",
-        "Very Dissatisfied",
-      ],
-      answer: "",
-    },
+  const router = useRouter();
+  const { slug } = router.query;
 
-    {
-      type: "multiple",
-      question: "Which of these environmental issues concern you the most?",
-      options: [
-        "Climate Change",
-        "Pollution",
-        "Deforestation",
-        "Overpopulation",
-        "Other",
-      ],
-      answer: "",
-    },
-  ];
+  const [surveyData, setSurveyData] = useState(null);
+  const [headerData, setHeaderData] = useState(null);
 
   const [currentIndex, setCurrentIndex] = useState(0); // Keep track of the current question index
-  const [answers, setAnswers] = useState(surveyData); // Store all answers
+  const [answers, setAnswers] = useState([]); // Store all answers
   const [cancelMessage, setCancelMessage] = useState(false);
+
+  useEffect(() => {
+    const getDetail = async () => {
+      try {
+        const result = await fetchSurveyDetail(slug);
+        console.log(result);
+        if (result?.data) {
+          setSurveyData(result?.data?.question);
+          setHeaderData(result?.data?.survey);
+
+          const initialAnswers = result.data.question.map((q) => ({
+            id: q.id,
+            value: null, // Start with null values
+          }));
+          setAnswers(initialAnswers);
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+
+    getDetail();
+  }, [slug]);
+
   const handleInputChange = (index, value) => {
     const updatedAnswers = [...answers];
-    updatedAnswers[index].answer = value;
+    updatedAnswers[index] = { ...updatedAnswers[index], value };
     setAnswers(updatedAnswers);
   };
-
   const handleNext = () => {
     if (currentIndex < surveyData.length - 1) {
       setCurrentIndex(currentIndex + 1);
@@ -62,17 +60,10 @@ const Survey = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Survey Submitted", answers);
-    // Handle form submission logic here
-  };
+    console.log("Survey asdf", { answer: answers });
 
-  const activeSurveyData = [
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Gala Dinner",
-      description: "Required to claim souvenir",
-    },
-  ];
+    // Add your submission logic here, e.g., API call
+  };
 
   const handleClose = () => {
     setCancelMessage(true);
@@ -96,32 +87,30 @@ const Survey = () => {
 
         <Gap height="1rem" />
         <TitleWrapper>
-          {activeSurveyData.map((item, index) => (
-            <div className="item" key={index}>
-              <div>
-                <img
-                  className="thumbnail"
-                  src={item.thumbnail}
-                  alt="background"
-                />
-              </div>
-              <div>
-                <p className="body-01 semibold">
-                  {item.title || "Gala Dinner"}
-                </p>
-              </div>
+          <div className="item">
+            <div>
+              <img
+                className="thumbnail"
+                src={`${IMAGE_URL_BASE}${headerData?.program_image}`}
+                alt="background"
+              />
             </div>
-          ))}
+            <div>
+              <p className="body-01 semibold">
+                {headerData?.program_name || "Gala Dinner"}
+              </p>
+            </div>
+          </div>
         </TitleWrapper>
 
         <Gap height="1rem" />
         <QuestionWrapper>
           <div>
-            <p className="heading-03">{surveyData[currentIndex].question}</p>
+            <p className="heading-03">{surveyData?.[currentIndex]?.question}</p>
             <Gap height="1rem" />
             <hr />
             <Gap height="1rem" />
-            {surveyData[currentIndex].type === "essay" ? (
+            {surveyData?.[currentIndex]?.type === "free_text" ? (
               <textarea
                 className="body-01"
                 value={answers[currentIndex].answer}
@@ -137,20 +126,26 @@ const Survey = () => {
                   resize: "none", // Prevents resizing
                 }}
               />
-            ) : surveyData[currentIndex].type === "multiple" ? (
+            ) : surveyData?.[currentIndex]?.type === "select_option" ? (
               <div>
                 {surveyData[currentIndex].options.map((option, optionIndex) => (
                   <RadioSection
                     key={optionIndex}
-                    isSelected={answers[currentIndex].answer === option} // Pass isSelected prop to style
+                    isSelected={answers?.[currentIndex]?.answer === option} // Pass isSelected prop to style
                   >
                     <span className="body-01">{option}</span>
                     <input
                       type="radio"
                       name={`question-${currentIndex}`}
                       value={option}
-                      checked={answers[currentIndex].answer === option}
-                      onChange={() => handleInputChange(currentIndex, option)}
+                      checked={answers?.[currentIndex]?.value === option}
+                      onChange={() =>
+                        handleInputChange(
+                          currentIndex,
+                          option,
+                          surveyData[currentIndex].id
+                        )
+                      }
                     />
                   </RadioSection>
                 ))}
@@ -160,7 +155,7 @@ const Survey = () => {
         </QuestionWrapper>
       </Wrapper>
       <ButtonWrapper>
-        {currentIndex < surveyData.length - 1 ? (
+        {currentIndex < surveyData?.length - 1 ? (
           <Button disabled={false} onClick={handleNext}>
             Continue
           </Button>

@@ -110,17 +110,19 @@ const ProgramDetail = ({ data, loading, error }) => {
               <div className="left-location body-02">
                 <p>Check-in</p>
                 <p className="dim">
-                  {data.default_checkin || "Fri, 6 Feb 2025"}
+                  {moment(data.accommodation.default_checkin).format(
+                    "ddd, D MMM YYYY"
+                  ) || "Fri, 6 Feb 2025"}
                 </p>
-                <p className="dim">{data.checkin}</p>
               </div>
 
               <div className="right-location body-02">
                 <p>Check-out</p>
                 <p className="dim">
-                  {data.check_out_date || "Mon, 9 Feb 2025"}
+                  {moment(data.accommodation.default_checkout).format(
+                    "ddd, D MMM YYYY"
+                  ) || "Mon, 9 Feb 2025"}
                 </p>
-                <p className="dim">{data.checkout}</p>
               </div>
             </LocationWrapper>
             <Gap height="1rem" />

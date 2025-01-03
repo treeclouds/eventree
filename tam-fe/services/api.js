@@ -242,6 +242,15 @@ export const fetchSurveyList = async () => {
     return null;
   }
 };
-
+export const fetchSurveyDetail = async (id) => {
+  try {
+    return await apiClient(`/survey/detail/${id}`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
 
 export { apiClient };

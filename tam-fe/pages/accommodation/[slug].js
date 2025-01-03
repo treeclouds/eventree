@@ -23,7 +23,6 @@ const Accommodation = () => {
     const getAccommodationData = async () => {
       try {
         const result = await fetchAccommodationDetail(slug);
-        console.log(result);
         if (result?.data) {
           setAccommodationData(result.data);
         }
