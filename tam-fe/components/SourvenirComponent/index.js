@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   InfoSignWrapper,
   TabSection,
@@ -12,82 +12,65 @@ import { Gap, HeaderBack } from "..";
 import { useRouter } from "next/router";
 import Button from "../Button";
 import Image from "next/image";
+import {
+  fetchSurveyAvailable,
+  fetchSurveyList,
+  IMAGE_URL_BASE,
+} from "@/services/api";
 const Souvenir = () => {
   const router = useRouter();
+  const [pendingSurveyData, setSurveyPending] = useState(null);
+  const [activeSurveyData, setSurveyAvailable] = useState(null);
+
+  useEffect(() => {
+    const getSurveyAvailable = async () => {
+      try {
+        const result = await fetchSurveyList();
+        console.log(result);
+        if (result) {
+          let { pending, available } = result.data;
+          setSurveyPending(pending);
+          setSurveyAvailable(available);
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+
+    getSurveyAvailable();
+  }, []);
+
   const tabs = [
     { id: 1, label: "Available Survey" },
     { id: 2, label: "Pending Survey" },
   ];
   const [activeTab, setActiveTab] = useState(0);
-  const activeSurveyData = [
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Gala Dinner",
-      description: "Required to claim souvenir",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Concert Night",
-      description: "RSVP for entry",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Food Festival",
-      description: "Taste and enjoy your favorites",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Workshop on AI",
-      description: "Learn about the latest in AI",
-    },
-  ];
 
-  const pendingSurveyData = [
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Gala Dinner",
-      description: "Required to claim souvenir",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Concert Night",
-      description: "Required to claim souvenir",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Food Festival",
-      description: "Taste and enjoy your favorites",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Workshop on AI",
-      description: "Learn about the latest in AI",
-    },
-  ];
-
-  const handleClick = () => {
-    router.push("/surveyprogram/1");
+  const handleClick = (id) => {
+    router.push(`/surveyprogram/${id}`);
   };
   const renderSurveyItems = (surveyData, Wrapper, type) => {
-    return surveyData.length > 0 ? (
-      <Wrapper onClick={type === "activeSurvey" ? handleClick : null}>
+    return surveyData?.length > 0 ? (
+      <Wrapper>
         {surveyData.map((item, index) => (
-          <div className="item" key={index}>
+          <div
+            className="item"
+            key={index}
+            onClick={
+              item.status !== "PENDING" ? () => handleClick(item.id) : null
+            }
+          >
             <div>
-              <Image
+              <img
                 className="thumbnail"
-                src={item.thumbnail}
+                src={`${IMAGE_URL_BASE}${item.program_image}`}
                 alt="background"
-                layout="intrinsic" // Automatically calculates dimensions
-                objectFit="cover"
-                width={10}
-                height={10}
               />
             </div>
             {type === "activeSurvey" ? (
               <div>
                 <p className="body-01 semibold">
-                  {item.title || "Gala Dinner"}
+                  {item.program_name || "Gala Dinner"}
                 </p>
                 <p className="dim body-02">{"Required for souvenir"}</p>
               </div>
@@ -95,11 +78,11 @@ const Souvenir = () => {
               <div>
                 <p className="dim body-02">{"Required for souvenir"}</p>
                 <p className="body-01 semibold">
-                  {item.title || "Gala Dinner"}
+                  {item.program_name || "Gala Dinner"}
                 </p>
               </div>
             )}
-            {type === "activeSurvey" && (
+            {item.status !== "PENDING" && (
               <div>
                 <Image
                   src={"/icons/chevron-right.svg"}

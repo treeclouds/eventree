@@ -14,7 +14,12 @@ import Card from "../Card";
 import Carousel from "../Carrousel";
 import { CardTitleDate } from "..";
 import Image from "next/image";
-import { fetchMyProgramList, fetchAccommodation, IMAGE_URL_BASE } from "@/services/api";
+import {
+  fetchMyProgramList,
+  fetchAccommodation,
+  IMAGE_URL_BASE,
+  fetchSurveyAvailable,
+} from "@/services/api";
 import { useRouter } from "next/router";
 import moment from "moment";
 
@@ -24,6 +29,8 @@ const HomeComponent = () => {
   const { t } = useTranslation("common");
   const [myProgramData, setMyProgramData] = useState(null);
   const [accommodationData, setAccommodationData] = useState(null);
+  const [souvenir, setSouvenir] = useState(null);
+
   const [error, setError] = useState(null);
   const [latestIDProgram, setLatestIdProgram] = useState("");
   const router = useRouter();
@@ -98,6 +105,28 @@ const HomeComponent = () => {
     };
 
     getAccommodationData();
+  }, []);
+
+  useEffect(() => {
+    const getSurveyAvailable = async () => {
+      try {
+        const result = await fetchSurveyAvailable();
+        if (result) {
+          let dataFormatted = {
+            info: `${result.count} Survey available`,
+            title: "",
+            subTitle: "",
+            background: `${IMAGE_URL_BASE}${result.thumbnail}`,
+            link: "/souvenir",
+          };
+          setSouvenir(dataFormatted);
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+
+    getSurveyAvailable();
   }, []);
 
   const getAccommodationCard = () => {
@@ -288,7 +317,7 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <CardTitleDate data={souvenirDummy} />
+        <CardTitleDate data={souvenir} />
       </Section>
 
       {/* Section 4 */}
