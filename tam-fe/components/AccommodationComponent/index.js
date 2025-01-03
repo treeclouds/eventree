@@ -13,26 +13,29 @@ import {
 import { IMAGE_URL_BASE } from "@/services/api";
 import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
 
-
-
+import moment from "moment";
 
 const ProgramDetail = ({ data, loading, error }) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [facingMode, setFacingMode] = useState("environment");
   const [activeTab, setActiveTab] = useState(0);
-  const [value, setValue] = useState("");
 
   // Default coordinates for Mulia Resort Nusa Dua Bali
   const defaultPosition = { lat: -8.803554693667097, lng: 115.18891661525103 };
   const [mapCenter, setMapCenter] = useState(defaultPosition);
 
   const toggleDrawer = (drawerId) => {
-    setActiveDrawer((prevDrawer) => (prevDrawer === drawerId ? null : drawerId));
+    setActiveDrawer((prevDrawer) =>
+      prevDrawer === drawerId ? null : drawerId
+    );
   };
 
   const handleGetDirections = () => {
-    const address = data?.accommodation_address || "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362";
-    window.location.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+    const address =
+      data?.accommodation_address ||
+      "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362";
+    window.location.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+      address
+    )}`;
   };
 
   const tabs = [
@@ -80,7 +83,7 @@ const ProgramDetail = ({ data, loading, error }) => {
       <ContentWrapper>
         <HeaderBack
           toggleDrawer={() => toggleDrawer("drawer1")}
-          title="accommodation"
+          title="Accommodation"
           type="dark"
         />
 
@@ -90,25 +93,33 @@ const ProgramDetail = ({ data, loading, error }) => {
           <p>Error loading accommodation details: {error}</p>
         ) : data ? (
           <>
-            <p className="heading-01">{data.hotel_name}</p>
+            <p className="heading-01">{data?.accommodation?.hotel_name}</p>
             <Gap height="1rem" />
             <div className="img-section">
-              <img 
-                src={data.accommodation_image ? `${IMAGE_URL_BASE}${data.accommodation_image}` : "/images/accomodation-bg.png"} 
-                alt="location" 
+              <img
+                src={
+                  data?.accommodation?.image
+                    ? `${IMAGE_URL_BASE}${data?.accommodation?.image}`
+                    : "/images/accomodation-bg.png"
+                }
+                alt="location"
               />
             </div>
             <Gap height="1rem" />
             <LocationWrapper>
               <div className="left-location body-02">
                 <p>Check-in</p>
-                <p className="dim">{data.check_in_date || "Fri, 6 Feb 2025"}</p>
+                <p className="dim">
+                  {data.default_checkin || "Fri, 6 Feb 2025"}
+                </p>
                 <p className="dim">{data.checkin}</p>
               </div>
 
               <div className="right-location body-02">
                 <p>Check-out</p>
-                <p className="dim">{data.check_out_date || "Mon, 9 Feb 2025"}</p>
+                <p className="dim">
+                  {data.check_out_date || "Mon, 9 Feb 2025"}
+                </p>
                 <p className="dim">{data.checkout}</p>
               </div>
             </LocationWrapper>
@@ -116,25 +127,33 @@ const ProgramDetail = ({ data, loading, error }) => {
 
             <InstructionsWrapper>
               <p className="heading-01">Notes & Instructions</p>
-              {!data?.notes || data.notes.length === 0 ? (
+              {data?.instruction?.length === 0 ? (
                 <p>Please contact admin for more information</p>
               ) : (
                 <ul>
-                  {data.notes.map((note, index) => (
-                    <li key={index}>{note}</li>
+                  {data.instruction.map((note, index) => (
+                    <li key={index}>
+                      <strong>{note.title}</strong>
+                      <span>{note.description}</span>
+                    </li>
                   ))}
                 </ul>
               )}
             </InstructionsWrapper>
             <Gap height="1rem" />
             <MapWrapper>
-              <div className="map-section" style={{ width: '100%', height: '100%' }}>
-                <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}>
+              <div
+                className="map-section"
+                style={{ width: "100%", height: "100%" }}
+              >
+                <APIProvider
+                  apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
+                >
                   <Map
                     defaultCenter={mapCenter}
                     defaultZoom={15}
-                    gestureHandling={'greedy'}
-                    style={{ width: '100%', height: '100%' }}
+                    gestureHandling={"greedy"}
+                    style={{ width: "100%", height: "100%" }}
                   >
                     <Marker position={mapCenter} />
                   </Map>
@@ -142,7 +161,10 @@ const ProgramDetail = ({ data, loading, error }) => {
               </div>
               <div className="bottom-section">
                 <h2 className="heading-01">Hotel Address</h2>
-                <p className="body-02">{data?.accommodation_address || "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362"}</p>
+                <p className="body-02">
+                  {data?.accommodation_address ||
+                    "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362"}
+                </p>
                 <ButtonOutlined onClick={handleGetDirections}>
                   Get Directions
                 </ButtonOutlined>
@@ -153,41 +175,41 @@ const ProgramDetail = ({ data, loading, error }) => {
 
             <TabSection>
               <div className="tab-buttons">
-                {tabs.map((tab, index) => (
-                  <div
-                    key={index}
-                    className={`tab-div body-02 ${
-                      activeTab === index ? "active" : ""
-                    }`}
-                    onClick={() => setActiveTab(index)}
-                  >
-                    <p>{tab.day}</p>
-                    <p>{tab.time}</p>
-                  </div>
-                ))}
+                {data?.shuttle?.map((tab, index) => {
+                  const day = moment(tab.date).format("ddd"); // Get the day (e.g., Thu)
+                  const restOfDate = moment(tab.date).format("DD MMM YY"); // Get the rest of the date
+
+                  return (
+                    <div
+                      key={index}
+                      className={`tab-div body-02 ${
+                        activeTab === index ? "active" : ""
+                      }`}
+                      onClick={() => setActiveTab(index)}
+                    >
+                      <p>{day}</p>
+                      <p>{restOfDate}</p>
+                    </div>
+                  );
+                })}
               </div>
             </TabSection>
 
             <Gap height="1rem" />
-            <p className="body-01">20 Shuttle Available</p>
+            <p className="body-01">
+              {data?.shuttle?.[activeTab]?.times?.length || "0"} Shuttle
+              Available
+            </p>
             <Gap height="1rem" />
-
             <ScheduleWrapper>
-              <div className="item-schedule">08:00</div>
-              <div className="item-schedule">08:15</div>
-              <div className="item-schedule">08:45</div>
-              <div className="item-schedule">09:30</div>
-              <div className="item-schedule">10:00</div>
-              <div className="item-schedule">10:30</div>
-              <div className="item-schedule">11:15</div>
-              <div className="item-schedule">12:00</div>
-              <div className="item-schedule">12:45</div>
-              <div className="item-schedule">13:30</div>
-              <div className="item-schedule">14:15</div>
-              <div className="item-schedule">15:00</div>
-              <div className="item-schedule">15:45</div>
-              <div className="item-schedule">16:30</div>
-              <div className="item-schedule">17:15</div>
+              {data?.shuttle[activeTab].times.map((valtime, index) => {
+                const formattedTimes = valtime.slice(0, -3);
+                return (
+                  <div key={index} className="item-schedule">
+                    {formattedTimes}
+                  </div>
+                );
+              })}
             </ScheduleWrapper>
           </>
         ) : null}

@@ -88,6 +88,7 @@ const HomeComponent = () => {
     const getAccommodationData = async () => {
       try {
         const result = await fetchAccommodation();
+        console.log("accomodation", result);
         if (result?.data?.length > 0) {
           setAccommodationData(result.data[0]);
         }
@@ -106,8 +107,12 @@ const HomeComponent = () => {
       info: `6 - 9 Feb`,
       title: accommodationData.hotel_name,
       subTitle: accommodationData.accommodation_address,
-      background: accommodationData.accommodation_image ? `${IMAGE_URL_BASE}${accommodationData.accommodation_image}` : "/images/accomodation-bg.png",
-      link: "/accommodation"
+      background: accommodationData.accommodation_image
+        ? `${IMAGE_URL_BASE}${accommodationData.accommodation_image}`
+        : "/images/accomodation-bg.png",
+      link: `/accommodation/${
+        accommodationData.id || "9861b07b-c503-4168-9436-f9714247f21e"
+      }`,
     };
   };
 

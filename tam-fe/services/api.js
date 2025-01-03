@@ -174,17 +174,27 @@ export const fetchAccommodation = async () => {
   }
 };
 
+export const fetchAccommodationDetail = async (id) => {
+  try {
+    return await apiClient(`/accommodation/detail/${id}`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetchAccommodation :", error);
+    return null;
+  }
+};
 export const validateToken = async (token) => {
   try {
     const response = await fetch(`${API_BASE_URL}/user/validate-token`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Authorization': `Bearer ${token}`
-      }
+        Authorization: `Bearer ${token}`,
+      },
     });
     return response.status === 200;
   } catch (error) {
-    console.error('Token validation failed:', error);
+    console.error("Token validation failed:", error);
     return false;
   }
 };
@@ -210,6 +220,18 @@ export const fetchGalleryDetail = async (id) => {
     return null;
   }
 };
+
+export const fetchSurveyAvailable = async () => {
+  try {
+    return await apiClient(`/survey/available`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
 
 
 export { apiClient };
