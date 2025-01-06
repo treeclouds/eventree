@@ -136,7 +136,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                   {data.instruction.map((note, index) => (
                     <li key={index}>
                       <strong>{note.title}</strong>
-                      <span>{note.description}</span>
+                      <span> : {note.description}</span>
                     </li>
                   ))}
                 </ul>
