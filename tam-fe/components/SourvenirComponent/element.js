@@ -71,6 +71,9 @@ export const ActiveSurveyWrapper = styled.div`
   display: grid;
   row-gap: 5%;
 
+  .survey-done {
+    color: ${colors.brandPrimaryBold};
+  }
   .item {
     display: grid;
     grid-template-columns: 10% auto 10%;

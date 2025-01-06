@@ -69,7 +69,7 @@ const Souvenir = () => {
       <Wrapper>
         {surveyData.map((item, index) => (
           <div
-            className={item.status === "COMPLETED" ? "item completed" : "item"}
+            className="item"
             key={index}
             onClick={
               item.status !== "PENDING" && item.status !== "COMPLETED"
@@ -96,6 +96,7 @@ const Souvenir = () => {
                     display: "flex",
                     alignItems: "center",
                     textAlign: "left",
+                    color: item.status === "COMPLETED" ? "#0A3D71" : "#707070",
                   }}
                 >
                   {item.status === "COMPLETED" ? (
@@ -103,7 +104,7 @@ const Souvenir = () => {
                       Survey submitted{" "}
                       <CheckIcon
                         fontSize="small"
-                        style={{ marginLeft: "0.5rem" }}
+                        style={{ marginLeft: "0.3rem", marginBottom: "0.3rem" }}
                       />
                     </>
                   ) : (
