@@ -34,7 +34,7 @@ const Accommodation = () => {
     };
 
     getAccommodationData();
-  }, []);
+  }, [slug]);
 
   return (
     <PageWrapper>

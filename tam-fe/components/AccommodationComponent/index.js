@@ -204,14 +204,18 @@ const ProgramDetail = ({ data, loading, error }) => {
             </p>
             <Gap height="1rem" />
             <ScheduleWrapper>
-              {data?.shuttle[activeTab].times.map((valtime, index) => {
-                const formattedTimes = valtime.slice(0, -3);
-                return (
-                  <div key={index} className="item-schedule">
-                    {formattedTimes}
-                  </div>
-                );
-              })}
+              {data?.shuttle?.[activeTab]?.times?.length > 0 ? (
+                data.shuttle[activeTab].times.map((valtime, index) => {
+                  const formattedTimes = valtime.slice(0, -3);
+                  return (
+                    <div key={index} className="item-schedule">
+                      {formattedTimes}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="no-schedule">No shuttle available</div>
+              )}
             </ScheduleWrapper>
           </>
         ) : null}
