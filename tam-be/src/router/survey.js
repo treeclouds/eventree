@@ -37,6 +37,23 @@ router.post('/create', async (req, res, next) => {
             ]);
         }
 
+        const userProgram = await connect.query(`
+            SELECT * FROM tbl_user_program WHERE program_id = $1    
+        `, [program_id]);
+
+        for (let i = 0; i < userProgram.rows.length; i++) {
+            const e = userProgram.rows[i];
+
+            await connect.query(`
+                INSERT INTO tbl_user_survey(survey_id, user_id, status)
+                VALUES($1, $2, $3)    
+            `, [
+                insertQuestion.rows[0].id,
+                e.user_id,
+                'PENDING'
+            ]);
+        }
+
         return res.status(200).send({
             status: true,
             message: "Program submitted successfully!",

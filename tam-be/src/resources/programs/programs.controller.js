@@ -223,7 +223,7 @@ module.exports = {
             let filter_lang = '';
 
             if (req.query) {
-                if (req.query.lang == 'ID') {
+                if (req.query.lang == 'id') {
                     filter_lang = `
                         tbl_programs.title_id AS program_name,
                         tbl_programs.description_id AS program_description,
