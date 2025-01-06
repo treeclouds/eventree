@@ -176,6 +176,11 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+
+            const userSouvenir = await connect.query(`
+                SELECT * FROM tbl_user_souvenir WHERE user_id = $1    
+            `, [id]);
+
             const mandatorySurvey = await connect.query(`
                 SELECT 
                     COUNT(tbl_survey.id) AS total_survey 
@@ -213,6 +218,7 @@ module.exports = {
                     total_mandatory: total_mandatory,
                     total_completed: total_completed,
                     status_completed: total_mandatory == total_completed ? true : false,
+                    souvenir_claimed: userSouvenir.rows[0] ? userSouvenir.rows[0].claimed : false,
                 }
             });
         } catch (e) {
