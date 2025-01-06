@@ -1,15 +1,36 @@
-var router = require('express').Router;
+var router = require('express').Router();
 const pool = require('../config/connect');
+const path = require('path');
+const { uploadFile } = require('../config/upload_configuration');
+const { getRandFileName } = require('../config/rand_filename');
 
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
-    try{
-        
+    try {
+        const { title } = req.body;
+        let souvenir = 'souvenir/';
+        let souvenirImage = null;
+        if (req.files) {
+            const { image } = req.files;
+            if (image) {
+                var randName = getRandFileName();
+                var extension = path.extname(image.name);
+                souvenirImage = souvenir + randName + extension;
+                uploadFile(image, souvenir);
+            }
+        }
+
+        await connect.query(`
+            INSERT INTO tbl_souvenir(name, image, total_claim)  
+            VALUES($1, $2, $3)  
+        `, [title, souvenirImage, 0]);
+
+        req.flash('success', 'SUCCESS');
+        return res.redirect('/souvenir');
     } catch (e) {
-        return res.status(500).send({
-            status:false,
-            message:"Server failure!",
-        });
+        console.log(e);
+        req.flash('failure', e.error);
+        return res.redirect('/souvenir');
     } finally {
         await connect.release();
     }

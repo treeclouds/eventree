@@ -41,11 +41,14 @@ router.post('/import-user', async (req, res, next) => {
         var workbook = xlsx.readFile(uploadPath + fileImport);
 
         var sheet_name_list = workbook.SheetNames;
+        console.log(sheet_name_list);
 
         for (let i = 0; i < sheet_name_list.length; i++) {
             const e = sheet_name_list[i];
+            console.log(e);
             var datas = xlsx.utils.sheet_to_json(
                 workbook.Sheets[e]);
+            console.log(data);
             for (let idx = 0; idx < datas.length; idx++) {
                 const e = datas[idx];
                 if (idx > 1 && e.__EMPTY_4 != null) {
@@ -57,6 +60,7 @@ router.post('/import-user', async (req, res, next) => {
         connect.query(`BEGIN`);
 
         data.forEach(async (e) => {
+            console.log(e);
             var email = e['10'] ?? '';
             var phone = e['9'] ?? '';
             var name = e.__EMPTY_8 ?? '';
@@ -367,6 +371,7 @@ router.post('/import-user', async (req, res, next) => {
         req.flash('success', 'Import user success!');
         return res.redirect('/users');
     } catch (e) {
+        console.log(e);
         req.flash('failure', e.error);
         return res.redirect('/users');
     } finally {
@@ -379,7 +384,9 @@ router.post('/update/:id', async (req, res, next) => {
     const { id } = req.params;
     try {
 
-        const { fullname, email, phone, city, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, is_eligible_spouse } = req.body;
+        const { fullname, email, phone, city, meal_preferences, main_user, category, gender, company, company_branch,
+            detail_position, user_type, accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, is_eligible_spouse,
+            souvenir_id, souvenir_date, souvenir_start_time, souvenir_end_time, souvenir_location } = req.body;
 
         await connect.query(`
             UPDATE tbl_users SET
@@ -452,6 +459,37 @@ router.post('/update/:id', async (req, res, next) => {
             }
         }
 
+        const checkSouvenir = await connect.query(`
+            SELECT * FROM tbl_user_souvenir WHERE user_id = $1    
+        `, [id]);
+
+        if (checkSouvenir.rowCount == 0) {
+            await connect.query(`
+                INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
+                VALUES($1, $2, $3, $4, $5, $6, $7)    
+            `, [
+                id,
+                souvenir_id,
+                souvenir_date,
+                souvenir_start_time,
+                souvenir_end_time,
+                souvenir_location,
+                false
+            ]);
+        } else {
+            await connect.query(`
+                UPDATE tbl_user_souvenir SET souvenir_id = $1, date = $2, start_time = $3, end_time = $4, location = $5    
+                WHERE user_id = $6
+            `, [
+                souvenir_id,
+                souvenir_date,
+                souvenir_start_time,
+                souvenir_end_time,
+                souvenir_location,
+                id
+            ]);
+        }
+
         return res.json({
             status: true,
             message: 'User updated successfully!'
@@ -468,7 +506,8 @@ router.post('/update/:id', async (req, res, next) => {
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation, room_no, room_type, room_preferences, room_remark, check_in, check_out, is_eligible_spouse } = req.body;
+        const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation, room_no, room_type, room_preferences,
+            room_remark, check_in, check_out, is_eligible_spouse, souvenir_id, souvenir_date, souvenir_start_time, souvenir_end_time, souvenir_location } = req.body;
         var passBcrypted = await bcrypt.hash(password, 10);
         const insertUser = await connect.query(`
                INSERT INTO tbl_users(
@@ -517,6 +556,19 @@ router.post('/create', async (req, res, next) => {
             check_in,
             check_out,
             insertUser.rows[0].id
+        ]);
+
+        await connect.query(`
+            INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
+            VALUES($1, $2, $3, $4, $5, $6, $7)    
+        `, [
+            insertUser.rows[0].id,
+            souvenir_id,
+            souvenir_date,
+            souvenir_start_time,
+            souvenir_end_time,
+            souvenir_location,
+            false
         ]);
 
         req.flash('success', 'User created successfully!');

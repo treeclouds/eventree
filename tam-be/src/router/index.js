@@ -106,7 +106,15 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
                 spouse.id IS NULL
         `);
 
-        res.render('master-users/forms', { user: req.user, listUser: users.rows, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0], data: user.rows[0], parentUser: userParent.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        const userSouvenir = await connect.query(`
+            SELECT * FROM tbl_user_souvenir WHERE user_id = $1    
+        `, [id]);
+
+        const souvenirList = await connect.query(`
+            SELECT * FROM tbl_souvenir     
+        `);
+
+        res.render('master-users/forms', { user: req.user, listUser: users.rows, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0], data: user.rows[0], parentUser: userParent.rows, userSouvenir: userSouvenir.rows[0] ?? null, souvenir: souvenirList.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         req.flash('failure', e);
         console.log(e);
@@ -135,7 +143,12 @@ router.get('/users/add', dashboardMiddleware, async (req, res) => {
         const accommodation = await connect.query(`
             SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
         `);
-        res.render('master-users/forms', { user: req.user, listUser: null, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+
+        const souvenirList = await connect.query(`
+            SELECT * FROM tbl_souvenir    
+        `);
+
+        res.render('master-users/forms', { user: req.user, listUser: null, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, userSouvenir: null, souvenir: souvenirList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
         req.flash('failure', e);
