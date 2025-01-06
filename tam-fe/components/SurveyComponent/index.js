@@ -11,7 +11,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import Button from "../Button";
 import Warning from "../Warning";
 import { useRouter } from "next/router";
-import { fetchSurveyDetail, IMAGE_URL_BASE } from "@/services/api";
+import { fetchSurveyDetail, IMAGE_URL_BASE, postSurvey } from "@/services/api";
 
 const Survey = () => {
   const router = useRouter();
@@ -28,7 +28,6 @@ const Survey = () => {
     const getDetail = async () => {
       try {
         const result = await fetchSurveyDetail(slug);
-        console.log(result);
         if (result?.data) {
           setSurveyData(result?.data?.question);
           setHeaderData(result?.data?.survey);
@@ -58,11 +57,20 @@ const Survey = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Survey asdf", { answer: answers });
 
-    // Add your submission logic here, e.g., API call
+    let payload = {
+      answer: answers,
+    };
+
+    const result = await postSurvey(slug, payload);
+
+    if (result?.status === true) {
+      router.push("/souvenir"); // Redirect on success
+    } else {
+      alert("Failed to submit the survey. Please try again.");
+    }
   };
 
   const handleClose = () => {

@@ -12,15 +12,15 @@ import { Gap, HeaderBack } from "..";
 import { useRouter } from "next/router";
 import Button from "../Button";
 import Image from "next/image";
-import {
-  fetchSurveyAvailable,
-  fetchSurveyList,
-  IMAGE_URL_BASE,
-} from "@/services/api";
+import { fetchProgress, fetchSurveyList, IMAGE_URL_BASE } from "@/services/api";
+
+import CheckIcon from "@mui/icons-material/Check";
 const Souvenir = () => {
   const router = useRouter();
   const [pendingSurveyData, setSurveyPending] = useState(null);
   const [activeSurveyData, setSurveyAvailable] = useState(null);
+  const [progress, setProgress] = useState(null);
+  const [eligableToClaim, setEligible] = useState(false);
 
   useEffect(() => {
     const getSurveyAvailable = async () => {
@@ -28,6 +28,8 @@ const Souvenir = () => {
         const result = await fetchSurveyList();
         if (result) {
           let { pending, available } = result.data;
+
+          console.log(result.data);
           setSurveyPending(pending);
           setSurveyAvailable(available);
         }
@@ -36,6 +38,20 @@ const Souvenir = () => {
       }
     };
 
+    const checkProgress = async () => {
+      try {
+        const result = await fetchProgress();
+        if (result) {
+          setEligible(result.status_completed);
+          setProgress(result);
+        } else {
+          console.log("Progress not load");
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+    checkProgress();
     getSurveyAvailable();
   }, []);
 
@@ -53,10 +69,12 @@ const Souvenir = () => {
       <Wrapper>
         {surveyData.map((item, index) => (
           <div
-            className="item"
+            className={item.status === "COMPLETED" ? "item completed" : "item"}
             key={index}
             onClick={
-              item.status !== "PENDING" ? () => handleClick(item.id) : null
+              item.status !== "PENDING" && item.status !== "COMPLETED"
+                ? () => handleClick(item.id)
+                : null
             }
           >
             <div>
@@ -71,7 +89,27 @@ const Souvenir = () => {
                 <p className="body-01 semibold">
                   {item.program_name || "Gala Dinner"}
                 </p>
-                <p className="dim body-02">{"Required for souvenir"}</p>
+
+                <p
+                  className="dim body-02"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    textAlign: "left",
+                  }}
+                >
+                  {item.status === "COMPLETED" ? (
+                    <>
+                      Survey submitted{" "}
+                      <CheckIcon
+                        fontSize="small"
+                        style={{ marginLeft: "0.5rem" }}
+                      />
+                    </>
+                  ) : (
+                    "Require for souvenir"
+                  )}
+                </p>
               </div>
             ) : (
               <div>
@@ -153,7 +191,17 @@ const Souvenir = () => {
             <img src={"/icons/info.svg"} alt="info" />
           </div>
           <div>
-            <strong>0/2 required survey</strong> submitted to claim souvenir
+            {progress?.total_completed === progress?.total_mandatory ? (
+              <>You can claim the souvenir</>
+            ) : (
+              <>
+                <strong>
+                  {progress?.total_completed} / {progress?.total_mandatory}{" "}
+                  required survey
+                </strong>
+                submitted to claim souvenir
+              </>
+            )}
           </div>
         </InfoSignWrapper>
         <Gap height="2rem" />
@@ -188,7 +236,10 @@ const Souvenir = () => {
             )}
       </Wrapper>
       <ButtonWrapper>
-        <Button onClick={() => toggleDrawer("drawer1")} disabled={false}>
+        <Button
+          onClick={() => toggleDrawer("drawer1")}
+          disabled={!eligableToClaim}
+        >
           Claim souvenir
         </Button>
       </ButtonWrapper>

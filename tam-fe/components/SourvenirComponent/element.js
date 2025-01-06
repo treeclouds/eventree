@@ -79,6 +79,15 @@ export const ActiveSurveyWrapper = styled.div`
     border-radius: 14px;
     background-color: ${colors.white};
     padding: 3% 3%;
+
+    &.completed {
+      pointer-events: none; /* Prevent clicks */
+      opacity: 0.8; /* Keep the opacity normal for completed */
+      background-color: ${colors.white}; /* Highlight as completed */
+      p {
+        color: ${colors.grey1}; /* Adjust text color for contrast */
+      }
+    }
   }
   .thumbnail {
     object-fit: cover;

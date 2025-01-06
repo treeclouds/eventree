@@ -253,4 +253,28 @@ export const fetchSurveyDetail = async (id) => {
   }
 };
 
+export const postSurvey = async (id, payload) => {
+  try {
+    return await apiClient(`/survey/answer/${id}`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+export const fetchProgress = async () => {
+  try {
+    return await apiClient(`/survey/progress`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+
+
 export { apiClient };
