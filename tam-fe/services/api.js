@@ -1,4 +1,5 @@
 const API_BASE_URL = 'https://dev.toyotadealerconvention.com/api/v1';
+import Cookies from "universal-cookie";
 export const IMAGE_URL_BASE =
   "https://dev.toyotadealerconvention.com/media?key=";
 
@@ -45,17 +46,30 @@ const apiClient = async (endpoint, options = {}) => {
       return null;
     }
 
-    // Set default headers
+    // Retrieve the locale from cookies
+    const cookies = new Cookies();
+    const locale = cookies.get("NEXT_LOCALE") || "en"; // Default to "en" if not set
+
+    // Ensure proper formatting of the endpoint
+    if (endpoint.endsWith("/")) {
+      endpoint = endpoint.slice(0, -1); // Remove trailing slash
+    }
+
+    // Append the language query parameter to the endpoint
+    const langQuery = `lang=${locale}`;
+    endpoint += endpoint.includes("?") ? `&${langQuery}` : `?${langQuery}`;
+
+    // Set headers
     const headers = {
       Authorization: `Bearer ${token}`,
       ...options.headers,
     };
 
-    // Only add Content-Type if not FormData
     if (!(options.body instanceof FormData)) {
       headers["Content-Type"] = "application/json";
     }
 
+    // Make the API call
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers,
@@ -67,28 +81,27 @@ const apiClient = async (endpoint, options = {}) => {
         return null;
       }
       const errorData = await response.json().catch(() => ({}));
-      console.log(
+      console.error(
         "API request failed:",
         errorData.message || response.statusText
       );
       return null;
     }
 
+    // Return the response data
     const data = await response.json();
-    // Return the entire response data if no result property
     return data.result !== undefined ? data.result : data;
   } catch (error) {
-    console.log("API request error:", error);
+    console.error("API request error:", error);
     if (
       error.name === "TypeError" &&
       error.message.includes("Failed to fetch")
     ) {
-      console.log("Network error: Please check your internet connection");
+      console.error("Network error: Please check your internet connection");
     }
     return null;
   }
 };
-
 export const fetchUserProfile = async () => {
   try {
     return await apiClient("/user/profile/", {
