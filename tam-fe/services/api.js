@@ -288,6 +288,76 @@ export const fetchProgress = async () => {
   }
 };
 
+const apiClient2 = async (endpoint, options = {}) => {
+  if (typeof window === "undefined") {
+    return null;
+  }
 
+  try {
+    const token = getStoredToken();
+
+    if (!token) {
+      handleUnauthorized();
+      return null;
+    }
+
+    // Retrieve the locale from cookies
+    const cookies = new Cookies();
+    const locale = cookies.get("NEXT_LOCALE") || "en"; // Default to "en" if not set
+
+    // Ensure proper formatting of the endpoint
+    if (endpoint.endsWith("/")) {
+      endpoint = endpoint.slice(0, -1); // Remove trailing slash
+    }
+
+    // Append the language query parameter to the endpoint
+    const langQuery = `lang=${locale}`;
+    endpoint += endpoint.includes("?") ? `&${langQuery}` : `?${langQuery}`;
+
+    // Set headers
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      ...options.headers,
+    };
+
+    if (!(options.body instanceof FormData)) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    // Make the API call
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+    console.log(":sdsd", response);
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({
+        message: "Unknown error",
+        status: false,
+      })); // Fallback error structure
+      // Throw an error object containing the response and custom message
+      throw { status: response.status, ...errorData };
+    }
+
+    // Return the response data
+    const data = await response.json();
+    return data.result !== undefined ? data.result : data;
+  } catch (error) {
+    console.error("API request error:", error);
+    throw error; // Re-throw the error to handle it in the calling function
+  }
+};
+
+export const claimSouvenir = async () => {
+  try {
+    return await apiClient2(`/souvenir/claim`, {
+      method: "POST", // No body is needed
+    });
+  } catch (error) {
+    console.error("Error claiming souvenir:", error);
+    return null;
+  }
+};
 
 export { apiClient };
