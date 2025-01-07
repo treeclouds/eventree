@@ -7,12 +7,18 @@ import {
   PendingSurveyWrapper,
   ButtonWrapper,
   StyledDrawer,
+  Avatar,
 } from "./element";
 import { Gap, HeaderBack } from "..";
 import { useRouter } from "next/router";
 import Button from "../Button";
 import Image from "next/image";
-import { fetchProgress, fetchSurveyList, IMAGE_URL_BASE } from "@/services/api";
+import {
+  claimSouvenir,
+  fetchProgress,
+  fetchSurveyList,
+  IMAGE_URL_BASE,
+} from "@/services/api";
 
 import CheckIcon from "@mui/icons-material/Check";
 import { useTranslation } from "next-i18next";
@@ -23,6 +29,7 @@ const Souvenir = () => {
   const [progress, setProgress] = useState(null);
   const [eligableToClaim, setEligible] = useState(false);
   const { t } = useTranslation("common");
+  const [detailClaim, setDetailClaim] = useState(null);
 
   useEffect(() => {
     const getSurveyAvailable = async () => {
@@ -31,7 +38,6 @@ const Souvenir = () => {
         if (result) {
           let { pending, available } = result.data;
 
-          console.log(result.data);
           setSurveyPending(pending);
           setSurveyAvailable(available);
         }
@@ -147,6 +153,19 @@ const Souvenir = () => {
       prevDrawer === drawerId ? null : drawerId
     );
   };
+
+  const handleClaimSouvenir = async () => {
+    try {
+      const result = await claimSouvenir();
+      if (result) {
+        setDetailClaim(result);
+      }
+    } catch (error) {
+      console.error("Error claiming souvenir:", error.message);
+    } finally {
+      toggleDrawer("drawer1");
+    }
+  };
   return (
     <>
       <StyledDrawer
@@ -154,7 +173,7 @@ const Souvenir = () => {
         open={activeDrawer === "drawer1"}
         onClose={() => toggleDrawer("drawer1")}
       >
-        <div style={{ padding: "20px" }}>
+        <div style={{ padding: "5%" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
             Claim souvenir
           </p>
@@ -167,19 +186,19 @@ const Souvenir = () => {
           <div className="ticket-number">
             <p className="body-01 bold">Souvenir Counter No.</p>
             <Gap height="1rem" />
-            <p className="heading-01">4</p>
+            <p className="heading-01">{detailClaim?.counter_location || "-"}</p>
           </div>
           <Gap height="1rem" />
 
           <div className="personal-info">
+            <Avatar>
+              {detailClaim?.user?.fullname?.substring(0, 2) || "NA"}
+            </Avatar>
             <div>
-              <img src={"/images/background-survey.png"} alt="profile" />
-            </div>
-            <div>
-              <p className="body-01">Denny Fadhel Akbar</p>
-              <p className="dim metadata">dennyfadhelakbar@toyota.co.id</p>
-              <p className="dim metadata">081212348765</p>
-              <p className="dim metadata">Agung Toyota Batam</p>
+              <p className="body-01">{detailClaim?.user?.fullname}</p>
+              <p className="dim metadata">{detailClaim?.user?.email}</p>
+              <p className="dim metadata">{detailClaim?.user?.phone}</p>
+              <p className="dim metadata">{detailClaim?.user?.company}</p>
             </div>
           </div>
         </div>
@@ -239,10 +258,7 @@ const Souvenir = () => {
             )}
       </Wrapper>
       <ButtonWrapper>
-        <Button
-          onClick={() => toggleDrawer("drawer1")}
-          disabled={!eligableToClaim}
-        >
+        <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
           Claim souvenir
         </Button>
       </ButtonWrapper>

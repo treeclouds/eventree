@@ -165,3 +165,15 @@ export const StyledDrawer = styled(Drawer)`
     }
   }
 `;
+
+export const Avatar = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 60px;
+  height: 60px;
+
+  border-radius: 50%;
+  color: ${colors.white};
+  background-color: ${colors.grey1};
+`;
