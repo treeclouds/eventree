@@ -12,33 +12,36 @@
           
   
           <div class="w-full max-w-full p-4 bg-white rounded-lg  shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
+            
       
-          <form class="mx-auto" method="POST" onsubmit="submitPrograms(event)" enctype="multipart/form-data" id="program-forms">
+            <form class="mx-auto" method="POST" onsubmit="update(event)" enctype="multipart/form-data" id="program-forms"></form>
             <div class="mb-5">
                 <label for="program_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Program <p class="text-red-500">*</p></label>
                     <select name="program_id" id="program_id" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
-                        <option value="" selected disabled>Choose program</option>
+                        <option value=""  disabled>Choose program</option>
                         <% program.forEach(e => { %>
-                            <option value="<%= e.id %>"><%= e.title_id %></option>
+                            <option value="<%= e.id %>" <%= news_gallery && news_gallery.id == e.id ? 'selected' : ''  %>><%= e.title_id %></option>
                         <% }); %>
                     </select>
 
             </div>
             <div class="mb-5">
                 <label for="title_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title ID<p class="text-red-500">*</p></label>
-                <input type="text" name="title_id" id="title_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                <input type="text" value="<%= news_gallery ? news_gallery.title_id : '' %>" name="title_id" id="title_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
             </div>
             <div class="mb-5">
                 <label for="title_en" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title EN<p class="text-red-500">*</p></label>
-                <input type="text" name="title_en" id="title_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                <input type="text" value="<%= news_gallery ? news_gallery.title_en : '' %>" name="title_en" id="title_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
             </div>
             <div class="mb-5">
                 <label for="description_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
-                <textarea id="description_id" rows="4" name="description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in Bahasa"></textarea>
+                <textarea id="description_id" rows="4" name="description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in Bahasa"><%= news_gallery ? news_gallery.description_id : '' %>
+                </textarea>
             </div>
             <div class="mb-5">
                 <label for="description_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
-                <textarea id="description_en" rows="4" name="description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in English"></textarea>
+                <textarea id="description_en" rows="4" name="description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in English"><%= news_gallery ? news_gallery.description_en : '' %>
+                </textarea>
             </div>
      
             <div class="mb-5">
@@ -48,7 +51,11 @@
             </div>
 
             <div id="preview" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5"></div>
-            <button type="button" onclick="create()" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
+            <% if(id) { %>
+                <button type="button" onclick="update()" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
+            <% } else { %>
+                <button type="button" onclick="create()" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
+            <% } %>
           </form>
     
           </div> 
@@ -59,6 +66,7 @@
 
   <script>
     let images = [];
+    let deletedImages = [];
 
     $("#images").on("change", function () {
         const files = Array.from(this.files); 
@@ -74,6 +82,22 @@
 
         $(this).val("");
     });
+
+    function initializeImage() {
+        const imageList = <%-gallery_image ? JSON.stringify(gallery_image) : [] %>;
+        console.log(imageList);
+        imageList.forEach((e,index) => {
+            var appCtn = `
+                <div class="relative inline-flex" id="${e.id}">
+                    <img src="/media?key=${e.image}" alt="${e.image}" class="h-auto max-w-full rounded-lg">
+                    <button type="button" onclick="removeExistingImage('${e.id}')" class="absolute inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-red-500 border-2 border-white rounded-full -top-2 -end-2 dark:border-gray-900">x</button>    
+                </div>
+            `;
+            $("#preview").append(appCtn);
+        });
+    }
+
+    initializeImage();
 
     function previewImage(file,index) {
         const reader = new FileReader();
@@ -94,6 +118,62 @@
         reader.readAsDataURL(file);
     }
 
+    function update(event){
+        var titleID =   $('#title_id').val();
+        var titleEN =   $('#title_en').val();
+        var description_id = $('#description_id').val();
+        var description_en = $('#description_en').val();
+        var program_id = $('#program_id').val();
+        const formData = new FormData();
+        formData.append('title_id', titleID);
+        formData.append('title_en', titleEN);
+        formData.append('description_id', description_id);
+        formData.append('description_en', description_en);
+        formData.append('program_id', program_id);
+        images.forEach((image, index) => {
+            formData.append(`images`, image);
+        });
+        console.log(deletedImages);
+        formData.append('deleted_images', JSON.stringify(deletedImages));
+        $.ajax({
+            url: `/news_gallery/update/<%= id %>`,
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                images = [];
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Success',
+                    text: response.message,
+                    icon: 'success',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 2000,
+                    }).then((e) => {
+                        window.location.href = '/news_gallery';
+                    });
+            
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Error',
+                    text: errorThrown,
+                    icon: 'error',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 2000,
+                    }).then((e) => {
+
+                    });
+            },
+        });
+    }
+
     function removeImage(index) {
         console.log(index);
         $("#preview").empty();
@@ -101,6 +181,13 @@
         images.forEach((file, index) => {
             previewImage(file, index);
         });
+    }
+
+    function removeExistingImage(id) {
+        deletedImages.push(`${id}`);
+        console.log(id);
+        console.log(deletedImages);
+        $(`#${id}`).remove();
     }
 
     function create() {
@@ -155,8 +242,5 @@
                     });
             },
         });
-        console.log(title);
-        console.log(description);
-        console.log(images);
     }
   </script>

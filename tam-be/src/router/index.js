@@ -514,9 +514,34 @@ router.get('/news_gallery', dashboardMiddleware, async (req, res, next) => {
         `);
 
 
-        res.render('news_gallery/index', { user: req.user, data: data.rows, });
+        return res.render('news_gallery/index', { user: req.user, data: data.rows, });
     } catch (e) {
         res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
+router.get('/news_gallery/edit/:id', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+        const program = await connect.query(`
+            SELECT * FROM tbl_programs    
+        `);
+
+        const newsGallery = await connect.query(`
+            SELECT * FROM tbl_news_gallery WHERE id = $1    
+        `, [id]);
+
+        const newsGalleryImage = await connect.query(`
+            SELECT * FROM tbl_news_gallery_image WHERE ng_id = $1    
+        `, [id]);
+
+        return res.render('news_gallery/forms', { user: req.user, program: program.rows, news_gallery: newsGallery.rows[0] ?? null, gallery_image: newsGalleryImage.rows, id: id });
+    } catch (e) {
+        console.log(e);
+        return res.redirect('/');
     } finally {
         await connect.release();
     }
@@ -548,7 +573,7 @@ router.get('/news_gallery/add', dashboardMiddleware, async (req, res, next) => {
         const program = await connect.query(`
             SELECT * FROM tbl_programs ORDER BY created_at DESC
         `);
-        res.render('news_gallery/forms', { user: req.user, program: program.rows });
+        res.render('news_gallery/forms', { user: req.user, program: program.rows, news_gallery: null, gallery_image: [], id: null });
     } catch (e) {
         res.redirect('/');
     } finally {

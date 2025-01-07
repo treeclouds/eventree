@@ -77,4 +77,63 @@ router.post('/delete/:id', async (req, res, next) => {
     }
 });
 
+router.post('/update/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const imagePath = 'news_gallery/';
+        const { program_id, title_id, title_en, description_en, description_id, deleted_images } = req.body;
+        const { id } = req.params;
+        let upload = [];
+        if (req.files) {
+            const { images } = req.files;
+            if (images.length > 1) {
+                upload = images;
+            } else {
+                upload = [images];
+            }
+        }
+
+        await connect.query(`
+            UPDATE tbl_news_gallery SET title_id = $1, title_en = $2, description_id = $3, description_en = $4, program_id = $5
+            WHERE id = $6   
+        `, [title_id, title_en, description_id, description_en, program_id, id]);
+        console.log(deleted_images);
+        var deleted_parse = JSON.parse(deleted_images);
+
+        for (let i = 0; i < deleted_parse.length; i++) {
+            const e = deleted_parse[i];
+            console.log(e);
+            await connect.query(`
+                DELETE FROM tbl_news_gallery_image WHERE id = $1    
+            `, [e]);
+        }
+
+        for (let i = 0; i < upload.length; i++) {
+            const e = upload[i];
+            var randName = getRandFileName();
+            var extension = path.extname(e.name);
+            var imageName = imagePath + randName + extension;
+            uploadFile(e, imageName);
+
+            await connect.query(`
+                INSERT INTO tbl_news_gallery_image(image, ng_id)
+                VALUES($1, $2)    
+            `, [imageName, id]);
+        }
+
+        return res.status(200).send({
+            status: true,
+            message: 'Data successfully updated!',
+        });
+    } catch (e) {
+        console.log(e);
+        return res.status(500).send({
+            status: false,
+            message: "Server failure!",
+        });
+    } finally {
+        await connect.release();
+    }
+});
+
 module.exports = router;
