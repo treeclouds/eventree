@@ -1,7 +1,18 @@
 {
   "greeting": "Hello",
   "welcome": "Welcome to our site!",
+  "welcome-user": "Welcome",
   "loading": "Loading",
+  "confirm": "Confirm",
+  "monday": "monday",
+  "tuesday": "tuesday",
+  "wednesday": "wednesday",
+  "thursday": "thursday",
+  "friday": "friday",
+  "saturday": "saturday",
+  "sunday": "sunday",
+  "get-direction": "Get Direction",
+  "call": "Call",
   "home": {
     "checkin": "Check-in",
     "scanprogram": "Scan to enter program"
@@ -24,5 +35,48 @@
   },
   "mealplan": {
     "header": "Meal Preference"
+  },
+  "programdetail": {
+    "upnext": "Up next",
+    "checkin-info": "Check-in by scanning the QR code or Input the program code to get your seat number.",
+    "no-seat": "Your Seat Number will be shown here.",
+    "checkin-success": "Check-in to Dealer People Award Successful!",
+    "input-code": "Input code",
+    "see-detail": "Lihat detail",
+    "rules": "Rules & Procedures",
+    "rundown": "Rundown",
+    "seat-layout": "Seating Layout",
+    "program-input": "Program’s code"
+  },
+  "needhelp": {
+    "needhelp": "Need help?",
+    "info": "You can call or chat us",
+    "pic-phone": "Call PIC"
+  },
+  "accommodation": {
+    "accommodation": "Accommodation",
+    "notes": "Notes & Instructions",
+    "hotel-address": "Hotel Address",
+    "shuttle-info": "Shuttle Information",
+    "shuttle-avail": "Shuttle available"
+  },
+  "souvenir": {
+    "fill-survey": "Fill the survey and get the souvenir",
+    "req-survey": "required survey submitted to claim souvenir",
+    "avail-survey": "Available survey",
+    "pending-survey": "Pending survey",
+    "empty-survey": "Survey for the finished program will be shown here"
+  },
+  "faq": {
+    "question": "Have a question?",
+    "general": "General",
+    "others": "Others"
+  },
+  "emergency": {
+    "title": "Emergency & Assistance",
+    "committee-contacts": "Committee contacts",
+    "hospital": "Hospital & Authorities",
+    "police": "Police",
+    "fire-department": "Fire department"
   }
 }

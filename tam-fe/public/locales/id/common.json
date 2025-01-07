@@ -1,7 +1,18 @@
 {
   "greeting": "Halo",
   "welcome": "Selamat datang di situs kami!",
+  "welcome-user": "Selamat Datang",
   "loading": "Menunggu",
+  "confirm": "Konfirmasi",
+  "monday": "senin",
+  "tuesday": "selasa",
+  "wednesday": "rabu",
+  "thursday": "kamis",
+  "friday": "jumat",
+  "saturday": "sabtu",
+  "sunday": "minggu",
+  "get-direction": "Petunjuk Arah",
+  "call": "Telepon",
   "home": {
     "checkin": "Masuk",
     "scanprogram": "Scan untuk masuk program"
@@ -24,5 +35,48 @@
   },
   "mealplan": {
     "header": "Preferensi Makanan"
+  },
+  "programdetail": {
+    "upnext": "Selanjutnya",
+    "checkin-info": "Check-in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
+    "no-seat": "Nomor kursi Anda akan muncul di sini.",
+    "checkin-success": "Check-in ke Dealer People Award Berhasil!",
+    "input-code": "Masukkan kode",
+    "see-detail": "Lihat detail",
+    "rules": "Rules & Procedures",
+    "rundown": "Jadwal acara",
+    "seat-layout": "Layout kursi",
+    "program-input": "Kode program"
+  },
+  "needhelp": {
+    "needhelp": "Butuh Bantuan?",
+    "info": "Telepon atau chat kami",
+    "pic-phone": "Telepon PIC"
+  },
+  "accommodation": {
+    "accommodation": "Akomodasi",
+    "notes": "Catatan & Petunjuk",
+    "hotel-address": "Alamat hotel",
+    "shuttle-info": "Informasi shuttle",
+    "shuttle-avail": "Shuttle tersedia"
+  },
+  "souvenir": {
+    "fill-survey": "Isi survei dan dapatkan suvenir",
+    "req-survey": "survei yang diperlukan telah dikirim untuk mengambil suvenir",
+    "avail-survey": "Survei tersedia",
+    "pending-survey": "Survey tertunda",
+    "empty-survey": "Survei untuk program yang selesai akan ditampilkan di sini"
+  },
+  "faq": {
+    "question": "Punya pertanyaan?",
+    "general": "Umum",
+    "others": "Lainnya"
+  },
+  "emergency": {
+    "title": "Darurat & Bantuan",
+    "committee-contacts": "Kontak panitia",
+    "hospital": "Rumah Sakit",
+    "police": "Polisi",
+    "fire-department": "Pemadam kebakaran"
   }
 }

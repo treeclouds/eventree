@@ -16,6 +16,7 @@ import {
   SuccessCheckinWrapper,
 } from "./element";
 import Button from "../Button";
+import NeedHelp from "../NeedHelp";
 import QrScanner from "react-qr-scanner";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
@@ -154,39 +155,7 @@ const ProgramDetail = (id) => {
   const [activeTab, setActiveTab] = useState(0);
   return (
     <div>
-      <StyledDrawer
-        anchor="bottom"
-        open={activeDrawer === "drawer1"}
-        onClose={() => toggleDrawer("drawer1")}
-      >
-        <div style={{ padding: "20px" }}>
-          <p className="body-01" style={{ textAlign: "center" }}>
-            Need Help?
-          </p>
-          <Gap height="1rem" />
-          <p className="heading-01" style={{ textAlign: "left" }}>
-            You can call or chat us
-          </p>
-          <Gap height="1rem" />
-          <div className="content-pic">
-            <div className="flex-inline gap-1">
-              <img src={"/icons/phone.svg"} alt="phone" />
-              <p>Call PIC</p>
-            </div>
-            <img src={"/icons/chevron-right.svg"} alt="phone" />
-          </div>
-          <Gap height="1rem" />
-
-          <div className="content-pic">
-            <div className="flex-inline gap-1">
-              <img src={"/icons/whatsapp.svg"} alt="phone" />
-              <p>WhatsApp PIC</p>
-            </div>
-            <img src={"/icons/chevron-right.svg"} alt="phone" />
-          </div>
-        </div>
-      </StyledDrawer>
-
+      <NeedHelp anchor="bottom" drawerName="drawer1" activeDrawer={activeDrawer} setActiveDrawer={setActiveDrawer} />
       <StyledDrawer
         type="drawer2"
         anchor="bottom"

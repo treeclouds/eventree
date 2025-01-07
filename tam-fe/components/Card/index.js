@@ -18,7 +18,7 @@ const Card = ({ data, key }) => {
     >
       {data?.status && (
         <div className="item1">
-          <div className="info-data">
+          <div className="body-02 info-data">
             <img src={"/icons/circle-dot.svg"} alt="circle-dot" />{" "}
             {data?.status_text}
           </div>
@@ -27,7 +27,7 @@ const Card = ({ data, key }) => {
       <div className="item2">
         <p className="body-02">{data?.date}</p>
         <p className="body-02">{data?.time}</p>
-        <p className="metadata dim">{data?.location}</p>
+        <p className="metadata-01 color-outlineBold">{data?.location}</p>
         <Gap height="1rem" />
         <p className="heading-01 semibold">{data?.program_name}</p>
       </div>

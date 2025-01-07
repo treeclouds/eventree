@@ -7,7 +7,7 @@ export const Wrapper = styled.div`
   height: 90vh;
 
   p {
-    color: ${colors.textSubtle};
+    color: ${colors.grey1};
   }
 `;
 
@@ -27,14 +27,19 @@ export const TabSection = styled.div`
   .tab-buttons {
     display: flex;
     flex-direction: row;
+    margin: 0 -5.25%;
   }
   .tab-div {
     width: 100%;
     padding: 5%;
+    border-bottom: 1px solid ${colors.outlineSoft};
+
+    color: ${colors.textSubtle};
   }
   .active {
     border-bottom: 1px solid ${colors.blue700};
     color: ${colors.blue700};
+    font-weight: 500;
   }
   /* Fullscreen scanner container */
   .fullscreen-scanner {

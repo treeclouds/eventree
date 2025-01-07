@@ -10,11 +10,10 @@ export const WrapperCard = styled.div`
   padding: 5%;
 
   color: white;
-
-  background-image: ${({ $bgImage }) =>
+  background: ${({ $bgImage }) =>
     $bgImage
-      ? `url(${$bgImage})`
-      : `url("/images/program-bg.png")`};
+    ? `linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 68.44%), url(${$bgImage}) lightgray 50% / cover no-repeat`
+    : `linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 68.44%), url("/images/program-bg.png") lightgray 50% / cover no-repeat`};
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

@@ -95,16 +95,16 @@ const NeedHelpComponent = () => {
                 {profileData?.user?.fullname?.substring(0, 2) || "NA"}
               </Avatar>
               <div>
-                <p className="body-01 bold pb-2">
+                <p className="body-01 semibold color-textSubtle pb-2">
                   {displayValue(profileData?.user?.fullname)}
                 </p>
-                <p className="body-02 pb-1">
+                <p className="body-02 dim pb-1">
                   {displayValue(profileData?.user?.email)}
                 </p>
-                <p className="body-02 pb-1">
+                <p className="body-02 dim pb-1">
                   {displayValue(profileData?.user?.phone)}
                 </p>
-                <p className="body-02">
+                <p className="body-02 dim">
                   {displayValue(profileData?.user?.company_name)}
                 </p>
               </div>
@@ -122,7 +122,7 @@ const NeedHelpComponent = () => {
                 <img src="/icons/heel.svg" alt="heel" />
                 <img src="/icons/chevron-right.svg" alt="heel" />
               </div>
-              <p className="mb-1">{t("profile.spouse")}</p>
+              <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
               <p className="metadata-01 color-brandPrimaryBold">
                 {displayValue(profileData?.spouse?.fullname)}
               </p>
@@ -132,7 +132,7 @@ const NeedHelpComponent = () => {
                 <img src="/icons/meat.svg" alt="meat" />
                 <img src="/icons/fish.svg" alt="fish" />
               </div>
-              <p className="mb-1">{t("profile.mealpreference")}</p>
+              <p className="color-textSubtle mb-1">{t("profile.mealpreference")}</p>
               <p className="metadata-01 color-brandPrimaryBold">
                 {displayValue(profileData?.user?.meal_preferences)}
               </p>
@@ -144,9 +144,9 @@ const NeedHelpComponent = () => {
               className="d-flex justify-content-between"
               onClick={() => toggleDrawer("drawer3")}
             >
-              <p>{t("profile.language")}</p>
+              <p className="color-textSubtle">{t("profile.language")}</p>
               <div className="d-flex">
-                <p className="mr-3">
+                <p className="color-textSubtle semibold mr-3">
                   {cookies.get("NEXT_LOCALE") === "id"
                     ? "Indonesia"
                     : "English"}
