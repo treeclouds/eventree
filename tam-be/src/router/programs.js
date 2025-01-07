@@ -645,7 +645,6 @@ router.post('/add-participant/:id', async (req, res, next) => {
         const checkSurvey = await connect.query(`
             SELECT * FROM tbl_survey WHERE program_id = $1    
         `, [id]);
-        console.log(id);
 
         for (let i = 0; i < userList.length; i++) {
             const e = userList[i];
@@ -653,15 +652,17 @@ router.post('/add-participant/:id', async (req, res, next) => {
                     SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
                 `, [e, id]);
 
-            const checkUserSurvey = await connect.query(`
+            if (checkSurvey.rowCount > 0) {
+                const checkUserSurvey = await connect.query(`
                     SELECT * FROM tbl_user_survey WHERE user_id = $1 AND survey_id = $2    
                 `, [e, checkSurvey.rows[0].id]);
 
-            if (checkUserSurvey.rows == 0) {
-                await connect.query(`
+                if (checkUserSurvey.rows == 0) {
+                    await connect.query(`
                         INSERT INTO tbl_user_survey(survey_id, user_id, status)
                         VALUES($1, $2, $3)    
                     `, [checkSurvey.rows[0].id, e, 'PENDING']);
+                }
             }
 
             if (checkUserProgram.rowCount == 0) {
