@@ -17,12 +17,6 @@ module.exports = {
 
             if (checkSouvenir.rowCount > 0) {
 
-                if (checkSouvenir.rows[0].claimed) {
-                    return res.status(403).send({
-                        status: false,
-                        message: "Souvenir already claimed!",
-                    });
-                }
                 const souvenir = await connect.query(`
                     SELECT * FROM tbl_souvenir WHERE id = $1    
                 `, [checkSouvenir.rows[0].souvenir_id]);
