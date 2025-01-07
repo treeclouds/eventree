@@ -8,15 +8,15 @@ const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 const { generateQr } = require('../config/generate_qr');
 
-router.post('/upload-file', async (req, res) => {
-    const { image } = req.files;
-    uploadFile(image, image.name);
+// router.post('/upload-file', async (req, res) => {
+//     const { image } = req.files;
+//     uploadFile(image, image.name);
 
-    return res.status(200).send({
-        status: true,
-        message: 'SUCCESS'
-    });
-});
+//     return res.status(200).send({
+//         status: true,
+//         message: 'SUCCESS'
+//     });
+// });
 
 // router.post('/generate-qr', async (req, res, next) => {
 //     try {
@@ -36,20 +36,66 @@ router.get('/', dashboardMiddleware, async (req, res) => {
         const userProgram = await connect.query(`
             SELECT COUNT(tbl_user_program.id) AS total_user_program FROM tbl_user_program WHERE checkin_date IS NOT NULL    
         `);
+
+        const userNotCheckin = await connect.query(`
+            SELECT COUNT(tbl_user_program.id) AS total FROM tbl_user_program WHERE checkin_date IS NULL    
+        `);
+
         const mealPreferences = await connect.query(`
             SELECT COUNT(tbl_users.id) AS total_meal_preferences FROM tbl_users WHERE meal_preferences IS NOT NULL    
         `);
+
+        const souvenirRedemption = await connect.query(`
+            SELECT COUNT(tbl_user_souvenir.id) AS total_claimed_souvenir FROM tbl_user_souvenir WHERE claimed = $1    
+        `, [true]);
+
+        const souvenirAvailable = await connect.query(`
+                 SELECT COUNT(tbl_user_souvenir.id) AS total_unclaimed_souvenir FROM tbl_user_souvenir WHERE claimed = $1    
+        `, [false]);
+
+        const spouse = await connect.query(`
+            SELECT COUNT(tbl_users.id) AS total FROM tbl_users WHERE type = $1    
+        `, ['SPOUSE']);
+
+        const unconfirmedSpouse = await connect.query(`
+            SELECT 
+                COUNT(tbl_users.id) AS total
+            FROM 
+                tbl_users     
+            LEFT JOIN
+                tbl_users m_user
+            ON
+                m_user.parent_user=tbl_users.id::TEXT
+            WHERE 
+                m_user.id IS NULL
+            AND 
+                tbl_users.type != $1
+        `, ['SPOUSE']);
+
+        const mealPreferenceEmpty = await connect.query(`
+            SELECT COUNT(tbl_users.id) AS total FROM tbl_users WHERE meal_preferences IS NULL    
+        `);
+
+        console.log(unconfirmedSpouse.rows);
         res.render('index', {
             user: req.user, data: {
                 check_in_total: userProgram.rows[0].total_user_program,
-                meal_preferences_total: mealPreferences.rows[0].total_meal_preferences
+                not_check_in_total: userNotCheckin.rows[0].total,
+                meal_preferences_total: mealPreferences.rows[0].total_meal_preferences,
+                meal_preferences_empty_total: mealPreferenceEmpty.rows[0].total,
+                souvenir_redemption_total: souvenirRedemption.rows[0].total_claimed_souvenir,
+                souvenir_unclaimed_total: souvenirAvailable.rows[0].total_unclaimed_souvenir,
+                spouse_total: spouse.rows[0].total,
+                spouse_not_confirmed_total: unconfirmedSpouse.rows[0].total
             }
         });
     } catch (e) {
+        console.log(e);
         res.render('index', {
             user: req.user, data: {
                 check_in_total: 0,
-                meal_preferences_total: 0
+                meal_preferences_total: 0,
+                souvenir_redemption_total: 0
             }
         });
     } finally {
