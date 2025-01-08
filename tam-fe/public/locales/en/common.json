@@ -14,6 +14,7 @@
   "get-direction": "Get Direction",
   "call": "Call",
   "others": "Others",
+  "seat": "Seat",
   "home": {
     "checkin": "Check-in",
     "scanprogram": "Scan to enter program",
@@ -52,7 +53,9 @@
     "rules": "Rules & Procedures",
     "rundown": "Rundown",
     "seat-layout": "Seating Layout",
-    "program-input": "Program’s code"
+    "program-input": "Program’s code",
+    "checkin-guide": "Check-in by scanning the QR code or Input the program code to get your seat number.",
+    "checkin-guide2": "Your Seat Number will be shown here."
   },
   "needhelp": {
     "needhelp": "Need help?",

@@ -282,14 +282,14 @@ const ProgramDetail = (id) => {
                 <p>{result?.address}</p>
               </div>
             </div>
-            <hr />
+            <hr className="hr-naturalSoftest"/>
             <div className="bottom-location">
               <div>
                 <img src={"/icons/calendar.svg"} alt="calendar" />
               </div>
               <div>
-                <p>{moment(result?.date).format("ddd, D MMM YYYY")}</p>
-                <p>
+                <p className="body-02 color-textSubtle">{moment(result?.date).format("ddd, D MMM YYYY")}</p>
+                <p className="body-02 color-textSubtle">
                   {formatTime(result?.start_time)} -
                   {formatTime(result?.end_time)}
                 </p>
@@ -302,11 +302,18 @@ const ProgramDetail = (id) => {
               <>
                 <p className="body-01 sub-title">{result?.venue_gate || "-"} </p>
                 <p className="heading-01 title">
-                  Seat: {result?.venue_seat || "-"}
+                  {t("seat")}: {result?.venue_seat || "-"}
                 </p>
               </>
             ) : (
-              <p className="heading-01 title">Please check-in to get Seating Number</p>
+              <div className="warning-info">
+                <img src="/icons/info-blue.svg" alt="icon" />
+                <div>
+                  <p className="body-02 color-brandPrimaryBold text-start">{t("programdetail.checkin-guide")}</p>
+                  <br></br>
+                  <p className="body-02 color-brandPrimaryBold text-start bold">{t("programdetail.checkin-guide2")}</p>
+                </div>
+              </div>
             )}
           </WarningWrapper>
           <Gap height="1rem" />
@@ -319,7 +326,7 @@ const ProgramDetail = (id) => {
               style={{ padding: "5%", marginTop: "1rem" }}
               onClick={() => toggleDrawer("drawer2")}
             >
-              <ButtonOutlined>See Detail</ButtonOutlined>
+              <ButtonOutlined>{t("programdetail.see-detail")}</ButtonOutlined>
             </div>
           </SeatingLayoutWrapper>
           <Gap height="1rem" />

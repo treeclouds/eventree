@@ -95,7 +95,7 @@ export const WarningWrapper = styled.div`
   background-color: ${colors.white};
   border-radius: 14px;
   text-align: center;
-  height: 100px;
+  height: max-content;
   border: 1px solid #0a3d71;
   background-color: #ebfaff;
   padding: 5%;
@@ -104,6 +104,11 @@ export const WarningWrapper = styled.div`
   }
   .sub-title {
     color: black;
+  }
+  .warning-info {
+    display: flex;
+    align-items: start;
+    gap: 1rem;
   }
 `;
 
