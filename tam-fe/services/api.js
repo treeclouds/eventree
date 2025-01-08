@@ -2,7 +2,7 @@
 const API_BASE_URL = "https://api.toyotadealerconvention.com/api/v1";
 import Cookies from "universal-cookie";
 export const IMAGE_URL_BASE =
-  "https://dev.toyotadealerconvention.com/media?key=";
+  "https://api.toyotadealerconvention.com/media?key=";
 
 const getStoredToken = () => {
   try {
