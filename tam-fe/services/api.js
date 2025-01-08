@@ -98,11 +98,13 @@ const apiClient = async (endpoint, options = {}) => {
       error.name === "TypeError" &&
       error.message.includes("Failed to fetch")
     ) {
-      console.error("Network error: Please check your internet connection");
+      console.error("Network error: Please check your internet connection.");
     }
-    return null;
+    // Optionally, you can return a fallback response for better UI experience
+    return { error: "An error occurred while fetching data." };
   }
 };
+
 export const fetchUserProfile = async () => {
   try {
     return await apiClient("/user/profile/", {

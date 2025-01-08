@@ -4,10 +4,10 @@ import { Drawer } from "@mui/material";
 export const HeaderWrapper = styled.div`
   display: grid;
   padding: 5%;
-  background-image: url("/images/program-bg.png"); /* Use the image from public/images */
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background: ${({ backgroundimage }) =>
+    `linear-gradient(180deg, rgba(0, 0, 0, 0.0) 0%, rgba(0, 0, 0, 0.8) 68.44%), 
+    url(${backgroundimage}) lightgray 50% / cover no-repeat`};
+
   height: 250px; /* Adjust as needed */
   color: ${colors.white};
 
