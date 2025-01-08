@@ -13,9 +13,15 @@
   "sunday": "sunday",
   "get-direction": "Get Direction",
   "call": "Call",
+  "others": "Others",
   "home": {
     "checkin": "Check-in",
-    "scanprogram": "Scan to enter program"
+    "scanprogram": "Scan to enter program",
+    "program-sub": "Be part of the convention",
+    "accommodation-sub": "All the details, right here",
+    "souvenir-sub": "Exclusively yours",
+    "others-sub": "For your information",
+    "footer-text": "That's all from us"
   },
   "profile": {
     "settings": "Profile settings",

@@ -13,9 +13,15 @@
   "sunday": "minggu",
   "get-direction": "Petunjuk Arah",
   "call": "Telepon",
+  "others": "Lainnya",
   "home": {
     "checkin": "Masuk",
-    "scanprogram": "Scan untuk masuk program"
+    "scanprogram": "Scan untuk masuk program",
+    "program-sub": "Jadilah bagian dari convention",
+    "accommodation-sub": "Semua detail, ada di sini",
+    "souvenir-sub": "Exclusif untuk Anda",
+    "others-sub": "Informasi untuk Anda",
+    "footer-text": "Sekian dari kami."
   },
   "profile": {
     "settings": "Pengaturan profil",
