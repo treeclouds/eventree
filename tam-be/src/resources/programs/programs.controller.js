@@ -389,7 +389,6 @@ module.exports = {
                     tbl_user_program.user_id = $2
             `, [id, req.user.id]);
 
-            console.log(program.rows);
 
             const dressCode = await connect.query(`
                 SELECT 
@@ -448,6 +447,8 @@ module.exports = {
                 status: false,
                 message: "Server failure!",
             });
+        } finally {
+            await connect.release();
         }
     },
 }
