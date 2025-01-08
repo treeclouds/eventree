@@ -64,8 +64,8 @@ const Souvenir = () => {
   }, []);
 
   const tabs = [
-    { id: 1, label: "Available survey" },
-    { id: 2, label: "Pending Survey" },
+    { id: 1, label: t("souvenir.avail-survey") },
+    { id: 2, label: t("souvenir.pending-survey") },
   ];
   const [activeTab, setActiveTab] = useState(0);
 
@@ -144,7 +144,7 @@ const Souvenir = () => {
         ))}
       </Wrapper>
     ) : (
-      <p className="body-01 text-center py-4 px-3">No more ongoing/upcoming programs</p>
+      <p className="body-01 text-center py-4 px-3">{t("souvenir.empty-survey")}</p>
     );
   };
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -206,7 +206,7 @@ const Souvenir = () => {
       <Wrapper>
         <HeaderBack title="Souvenir" type="dark" />
         <Gap height="1rem" />
-        <h2 className="title-main">Fill the survey and get the souvenir</h2>
+        <h2 className="title-main">{t("souvenir.fill-survey")}</h2>
         <Gap height="2rem" />
         <InfoSignWrapper>
           <div>
@@ -218,10 +218,10 @@ const Souvenir = () => {
             ) : (
               <>
                 <strong>
-                  {progress?.total_completed} / {progress?.total_mandatory}{" "}
-                    required survey{" "}
+                  {progress?.total_completed}/{progress?.total_mandatory}{" "}
+                    {t("souvenir.req-survey")}{" "}
                 </strong>
-                submitted to claim souvenir
+                {t("souvenir.req-survey-info")}
               </>
             )}
           </div>

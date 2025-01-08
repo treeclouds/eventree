@@ -331,6 +331,9 @@ a {
   padding-bottom: 3rem;
 }
 
+.pt-0 {
+  padding-top: 0 !important;
+}
 .pt-1 {
   padding-top: 0.25rem;
 }

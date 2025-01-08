@@ -188,8 +188,15 @@ export const ScheduleWrapper = styled.div`
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    gap: 8rem;
+
+    border-bottom: 1px solid ${colors.backgroundAlt};
+    padding-bottom: 14px;
     margin-bottom: 1rem;
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
   }
   .align-right {
     text-align: right;

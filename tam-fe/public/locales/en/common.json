@@ -62,7 +62,8 @@
   },
   "souvenir": {
     "fill-survey": "Fill the survey and get the souvenir",
-    "req-survey": "required survey submitted to claim souvenir",
+    "req-survey": "required survey",
+    "req-survey-info": "submitted to claim souvenir",
     "avail-survey": "Available survey",
     "pending-survey": "Pending survey",
     "empty-survey": "Survey for the finished program will be shown here"

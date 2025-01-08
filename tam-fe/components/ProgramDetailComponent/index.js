@@ -27,6 +27,7 @@ import {
 } from "@/services/api";
 import Cookies from "universal-cookie";
 import moment from "moment";
+import { useTranslation } from "next-i18next";
 
 const ProgramDetail = (id) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -42,6 +43,7 @@ const ProgramDetail = (id) => {
   const [dressCode, setDressCode] = useState(null);
   const [rules, setRules] = useState(null);
   const [rundown, setRundown] = useState(null);
+  const { t } = useTranslation("common");
 
   useEffect(() => {
     if (!id?.id) return; // Ensure id is fully defined before making the call
@@ -340,11 +342,11 @@ const ProgramDetail = (id) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01">Rules & Procedures</p>
-            <div className="body-02 listing">
+            <p className="heading-01">{t("programdetail.rules")}</p>
+            <div className="body-02 listing pt-0">
               <ul>
                 {rules?.map((val, index) => {
-                  return <li key={index}>{val}</li>;
+                  return <li className="pt-3" key={index}>{val}</li>;
                 })}
               </ul>
             </div>
@@ -352,14 +354,14 @@ const ProgramDetail = (id) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01">Rundown</p>
-            <Gap height="1rem" />
+            <p className="heading-01">{t("programdetail.rundown")}</p>
+            <Gap height="2rem" />
             <ScheduleWrapper>
               {rundown?.map((val, index) => {
                 return (
                   <div className="item-schedule">
                     <p className="body-02 subtle">{val?.time?.slice(0, 5)}</p>
-                    <p className="bold body-01 align-right">{val?.activity}</p>
+                    <p className="semibold body-01 align-right">{val?.activity}</p>
                   </div>
                 );
               })}

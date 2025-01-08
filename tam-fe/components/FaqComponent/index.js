@@ -6,7 +6,9 @@ import {
   HeaderFaq,
 } from "./element";
 import Gap from "../Gap";
+import { useTranslation } from "next-i18next";
 const FaqComponent = () => {
+  const { t } = useTranslation("common");
   return (
     <Wrapper>
       <Gap height="1rem" />
@@ -16,9 +18,9 @@ const FaqComponent = () => {
           <img src="/icons/right-arrow.svg" alt="Logo" />
           <p className="body-01 mx-auto">FAQ</p>
         </HeaderFaq>
-        <p className="title-main py-3">Have a question?</p>
+        <p className="title-main py-3">{t("faq.question")}</p>
         <FaqItem href="faq/general">
-          <p className="body-01 color-textSubtle">General</p>
+          <p className="body-01 color-textSubtle">{t("faq.general")}</p>
           <img src="/icons/chevron-right.svg" alt="chevron" />
         </FaqItem>
         <FaqItem>
@@ -26,7 +28,7 @@ const FaqComponent = () => {
           <img src="/icons/chevron-right.svg" alt="chevron" />
         </FaqItem>
         <FaqItem>
-          <p className="body-01 color-textSubtle">Others</p>
+          <p className="body-01 color-textSubtle">{t("faq.others")}</p>
           <img src="/icons/chevron-right.svg" alt="chevron" />
         </FaqItem>
       </Section>

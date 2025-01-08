@@ -43,7 +43,7 @@
     "checkin-success": "Check-in ke Dealer People Award Berhasil!",
     "input-code": "Masukkan kode",
     "see-detail": "Lihat detail",
-    "rules": "Rules & Procedures",
+    "rules": "Peraturan & Prosedur",
     "rundown": "Jadwal acara",
     "seat-layout": "Layout kursi",
     "program-input": "Kode program"
@@ -62,7 +62,8 @@
   },
   "souvenir": {
     "fill-survey": "Isi survei dan dapatkan suvenir",
-    "req-survey": "survei yang diperlukan telah dikirim untuk mengambil suvenir",
+    "req-survey": "survei yang diperlukan",
+    "req-survey-info": "telah dikirim untuk mengambil suvenir",
     "avail-survey": "Survei tersedia",
     "pending-survey": "Survey tertunda",
     "empty-survey": "Survei untuk program yang selesai akan ditampilkan di sini"
