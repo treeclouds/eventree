@@ -335,10 +335,43 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.params;
+            const { lang } = req.query;
+            let query_td = ``;
+
+            if (lang == 'id') {
+                query_td = `
+                    tbl_programs.title_id AS title,
+                    tbl_programs.description_id AS description,
+                `;
+            } else {
+                query_td = `
+                tbl_programs.title_en AS title,
+                tbl_programs.description_en AS description,
+            `;
+            }
 
             const program = await connect.query(`
                 SELECT 
-                    tbl_programs.*,
+                    ${query_td}
+                    tbl_programs.address AS address,
+                    tbl_programs.venue AS venue,
+                    tbl_programs.latitude AS latitude,
+                    tbl_programs.longitude AS longitude,
+                    tbl_programs.date AS date,
+                    tbl_programs.start_time AS start_time,
+                    tbl_programs.end_time AS end_time,
+                    tbl_programs.setting_layout AS setting_layout,
+                    tbl_programs.image AS image, 
+                    tbl_programs.created_at AS created_at,
+                    tbl_programs.access_pass AS access_pass,
+                    tbl_programs.qr_data AS qr_data,
+                      CASE 
+                        WHEN  tbl_programs.date  > NOW() THEN 'Up Next'
+                        ELSE 'Finished'
+                    END AS status_text,
+                    TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
+                    TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
+                    CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
                     tbl_user_program.venue_gate AS venue_gate,
                     tbl_user_program.venue_seat AS venue_seat,
                     tbl_user_program.checkin_date AS checkin_date
@@ -354,9 +387,11 @@ module.exports = {
                     tbl_user_program.user_id = $2
             `, [id, req.user.id]);
 
+            console.log(program.rows);
+
             const dressCode = await connect.query(`
                 SELECT 
-                    tbl_program_dress_code.title_en AS title,
+                   ${lang == 'id' ? 'tbl_program_dress_code.title_id' : ' tbl_program_dress_code.title_en'} AS title,
                     tbl_program_dress_code.image AS dress_code_image
                 FROM tbl_program_dress_code 
                 WHERE program_id = $1
@@ -364,7 +399,7 @@ module.exports = {
 
             const rules = await connect.query(`
                 SELECT 
-                    ARRAY_AGG(tbl_program_rules.title_en) as rules
+                    ARRAY_AGG(${lang == 'id' ? 'tbl_program_rules.title_id' : 'tbl_program_rules.title_en'}) as rules
                 FROM tbl_program_rules 
                 WHERE program_id = $1    
             `, [id]);
@@ -385,7 +420,12 @@ module.exports = {
 
             for (let i = 0; i < dresscoderules.rows.length; i++) {
                 const e = dresscoderules.rows[i];
-                listDressCodeRules.push(e.title_en);
+                if (lang == 'id') {
+                    listDressCodeRules.push(e.title_id);
+                } else {
+                    listDressCodeRules.push(e.title_en);
+                }
+
             }
 
             return res.status(200).send({

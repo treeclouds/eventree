@@ -36,4 +36,42 @@ router.post('/create', async (req, res, next) => {
     }
 });
 
+router.post('/update/:id', async (req, res, next) => {
+    const { id } = req.params;
+    const connect = await pool.connect();
+    try {
+        const { title } = req.body;
+        let souvenir = 'souvenir/';
+        let souvenirImage = null;
+        await connect.query(`
+            UPDATE tbl_souvenir SET name = $1 WHERE id = $2    
+        `, [title, id]);
+
+        if (req.files) {
+            const { image } = req.files;
+            if (image) {
+                var randName = getRandFileName();
+                var extension = path.extname(image.name);
+                souvenirImage = souvenir + randName + extension;
+                uploadFile(image, souvenir);
+            }
+            console.log(souvenirImage);
+        }
+
+        if (souvenirImage) {
+            await connect.query(`
+                UPDATE tbl_souvenir SET image = $1 WHERE id = $2    
+            `, [souvenirImage, id]);
+        }
+
+        req.flash('success', 'Souvenir updated successfully!');
+        return res.redirect('/souvenir');
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/souvenir/edit/' + id);
+    } finally {
+        await connect.release();
+    }
+});
+
 module.exports = router

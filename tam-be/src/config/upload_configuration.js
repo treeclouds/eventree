@@ -15,6 +15,7 @@ module.exports = {
         try {
             const command = new PutObjectCommand(params);
             const response = await s3.send(command);
+            console.log(response);
             return response;
         } catch (error) {
             console.error('Error uploading file:', error);

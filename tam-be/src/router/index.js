@@ -705,10 +705,28 @@ router.get('/souvenir', async (req, res, next) => {
 
 router.get('/souvenir/add', async (req, res, next) => {
     try {
-        return res.render('souvenir/forms', { user: req.user });
+        return res.render('souvenir/forms', { user: req.user, souvenir: null, id: null });
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/');
+    }
+});
+
+router.get('/souvenir/edit/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+        const souvenir = await connect.query(`
+            SELECT * FROM tbl_souvenir WHERE id = $1    
+        `, [id]);
+
+        return res.render('souvenir/forms', { user: req.user, souvenir: souvenir.rows[0] ?? null, id: id });
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        await connect.release();
     }
 });
 
