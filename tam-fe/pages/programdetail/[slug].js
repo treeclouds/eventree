@@ -14,9 +14,11 @@ const ProgramDetail = () => {
 };
 
 export async function getServerSideProps({ locale }) {
+  const translations = await serverSideTranslations(locale, ["common"]);
+  console.log("Translations fetched:", translations);
   return {
     props: {
-      ...(await serverSideTranslations(locale, ["common"])),
+      ...translations,
     },
   };
 }
