@@ -67,6 +67,57 @@ router.post('/create', async (req, res, next) => {
     }
 });
 
+router.post('/update/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    const { id } = req.params;
+    try {
+        const { program_id, finished_message_id, finished_message_en, finished_description_id, finished_description_en, question, is_required } = req.body;
+        await connect.query(`
+            UPDATE tbl_survey SET 
+            finish_message_title_id = $1,
+            finish_message_title_en = $2,
+            finish_message_description_id = $3,
+            finish_message_description_en = $4,
+            is_required = $5
+            WHERE id = $6 
+        `, [finished_message_id, finished_message_en, finished_description_id, finished_description_en, is_required, id]);
+
+        await connect.query(`
+            DELETE FROM tbl_survey_question WHERE survey_id = $1    
+        `, [id]);
+
+        var question_parse = JSON.parse(question);
+        for (let i = 0; i < question_parse.length; i++) {
+            const e = question_parse[i];
+            console.log(e.answerID);
+            await connect.query(`
+                    INSERT INTO tbl_survey_question(survey_id, question_id, question_en, type, option_question_id, option_question_en)
+                    VALUES($1, $2, $3, $4, $5::text[], $6::text[])    
+                `, [
+                id,
+                e.questionID,
+                e.questionEN,
+                e.type,
+                e.answerID.split(',').map(item => item.trim()),
+                e.answerEN.split(',').map(item => item.trim()),
+            ]);
+        }
+
+        return res.status(200).send({
+            status: true,
+            message: "Program updated successfully!",
+        });
+    } catch (e) {
+        console.log(e);
+        return res.status(500).send({
+            status: false,
+            message: "Server failure!",
+        });
+    } finally {
+        await connect.release();
+    }
+});
+
 router.post('/delete-survey/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {

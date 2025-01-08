@@ -490,9 +490,43 @@ router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
             WHERE 
                 tbl_survey.id IS NULL
         `);
-        res.render('survey/forms', { user: req.user, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, programs: programs.rows });
+        res.render('survey/forms', { user: req.user, data: null, id: null, question: [], successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, programs: programs.rows });
     } catch (e) {
         res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
+router.get('/survey/edit/:id', dashboardMiddleware, async (req, res, next) => {
+    const { id } = req.params;
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT * FROM tbl_survey WHERE id = $1    
+        `, [id]);
+
+        const programs = await connect.query(`
+            SELECT 
+                tbl_programs.* 
+            FROM 
+                tbl_programs 
+            LEFT JOIN
+                tbl_survey
+            ON
+                tbl_survey.program_id=tbl_programs.id
+            WHERE 
+                tbl_survey.id = $1
+        `, [id]);
+
+        const question = await connect.query(`
+            SELECT * FROM tbl_survey_question WHERE survey_id = $1    
+        `, [id]);
+
+        return res.render('survey/forms', { user: req.user, data: data.rows[0] ?? null, id: id, programs: programs.rows, question: question.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, });
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/survey/edit/' + id);
     } finally {
         await connect.release();
     }
@@ -705,7 +739,7 @@ router.get('/souvenir', async (req, res, next) => {
 
 router.get('/souvenir/add', async (req, res, next) => {
     try {
-        return res.render('souvenir/forms', { user: req.user, souvenir: null, id: null });
+        return res.render('souvenir/forms', { user: req.user, souvenir: JSON.stringify([]), id: null });
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/');
@@ -720,7 +754,7 @@ router.get('/souvenir/edit/:id', async (req, res, next) => {
             SELECT * FROM tbl_souvenir WHERE id = $1    
         `, [id]);
 
-        return res.render('souvenir/forms', { user: req.user, souvenir: souvenir.rows[0] ?? null, id: id });
+        return res.render('souvenir/forms', { user: req.user, souvenir: JSON.stringify(souvenir.rows[0]) ?? JSON.stringify([]), id: id });
     } catch (e) {
         console.log(e);
         req.flash('failure', e.error);

@@ -223,7 +223,7 @@
     </h2>
     <div id="accordion-collapse-body-2" class="hidden" aria-labelledby="accordion-collapse-heading-2">
       <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700">
-        <div class="mb-5 w-fit">
+        <div class="mb-5 w-full">
             <div class="flex justify-between">
                 <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
                 <button onclick="addRules()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
@@ -267,7 +267,7 @@
     <div id="accordion-collapse-body-3" class="hidden" aria-labelledby="accordion-collapse-heading-3">
       <div class="p-5 border border-t-0 border-gray-200 dark:border-gray-700">
         <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700">
-            <div class="mb-5 w-fit">
+            <div class="mb-5 w-full">
                 <div class="flex justify-between">
                     <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Activity</label>
                     <button onclick="addRundown()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
@@ -347,6 +347,7 @@
             const e = result[i];
             var titleId = e.title_id;
             var titleEn = e.title_en;
+            console.log('here');
             tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
                 ${titleId}
@@ -355,9 +356,10 @@
                 ${titleEn}
                 </th>
                 <td class="px-6 py-4">
-                    <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                    <button type="button" onclick="removeDressCodeRules(this,${dressCodeIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                 </td>
             </tr>`;
+            dressCodeIndex++;
             dress_code_rules_data.push({
                 rules_id: titleId,
                 rules_en: titleEn,
@@ -387,7 +389,7 @@
                 ${element.title_en}
                 </th>
                 <td class="px-6 py-4">
-                    <button type="button" onclick="removeDressCodeRules(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                    <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                 </td>
             </tr>`;
             rules_description_data.push({
@@ -431,7 +433,7 @@
                         <button type="button" onclick="removeRundownRow(this,${rundownIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                     </td>
                 </tr>`;
-
+                rundownIndex++;
         }
        
     }
@@ -461,7 +463,7 @@
                 ${dressCodeRulesEn}
                 </th>
                 <td class="px-6 py-4">
-                    <button type="button" onclick="removeDressCodeRules(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                    <button type="button" onclick="removeDressCodeRules(this,${dressCodeIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                 </td>
             </tr>`;
             $('#dress_code_rules_id').val('');
@@ -473,6 +475,7 @@
         const row = button.parentElement.parentElement;
         delete dress_code_rules_data[index];
         dress_code_rules_data.splice(index, 1);
+        console.log(dress_code_rules_data);
         row.remove();
         dressCodeIndex--;
     }
@@ -546,6 +549,7 @@
     function removeRow(button,index) {
         const row = button.parentElement.parentElement;
         delete rules_description_data[index];
+        console.log('here');
         rules_description_data.splice(index,1);
         console.log(rules_description_data);
         row.remove();

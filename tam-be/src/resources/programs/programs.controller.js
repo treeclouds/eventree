@@ -311,10 +311,12 @@ module.exports = {
                 SELECT * FROM tbl_user_survey WHERE user_id = $1    
             `, [id]);
 
-            if (checkUserSurvey.rowCount > 0) {
+            console.log(checkUserSurvey.rowCount != 0);
+
+            if (checkUserSurvey.rowCount != 0) {
                 await connect.query(`
-                    UPDATE tbl_user_survey SET status = $1 WHERE survey_id = $2 AND user_id = $3
-                `, ['AVAILABLE', checkUserSurvey.rows[0].id, id,]);
+                    UPDATE tbl_user_survey SET status = $1 WHERE id = $2
+                `, ['AVAILABLE', checkUserSurvey.rows[0].id]);
             }
 
             return res.status(200).send({
@@ -407,7 +409,7 @@ module.exports = {
             const rundown = await connect.query(`
                 SELECT 
                     tbl_program_rundown.start_time AS time,
-                    tbl_program_rundown.activity_en AS activity 
+                    ${lang == 'id' ? 'tbl_program_rundown.activity_id' : 'tbl_program_rundown.activity_en'} AS activity 
                 FROM 
                     tbl_program_rundown
                 WHERE program_id = $1    
