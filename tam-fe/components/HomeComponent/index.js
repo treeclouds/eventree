@@ -285,10 +285,10 @@ const HomeComponent = () => {
         <Gap height="1.3rem" />
         <ContentWrapper>
           <p className="body-02 title">Program</p>
-          <p className="body-02">Be part of the convention</p>
+          <p className="body-02">{t("home.program-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
-        <Carousel>
+        <Carousel marginRight="-5.25%">
           {myProgramData?.map((val, index) => {
             return <Card data={val} key={"program_" + index} />;
           })}
@@ -300,8 +300,8 @@ const HomeComponent = () => {
         <Section id="section-3">
           <Gap height="1.3rem" />
           <ContentWrapper>
-            <p className="body-02 title">Accommodation</p>
-            <p className="body-02">All the details, right here</p>
+            <p className="body-02 title">{t("accommodation.accommodation")}</p>
+            <p className="body-02">{t("home.accommodation-sub")}</p>
           </ContentWrapper>
           <Gap height="1rem" />
           <CardTitleDate data={accommodationCard} />
@@ -313,7 +313,7 @@ const HomeComponent = () => {
         <Gap height="1.3rem" />
         <ContentWrapper>
           <p className="body-02 title">Souvenir</p>
-          <p className="body-02">Exclusive yours</p>
+          <p className="body-02">{t("home.souvenir-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
 
@@ -324,11 +324,11 @@ const HomeComponent = () => {
       <Section id="section-5">
         <Gap height="1.3rem" />
         <ContentWrapper>
-          <p className="body-02 title">Others</p>
-          <p className="body-02">For your information</p>
+          <p className="body-02 title">{t("others")}</p>
+          <p className="body-02">{t("home.others-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
-        <Carousel>
+        <Carousel marginRight="-5.25%">
           {otherDummy.map((val, index) => {
             return <CardTitleDate data={val} key={"other_" + index} />;
           })}
@@ -339,7 +339,7 @@ const HomeComponent = () => {
       <Section id="section-6">
         <Gap height="1.3rem" />
         <ContentWrapper>
-          <EndScrollMessage>That's all from us</EndScrollMessage>
+          <EndScrollMessage>{t("home.footer-text")}</EndScrollMessage>
         </ContentWrapper>
       </Section>
 

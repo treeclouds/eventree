@@ -5,8 +5,8 @@ import styled from "styled-components";
 const StyledOutlinedButton = styled.button`
   background-color: white; /* White background for outlined button */
   color: ${colors.blue700}; /* Blue text color for outlined button */
-  border: 2px solid ${colors.blue700}; /* Blue border for outlined button */
-  border-radius: 20px; /* More rounded border radius */
+  border: 1px solid ${colors.blue700}; /* Blue border for outlined button */
+  border-radius: 22px; /* More rounded border radius */
   padding: 12px 16px;
   font-size: 1rem;
   font-family: "Inter";

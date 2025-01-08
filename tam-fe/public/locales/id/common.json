@@ -13,9 +13,16 @@
   "sunday": "minggu",
   "get-direction": "Petunjuk Arah",
   "call": "Telepon",
+  "others": "Lainnya",
+  "seat": "Kursi",
   "home": {
     "checkin": "Masuk",
-    "scanprogram": "Scan untuk masuk program"
+    "scanprogram": "Scan untuk masuk program",
+    "program-sub": "Jadilah bagian dari convention",
+    "accommodation-sub": "Semua detail, ada di sini",
+    "souvenir-sub": "Exclusif untuk Anda",
+    "others-sub": "Informasi untuk Anda",
+    "footer-text": "Sekian dari kami."
   },
   "profile": {
     "settings": "Pengaturan profil",
@@ -46,7 +53,9 @@
     "rules": "Peraturan & Prosedur",
     "rundown": "Jadwal acara",
     "seat-layout": "Layout kursi",
-    "program-input": "Kode program"
+    "program-input": "Kode program",
+    "checkin-guide": "Check-in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
+    "checkin-guide2": "Nomor kursi Anda akan muncul di sini."
   },
   "needhelp": {
     "needhelp": "Butuh Bantuan?",

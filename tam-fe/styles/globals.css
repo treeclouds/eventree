@@ -486,8 +486,8 @@ a {
 .align-content-between { align-content: space-between !important;}
 .align-self-left { align-self: flex-start !important;}
 
+.text-start { text-align: start; }
 .text-center { text-align: center; }
 
-.border-color-outlineSoft {
-  border-color: #DBDBDB;
-}
+.border-color-outlineSoft { border-color: #DBDBDB; }
+.hr-naturalSoftest { border: none; border-bottom: 1px solid #F5F5F5; }
