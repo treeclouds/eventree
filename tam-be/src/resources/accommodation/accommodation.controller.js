@@ -1,0 +1,120 @@
+const pool = require('../../config/connect');
+
+module.exports = {
+    get: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.user;
+
+            const accommodation = await connect.query(`
+                SELECT 
+                    tbl_accommodation.id AS id,
+                    tbl_accommodation.hotel_name AS hotel_name,
+                    tbl_accommodation.image AS accommodation_image,
+                    tbl_accommodation.address AS accommodation_address, 
+                    tbl_user_accommodation.room_no AS room_no,
+                    tbl_user_accommodation.room_type AS room_type,
+                    tbl_user_accommodation.room_preferences AS room_preferences,
+                    tbl_user_accommodation.room_remark AS room_remark,
+                    COALESCE(tbl_user_accommodation.check_in,tbl_accommodation.check_in) AS checkin,
+                    COALESCE(tbl_user_accommodation.check_out,tbl_accommodation.check_out) AS checkout
+                FROM 
+                    tbl_user_accommodation
+                LEFT JOIN
+                    tbl_accommodation
+                ON
+                    tbl_accommodation.id=tbl_user_accommodation.accommodation_id
+                WHERE user_id::TEXT = $1    
+            `, [id]);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                result: {
+                    thumbnail: accommodation.rowCount > 0 ? accommodation.rows[0].image : 'IMG_0004.jpeg',
+                    data: accommodation.rows,
+                    rows: accommodation.rowCount,
+                }
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    detail: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.user;
+            const { id_accommodation } = req.params;
+
+            const accommodation = await connect.query(`
+                SELECT 
+                    tbl_accommodation.hotel_name AS hotel_name,
+                    tbl_accommodation.image AS image,
+                    tbl_accommodation.address AS address,
+                    tbl_accommodation.latitude AS latitude,
+                    tbl_accommodation.longitude AS longitude,
+                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in) AS default_checkin,
+                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_out) AS default_checkout
+                FROM  
+                    tbl_accommodation 
+                LEFT JOIN
+                    tbl_user_accommodation
+                ON
+                    tbl_user_accommodation.accommodation_id=tbl_accommodation.id
+                WHERE tbl_accommodation.id = $1    
+                AND tbl_user_accommodation.user_id = $2
+            `, [id_accommodation, id]);
+
+            const accommodationInstruction = await connect.query(`
+                SELECT 
+                    tbl_accommodation_instruction.title_en AS title,
+                    tbl_accommodation_instruction.description_en AS description
+                FROM 
+                    tbl_accommodation_instruction 
+                WHERE 
+                    accommodation_id = $1    
+            `, [id_accommodation]);
+
+            const accommodationShuttle = await connect.query(`
+                SELECT 
+                    tbl_accommodation_shuttle.date AS date,
+                    json_agg(TO_CHAR(time, 'HH24:MI:SS')) AS times
+                FROM tbl_accommodation_shuttle
+                WHERE accommodation_id = $1    
+                GROUP BY 
+                    date
+                ORDER BY 
+                    date ASC
+            `, [id_accommodation]);
+
+            const userAccommodation = await connect.query(`
+                SELECT * FROM tbl_user_accommodation WHERE user_id = $1    
+            `, [id]);
+
+            return res.status(200).send({
+                status: true,
+                message: "SUCCESS",
+                data: {
+                    accommodation: accommodation.rows[0] ?? null,
+                    instruction: accommodationInstruction.rows,
+                    shuttle: accommodationShuttle.rows
+                }
+            });
+
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+};

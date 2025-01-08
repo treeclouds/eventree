@@ -1,88 +1,106 @@
 
-<%-include("../partials/header.ejs",{ title: "Progam" })-%>
+<%-include("../partials/header.ejs",{ title: "Program" })-%>
 
 <div>
   <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
+  <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
   <%-include("../partials/dashboard/sidebar.ejs")-%>
-  <main>
-  <div class="p-4 sm:ml-64">
-    <div class="p-4 mt-14 ">
-        <div class="flex justify-between pb-5">
-            <h1 class="font-bold text-xl sm:text-2xl">Program</h1>
-           
-        </div>
-       
-        <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-5">
-          <h2 class="font-bold text-xl sm:text-2xl"><%= detail.title  %></h2>
-          <%= detail.description  %>
-
-
-<div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-        <caption class="p-5 text-lg font-semibold text-left rtl:text-right text-gray-900 bg-white dark:text-white dark:bg-gray-800">
-            <div class="flex justify-between">
-                Participant
-    <div> 
-        <button data-modal-target="import-participant-modal" data-modal-toggle="import-participant-modal"  class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800" type="button">Import Participant</button>
-        <a href="/program/add" class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">Invite Participant</a>
-    </div>
+    <main>
+        <div class="p-4 sm:ml-64">
+         
+          <div class="p-4 mt-14 ">
+              <div class="flex justify-between pb-5">
+                  <h1 class="font-bold text-xl sm:text-2xl">Program</h1>
+              </div>
+          </div>
+          <div class="p-4">
+            <div class=" bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700">
+                <!-- <img class=" max-h-10 w-full transition-all duration-300 rounded-lg cursor-pointer filter grayscale hover:grayscale-0" src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/content/content-gallery-3.png" alt="image description"> -->
+                <div class="flex justify-between">
+                    <div class="p-5">
+                        <a href="#">
+                            <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white"><%= detail.title_id  %></h5>
+                        </a>
+                        <p class="mb-3 font-normal text-gray-700 dark:text-gray-400"><%= detail.description_id  %></p>
+                        <p class="mb-3 font-normal text-gray-700 dark:text-gray-400"><%= detail.address  %></p>
+                        <p class="mb-3 font-normal text-gray-700 dark:text-gray-400"><%= detail.venue  %></p>
+                    </div>
+                    <% if(detail.qr_data) { %>
+                        <div class="mr-5">
+                            <div class="flex">
+                                <a href="/media?key=<%= detail.qr_data  %>" target="_blank">
+                                    <img src="/media?key=<%= detail.qr_data  %>" alt="" class="w-30 h-30 p-5">
+                                </a>
+                            </div>
+                            <form action="/programs-dash/re-generate/<%= detail.id %>" method="post" class="m-10">
+                                <button type="submit" class="text-blue-700 m-10 hover:text-white border w-full h-44 border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-500 dark:focus:ring-blue-800" type="button">Generate QR</button>
+                            </form>
+                        </div>
+                    <% } %>
+                </div>
             </div>
-        </caption>
-        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-            <tr>
-                <th scope="col" class="px-6 py-3">
-                    Name
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Email
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Phone
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Category
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Access Pass
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    <span class="sr-only">Edit</span>
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-            <% user.forEach((item, index) => { %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                      <%= item.fullname  %>
-                    </th>
-                    <td class="px-6 py-4">
-                        <%= item.email  %>
-                    </td>
-                    <td class="px-6 py-4">
-                        <%= item.phone  %>
-                    </td>
-                    <td class="px-6 py-4">
-                        <%= item.category  %>
-                    </td>
-                    <td class="px-6 py-4">
-                        <%= item.access_pass  %>
-                    </td>
-                    <td class="px-6 py-4 text-right">
-                        <a href="#" class="font-medium text-blue-600 dark:text-blue-500 hover:underline">Send Invitation</a>
-                    </td>
-                </tr>
-                <% }) %>
-        
-        
-        </tbody>
-    </table>
-</div>
-
         </div>
-    </div>
-  </div>
-</main>
+          <div class="p-4">
+            <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
+                <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
+                    <caption class="p-5 text-lg font-semibold text-left rtl:text-right text-gray-900 bg-white dark:text-white dark:bg-gray-800">
+                        <div class="flex justify-between">
+                            Participant
+                            <div> 
+                                <button data-modal-target="import-participant-modal" data-modal-toggle="import-participant-modal"  class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-green-500 dark:text-green-500 dark:hover:text-white dark:hover:bg-green-600 dark:focus:ring-green-800" type="button">Import Participant</button>
+                                <button data-modal-target="add-participant-modal" data-modal-toggle="add-participant-modal"  class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-500 dark:focus:ring-blue-800" type="button">Add Participant</button>
+                                <!-- <a href="/programs-dash/invite-all/<%= id  %>" class="focus:outline-none text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">Invite Participant</a> -->
+                                
+                            </div>
+                        </div>
+                    </caption>
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                        <tr>
+                            <th scope="col" class="px-6 py-3">
+                                Name
+                            </th>
+                            <th scope="col" class="px-6 py-3">
+                                Email
+                            </th>
+                            <th scope="col" class="px-6 py-3">
+                                Phone
+                            </th>
+                            <th scope="col" class="px-6 py-3">
+                                Category
+                            </th>
+                            <th scope="col" class="px-6 py-3">
+                                <span class="sr-only">Edit</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% user.forEach((item, index) => { %>
+                            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                  <%= item.fullname  %>
+                                </th>
+                                <td class="px-6 py-4">
+                                    <%= item.email  %>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <%= item.phone  %>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <%= item.category  %>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <button data-modal-target="delete-participant-<%= item.id  %>" data-modal-toggle="delete-participant-<%= item.id  %>"  type="button" class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900">Delete</button>
+                                    <!-- <a href="/programs-dash/invite/<%= item.id  %>/<%= id  %>" class="font-medium text-blue-600 dark:text-blue-500 hover:underline">Send Invitation</a> -->
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+              </div> 
+          </div>   
+        </div>
+          
+    </main>
 </div>
 
 <div id="import-participant-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
@@ -120,9 +138,68 @@
     </div>
 </div> 
 
-cted Code Example
-ejs
-Copy code
+<div id="add-participant-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+    <div class="relative p-4 w-full max-w-md max-h-full">
+        <!-- Modal content -->
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <!-- Modal header -->
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    Add Participant
+                </h3>
+                <button type="button" class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-toggle="add-participant-modal">
+                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>
+                    <span class="sr-only">Close modal</span>
+                </button>
+            </div>
+            <!-- Modal body -->
+            <form class="p-4 md:p-5" method="POST" action="/programs-dash/add-participant/<%= id  %>" enctype="multipart/form-data">
+                <div class="grid mb-4">
+                    <select id="js-example-basic-multiple" name="userList[]"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" multiple="multiple">
+                        <% for (let i = 0; i < addUsersList.length; i++) { const e = addUsersList[i]; %>
+                            <option value="<%= e.id %>"><%= e.fullname %></option>
+                        <%  } %>
+                    </select>
+                    
+                </div>
+                <button type="submit" class="text-white inline-flex items-center bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                    <svg class="me-1 -ms-1 w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd"></path></svg>
+                    Submit
+                </button>
+            </form>
+        </div>
+    </div>
+</div> 
+
+<% user.forEach((item, index) => { %>
+<div id="delete-participant-<%= item.id  %>" tabindex="-1" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+    <div class="relative p-4 w-full max-w-md max-h-full">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <button type="button" class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="delete-participant-<%= item.id  %>">
+                <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                </svg>
+                <span class="sr-only">Close modal</span>
+            </button>
+            <div class="p-4 md:p-5 text-center">
+                <svg class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                </svg>
+                <h3 class="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">Are you sure you want to delete this participant?</h3>
+              <form action="/programs-dash/delete-participant/<%= item.id %>/<%= id  %>" method="post">
+                <button data-modal-hide="delete-participant-<%= item.id  %>" type="submit" class="text-white bg-red-600 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center">
+                    Yes, I'm sure
+                </button>
+              </form>
+            <button data-modal-hide="delete-participant-<%= item.id  %>" type="button" class="py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">No, cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+<% }); %>
+
 <% if (failureMessage) { %>
     <script>
         Swal.fire({
@@ -153,6 +230,18 @@ Copy code
 <% } %>
 
 
+<script>
+    $(document).ready(function() {
+        $('#datatables').DataTable();
+        $('#js-example-basic-multiple').select2();
+    })
+</script>
+
+<!-- <script>
+    $(document).ready(function() {
+
+});
+</script> -->
 
 
 <%-include("../partials/footer.ejs")-%>

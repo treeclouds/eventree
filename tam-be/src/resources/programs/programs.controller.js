@@ -11,7 +11,8 @@ module.exports = {
             const data = await connect.query(`
                 SELECT 
                     tbl_programs.*,
-                    tbl_program_dress_code.value AS dress_code,
+                    tbl_program_dress_code.title_en AS dress_code_en,
+                    tbl_program_dress_code.title_id AS dress_code_id,
                     tbl_program_dress_code.image AS dress_code_image
                 FROM 
                     tbl_programs 
@@ -28,7 +29,7 @@ module.exports = {
                 result: data.rows,
             });
         } catch (e) {
-
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
@@ -125,7 +126,7 @@ module.exports = {
             }
 
             const check = await connect.query(`
-                SELECT * FROM tbl_programs WHERE id = '${id}'    
+                SELECT * FROM tbl_programs WHERE id::TEXT = '${id}'    
             `);
 
             if (check.rowCount == 0) {
@@ -178,7 +179,7 @@ module.exports = {
             const { user_id, venue_gate, venue_seat } = req.body;
 
             const checkUser = await connect.query(`
-                SELECT * FROM tbl_users WHERE id = '${user_id}'    
+                SELECT * FROM tbl_users WHERE id::TEXT = '${user_id}'    
             `);
 
             if (checkUser.rowCount == 0) {
@@ -219,9 +220,33 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+            let filter_lang = '';
+
+            if (req.query) {
+                if (req.query.lang == 'id') {
+                    filter_lang = `
+                        tbl_programs.title_id AS program_name,
+                        tbl_programs.description_id AS program_description,
+                        tbl_programs.image AS program_image,`;
+                } else {
+                    filter_lang = `
+                    tbl_programs.title_en as program_name,
+                    tbl_programs.description_en AS program_description,
+                    tbl_programs.image AS program_image,`;
+                }
+            }
 
             const data = await connect.query(`
                 SELECT 
+                    ${filter_lang}
+                    tbl_programs.date > NOW() AS status,
+                    CASE 
+                        WHEN  tbl_programs.date  > NOW() THEN 'Up Next'
+                        ELSE 'Finished'
+                    END AS status_text,
+                    TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
+                    TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
+                    CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
                     tbl_user_program.* 
                 FROM 
                     tbl_user_program 
@@ -233,18 +258,194 @@ module.exports = {
                     tbl_user_program.user_id='${id}'
             `);
 
+
             return res.status(200).send({
                 status: true,
                 message: 'SUCCESS',
                 result: data.rows,
             });
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
             });
         } finally {
             await connect.release();
+        }
+    },
+    checkinProgram: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { qr_result } = req.params;
+            const { id } = req.user;
+
+            const checkResult = await connect.query(`
+                SELECT * FROM tbl_programs WHERE access_pass = $1    
+            `, [qr_result]);
+
+            if (checkResult.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "Access pass not registered!"
+                });
+            }
+
+            const userPrograms = await connect.query(`
+                SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
+            `, [id, checkResult.rows[0].id]);
+
+            if (userPrograms.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "Youre not participant of this program!"
+                });
+            }
+
+            await connect.query(`
+                UPDATE tbl_user_program SET checkin_date = $1 WHERE program_id = $2 
+            `, [new Date(), checkResult.rows[0].id],
+            );
+
+            const checkUserSurvey = await connect.query(`
+                SELECT * FROM tbl_user_survey WHERE user_id = $1    
+            `, [id]);
+
+            if (checkUserSurvey.rowCount > 0) {
+                await connect.query(`
+                    UPDATE tbl_user_survey SET status = $1 WHERE survey_id = $2 AND user_id = $3
+                `, ['AVAILABLE', checkUserSurvey.rows[0].id, id,]);
+            }
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    detail: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.params;
+            const { lang } = req.query;
+            let query_td = ``;
+
+            if (lang == 'id') {
+                query_td = `
+                    tbl_programs.title_id AS title,
+                    tbl_programs.description_id AS description,
+                `;
+            } else {
+                query_td = `
+                tbl_programs.title_en AS title,
+                tbl_programs.description_en AS description,
+            `;
+            }
+
+            const program = await connect.query(`
+                SELECT 
+                    ${query_td}
+                    tbl_programs.address AS address,
+                    tbl_programs.venue AS venue,
+                    tbl_programs.latitude AS latitude,
+                    tbl_programs.longitude AS longitude,
+                    tbl_programs.date AS date,
+                    tbl_programs.start_time AS start_time,
+                    tbl_programs.end_time AS end_time,
+                    tbl_programs.setting_layout AS setting_layout,
+                    tbl_programs.image AS image, 
+                    tbl_programs.created_at AS created_at,
+                    tbl_programs.access_pass AS access_pass,
+                    tbl_programs.qr_data AS qr_data,
+                      CASE 
+                        WHEN  tbl_programs.date  > NOW() THEN 'Up Next'
+                        ELSE 'Finished'
+                    END AS status_text,
+                    TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
+                    TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
+                    CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
+                    tbl_user_program.venue_gate AS venue_gate,
+                    tbl_user_program.venue_seat AS venue_seat,
+                    tbl_user_program.checkin_date AS checkin_date
+                FROM 
+                    tbl_programs
+                LEFT JOIN
+                    tbl_user_program
+                ON 
+                    tbl_user_program.program_id=tbl_programs.id
+                WHERE 
+                    tbl_programs.id::TEXT = $1  
+                AND 
+                    tbl_user_program.user_id = $2
+            `, [id, req.user.id]);
+
+            console.log(program.rows);
+
+            const dressCode = await connect.query(`
+                SELECT 
+                   ${lang == 'id' ? 'tbl_program_dress_code.title_id' : ' tbl_program_dress_code.title_en'} AS title,
+                    tbl_program_dress_code.image AS dress_code_image
+                FROM tbl_program_dress_code 
+                WHERE program_id = $1
+            `, [id]);
+
+            const rules = await connect.query(`
+                SELECT 
+                    ARRAY_AGG(${lang == 'id' ? 'tbl_program_rules.title_id' : 'tbl_program_rules.title_en'}) as rules
+                FROM tbl_program_rules 
+                WHERE program_id = $1    
+            `, [id]);
+
+            const rundown = await connect.query(`
+                SELECT 
+                    tbl_program_rundown.start_time AS time,
+                    tbl_program_rundown.activity_en AS activity 
+                FROM 
+                    tbl_program_rundown
+                WHERE program_id = $1    
+            `, [id]);
+
+            const dresscoderules = await connect.query(`
+                SELECT * FROM tbl_program_dress_code_rules WHERE program_id = $1    
+            `, [id]);
+            let listDressCodeRules = [];
+
+            for (let i = 0; i < dresscoderules.rows.length; i++) {
+                const e = dresscoderules.rows[i];
+                if (lang == 'id') {
+                    listDressCodeRules.push(e.title_id);
+                } else {
+                    listDressCodeRules.push(e.title_en);
+                }
+
+            }
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                data: program.rows[0] ?? null,
+                dress_code: {
+                    dress_code_image: dressCode.rows[0] ? dressCode.rows[0].dress_code_image : null,
+                    title: dressCode.rows[0] ? dressCode.rows[0].title : null,
+                    dress_rules: listDressCodeRules
+                },
+                rules: rules.rows[0].rules ?? null,
+                rundown: rundown.rows,
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: "Server failure!",
+            });
         }
     },
 }

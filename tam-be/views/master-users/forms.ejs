@@ -1,0 +1,392 @@
+
+<%-include("../partials/header.ejs",{ title: "Users" })-%>
+
+<div>
+  <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
+  <%-include("../partials/dashboard/sidebar.ejs")-%>
+  <main>
+  <div class="p-4 sm:ml-64">
+    <div class="p-4 mt-14 ">
+                <div class="flex justify-between pb-5">
+                    <h1 class="font-bold text-xl sm:text-2xl">Users</h1>
+                </div>
+                <div class="w-full max-w-full p-4 bg-white rounded-lg  shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
+                
+                <% if(is_edit == 1) { %>
+                    <form class="mx-auto" method="POST" onsubmit="submitUpdateUsers(event)" id="user-forms">
+                <% } else { %>
+                    <form class="mx-auto" method="POST" action="/user-dash/create">
+                <% } %>
+                <div class="mb-5">
+                    <label for="user_type" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">User Type <p class="text-red-500">*</p></label>
+                    <% if(is_edit == 1) { %>
+                        <select name="user_type" id="user_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
+                            <option <%= userData.type === "MAIN" ? "selected" : "" %> value="MAIN">Main User</option>
+                            <option <%= userData.type === "SPOUSE" ? "selected" : "" %> value="SPOUSE">Spouse User</option>
+                        </select>
+                    <% } else { %>
+                        <select name="user_type" id="user_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
+                            <option value="" selected disabled>Choose user type</option>
+                            <option value="MAIN">Main User</option>
+                            <option value="SPOUSE">Spouse User</option>
+                        </select>
+                    <% } %>
+                </div>
+
+                <div class="flex items-center ps-4 border border-gray-200 rounded dark:border-gray-700">
+                    <% if(is_edit == 1) { %>
+                        <input id="is_eligible_spouse" type="checkbox" value="true" name="is_eligible_spouse" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" <%= userData.is_eligible_spouse  ? "checked" : "" %>>
+                    <% } else { %>
+                            <input id="is_eligible_spouse" type="checkbox" value="true" name="is_eligible_spouse" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" checked>
+                    <% } %>
+                    <label for="is_eligible_spouse" class="w-full py-4 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Is eligible for spouse</label>
+                </div>
+                
+
+                <div class="mb-5" id="parent_user">
+                   
+                </div>
+
+                <div class="mb-5">
+                    <label for="fullname" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Fullname<p class="text-red-500">*</p></label>
+
+                    <% if(is_edit == 1) { %>
+                        <input type="text" name="fullname" id="fullname" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.fullname %>" required>
+                        <input type="hidden" name="id_user" id="id_user" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.id %>" required>
+                    <% } else { %>
+                        <input type="text" name="fullname" id="fullname"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                    <% } %>
+                </div>
+                <div class="mb-5">
+                    <label for="title" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Email<p class="text-red-500">*</p></label>
+                    <% if(is_edit == 1) { %>
+                        <input type="email" name="email" id="email"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.email %>" required>
+                    <% } else { %>
+                        <input type="email" name="email" id="email"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                    <% } %>
+                </div>
+
+                <div class="mb-5">
+                    <label for="phone" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Phone<p class="text-red-500">*</p></label>
+                    <% if(is_edit == 1) { %>
+                        <input type="number" name="phone" id="phone"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.phone %>" required>
+                    <% } else { %>
+                        <input type="number" name="phone" id="phone"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                    <% } %>
+                </div>
+                <% if(is_edit != 1) { %>
+                <div class="mb-5">
+                    <label for="password" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Password<p class="text-red-500">*</p></label>
+                        <input type="text" name="password" id="password"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                </div>
+                <% } %>
+
+                <div class="mb-5">
+                    <label for="meal_prefereneces" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Meal Preferences</label>
+                    <% if(is_edit == 1) { %>
+                        <select name="meal_prefereneces" id="meal_prefereneces"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <option <%= userData.meal_prefereneces === "" ? "selected" : "" %>  >Choose meal preferences</option>
+                            <option <%= userData.meal_prefereneces === "VEGAN" ? "selected" : "" %> value="VEGAN">Vegan</option>
+                            <option <%= userData.meal_prefereneces === "NON-VEGAN" ? "selected" : "" %> value="NON-VEGAN">Non-Vegan</option>
+                        </select>
+                    <% } else { %>
+                        <select name="meal_prefereneces" id="meal_prefereneces"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <option value="" selected>Choose meal preferences</option>
+                            <option value="VEGAN">Vegan</option>
+                            <option value="NON-VEGAN">Non-Vegan</option>
+                        </select>
+                    <% } %>
+                </div>
+
+                <div class="mb-5">
+                    <label for="category" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Category<p class="text-red-500">*</p></label>
+                    <% if(is_edit == 1) { %>
+                        <select name="category" id="category"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <option <%= userData.category === "Regular" ? "selected" : "" %> value="Regular">Regular</option>
+                            <option <%= userData.category === "VIP" ? "selected" : "" %> value="VIP">VIP</option>
+                        </select>
+                    <% } else { %>
+                        <select name="category" id="category"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <option value="" selected disabled>Choose user category</option>
+                            <option value="Regular">Regular</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                    <% } %>
+                </div>
+
+                <div class="mb-5">
+                    <label for="gender" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Gender<p class="text-red-500">*</p></label>
+                    <% if(is_edit == 1) { %>
+                        <select name="gender" id="gender" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <option <%= userData.gender === "Mr." ? "selected" : "" %> value="Mr.">Mr.</option>
+                            <option <%= userData.gender === "Ms." ? "selected" : "" %> value="Ms.">Ms.</option>
+                        </select>
+                    <% } else { %>
+                        <select name="gender" id="gender" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <option value="" selected disabled>Choose user gender</option>
+                            <option value="Mr.">Mr.</option>
+                            <option value="Ms.">Ms.</option>
+                        </select>
+                    <% } %>
+                </div>
+
+                <div class="mb-5">
+                    <label for="company" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Company Name<p class="text-red-500">*</p></label>
+                    <% if(is_edit == 1) { %>
+                        <input type="text" name="company" id="company"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.company_name %>" required>
+                    <% } else { %>
+                        <input type="text" name="company" id="company"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                    <% } %>
+                </div>
+
+                <div class="mb-5">
+                    <label for="company_branch" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Company Branch<p class="text-red-500">*</p></label>
+
+                    <% if(is_edit == 1) { %>
+                        <input type="text" name="company_branch" id="company_branch"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.company_branch %>" required>
+                    <% } else { %>
+                        <input type="text" name="company_branch" id="company_branch"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                    <% } %>
+                </div>
+
+                <div class="mb-5">
+                    <label for="detail_position" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Detail Position<p class="text-red-500">*</p></label>
+                    <% if(is_edit == 1) { %>
+                        <input type="text" name="detail_position" id="detail_position"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.position %>" required>
+                    <% } else { %>
+                        <input type="text" name="detail_position" id="detail_position"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                    <% } %>
+                </div>
+
+                <h1 class="font-bold text-xl sm:text-2xl mb-5">Accommodation</h1>
+                <div class="mb-5">
+                    <label for="accommodation_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel</label>
+                    <select name="accommodation_id" id="accommodation_id" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                        <option value="" selected>Choose user Hotel</option>
+                        <% accommodation.forEach(element => { %>
+                            <% if(is_edit == 1 && userAccommodation) { %>
+                                <option value="<%= element.id %>" <%= userAccommodation.accommodation_id === element.id ? "selected" : "" %> >   <%= element.hotel_name ?? '-' %></option>
+                            <% } else { %>
+                                <option value="<%= element.id %>"> <%= element.hotel_name ?? '-' %></option>
+                            <% } %>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="mb-5">
+                    <label for="room_no" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel Room No</label>
+                    <% if(is_edit == 1 && userAccommodation) { %>
+                        <input type="text" name="room_no" id="room_no"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userAccommodation.room_no %>" required>
+                    <% } else { %>
+                        <input type="text" name="room_no" id="room_no"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } %>
+                </div>
+
+                <div class="mb-5">
+                        <label for="room_type" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel Room Type </label>
+                        <% if(is_edit == 1 && userAccommodation) { %>
+                        <select name="room_type" id="room_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <option value="" <%= userAccommodation.room_type === "" ? "selected" : "" %>  >Choose room type</option>
+                            <option value="KING" <%= userAccommodation.room_type === "KING" ?"selected" : "" %> >King</option>
+                            <option value="TWIN" <%= userAccommodation.room_type === "TWIN" ? "selected" : "" %> >Twin</option>
+                        </select>
+                        <% } else { %>
+                            <select name="room_type" id="room_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                                <option value="" selected >Choose room type</option>
+                                <option value="KING">King</option>
+                                <option value="TWIN">Twin</option>
+                            </select>
+                        <% } %>
+                </div>
+
+                <div class="mb-5">
+                    <label for="room_preferences" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel Room Preferences</label>
+                    <% if(is_edit == 1 && userAccommodation) { %>
+                        <input type="text" value="<%= userAccommodation.room_preferences  %>" name="room_preferences" id="room_preferences"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } else { %>
+                        <input type="text" name="room_preferences" id="room_preferences"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } %>
+
+                </div>
+
+                <div class="mb-5">
+                    <label for="room_remark" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel Room Remark</label>
+                    <% if(is_edit == 1 && userAccommodation) { %>
+                        <input type="text" value="<%= userAccommodation.room_remark %>" name="room_remark" id="room_remark"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } else { %>
+                        <input type="text" name="room_remark" id="room_remark"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } %>
+                </div>
+
+                <div class="mb-5 flex">
+                    <div class="w-2/3 mr-5">
+                        <label for="start-time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check-In</label>
+                        <input type="datetime-local" id="check_in" name="check_in" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
+                        value="<%= is_edit == 1 && userAccommodation ? 
+                        (() => {
+                            const date = new Date(userAccommodation.check_in);
+                            const pad = (num) => String(num).padStart(2, '0');
+                            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+                        })() 
+                        : '' 
+                    %>" />
+                    </div>
+                    <div class="w-2/3 ml-5">
+                        <label for="end-time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check-Out</label>
+                        <input type="datetime-local" id="check_out" name="check_out" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
+                        value="<%= is_edit == 1 && userAccommodation ? 
+                            (() => {
+                                const date = new Date(userAccommodation.check_out);
+                                const pad = (num) => String(num).padStart(2, '0');
+                                return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+                            })() 
+                            : '' 
+                        %>"  />
+                    </div>
+                </div>
+
+                <h1 class="font-bold text-xl sm:text-2xl mb-5">Souvenir</h1>
+
+                <div class="mb-5">
+                    <label for="souvenir_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Souvenir</label>
+                    <select name="souvenir_id" id="souvenir_id" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                        <option value="" selected disabled>Choose souvenir</option>
+                        <% souvenir.forEach(element => { %>
+                            <% if(is_edit == 1 && userSouvenir) { %>
+                                <option value="<%= element.id %>" <%= userSouvenir.souvenir_id === element.id ? "selected" : "" %> >   <%= element.name ?? '-' %></option>
+                            <% } else { %>
+                                <option value="<%= element.id %>"> <%= element.name ?? '-' %></option>
+                            <% } %>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="mb-5">
+                    <div class="">
+                        <label for="souvenir_date" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date</label>
+                        <input type="date" id="souvenir_date" name="souvenir_date" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" 
+                        value="<%= is_edit == 1 && userSouvenir ?new Date(userSouvenir.date).toLocaleDateString('en-CA'):  '' %>" />
+                    </div>
+                </div>
+
+                <div class="mb-5 flex">
+                    <div class="w-2/3 mr-5">
+                        <label for="souvenir_start_time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Start Time</label>
+                        <input type="time" id="souvenir_start_time" name="souvenir_start_time" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
+                        value="<%= is_edit == 1 && userSouvenir ? userSouvenir.start_time: '' 
+                    %>" />
+                    </div>
+                    <div class="w-2/3 ml-5">
+                        <label for="souvenir_end_time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">End Time</label>
+                        <input type="time" id="souvenir_end_time" name="souvenir_end_time" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
+                        value="<%= is_edit == 1 && userSouvenir ? userSouvenir.end_time : '' %>"  />
+                    </div>
+                    
+                </div>
+
+                <div class="mb-5">
+                    <label for="souvenir_location" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Claim Location</label>
+
+                    <% if(is_edit == 1 && userSouvenir) { %>
+                        <input type="text" name="souvenir_location" id="souvenir_location" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userSouvenir.location %>" required>
+                    <% } else { %>
+                        <input type="text" name="souvenir_location" id="souvenir_location"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                    <% } %>
+                </div>
+
+                <% if(is_edit == 1) { %>
+                    <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Update</button>
+                <% } else { %>
+                    <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
+                <% } %>
+            </form>
+
+        </div> 
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+    $(document).ready(function() {
+        var parentUserForm = $('#parent_user');
+        $('#accommodation').select2();
+        let user_type = $('#user_type').val();
+
+        if(user_type == 'SPOUSE') {
+            parentUserForm.append(`<div  id="main_user_container" class="mt-5"> <label for="main_user" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Main Users<p class="text-red-500">*</p></label>
+                        <select name="main_user" id="main_user"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
+                            <option value="" selected disabled>Choose main user</option>
+                            <% if(listUser) { listUser.forEach(e => { %>
+                                  <option value="<%= e.id %>" <%= userData.parent_user === e.id ? 'selected' : '' %> ><%= e.fullname %></option>
+                                <% });} %>
+                        </select></div>`);
+                        $('#main_user').select2();
+        }
+        $('#user_type').on('change', function() {
+            console.log( this.value );
+            if(this.value ==='SPOUSE') {
+                parentUserForm.append(`<div  id="main_user_container" class="mt-5"> <label for="main_user" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Main Users<p class="text-red-500">*</p></label>
+                        <select name="main_user" id="main_user"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
+                            <option value="" selected disabled>Choose main user</option>
+                            <% parentUser.forEach(e => { %>
+                                  <option value="<%= e.id %>"><%= e.fullname %></option>
+                                <% }); %>
+                        </select></div>`);
+                $('#main_user').select2();
+            } else {
+                $('#main_user_container').remove();
+            }
+        });
+    });
+   
+    async function submitUpdateUsers(e) {
+        e.preventDefault();
+
+        const form = document.getElementById('user-forms');
+        const id_user = document.getElementById('id_user').value;
+        const formData = new FormData(form);
+        const response = await fetch(`/user-dash/update/${id_user}`, {
+            method: 'POST',
+            body: formData, 
+        });
+
+        if (!response.ok) {
+            console.error(`Error: ${response.statusText}`);
+            return;
+        }
+
+        const responseData = await response.json();
+        if(responseData.status) {
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Success',
+                text: 'Updated Success',
+                icon: 'success',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            }).then((e) => {
+                window.location.href = '/users';
+            })
+        }
+    }
+</script>
+
+<% if (failureMessage) { %>
+    <script>
+        Swal.fire({
+            title: 'Create user failed!',
+            text: '<%= failureMessage %>',
+            icon: 'error',
+            toast: true,
+            timerProgressBar: true,
+            showConfirmButton: false,
+            position: "top-end",
+            timer: 3000,
+        });
+    </script>
+<% } %>
+
+<%-include("../partials/footer.ejs")-%>
