@@ -8,6 +8,7 @@ module.exports = {
     list: async (req, res, next) => {
         const connect = await pool.connect();
         try {
+            await connect.query(`BEGIN`);
             const data = await connect.query(`
                 SELECT 
                     tbl_programs.*,
@@ -22,6 +23,8 @@ module.exports = {
                     tbl_program_dress_code.program_id=tbl_programs.id
                 WHERE tbl_programs.deleted_at IS NULL  
             `);
+
+            await connect.query(`COMMIT`);
 
             return res.status(200).send({
                 status: true,
