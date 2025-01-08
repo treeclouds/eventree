@@ -4,9 +4,8 @@ const { Readable } = require('stream');
 module.exports = {
     getImage: async (req, res) => {
         const { key } = req.query;
-
-        if (!key) {
-            return res.status(400).send('Image key is required');
+        if (!key || typeof key !== 'string' || !key.match(/^[a-zA-Z0-9\-_\/\.]+$/)) {
+            return res.status(400).send('Invalid image key format');
         }
 
         try {
@@ -18,7 +17,7 @@ module.exports = {
 
             // Set response headers
             res.setHeader('Content-Type', image.content || 'application/octet-stream');
-            res.setHeader('Cache-Control', 'public, max-age=31536000'); // Cache for 1 year
+            res.setHeader('Cache-Control', 'public, max-age=3600'); // Cache for 1 year
 
             if (!(image.body instanceof Readable)) {
                 return res.status(500).send('Invalid image data');
