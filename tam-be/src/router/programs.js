@@ -684,4 +684,41 @@ router.post('/add-participant/:id', async (req, res, next) => {
     }
 });
 
+router.post('/re-generate/:id', async (req, res, next) => {
+    const { id } = req.params;
+    const connect = await pool.connect();
+    try {
+        const checkProgram = await connect.query(`
+            SELECT * FROM tbl_programs WHERE id =  $1    
+        `, [id]);
+        if (checkProgram.rows[0].qr_data) {
+            var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
+
+            setTimeout((async () => {
+                const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
+                const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
+                console.log(data);
+                console.log(fileBuffer);
+                var file = {
+                    data: fileBuffer,
+                    mimetype: 'image/png',
+                };
+                uploadFile(file, generatedQR.key);
+                await connect.query(`
+                    UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
+                `, [generatedQR.key, id]);
+                fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
+            }), 3000);
+        }
+
+        req.flash('success', 'Qr created successfully!');
+        return res.redirect('/program/detail/' + id);
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/program/detail/', +id);
+    } finally {
+        await connect.release();
+    }
+});
+
 module.exports = router;

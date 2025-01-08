@@ -47,6 +47,7 @@ module.exports = {
             if (error.$metadata?.httpStatusCode === 403) {
                 return res.status(403).send('Access denied');
             }
+            console.log(error);
             if (error.$metadata?.httpStatusCode === 404) {
                 return res.status(404).send('Image not found');
             }
