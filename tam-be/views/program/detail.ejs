@@ -26,10 +26,15 @@
                         <p class="mb-3 font-normal text-gray-700 dark:text-gray-400"><%= detail.venue  %></p>
                     </div>
                     <% if(detail.qr_data) { %>
-                        <div class="flex">
-                            <a href="/media?key=<%= detail.qr_data  %>" target="_blank">
-                                <img src="/media?key=<%= detail.qr_data  %>" alt="" class="w-30 h-30 p-5">
-                            </a>
+                        <div class="mr-5">
+                            <div class="flex">
+                                <a href="/media?key=<%= detail.qr_data  %>" target="_blank">
+                                    <img src="/media?key=<%= detail.qr_data  %>" alt="" class="w-30 h-30 p-5">
+                                </a>
+                            </div>
+                            <form action="/programs-dash/re-generate/<%= detail.id %>" method="post" class="m-10">
+                                <button type="submit" class="text-blue-700 m-10 hover:text-white border w-full h-44 border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-500 dark:focus:ring-blue-800" type="button">Generate QR</button>
+                            </form>
                         </div>
                     <% } %>
                 </div>
