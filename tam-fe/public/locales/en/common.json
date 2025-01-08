@@ -60,14 +60,24 @@
   "needhelp": {
     "needhelp": "Need help?",
     "info": "You can call or chat us",
-    "pic-phone": "Call PIC"
+    "pic-phone": "Call PIC",
+    "whatsapp-phone": "Whatsapp PIC"
   },
   "accommodation": {
     "accommodation": "Accommodation",
     "notes": "Notes & Instructions",
     "hotel-address": "Hotel Address",
     "shuttle-info": "Shuttle Information",
-    "shuttle-avail": "Shuttle available"
+    "shuttle-avail": "Shuttle available",
+    "loading": "Loading accommodation details...",
+    "checkin": "Check-in",
+    "checkout": "Check-out",
+    "available": "Available",
+    "getDirection": "Get Directions",
+    "shuttleInfo": "Shuttle Information",
+    "noShuttle": "No Shuttle Available",
+    "contactAdmin": "Please contact admin for more information",
+    "errorLoading": "Error loading accommodation details:"
   },
   "souvenir": {
     "fill-survey": "Fill the survey and get the souvenir",

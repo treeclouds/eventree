@@ -60,14 +60,24 @@
   "needhelp": {
     "needhelp": "Butuh Bantuan?",
     "info": "Telepon atau chat kami",
-    "pic-phone": "Telepon PIC"
+    "pic-phone": "Telepon PIC",
+    "whatsapp-phone": "Whatsapp PIC"
   },
   "accommodation": {
     "accommodation": "Akomodasi",
-    "notes": "Catatan & Petunjuk",
-    "hotel-address": "Alamat hotel",
-    "shuttle-info": "Informasi shuttle",
-    "shuttle-avail": "Shuttle tersedia"
+    "notes": "Catatan & Instruksi",
+    "hotel-address": "Alamat Hotel",
+    "shuttle-info": "Informasi Antar-Jemput",
+    "shuttle-avail": "Antar-jemput tersedia",
+    "loading": "Memuat detail akomodasi...",
+    "checkin": "Check-in",
+    "checkout": "Check-out",
+    "available": "Tersedia",
+    "getDirection": "Dapatkan Petunjuk Arah",
+    "shuttleInfo": "Informasi Antar-Jemput",
+    "noShuttle": "Antar-jemput tidak tersedia",
+    "contactAdmin": "Silakan hubungi admin untuk informasi lebih lanjut",
+    "errorLoading": "Gagal memuat detail akomodasi:"
   },
   "souvenir": {
     "fill-survey": "Isi survei dan dapatkan suvenir",

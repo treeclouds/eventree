@@ -12,12 +12,13 @@ import {
 
 import { IMAGE_URL_BASE } from "@/services/api";
 import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
-
+import { useTranslation } from "next-i18next";
 import moment from "moment";
 
 const ProgramDetail = ({ data, loading, error }) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [activeTab, setActiveTab] = useState(0);
+  const { t } = useTranslation("common");
 
   // Default coordinates for Mulia Resort Nusa Dua Bali
   const defaultPosition = { lat: -8.803554693667097, lng: 115.18891661525103 };
@@ -54,17 +55,17 @@ const ProgramDetail = ({ data, loading, error }) => {
       >
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
-            Need Help?
+            {t("needhelp.needhelp")}
           </p>
           <Gap height="1rem" />
           <p className="heading-01" style={{ textAlign: "left" }}>
-            You can call or chat us
+            {t("needhelp.info")}
           </p>
           <Gap height="1rem" />
           <div className="content-pic">
             <div className="flex-inline gap-1">
               <img src={"/icons/phone.svg"} alt="phone" />
-              <p>Call PIC</p>
+              <p> {t("needhelp.pic-phone")}</p>
             </div>
             <img src={"/icons/chevron-right.svg"} alt="phone" />
           </div>
@@ -73,7 +74,7 @@ const ProgramDetail = ({ data, loading, error }) => {
           <div className="content-pic">
             <div className="flex-inline gap-1">
               <img src={"/icons/whatsapp.svg"} alt="phone" />
-              <p>WhatsApp PIC</p>
+              <p> {t("needhelp.whatsapp-phone")}</p>
             </div>
             <img src={"/icons/chevron-right.svg"} alt="phone" />
           </div>
@@ -88,9 +89,11 @@ const ProgramDetail = ({ data, loading, error }) => {
         />
 
         {loading ? (
-          <p>Loading accommodation details...</p>
+          <p>{t("accommodation.loading")}</p>
         ) : error ? (
-          <p>Error loading accommodation details: {error}</p>
+          <p>
+            {t("accommodation.errorLoading")}: {error}
+          </p>
         ) : data ? (
           <>
             <p className="heading-01">{data?.accommodation?.hotel_name}</p>
@@ -108,7 +111,7 @@ const ProgramDetail = ({ data, loading, error }) => {
             <Gap height="1rem" />
             <LocationWrapper>
               <div className="left-location body-02">
-                <p>Check-in</p>
+                <p>{t("accommodation.checkin")}</p>
                 <p className="dim">
                   {moment(data.accommodation.default_checkin).format(
                     "ddd, D MMM YYYY"
@@ -117,7 +120,7 @@ const ProgramDetail = ({ data, loading, error }) => {
               </div>
 
               <div className="right-location body-02">
-                <p>Check-out</p>
+                <p>{t("accommodation.checkout")}</p>
                 <p className="dim">
                   {moment(data.accommodation.default_checkout).format(
                     "ddd, D MMM YYYY"
@@ -128,9 +131,9 @@ const ProgramDetail = ({ data, loading, error }) => {
             <Gap height="1rem" />
 
             <InstructionsWrapper>
-              <p className="heading-01">Notes & Instructions</p>
+              <p className="heading-01">{t("accommodation.notes")}</p>
               {data?.instruction?.length === 0 ? (
-                <p>Please contact admin for more information</p>
+                <p>{t("accommodation.contactAdmin")}</p>
               ) : (
                 <ul>
                   {data.instruction.map((note, index) => (
@@ -162,18 +165,20 @@ const ProgramDetail = ({ data, loading, error }) => {
                 </APIProvider>
               </div>
               <div className="bottom-section">
-                <h2 className="heading-01">Hotel Address</h2>
+                <h2 className="heading-01">
+                  {t("accommodation.hotel-address")}
+                </h2>
                 <p className="body-02">
                   {data?.accommodation_address ||
                     "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362"}
                 </p>
                 <ButtonOutlined onClick={handleGetDirections}>
-                  Get Directions
+                  {t("accommodation.getDirection")}
                 </ButtonOutlined>
               </div>
             </MapWrapper>
             <Gap height="1rem" />
-            <p className="heading-01">Shuttle Information</p>
+            <p className="heading-01"> {t("accommodation.shuttleInfo")}</p>
 
             <TabSection>
               <div className="tab-buttons">
@@ -200,7 +205,7 @@ const ProgramDetail = ({ data, loading, error }) => {
             <Gap height="1rem" />
             <p className="body-01">
               {data?.shuttle?.[activeTab]?.times?.length || "0"} Shuttle
-              Available
+              {t("accommodation.available")}
             </p>
             <Gap height="1rem" />
             <ScheduleWrapper>
@@ -214,7 +219,9 @@ const ProgramDetail = ({ data, loading, error }) => {
                   );
                 })
               ) : (
-                <div className="no-schedule">No shuttle available</div>
+                <div className="no-schedule">
+                  {t("accommodation.noShuttle")}
+                </div>
               )}
             </ScheduleWrapper>
           </>
