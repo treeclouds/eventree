@@ -52,7 +52,7 @@ passport.serializeUser(function (user, cb) {
 
 passport.deserializeUser(function (id, cb) {
     process.nextTick(async function () {
-        const res = await pool.query('SELECT * FROM tbl_users WHERE id = $1', [id]);
+        const res = await pool.query('SELECT * FROM tbl_users WHERE id::TEXT = $1', [id]);
         cb(null, res.rows[0]);
     });
 });

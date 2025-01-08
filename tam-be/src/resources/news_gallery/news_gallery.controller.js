@@ -1,0 +1,78 @@
+const pool = require('../../config/connect');
+
+module.exports = {
+    get: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.user;
+            const data = await connect.query(`
+                SELECT 
+                    tbl_news_gallery.id AS id,
+                    tbl_news_gallery.title_en AS title,
+                    ARRAY_AGG(tbl_news_gallery_image.image) AS images
+                FROM 
+                    tbl_user_program
+                INNER JOIN
+                    tbl_news_gallery
+                ON
+                    tbl_news_gallery.program_id=tbl_user_program.program_id
+                INNER JOIN 
+                    tbl_news_gallery_image
+                ON
+                    tbl_news_gallery_image.ng_id=tbl_news_gallery.id
+                WHERE 
+                    tbl_user_program.user_id = $1    
+                GROUP BY tbl_user_program.id, tbl_news_gallery.id
+            `, [id]);
+
+            return res.status(200).send({
+                status: true,
+                message: "SUCCESS",
+                result: data.rows,
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    detail: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.params;
+            const detail = await connect.query(`
+                SELECT 
+                    tbl_news_gallery.title_en AS title,
+                    tbl_news_gallery.description_en AS description,
+                    COUNT(tbl_news_gallery_image.id) AS total_image,  
+                    ARRAY_AGG(tbl_news_gallery_image.image) AS images
+                FROM 
+                    tbl_news_gallery
+                INNER JOIN 
+                    tbl_news_gallery_image
+                ON
+                    tbl_news_gallery_image.ng_id=tbl_news_gallery.id
+                WHERE tbl_news_gallery.id = $1    
+                GROUP BY tbl_news_gallery.id
+            `, [id]);
+
+            return res.status(200).send({
+                status: true,
+                message: "SUCCESS",
+                result: detail.rows[0] ?? null
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+};

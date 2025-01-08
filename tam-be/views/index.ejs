@@ -9,6 +9,142 @@
         <div class="flex justify-between pb-5">
             <h1 class="font-bold text-xl sm:text-2xl">Dashboard</h1>
         </div>
+       <div class="grid gap-4 grid-cols-1 xl:grid-cols-3 2xl:grid-cols-4 sm:grid-cols-2">
+        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+          <div class="w-full">
+            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
+              User Check-In
+            </h3>
+            <span
+              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
+              ><%= data.check_in_total %></span
+            >
+            <p
+              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
+            >
+              <span
+                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+              >
+               <%= data.not_check_in_total %>
+              </span>
+              Haven't checked in
+            </p>
+          </div>
+        </div>
+        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+          <div class="w-full">
+            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
+              Souvenir Redemption
+            </h3>
+            <span
+              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
+              ><%= data.souvenir_redemption_total %></span
+            >
+            <p
+              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
+            >
+              <span
+                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+              >
+
+                <%= data.souvenir_unclaimed_total %>
+              </span>
+              total souvenirs that have not been redeemed
+            </p>
+          </div>
+        </div>
+        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+          <div class="w-full">
+            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
+              Login
+            </h3>
+            <span
+              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
+              >0</span
+            >
+            <p
+              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
+            >
+              <span
+                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+              >
+                12.5%
+              </span>
+              Total User
+            </p>
+          </div>
+        </div>
+        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+          <div class="w-full">
+            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
+              Confirm Spouse
+            </h3>
+            <span
+              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
+              ><%= data.spouse_total %></span
+            >
+            <p
+              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
+            >
+              <span
+                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+              >
+                <%= data.spouse_not_confirmed_total %>
+              </span>
+              total main users have not yet confirmed spouse
+            </p>
+          </div>
+        </div>
+        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+          <div class="w-full">
+            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
+              Meal Preferences
+            </h3>
+            <span
+              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
+              ><%= data.meal_preferences_total %></span
+            >
+            <p
+              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
+            >
+              <span
+                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+              >
+              
+                <%= data.meal_preferences_empty_total %>
+              </span>
+              Total Empty Meal Preferences
+            </p>
+          </div>
+        </div>
+       </div>
+        
+       <!-- <div class="w-full flex p-4 text-center bg-white border border-gray-200 rounded-lg shadow sm:p-8 dark:bg-gray-800 dark:border-gray-700 justify-center">
+          <dl class="grid max-w-screen-xl grid-cols-2 gap-8 p-4 mx-auto text-gray-900 sm:grid-cols-3 xl:grid-cols-6 dark:text-white sm:p-8 ">
+            
+            <div class="flex flex-col">
+                <dt class="mb-2 text-3xl font-extrabold"> <%= data.check_in_total %></dt>
+                <dd class="text-gray-500 dark:text-gray-400">Check-In</dd>
+            </div>
+            <div class="flex flex-col">
+                <dt class="mb-2 text-3xl font-extrabold">0</dt>
+                <dd class="text-gray-500 dark:text-gray-400">Souvenir Redemption</dd>
+            </div>
+            <div class="flex flex-col">
+                <dt class="mb-2 text-3xl font-extrabold">0</dt>
+                <dd class="text-gray-500 dark:text-gray-400">Login</dd>
+            </div>
+            <div class="flex flex-col">
+              <dt class="mb-2 text-3xl font-extrabold">0</dt>
+              <dd class="text-gray-500 dark:text-gray-400">Confirm Spouse</dd>
+            </div>
+            <div class="flex flex-col">
+              <dt class="mb-2 text-3xl font-extrabold"><%= data.meal_preferences_total %></dt>
+              <dd class="text-gray-500 dark:text-gray-400">Meal Preferenes</dd>
+            </div>
+          </dl>
+      </div> -->
+
     </div>
   </div>
 </div>
