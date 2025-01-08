@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import AccommodationComponent from "@/components/AccommodationComponent";
-import { fetchAccommodation, fetchAccommodationDetail } from "@/services/api";
+import { fetchAccommodationDetail } from "@/services/api";
 import styled from "styled-components";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useRouter } from "next/router";
-
 const PageWrapper = styled.div`
   min-height: 100vh;
   display: flex;
@@ -47,4 +47,13 @@ const Accommodation = () => {
   );
 };
 
+export async function getServerSideProps({ locale }) {
+  const translations = await serverSideTranslations(locale, ["common"]);
+  console.log("Translations fetched:", translations);
+  return {
+    props: {
+      ...translations,
+    },
+  };
+}
 export default Accommodation;
