@@ -75,6 +75,7 @@ export const ButtonContact = styled.button`
   }
 
   &.button-mw-80px { max-width: 80px; }
+  &.button-mw-100px { max-width: 100px; }
   &.button-mh-30px { max-height: 30px; }
 `;
 

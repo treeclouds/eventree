@@ -21,12 +21,14 @@ import {
 } from "@/services/api";
 
 import CheckIcon from "@mui/icons-material/Check";
+import { useTranslation } from "next-i18next";
 const Souvenir = () => {
   const router = useRouter();
   const [pendingSurveyData, setSurveyPending] = useState(null);
   const [activeSurveyData, setSurveyAvailable] = useState(null);
   const [progress, setProgress] = useState(null);
   const [eligableToClaim, setEligible] = useState(false);
+  const { t } = useTranslation("common");
   const [detailClaim, setDetailClaim] = useState(null);
 
   useEffect(() => {
@@ -62,8 +64,8 @@ const Souvenir = () => {
   }, []);
 
   const tabs = [
-    { id: 1, label: "Available Survey" },
-    { id: 2, label: "Pending Survey" },
+    { id: 1, label: t("souvenir.avail-survey") },
+    { id: 2, label: t("souvenir.pending-survey") },
   ];
   const [activeTab, setActiveTab] = useState(0);
 
@@ -120,10 +122,10 @@ const Souvenir = () => {
               </div>
             ) : (
               <div>
-                <p className="dim body-02">{"Required for souvenir"}</p>
-                <p className="body-01 semibold">
+                  <p className="body-01 color-default semibold">
                   {item.program_name || "Gala Dinner"}
                 </p>
+                <p className="dim body-02">{"Required for souvenir"}</p>
               </div>
             )}
             {item.status !== "PENDING" && (
@@ -142,7 +144,7 @@ const Souvenir = () => {
         ))}
       </Wrapper>
     ) : (
-      <p className="body-01">No more ongoing/upcoming programs</p>
+      <p className="body-01 text-center py-4 px-3">{t("souvenir.empty-survey")}</p>
     );
   };
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -203,8 +205,8 @@ const Souvenir = () => {
       </StyledDrawer>
       <Wrapper>
         <HeaderBack title="Souvenir" type="dark" />
-        <Gap height="2rem" />
-        <h2 className="heading-01">Fill the survey and get the souvenir</h2>
+        <Gap height="1rem" />
+        <h2 className="title-main">{t("souvenir.fill-survey")}</h2>
         <Gap height="2rem" />
         <InfoSignWrapper>
           <div>
@@ -216,15 +218,15 @@ const Souvenir = () => {
             ) : (
               <>
                 <strong>
-                  {progress?.total_completed} / {progress?.total_mandatory}{" "}
-                  required survey
+                  {progress?.total_completed}/{progress?.total_mandatory}{" "}
+                    {t("souvenir.req-survey")}{" "}
                 </strong>
-                submitted to claim souvenir
+                {t("souvenir.req-survey-info")}
               </>
             )}
           </div>
         </InfoSignWrapper>
-        <Gap height="2rem" />
+        <Gap height="1rem" />
 
         <TabSection>
           <div className="tab-buttons">

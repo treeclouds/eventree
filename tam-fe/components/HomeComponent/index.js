@@ -71,7 +71,7 @@ const HomeComponent = () => {
           } else if (nearestProgramDate.isSame(today.add(1, "days"), "day")) {
             setWelcomeText("The convention starts tomorrow"); // if the program is tomorrow
           } else {
-            setWelcomeText(`Welcome,\n${user?.user?.fullname}`);
+            setWelcomeText(`${t("welcome-user")},\n${user?.user?.fullname}`);
           }
 
           setLatestIdProgram(nearestProgramId);
@@ -253,7 +253,7 @@ const HomeComponent = () => {
         <CardProfile>
           <div className="left-card">
             <div>
-              <p className="body-01 semibold">
+              <p className="body-01 color-textSubtle semibold">
                 {user?.user?.gender}
                 {user?.user?.fullname}
               </p>
@@ -262,7 +262,7 @@ const HomeComponent = () => {
               </p>
             </div>
             <div>
-              <p className="status">{t("home.checkin")}</p>
+              <p className="status color-textSubtle">{t("home.checkin")}</p>
               <p className="sub-title subtle">{t("home.scanprogram")}</p>
             </div>
           </div>
@@ -343,7 +343,7 @@ const HomeComponent = () => {
         </ContentWrapper>
       </Section>
 
-      <Gap height="100rem" />
+      <Gap height="5rem" />
     </Wrapper>
   );
 };
