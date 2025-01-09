@@ -9,9 +9,8 @@ const pool = require('./src/config/connect');
 const PgSession = require('connect-pg-simple')(session);
 var cookieParser = require('cookie-parser');
 const flash = require('connect-flash');
+var cors = require('cors')
 
-
-require('dotenv').config();
 
 const app = express();
 
@@ -19,7 +18,10 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.set('view engine', 'ejs');
 
+dotenv.config({ path: './.env' });
+
 // Serve static files from the "public" directory
+app.use(cors())
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
@@ -66,22 +68,47 @@ var authenticationRouter = require('./src/resources/authentication/authenticaton
 var programsRouter = require('./src/resources/programs/programs.router');
 var authenticationDashboardRouter = require('./src/router/authentication');
 var programDashboardRouter = require('./src/router/programs');
+var surveyDashboardRouter = require('./src/router/survey');
+var faqDashboardRouter = require('./src/router/faq');
+var faqRouter = require('./src/resources/faq/faq.router');
+var newsGallery = require('./src/router/news_gallery');
+var userDashRouter = require('./src/router/user');
+var mediaRouter = require('./src/resources/media/media.router');
+var accommodationDashRouter = require('./src/router/accommodation');
+var accommodaitonRouter = require('./src/resources/accommodation/accommodation.router');
+var newsGalleryResourceReouter = require('./src/resources/news_gallery/news_gallery.router');
+var surveyRouter = require('./src/resources/survey/survey.router');
+var souvenirRouter = require('./src/resources/souvenir/souvenir.router');
+var souvenirDashRouter = require('./src/router/souvenir');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
 app.use('/programs-dash', programDashboardRouter);
+app.use('/survey-dash', surveyDashboardRouter);
 app.use('/authentication', authenticationDashboardRouter);
+app.use('/faq-dash', faqDashboardRouter);
+app.use('/news_gallery', newsGallery);
+app.use('/user-dash', userDashRouter);
+app.use('/accommodation-dash', accommodationDashRouter);
+app.use('/souvenir-dash', souvenirDashRouter)
+
+// MEDIA ROUTER
+app.use('/media', mediaRouter);
 
 // API ROUTER
 app.use(process.env.BASE_URL + '/registration', registrationRouter);
 app.use(process.env.BASE_URL + '/user', userRouter);
 app.use(process.env.BASE_URL + '/authentication', authenticationRouter);
 app.use(process.env.BASE_URL + '/programs', programsRouter);
-
+app.use(process.env.BASE_URL + '/faq', faqRouter);
+app.use(process.env.BASE_URL + '/accommodation', accommodaitonRouter);
+app.use(process.env.BASE_URL + '/news_gallery', newsGalleryResourceReouter);
+app.use(process.env.BASE_URL + '/survey', surveyRouter);
+app.use(process.env.BASE_URL + '/souvenir', souvenirRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
-
+    console.log('port: ' + process.env.PORT);
 });
 
 

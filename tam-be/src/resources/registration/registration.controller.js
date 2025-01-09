@@ -4,7 +4,7 @@ var xlsx = require('xlsx');
 const path = require('path');
 var express = require('express');
 const { splitId, generateImportRequest } = require('../../config/helpers');
-const { sendMail } = require('../../config/mailgun_helpers');
+
 const jwt = require('jsonwebtoken');
 const checkFileIsExcel = require('../../config/validate_excel');
 const moveFile = require('../../config/upload_file');
@@ -53,8 +53,10 @@ module.exports = {
                     gender,
                     company_name,
                     company_branch,
-                    position)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)  
+                    position,
+                    type,
+                    is_eligible_spouse)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)  
                 ON CONFLICT (email, phone) 
                 DO UPDATE SET 
                     fullname = EXCLUDED.fullname,
@@ -63,69 +65,7 @@ module.exports = {
                     RETURNING *
             `, fields);
 
-                var token = jwt.sign(insert.rows[0], process.env.SECRET_KEY);
 
-                //                 const mg = await sendMail([insert.rows[0].email], 'Berhasil invite!', 'YOURE INVITED!',
-                //                     ` <!DOCTYPE html>
-                // <html>
-                // <head>
-                //   <title>Magic Link Login</title>
-                //   <style>
-                //     body {
-                //       font-family: Arial, sans-serif;
-                //       background-color: #f9f9f9;
-                //       margin: 0;
-                //       padding: 0;
-                //     }
-                //     .email-container {
-                //       max-width: 600px;
-                //       margin: 20px auto;
-                //       background: #ffffff;
-                //       border: 1px solid #ddd;
-                //       border-radius: 8px;
-                //       padding: 20px;
-                //       box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-                //     }
-                //     h1 {
-                //       color: #333333;
-                //     }
-                //     p {
-                //       color: #555555;
-                //     }
-                //     .btn {
-                //       display: inline-block;
-                //       padding: 10px 20px;
-                //       margin-top: 20px;
-                //       background-color: #007BFF;
-                //       color: #ffffff;
-                //       text-decoration: none;
-                //       border-radius: 5px;
-                //     }
-                //     .btn:hover {
-                //       background-color: #0056b3;
-                //     }
-                //     footer {
-                //       margin-top: 20px;
-                //       font-size: 12px;
-                //       color: #777777;
-                //     }
-                //   </style>
-                // </head>
-                // <body>
-                //   <div class="email-container">
-                //     <h1>Magic Link Login</h1>
-                //     <p>Hi {{username}},</p>
-                //     <p>Click the button below to securely log in:</p>
-                //     <a href="{{magic_link}}" class="btn">Log In Now</a>
-                //     <p>If you didn't request this, you can safely ignore this email.</p>
-                //     <footer>
-                //       &copy; {{year}} Your Company. All rights reserved.
-                //     </footer>
-                //   </div>
-                // </body>
-                // </html>
-                // `
-                //                 );
                 /// 
                 /// SEND EMAIL HERE
                 /// 
@@ -189,8 +129,10 @@ module.exports = {
                     gender,
                     company_name,
                     company_branch,
-                    position)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)    
+                    position,
+                    type,
+                    is_eligible_spouse)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)    
             `, [
                 fullname,
                 email,
@@ -203,7 +145,9 @@ module.exports = {
                 gender,
                 company_name,
                 company_branch,
-                category
+                category,
+                'MAIN',
+                true
             ]);
 
             return res.status(200).send({

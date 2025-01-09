@@ -1,7 +1,46 @@
 const pool = require('../../config/connect');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const ejs = require('ejs');
+const { sendMail } = require('../../config/mailgun_helpers');
 
 module.exports = {
+    validateUserToken: async (req, res, next) => {
+        try {
+            if (req.headers.authorization) {
+                let token = '';
+                token = await req.headers.authorization.split(" ")[1];
+
+                const decodeToken = jwt.verify(token, process.env.SECRET_KEY, { ignoreExpiration: true });
+                if (decodeToken.id) {
+                    req.user = decodeToken;
+
+                    return res.status(200).send({
+                        status: true,
+                        message: "SUCCESS",
+                    });
+                } else {
+                    return res.status(401).send({
+                        status: false,
+                        message: 'Innvalid Token Credentials!',
+                    });
+                }
+            } else {
+                return res.status(401).send({
+                    status: false,
+                    message: 'Invalid Token Credentials!',
+                });
+            }
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Invalid Token Credentials!',
+            });
+        } finally {
+
+        }
+    },
     getUserLists: async (req, res, next) => {
         const connect = await pool.connect();
         try {
@@ -54,19 +93,22 @@ module.exports = {
             var passBcrypted = await bcrypt.hash('12345678', 10);
 
             const insertSpouse = await connect.query(`
-                INSERT INTO tbl_users( 
+                INSERT INTO tbl_users(
                     fullname,
                     email,
                     phone,
                     password,
-                    dealer,
                     city,
                     meal_preferences,
                     parent_user,
                     category,
                     gender,
-                    company_id)
-                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                    company_name,
+                    company_branch,
+                    position,
+                    type,
+                    is_eligible_spouse)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)   
                 RETURNING id
             `, [
                 name,
@@ -75,11 +117,14 @@ module.exports = {
                 passBcrypted,
                 null,
                 null,
-                null,
                 id,
+                req.user.category,
                 null,
                 null,
                 null,
+                null,
+                'SPOUSE',
+                false
             ]);
 
             return res.status(200).send({
@@ -103,7 +148,7 @@ module.exports = {
             const { gender } = req.body;
 
             await connect.query(`
-                UPDATE tbl_users SET gender = '${gender}' WHERE id = '${spouse_id}'
+                UPDATE tbl_users SET gender = '${gender}' WHERE id::TEXT = '${spouse_id}'
             `);
 
             return res.status(200).send({
@@ -125,15 +170,56 @@ module.exports = {
             const { id } = req.user;
 
             const user = await connect.query(`
-                SELECT * FROM tbl_users WHERE id = '${id}'    
-            `);
+                SELECT 
+                    tbl_users.*,
+                    COUNT(survey_pending.id) AS total_survey_pending
+                FROM 
+                    tbl_users
+                LEFT JOIN
+                    (SELECT * FROM tbl_user_survey ) survey_pending
+                ON
+                    survey_pending.user_id=tbl_users.id
+                WHERE tbl_users.id = $1  
+                GROUP BY tbl_users.id
+            `, [id]);
+            console.log(`SELECT * FROM tbl_users WHERE parent_user = '${id}'`);
+
+            const spouse = await connect.query(`
+                SELECT * FROM tbl_users WHERE parent_user = '${id}' 
+            `,);
+
+            const additionalInformation = await connect.query(`
+                SELECT * FROM tbl_user_additional_info WHERE user_id::TEXT = $1    
+            `, [id]);
+
+            const accommodation = await connect.query(`
+                    SELECT 
+                        tbl_accommodation.hotel_name AS hotel_name,
+                        tbl_accommodation.address AS hotel_address,
+                        tbl_accommodation.image AS hotel_image,
+                        tbl_user_accommodation.* 
+                    FROM 
+                        tbl_user_accommodation 
+                    LEFT JOIN
+                        tbl_accommodation
+                    ON
+                        tbl_accommodation.id=tbl_user_accommodation.accommodation_id
+                    WHERE 
+                        user_id::TEXT = $1    
+                `, [id]);
 
             return res.status(200).send({
                 status: false,
                 message: 'SUCCESS',
-                result: user.rows[0] ?? null,
+                result: {
+                    user: user.rows[0] ?? null,
+                    spouse: spouse.rows[0] ?? null,
+                    additionalInformation: additionalInformation[0] ?? null,
+                    accommodation: accommodation.rows[0] ?? null,
+                }
             });
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
@@ -153,7 +239,7 @@ module.exports = {
                     tbl_users     
                 SET 
                     meal_preferences = '${preference}'
-                WHERE id = '${id}'
+                WHERE id::TEXT = '${id}'
             `);
 
             return res.status(200).send({
@@ -164,6 +250,70 @@ module.exports = {
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
+            });
+        } finally {
+            await connect.release();
+        }
+    },
+    sendSpouseInvitation: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { spouse_id } = req.body;
+
+            const checkSpouse = await connect.query(`
+                SELECT * FROM tbl_users WHERE id::TEXT = $1
+            `, [spouse_id]);
+
+            console.log(spouse_id);
+            console.log(checkSpouse.rows);
+
+            if (checkSpouse.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "Spouse not found!",
+                });
+            }
+
+            var token = jwt.sign({ id: checkSpouse.rows[0].id }, process.env.SECRET_KEY);
+
+            if (!checkSpouse.rows[0].email) {
+                // Send Email to main USER
+                var data = checkSpouse.rows[0];
+                var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                    fullname: data.fullname,
+                    token: `http://tam-stg.vercel.app/login/magic/${token}`
+                });
+
+                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+
+                return res.status(200).send({
+                    status: true,
+                    message: "Email has been sent to " + data.email
+                });
+            }
+
+            const mainUser = await connect.query(`
+                SELECT * FROM tbl_users WHERE id::TEXT = $1    
+            `, [checkSpouse.rows[0].id]);
+
+            var data = mainUser.rows[0];
+
+            var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                fullname: data.fullname,
+                token: `http://tam-stg.vercel.app/login/magic/${token}`
+            });
+
+            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+
+            return res.status(200).send({
+                status: true,
+                message: "Email has been sent to " + data.email
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: "Server failure!",
             });
         } finally {
             await connect.release();

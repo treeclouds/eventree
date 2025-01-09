@@ -1,11 +1,15 @@
-// next-i18next.config.js
 module.exports = {
   i18n: {
-    locales: ["en", "id"], // List of languages (English and Indonesian)
-    defaultLocale: "en", // Default language (Indonesian)
-    localeDetection: false, // Disables automatic locale detection (you can enable it if desired)
+    locales: ["en", "id"],
+    defaultLocale: "en",
+    localeDetection: false,
   },
   defaultNS: "common",
   ns: ["common"],
-  reloadOnPrerender: process.env.NODE_ENV === "development", // Optional: allows reloading on every page load in development
+  fallbackLng: {
+    default: ["en"], // Fallback to English if translations are missing
+  },
+  react: {
+    useSuspense: false, // Important for server-side rendering
+  },
 };

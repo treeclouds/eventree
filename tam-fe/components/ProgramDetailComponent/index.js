@@ -20,54 +20,28 @@ import NeedHelp from "../NeedHelp";
 import QrScanner from "react-qr-scanner";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
-import {
-  fetchMyProgramDetail,
-  getScanQRCode,
-  IMAGE_URL_BASE,
-} from "@/services/api";
+import { getScanQRCode, IMAGE_URL_BASE } from "@/services/api";
 import Cookies from "universal-cookie";
 import moment from "moment";
 import { useTranslation } from "next-i18next";
 
-const ProgramDetail = (id) => {
+const ProgramDetail = (data) => {
+  const {
+    data: result = null,
+    dress_code: dressCode = null,
+    rules = null,
+    rundown = null,
+  } = data?.data || {};
+
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
+
   const [value, setValue] = useState("");
   const [successCheckin, setSuccessCheckin] = useState(false);
-  const cookie = new Cookies();
-  const languageCurrent = cookie.get("NEXT_LOCALE") || "en";
-  const [errorMsg, setErrorMsg] = useState(false);
+  const [error, setError] = useState(null);
+
   const [errorMessage, setErrorMessage] = useState("");
-  const [dressCode, setDressCode] = useState(null);
-  const [rules, setRules] = useState(null);
-  const [rundown, setRundown] = useState(null);
   const { t } = useTranslation("common");
-
-  useEffect(() => {
-    if (!id?.id) return; // Ensure id is fully defined before making the call
-
-    const getDetailProgram = async () => {
-      try {
-        const result = await fetchMyProgramDetail(id?.id);
-        if (result) {
-          setResult(result?.data);
-          setDressCode(result?.dress_code);
-          setRules(result?.rules);
-          setRundown(result?.rundown);
-          setError(null);
-        } else {
-          setError("Unable to fetch profile data");
-        }
-      } catch (error) {
-        setError(error.message);
-        console.error("Error loading profile:", error);
-      }
-    };
-
-    getDetailProgram();
-  }, [id]);
 
   const handleScan = async (data) => {
     if (!data?.text) {
@@ -157,7 +131,12 @@ const ProgramDetail = (id) => {
   const [activeTab, setActiveTab] = useState(0);
   return (
     <div>
-      <NeedHelp anchor="bottom" drawerName="drawer1" activeDrawer={activeDrawer} setActiveDrawer={setActiveDrawer} />
+      <NeedHelp
+        anchor="bottom"
+        drawerName="drawer1"
+        activeDrawer={activeDrawer}
+        setActiveDrawer={setActiveDrawer}
+      />
       <StyledDrawer
         type="drawer2"
         anchor="bottom"
@@ -260,15 +239,14 @@ const ProgramDetail = (id) => {
       </StyledDrawerTab>
 
       <ContentWrapper>
-        <HeaderWrapper>
+        <HeaderWrapper backgroundimage={`${IMAGE_URL_BASE}${result?.image}`}>
           <HeaderBack toggleDrawer={() => toggleDrawer("drawer1")} />
           <div className="title-section">
             <div className="info-data">
-              <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up next
+              <img src={"/icons/circle-dot.svg"} alt="circle-dot" />{" "}
+              {result?.status_text}
             </div>
-            <p className="heading-01">
-              {languageCurrent === "en" ? result?.title_en : result?.title_id}
-            </p>
+            <p className="heading-01">{result?.title}</p>
           </div>
         </HeaderWrapper>
 
@@ -282,13 +260,15 @@ const ProgramDetail = (id) => {
                 <p>{result?.address}</p>
               </div>
             </div>
-            <hr className="hr-naturalSoftest"/>
+            <hr className="hr-naturalSoftest" />
             <div className="bottom-location">
               <div>
                 <img src={"/icons/calendar.svg"} alt="calendar" />
               </div>
               <div>
-                <p className="body-02 color-textSubtle">{moment(result?.date).format("ddd, D MMM YYYY")}</p>
+                <p className="body-02 color-textSubtle">
+                  {moment(result?.date).format("ddd, D MMM YYYY")}
+                </p>
                 <p className="body-02 color-textSubtle">
                   {formatTime(result?.start_time)} -
                   {formatTime(result?.end_time)}
@@ -300,7 +280,9 @@ const ProgramDetail = (id) => {
           <WarningWrapper>
             {result?.checkin_date ? (
               <>
-                <p className="body-01 sub-title">{result?.venue_gate || "-"} </p>
+                <p className="body-01 sub-title">
+                  {result?.venue_gate || "-"}{" "}
+                </p>
                 <p className="heading-01 title">
                   {t("seat")}: {result?.venue_seat || "-"}
                 </p>
@@ -309,9 +291,13 @@ const ProgramDetail = (id) => {
               <div className="warning-info">
                 <img src="/icons/info-blue.svg" alt="icon" />
                 <div>
-                  <p className="body-02 color-brandPrimaryBold text-start">{t("programdetail.checkin-guide")}</p>
+                  <p className="body-02 color-brandPrimaryBold text-start">
+                    {t("programdetail.checkin-guide")}
+                  </p>
                   <br></br>
-                  <p className="body-02 color-brandPrimaryBold text-start bold">{t("programdetail.checkin-guide2")}</p>
+                  <p className="body-02 color-brandPrimaryBold text-start bold">
+                    {t("programdetail.checkin-guide2")}
+                  </p>
                 </div>
               </div>
             )}
@@ -353,7 +339,11 @@ const ProgramDetail = (id) => {
             <div className="body-02 listing pt-0">
               <ul>
                 {rules?.map((val, index) => {
-                  return <li className="pt-3" key={index}>{val}</li>;
+                  return (
+                    <li className="pt-3" key={index}>
+                      {val}
+                    </li>
+                  );
                 })}
               </ul>
             </div>
@@ -368,7 +358,9 @@ const ProgramDetail = (id) => {
                 return (
                   <div className="item-schedule">
                     <p className="body-02 subtle">{val?.time?.slice(0, 5)}</p>
-                    <p className="semibold body-01 align-right">{val?.activity}</p>
+                    <p className="semibold body-01 align-right">
+                      {val?.activity}
+                    </p>
                   </div>
                 );
               })}
