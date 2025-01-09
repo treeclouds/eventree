@@ -90,7 +90,27 @@
   "faq": {
     "question": "Have a question?",
     "general": "General",
-    "others": "Others"
+    "others": "Others",
+    "how-login-email-title": "How to login on Toyota Dealer Convention 2025 from email link?",
+    "how-login-email1": "Open the email from the Toyota Dealer Convention 2025 and click on the link provided.",
+    "how-login-email2":"Your username has been automatically filled in, and please log in using the password provided via your email.",
+    "how-login-email3":"If this is your first time, you will need to confirm several things before you can log in to the website.",
+    "how-login-email4":"If you have already confirmed your meal preference, you can press the finish button. Then, you will go to the main page of the Toyota Dealer Convention website.",
+    "how-login-email5":"Congratulations, you have entered the Toyota Dealer Convention 2025 website!",
+    "how-login-browser-title": "How to login on Toyota Dealer Convention 2025 from browser?",
+    "how-login-browser1":"Go to www.toyotadealerconvention.com. You will be directed to the login page.",
+    "how-login-browser2":"Please enter the email address you registered at the Toyota Dealer Convention, complete the password, and press the enter button.",
+    "how-login-browser3":"If this is your first time, you will need to confirm several things before you can log in to the website.",
+    "how-login-browser4":"If you have already confirmed your meal preference, you can press the finish button. Then, you will go to the main page of the Toyota Dealer Convention website.",
+    "how-download-title": "How to download your event pass?",
+    "how-download1": "Go to www.toyotadealerconvention.com",
+    "how-download2": "Fill in your Email and Password",
+    "how-download3": "Enable [√] Remember Me to make your next login faster",
+    "how-download4": "Click Login",
+    "how-download5": "On the homepage, click the Access Pass button",
+    "how-download6": "On your Access Pass button on your homepage, you will have your personalized QR Code, which we call a QR Code Access Pass",
+    "how-download7": "To download, click the download symbol",
+    "how-download8": "Save it to your folder so it’s easy to access"
   },
   "emergency": {
     "title": "Emergency & Assistance",
