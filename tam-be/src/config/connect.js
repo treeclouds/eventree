@@ -8,7 +8,9 @@ const pool = new Pool({
     database: process.env.DB_NAME,
     password: process.env.DB_PASSWORD,
     port: 5432,
-    max: 20,
+    connectionTimeoutMillis: 2000,
+    idleTimeoutMillis: 500,
+    max: 100
 })
 
 
