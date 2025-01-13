@@ -48,17 +48,17 @@ const Accommodation = () => {
 };
 
 // Fetch translations and other data for this specific slug
-export function getStaticProps({ params, locale }) {
+export async function getStaticProps({ params, locale }) {
   return {
     props: {
-      ...serverSideTranslations(locale, ["common"]), // Load translations for the 'common' namespace
+      ...(await serverSideTranslations(locale, ["common"])), // Load translations for the 'common' namespace
       slug: params.slug, // Pass slug to the component
     },
   };
 }
 
 // Define dynamic routes
-export function getStaticPaths() {
+export async function getStaticPaths() {
   // You can pre-generate some slugs or leave it empty for fallback rendering
   return {
     paths: [], // Leave empty if slugs are dynamic
