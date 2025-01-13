@@ -37,8 +37,6 @@ module.exports = {
                 status: false,
                 message: 'Invalid Token Credentials!',
             });
-        } finally {
-
         }
     },
     getUserLists: async (req, res, next) => {
