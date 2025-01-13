@@ -10,9 +10,13 @@ const PgSession = require('connect-pg-simple')(session);
 var cookieParser = require('cookie-parser');
 const flash = require('connect-flash');
 var cors = require('cors')
+var morgan = require('morgan')
+
 
 
 const app = express();
+
+app.use(morgan('hit : '));
 
 app.set('views', path.join(__dirname, 'views'));
 
@@ -23,7 +27,7 @@ dotenv.config({ path: './.env' });
 // Serve static files from the "public" directory
 app.use(cors())
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'publifc')));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(fileUpload());
