@@ -59,7 +59,7 @@ module.exports = {
                 message: "Server failure",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     addSpouse: async (req, res, next) => {
@@ -138,7 +138,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     updateSpouseGender: async (req, res, next) => {
@@ -161,7 +161,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     getUserProfile: async (req, res, next) => {
@@ -225,7 +225,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     updateMealPreferences: async (req, res, next) => {
@@ -252,7 +252,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     sendSpouseInvitation: async (req, res, next) => {
@@ -316,7 +316,7 @@ module.exports = {
                 message: "Server failure!",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
 }
