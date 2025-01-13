@@ -54,6 +54,7 @@ const ProgramDetail = (data) => {
     if (result?.access_pass !== data.text) {
       console.error("QR Code is not valid.");
       setQrMessage("QR Code is not valid.");
+      setTimeout(() => { setQrMessage(""); }, 2000);
       setSuccessCheckin(false);
       return;
     }
