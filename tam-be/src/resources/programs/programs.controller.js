@@ -277,65 +277,104 @@ module.exports = {
             await connect.release();
         }
     },
-    checkinProgram: async (req, res, next) => {
+    checkinProgram: async (req, res) => {
         const connect = await pool.connect();
         try {
+            await connect.query('BEGIN');
+            
             const { qr_result } = req.params;
             const { id } = req.user;
 
+            // 1. First check if program exists with this access pass
             const checkResult = await connect.query(`
-                SELECT * FROM tbl_programs WHERE access_pass = $1    
+                SELECT id FROM tbl_programs 
+                WHERE access_pass = $1
+                FOR UPDATE
             `, [qr_result]);
 
-            if (checkResult.rowCount == 0) {
+            if (checkResult.rowCount === 0) {
+                await connect.query('ROLLBACK');
                 return res.status(403).send({
                     status: false,
                     message: "Access pass not registered!"
                 });
             }
 
-            const userPrograms = await connect.query(`
-                SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
-            `, [id, checkResult.rows[0].id]);
+            const programId = checkResult.rows[0].id;
 
-            if (userPrograms.rowCount == 0) {
+            // 2. Check user program participation with row lock
+            const userPrograms = await connect.query(`
+                SELECT id FROM tbl_user_program 
+                WHERE user_id = $1 AND program_id = $2
+                FOR UPDATE
+            `, [id, programId]);
+
+            if (userPrograms.rowCount === 0) {
+                await connect.query('ROLLBACK');
                 return res.status(403).send({
                     status: false,
-                    message: "Youre not participant of this program!"
+                    message: "You're not a participant of this program!"
                 });
             }
 
+            // 3. Update check-in status
             await connect.query(`
-                UPDATE tbl_user_program SET checkin_date = $1 WHERE program_id = $2 
-            `, [new Date(), checkResult.rows[0].id],
-            );
+                UPDATE tbl_user_program 
+                SET checkin_date = NOW() 
+                WHERE program_id = $1 AND user_id = $2
+            `, [programId, id]);
 
+            // 4. Handle survey status update if needed
             const checkUserSurvey = await connect.query(`
-                SELECT * FROM tbl_user_survey WHERE user_id = $1    
+                SELECT id FROM tbl_user_survey 
+                WHERE user_id = $1 
+                FOR UPDATE
             `, [id]);
 
-            console.log(checkUserSurvey.rowCount != 0);
-
-            if (checkUserSurvey.rowCount != 0) {
+            if (checkUserSurvey.rowCount > 0) {
                 await connect.query(`
-                    UPDATE tbl_user_survey SET status = $1 WHERE id = $2
-                `, ['AVAILABLE', checkUserSurvey.rows[0].id]);
+                    UPDATE tbl_user_survey 
+                    SET status = 'AVAILABLE' 
+                    WHERE id = $1
+                `, [checkUserSurvey.rows[0].id]);
             }
+
+            await connect.query('COMMIT');
 
             return res.status(200).send({
                 status: true,
-                message: 'SUCCESS',
+                message: 'SUCCESS'
             });
-        } catch (e) {
-            console.log(e);
+
+        } catch (error) {
+            await connect.query('ROLLBACK');
+            
+            // Log the error with more context
+            console.error('Checkin Error:', {
+                error: error.message,
+                code: error.code,
+                detail: error.detail,
+                user: req.user?.id,
+                qr: req.params?.qr_result
+            });
+
+            // If it's a deadlock, return a specific message
+            if (error.code === '40P01') {
+                return res.status(409).send({
+                    status: false,
+                    message: 'Please try again in a moment'
+                });
+            }
+
             return res.status(500).send({
                 status: false,
-                message: 'Server failure!',
+                message: 'Server failure!'
             });
         } finally {
             await connect.release();
         }
     },
+
     detail: async (req, res, next) => {
         const connect = await pool.connect();
         try {
