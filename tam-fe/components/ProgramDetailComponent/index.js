@@ -60,6 +60,7 @@ const ProgramDetail = (data) => {
     }
 
     const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
+    setQrMessage("get data.");
 
     if (!response) {
       console.error("Failed to scan QR Code or no data found.");
@@ -72,7 +73,7 @@ const ProgramDetail = (data) => {
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
-    setQrMessage("");
+    // setQrMessage("");
     window.location.reload();
   };
 
