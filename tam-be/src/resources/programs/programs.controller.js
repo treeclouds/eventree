@@ -38,7 +38,7 @@ module.exports = {
                 message: "Server failure!",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     create: async (req, res, next) => {
@@ -113,7 +113,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     addParticipantImportToPrograms: async (req, res, next) => {
@@ -145,7 +145,7 @@ module.exports = {
                 message: "Server failure!",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     addRules: async (req, res, next) => {
@@ -172,7 +172,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     addParticipant: async (req, res, next) => {
@@ -216,7 +216,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     myProgram: async (req, res, next) => {
@@ -274,7 +274,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     checkinProgram: async (req, res, next) => {
@@ -333,7 +333,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     detail: async (req, res, next) => {

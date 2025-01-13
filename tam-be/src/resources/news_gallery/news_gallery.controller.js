@@ -37,7 +37,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     detail: async (req, res, next) => {
@@ -72,7 +72,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
 };

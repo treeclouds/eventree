@@ -20,13 +20,12 @@ module.exports = {
                 thumbnail: 'souvenir.png',
             });
         } catch (e) {
-            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     getList: async (req, res, next) => {
@@ -64,13 +63,12 @@ module.exports = {
                 }
             });
         } catch (e) {
-            console.log(e)
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     getDetail: async (req, res, next) => {
@@ -126,7 +124,7 @@ module.exports = {
                 message: "Server failure!",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     submitAnswer: async (req, res, next) => {
@@ -163,13 +161,12 @@ module.exports = {
                 message: 'SUCCESS'
             });
         } catch (e) {
-            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     getSurveyProgress: async (req, res, next) => {
@@ -227,7 +224,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
 }
