@@ -10,7 +10,7 @@ const pool = new Pool({
     port: 5432,
     connectionTimeoutMillis: 2000,
     idleTimeoutMillis: 500,
-    max: 100
+    max: 50
 })
 
 
