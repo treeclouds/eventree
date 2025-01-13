@@ -158,11 +158,28 @@ export const RulesWrapper = styled.div`
   border-radius: 14px;
   overflow: hidden; /* Ensure content like the image is clipped within the border */
   position: relative; /* Positioning for absolute children if necessary */
-
-  padding: 5%;
-
+  .title {
+    padding: 5%;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 300;
+    line-height: 35px;
+  }
   .listing {
     padding: 5%;
+  }
+  .accordion {
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 5%;
+    background-color: ${colors.lightGrey};
+    transition: background-color 0.3s;
+
+    &:hover {
+      background-color: ${colors.grey};
+    }
   }
 `;
 

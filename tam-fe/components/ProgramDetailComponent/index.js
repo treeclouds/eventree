@@ -24,7 +24,7 @@ import { getScanQRCode, IMAGE_URL_BASE } from "@/services/api";
 import Cookies from "universal-cookie";
 import moment from "moment";
 import { useTranslation } from "next-i18next";
-
+import Accordion from "./accordion";
 const ProgramDetail = (data) => {
   const {
     data: result = null,
@@ -54,7 +54,9 @@ const ProgramDetail = (data) => {
     if (result?.access_pass !== data.text) {
       console.error("QR Code is not valid.");
       setQrMessage("QR Code is not valid.");
-      setTimeout(() => { setQrMessage(""); }, 2000);
+      setTimeout(() => {
+        setQrMessage("");
+      }, 2000);
       setSuccessCheckin(false);
       return;
     }
@@ -187,10 +189,14 @@ const ProgramDetail = (data) => {
           <Gap height="2rem" />
           {qrMessage ? (
             <>
-              <p className="body-02 color-alert text-start semi-bold">{qrMessage}</p>
+              <p className="body-02 color-alert text-start semi-bold">
+                {qrMessage}
+              </p>
               <Gap height=".5rem" />
             </>
-          ) : ""}
+          ) : (
+            ""
+          )}
           {activeTab === 0 ? (
             <div className="fullscreen-scanner">
               {/* Scanner Preview */}
@@ -347,8 +353,16 @@ const ProgramDetail = (data) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01">{t("programdetail.rules")}</p>
-            <div className="body-02 listing pt-0">
+            <p className="heading-01 title">House Rules</p>
+            <Accordion title="Information">
+              <p className="body-02">
+                Pecatu Hall Lobby is the location for drop off all participants
+              </p>
+            </Accordion>
+
+            <hr style={{ width: "90%", margin: "0 auto" }} />
+
+            <Accordion title="Code of Conduct">
               <ul>
                 {rules?.map((val, index) => {
                   return (
@@ -358,7 +372,7 @@ const ProgramDetail = (data) => {
                   );
                 })}
               </ul>
-            </div>
+            </Accordion>
           </RulesWrapper>
           <Gap height="1rem" />
 
