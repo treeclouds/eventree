@@ -114,6 +114,7 @@
   },
   "emergency": {
     "title": "Emergency & Assistance",
+    "committee": "Committee",
     "committee-contacts": "Committee contacts",
     "hospital": "Hospital & Authorities",
     "police": "Police",
