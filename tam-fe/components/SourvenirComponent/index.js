@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   InfoSignWrapper,
   TabSection,
@@ -7,99 +7,128 @@ import {
   PendingSurveyWrapper,
   ButtonWrapper,
   StyledDrawer,
+  Avatar,
 } from "./element";
 import { Gap, HeaderBack } from "..";
 import { useRouter } from "next/router";
 import Button from "../Button";
 import Image from "next/image";
+import {
+  claimSouvenir,
+  fetchProgress,
+  fetchSurveyList,
+  IMAGE_URL_BASE,
+} from "@/services/api";
+
+import CheckIcon from "@mui/icons-material/Check";
+import { useTranslation } from "next-i18next";
 const Souvenir = () => {
   const router = useRouter();
+  const [pendingSurveyData, setSurveyPending] = useState(null);
+  const [activeSurveyData, setSurveyAvailable] = useState(null);
+  const [progress, setProgress] = useState(null);
+  const [eligableToClaim, setEligible] = useState(false);
+  const { t } = useTranslation("common");
+  const [detailClaim, setDetailClaim] = useState(null);
+
+  useEffect(() => {
+    const getSurveyAvailable = async () => {
+      try {
+        const result = await fetchSurveyList();
+        if (result) {
+          let { pending, available } = result.data;
+
+          setSurveyPending(pending);
+          setSurveyAvailable(available);
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+
+    const checkProgress = async () => {
+      try {
+        const result = await fetchProgress();
+        if (result) {
+          setEligible(result.status_completed);
+          setProgress(result);
+        } else {
+          console.log("Progress not load");
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+    checkProgress();
+    getSurveyAvailable();
+  }, []);
+
   const tabs = [
-    { id: 1, label: "Available Survey" },
-    { id: 2, label: "Pending Survey" },
+    { id: 1, label: t("souvenir.avail-survey") },
+    { id: 2, label: t("souvenir.pending-survey") },
   ];
   const [activeTab, setActiveTab] = useState(0);
-  const activeSurveyData = [
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Gala Dinner",
-      description: "Required to claim souvenir",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Concert Night",
-      description: "RSVP for entry",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Food Festival",
-      description: "Taste and enjoy your favorites",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Workshop on AI",
-      description: "Learn about the latest in AI",
-    },
-  ];
 
-  const pendingSurveyData = [
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Gala Dinner",
-      description: "Required to claim souvenir",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Concert Night",
-      description: "Required to claim souvenir",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Food Festival",
-      description: "Taste and enjoy your favorites",
-    },
-    {
-      thumbnail: "/images/background-survey.png",
-      title: "Workshop on AI",
-      description: "Learn about the latest in AI",
-    },
-  ];
-
-  const handleClick = () => {
-    router.push("/surveyprogram/1");
+  const handleClick = (id) => {
+    router.push(`/surveyprogram/${id}`);
   };
   const renderSurveyItems = (surveyData, Wrapper, type) => {
-    return surveyData.length > 0 ? (
-      <Wrapper onClick={type === "activeSurvey" ? handleClick : null}>
+    return surveyData?.length > 0 ? (
+      <Wrapper>
         {surveyData.map((item, index) => (
-          <div className="item" key={index}>
+          <div
+            className="item"
+            key={index}
+            onClick={
+              item.status !== "PENDING" && item.status !== "COMPLETED"
+                ? () => handleClick(item.id)
+                : null
+            }
+          >
             <div>
-              <Image
+              <img
                 className="thumbnail"
-                src={item.thumbnail}
+                src={`${IMAGE_URL_BASE}${item.program_image}`}
                 alt="background"
-                layout="intrinsic" // Automatically calculates dimensions
-                objectFit="cover"
-                width={10}
-                height={10}
               />
             </div>
             {type === "activeSurvey" ? (
               <div>
                 <p className="body-01 semibold">
-                  {item.title || "Gala Dinner"}
+                  {item.program_name || "Gala Dinner"}
                 </p>
-                <p className="dim body-02">{"Required for souvenir"}</p>
+
+                <p
+                  className="dim body-02"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    textAlign: "left",
+                    color: item.status === "COMPLETED" ? "#0A3D71" : "#707070",
+                  }}
+                >
+                  {item.status === "COMPLETED" ? (
+                    <>
+                      Survey submitted{" "}
+                      <CheckIcon
+                        fontSize="small"
+                        style={{ marginLeft: "0.3rem", marginBottom: "0.3rem" }}
+                      />
+                    </>
+                  ) : (
+                    "Require for souvenir"
+                  )}
+                </p>
               </div>
             ) : (
               <div>
-                <p className="dim body-02">{"Required for souvenir"}</p>
-                <p className="body-01 semibold">
-                  {item.title || "Gala Dinner"}
+                  <p className="body-01 color-default semibold">
+                  {item.program_name || "Gala Dinner"}
                 </p>
+                <p className="dim body-02">{"Required for souvenir"}</p>
               </div>
             )}
-            {type === "activeSurvey" && (
+            {item.status !== "PENDING" && (
               <div>
                 <Image
                   src={"/icons/chevron-right.svg"}
@@ -115,7 +144,7 @@ const Souvenir = () => {
         ))}
       </Wrapper>
     ) : (
-      <p className="body-01">No more ongoing/upcoming programs</p>
+      <p className="body-01 text-center py-4 px-3">{t("souvenir.empty-survey")}</p>
     );
   };
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -124,6 +153,19 @@ const Souvenir = () => {
       prevDrawer === drawerId ? null : drawerId
     );
   };
+
+  const handleClaimSouvenir = async () => {
+    try {
+      const result = await claimSouvenir();
+      if (result) {
+        setDetailClaim(result);
+      }
+    } catch (error) {
+      console.error("Error claiming souvenir:", error.message);
+    } finally {
+      toggleDrawer("drawer1");
+    }
+  };
   return (
     <>
       <StyledDrawer
@@ -131,7 +173,7 @@ const Souvenir = () => {
         open={activeDrawer === "drawer1"}
         onClose={() => toggleDrawer("drawer1")}
       >
-        <div style={{ padding: "20px" }}>
+        <div style={{ padding: "5%" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
             Claim souvenir
           </p>
@@ -144,37 +186,47 @@ const Souvenir = () => {
           <div className="ticket-number">
             <p className="body-01 bold">Souvenir Counter No.</p>
             <Gap height="1rem" />
-            <p className="heading-01">4</p>
+            <p className="heading-01">{detailClaim?.counter_location || "-"}</p>
           </div>
           <Gap height="1rem" />
 
           <div className="personal-info">
+            <Avatar>
+              {detailClaim?.user?.fullname?.substring(0, 2) || "NA"}
+            </Avatar>
             <div>
-              <img src={"/images/background-survey.png"} alt="profile" />
-            </div>
-            <div>
-              <p className="body-01">Denny Fadhel Akbar</p>
-              <p className="dim metadata">dennyfadhelakbar@toyota.co.id</p>
-              <p className="dim metadata">081212348765</p>
-              <p className="dim metadata">Agung Toyota Batam</p>
+              <p className="body-01">{detailClaim?.user?.fullname}</p>
+              <p className="dim metadata">{detailClaim?.user?.email}</p>
+              <p className="dim metadata">{detailClaim?.user?.phone}</p>
+              <p className="dim metadata">{detailClaim?.user?.company}</p>
             </div>
           </div>
         </div>
       </StyledDrawer>
       <Wrapper>
         <HeaderBack title="Souvenir" type="dark" />
-        <Gap height="2rem" />
-        <h2 className="heading-01">Fill the survey and get the souvenir</h2>
+        <Gap height="1rem" />
+        <h2 className="title-main">{t("souvenir.fill-survey")}</h2>
         <Gap height="2rem" />
         <InfoSignWrapper>
           <div>
             <img src={"/icons/info.svg"} alt="info" />
           </div>
           <div>
-            <strong>0/2 required survey</strong> submitted to claim souvenir
+            {progress?.total_completed === progress?.total_mandatory ? (
+              <>You can claim the souvenir</>
+            ) : (
+              <>
+                <strong>
+                  {progress?.total_completed}/{progress?.total_mandatory}{" "}
+                    {t("souvenir.req-survey")}{" "}
+                </strong>
+                {t("souvenir.req-survey-info")}
+              </>
+            )}
           </div>
         </InfoSignWrapper>
-        <Gap height="2rem" />
+        <Gap height="1rem" />
 
         <TabSection>
           <div className="tab-buttons">
@@ -206,7 +258,7 @@ const Souvenir = () => {
             )}
       </Wrapper>
       <ButtonWrapper>
-        <Button onClick={() => toggleDrawer("drawer1")} disabled={false}>
+        <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
           Claim souvenir
         </Button>
       </ButtonWrapper>

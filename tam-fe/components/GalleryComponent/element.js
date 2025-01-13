@@ -27,7 +27,7 @@ export const SeeAllWrapper = styled.div`
   position: relative;
   border-radius: 15px;
   height: 265px; /* Fixed height */
-  background-image: url("https://images.pexels.com/photos/34950/pexels-photo.jpg"); /* Background image */
+  background-image: url("/images/background-survey.png");
   background-size: cover; /* Ensures the image covers the entire div */
   background-position: center; /* Centers the image */
   cursor: pointer; /* Pointer cursor for interaction */

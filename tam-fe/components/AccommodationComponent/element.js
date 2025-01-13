@@ -35,7 +35,7 @@ export const HeaderWrapper = styled.div`
 export const ContentWrapper = styled.div`
   flex: 1; /* Allows the content to take up remaining space in the layout */
   overflow-y: auto; /* Adds vertical scrolling if content overflows */
-  height: 90vh;
+  height: 98vh;
   padding: 5%;
 
   .img-section {

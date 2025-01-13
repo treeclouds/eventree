@@ -1,0 +1,234 @@
+import React, { useState } from "react";
+import { ButtonOutlined, Gap, HeaderBack } from "..";
+import {
+  TabSection,
+  ContentWrapper,
+  LocationWrapper,
+  StyledDrawer,
+  ScheduleWrapper,
+  InstructionsWrapper,
+  MapWrapper,
+} from "./element";
+
+import { IMAGE_URL_BASE } from "@/services/api";
+import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
+import { useTranslation } from "next-i18next";
+import moment from "moment";
+
+const ProgramDetail = ({ data, loading, error }) => {
+  const [activeDrawer, setActiveDrawer] = useState(null);
+  const [activeTab, setActiveTab] = useState(0);
+  const { t } = useTranslation("common");
+
+  // Default coordinates for Mulia Resort Nusa Dua Bali
+  const defaultPosition = { lat: -8.803554693667097, lng: 115.18891661525103 };
+  const [mapCenter, setMapCenter] = useState(defaultPosition);
+
+  const toggleDrawer = (drawerId) => {
+    setActiveDrawer((prevDrawer) =>
+      prevDrawer === drawerId ? null : drawerId
+    );
+  };
+
+  const handleGetDirections = () => {
+    const address =
+      data?.accommodation_address ||
+      "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362";
+    window.location.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+      address
+    )}`;
+  };
+
+  const tabs = [
+    { id: 1, time: "10:00", day: "Tue" },
+    { id: 2, time: "10:00", day: "Wed" },
+    { id: 3, time: "10:00", day: "Fri" },
+    { id: 4, time: "10:00", day: "Sat" },
+  ];
+
+  return (
+    <div>
+      <StyledDrawer
+        anchor="bottom"
+        open={activeDrawer === "drawer1"}
+        onClose={() => toggleDrawer("drawer1")}
+      >
+        <div style={{ padding: "20px" }}>
+          <p className="body-01" style={{ textAlign: "center" }}>
+            {t("needhelp.needhelp")}
+          </p>
+          <Gap height="1rem" />
+          <p className="heading-01" style={{ textAlign: "left" }}>
+            {t("needhelp.info")}
+          </p>
+          <Gap height="1rem" />
+          <div className="content-pic">
+            <div className="flex-inline gap-1">
+              <img src={"/icons/phone.svg"} alt="phone" />
+              <p> {t("needhelp.pic-phone")}</p>
+            </div>
+            <img src={"/icons/chevron-right.svg"} alt="phone" />
+          </div>
+          <Gap height="1rem" />
+
+          <div className="content-pic">
+            <div className="flex-inline gap-1">
+              <img src={"/icons/whatsapp.svg"} alt="phone" />
+              <p> {t("needhelp.whatsapp-phone")}</p>
+            </div>
+            <img src={"/icons/chevron-right.svg"} alt="phone" />
+          </div>
+        </div>
+      </StyledDrawer>
+
+      <ContentWrapper>
+        <HeaderBack
+          toggleDrawer={() => toggleDrawer("drawer1")}
+          title="Accommodation"
+          type="dark"
+        />
+
+        {loading ? (
+          <p>{t("accommodation.loading")}</p>
+        ) : error ? (
+          <p>
+            {t("accommodation.errorLoading")}: {error}
+          </p>
+        ) : data ? (
+          <>
+            <p className="heading-01">{data?.accommodation?.hotel_name}</p>
+            <Gap height="1rem" />
+            <div className="img-section">
+              <img
+                src={
+                  data?.accommodation?.image
+                    ? `${IMAGE_URL_BASE}${data?.accommodation?.image}`
+                    : "/images/accomodation-bg.png"
+                }
+                alt="location"
+              />
+            </div>
+            <Gap height="1rem" />
+            <LocationWrapper>
+              <div className="left-location body-02">
+                <p>{t("accommodation.checkin")}</p>
+                <p className="dim">
+                  {moment(data.accommodation.default_checkin).format(
+                    "ddd, D MMM YYYY"
+                  ) || "Fri, 6 Feb 2025"}
+                </p>
+              </div>
+
+              <div className="right-location body-02">
+                <p>{t("accommodation.checkout")}</p>
+                <p className="dim">
+                  {moment(data.accommodation.default_checkout).format(
+                    "ddd, D MMM YYYY"
+                  ) || "Mon, 9 Feb 2025"}
+                </p>
+              </div>
+            </LocationWrapper>
+            <Gap height="1rem" />
+
+            <InstructionsWrapper>
+              <p className="heading-01">{t("accommodation.notes")}</p>
+              {data?.instruction?.length === 0 ? (
+                <p>{t("accommodation.contactAdmin")}</p>
+              ) : (
+                <ul>
+                  {data.instruction.map((note, index) => (
+                    <li key={index}>
+                      <strong>{note.title}</strong>
+                      <span> : {note.description}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </InstructionsWrapper>
+            <Gap height="1rem" />
+            <MapWrapper>
+              <div
+                className="map-section"
+                style={{ width: "100%", height: "100%" }}
+              >
+                <APIProvider
+                  apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
+                >
+                  <Map
+                    defaultCenter={mapCenter}
+                    defaultZoom={15}
+                    gestureHandling={"greedy"}
+                    style={{ width: "100%", height: "100%" }}
+                  >
+                    <Marker position={mapCenter} />
+                  </Map>
+                </APIProvider>
+              </div>
+              <div className="bottom-section">
+                <h2 className="heading-01">
+                  {t("accommodation.hotel-address")}
+                </h2>
+                <p className="body-02">
+                  {data?.accommodation_address ||
+                    "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362"}
+                </p>
+                <ButtonOutlined onClick={handleGetDirections}>
+                  {t("accommodation.getDirection")}
+                </ButtonOutlined>
+              </div>
+            </MapWrapper>
+            <Gap height="1rem" />
+            <p className="heading-01"> {t("accommodation.shuttleInfo")}</p>
+
+            <TabSection>
+              <div className="tab-buttons">
+                {data?.shuttle?.map((tab, index) => {
+                  const day = moment(tab.date).format("ddd"); // Get the day (e.g., Thu)
+                  const restOfDate = moment(tab.date).format("DD MMM YY"); // Get the rest of the date
+
+                  return (
+                    <div
+                      key={index}
+                      className={`tab-div body-02 ${
+                        activeTab === index ? "active" : ""
+                      }`}
+                      onClick={() => setActiveTab(index)}
+                    >
+                      <p>{day}</p>
+                      <p>{restOfDate}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </TabSection>
+
+            <Gap height="1rem" />
+            <p className="body-01">
+              {data?.shuttle?.[activeTab]?.times?.length || "0"} Shuttle
+              {t("accommodation.available")}
+            </p>
+            <Gap height="1rem" />
+            <ScheduleWrapper>
+              {data?.shuttle?.[activeTab]?.times?.length > 0 ? (
+                data.shuttle[activeTab].times.map((valtime, index) => {
+                  const formattedTimes = valtime.slice(0, -3);
+                  return (
+                    <div key={index} className="item-schedule">
+                      {formattedTimes}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="no-schedule">
+                  {t("accommodation.noShuttle")}
+                </div>
+              )}
+            </ScheduleWrapper>
+          </>
+        ) : null}
+      </ContentWrapper>
+    </div>
+  );
+};
+
+export default ProgramDetail;

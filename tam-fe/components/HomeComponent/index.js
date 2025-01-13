@@ -6,6 +6,7 @@ import {
   ContentWrapper,
   Section,
   ShowMoreButton,
+  EndScrollMessage
 } from "./element";
 import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
@@ -13,7 +14,12 @@ import Card from "../Card";
 import Carousel from "../Carrousel";
 import { CardTitleDate } from "..";
 import Image from "next/image";
-import { fetchMyProgramList } from "@/services/api";
+import {
+  fetchMyProgramList,
+  fetchAccommodation,
+  IMAGE_URL_BASE,
+  fetchSurveyAvailable,
+} from "@/services/api";
 import { useRouter } from "next/router";
 import moment from "moment";
 
@@ -22,6 +28,9 @@ const HomeComponent = () => {
   const wrapperRef = useRef(null);
   const { t } = useTranslation("common");
   const [myProgramData, setMyProgramData] = useState(null);
+  const [accommodationData, setAccommodationData] = useState(null);
+  const [souvenir, setSouvenir] = useState(null);
+
   const [error, setError] = useState(null);
   const [latestIDProgram, setLatestIdProgram] = useState("");
   const router = useRouter();
@@ -62,7 +71,7 @@ const HomeComponent = () => {
           } else if (nearestProgramDate.isSame(today.add(1, "days"), "day")) {
             setWelcomeText("The convention starts tomorrow"); // if the program is tomorrow
           } else {
-            setWelcomeText(`Welcome,\n${user?.user?.fullname}`);
+            setWelcomeText(`${t("welcome-user")},\n${user?.user?.fullname}`);
           }
 
           setLatestIdProgram(nearestProgramId);
@@ -82,13 +91,62 @@ const HomeComponent = () => {
     getMyProgramList();
   }, []);
 
-  const accomodationDummy = {
-    info: "6-9 Feb",
-    title: "Mulia Resort Nusa Dua Bali",
-    subTitle: "",
-    background: "/images/accomodation-bg.png",
-    link: "/accomodation/2",
+  useEffect(() => {
+    const getAccommodationData = async () => {
+      try {
+        const result = await fetchAccommodation();
+        console.log("accomodation", result);
+        if (result?.data?.length > 0) {
+          setAccommodationData(result.data[0]);
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+
+    getAccommodationData();
+  }, []);
+
+  useEffect(() => {
+    const getSurveyAvailable = async () => {
+      try {
+        const result = await fetchSurveyAvailable();
+        if (result) {
+          let dataFormatted = {
+            info: `${result.count} Survey available`,
+            title: "",
+            subTitle: "",
+            background: `${IMAGE_URL_BASE}${result.thumbnail}`,
+            link: "/souvenir",
+          };
+          setSouvenir(dataFormatted);
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+
+    getSurveyAvailable();
+  }, []);
+
+  const getAccommodationCard = () => {
+    if (!accommodationData) return null;
+
+    return {
+      info: `6 - 9 Feb`,
+      title: accommodationData.hotel_name,
+      subTitle: accommodationData.accommodation_address,
+      background: accommodationData.accommodation_image
+        ? `${IMAGE_URL_BASE}${accommodationData.accommodation_image}`
+        : "/images/accomodation-bg.png",
+      link: `/accommodation/${
+        accommodationData.id || "9861b07b-c503-4168-9436-f9714247f21e"
+      }`,
+    };
   };
+
+  const accommodationCard = getAccommodationCard();
+
   const souvenirDummy = {
     info: "2 Survey Available",
     title: "Claim your souvenir",
@@ -195,7 +253,7 @@ const HomeComponent = () => {
         <CardProfile>
           <div className="left-card">
             <div>
-              <p className="body-01 semibold">
+              <p className="body-01 color-textSubtle semibold">
                 {user?.user?.gender}
                 {user?.user?.fullname}
               </p>
@@ -204,7 +262,7 @@ const HomeComponent = () => {
               </p>
             </div>
             <div>
-              <p className="status">{t("home.checkin")}</p>
+              <p className="status color-textSubtle">{t("home.checkin")}</p>
               <p className="sub-title subtle">{t("home.scanprogram")}</p>
             </div>
           </div>
@@ -227,10 +285,10 @@ const HomeComponent = () => {
         <Gap height="1.3rem" />
         <ContentWrapper>
           <p className="body-02 title">Program</p>
-          <p className="body-02">Be part of the convention</p>
+          <p className="body-02">{t("home.program-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
-        <Carousel>
+        <Carousel marginRight="-5.25%">
           {myProgramData?.map((val, index) => {
             return <Card data={val} key={"program_" + index} />;
           })}
@@ -238,45 +296,54 @@ const HomeComponent = () => {
       </Section>
 
       {/* Section 2 */}
-      <Section id="section-3">
-        <Gap height="1.3rem" />
-        <ContentWrapper>
-          <p className="body-02 title">Accommodation</p>
-          <p className="body-02">All the details, right here</p>
-        </ContentWrapper>
-        <Gap height="1rem" />
-
-        <CardTitleDate data={accomodationDummy} />
-      </Section>
+      {accommodationData && (
+        <Section id="section-3">
+          <Gap height="1.3rem" />
+          <ContentWrapper>
+            <p className="body-02 title">{t("accommodation.accommodation")}</p>
+            <p className="body-02">{t("home.accommodation-sub")}</p>
+          </ContentWrapper>
+          <Gap height="1rem" />
+          <CardTitleDate data={accommodationCard} />
+        </Section>
+      )}
 
       {/* Section 3 */}
       <Section id="section-4">
         <Gap height="1.3rem" />
         <ContentWrapper>
           <p className="body-02 title">Souvenir</p>
-          <p className="body-02">Exclusive yours</p>
+          <p className="body-02">{t("home.souvenir-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <CardTitleDate data={souvenirDummy} />
+        <CardTitleDate data={souvenir} />
       </Section>
 
       {/* Section 4 */}
       <Section id="section-5">
         <Gap height="1.3rem" />
         <ContentWrapper>
-          <p className="body-02 title">Others</p>
-          <p className="body-02">For your information</p>
+          <p className="body-02 title">{t("others")}</p>
+          <p className="body-02">{t("home.others-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
-        <Carousel>
+        <Carousel marginRight="-5.25%">
           {otherDummy.map((val, index) => {
             return <CardTitleDate data={val} key={"other_" + index} />;
           })}
         </Carousel>
       </Section>
 
-      <Gap height="100rem" />
+      {/* Section 5 */}
+      <Section id="section-6">
+        <Gap height="1.3rem" />
+        <ContentWrapper>
+          <EndScrollMessage>{t("home.footer-text")}</EndScrollMessage>
+        </ContentWrapper>
+      </Section>
+
+      <Gap height="5rem" />
     </Wrapper>
   );
 };

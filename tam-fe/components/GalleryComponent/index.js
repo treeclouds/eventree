@@ -1,76 +1,64 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Card, Carousel, Gap, HeaderBack } from "..";
 import { ImageListWrapper, Wrapper, SeeAllWrapper } from "./element";
 import { useRouter } from "next/router";
+import { fetchGalleryNews, IMAGE_URL_BASE } from "@/services/api";
 const GalleryComponent = () => {
   const router = useRouter();
-  const imageList = [
-    "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0", // Photo by eberhard grossgasteiger on Unsplash
 
-    "https://images.pexels.com/photos/34950/pexels-photo.jpg", // Photo by Pixabay on Pexels
-  ];
+  const [gallery, setGallery] = useState(null);
 
-  const handleClick = () => {
-    router.push("/gallerydetail/1"); // Navigate to the desired route
+  useEffect(() => {
+    const getGallery = async () => {
+      try {
+        const result = await fetchGalleryNews();
+        if (result?.length > 0) {
+          setGallery(result);
+        }
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+
+    getGallery();
+  }, []);
+
+  const handleClick = (id) => {
+    router.push(`/gallerydetail/${id || "1"}`); // Navigate to the desired route
   };
 
   return (
     <Wrapper>
       <HeaderBack title="News & Gallery" type="dark" disableHelp={true} />
       <Gap height="1rem" />
-      <p className="heading-01 subtle">Dealer People Award</p>
 
-      <Gap height="1rem" />
-      <ImageListWrapper>
-        <Carousel>
-          {imageList.map((val, index) => {
-            return (
-              <>
-                <img src={val} key={index} alt="example" />
-              </>
-            );
-          })}
-          <SeeAllWrapper onClick={handleClick}>
-            <span>See All</span>
-          </SeeAllWrapper>
-        </Carousel>
-      </ImageListWrapper>
-
-      <Gap height="1rem" />
-      <p className="heading-01 subtle">Service Manager Dinner</p>
-      <Gap height="1rem" />
-      <ImageListWrapper>
-        <Carousel>
-          {imageList.map((val, index) => {
-            return (
-              <>
-                <img src={val} key={index} alt="example" />
-              </>
-            );
-          })}
-          <SeeAllWrapper onClick={handleClick}>
-            <span>See All</span>
-          </SeeAllWrapper>
-        </Carousel>
-      </ImageListWrapper>
-
-      <Gap height="1rem" />
-      <p className="heading-01 subtle">Toyota Dealer Convention</p>
-      <Gap height="1rem" />
-      <ImageListWrapper>
-        <Carousel>
-          {imageList.map((val, index) => {
-            return (
-              <>
-                <img src={val} key={index} alt="example" />
-              </>
-            );
-          })}
-          <SeeAllWrapper onClick={handleClick}>
-            <span>See All</span>
-          </SeeAllWrapper>
-        </Carousel>
-      </ImageListWrapper>
+      {gallery?.map((val, index) => {
+        return (
+          <div key={index}>
+            <p className="heading-01 subtle">{val?.title || "Empty title"} </p>
+            <Gap height="1rem" />
+            <ImageListWrapper>
+              <Carousel>
+                {val?.images?.map((val2, index2) => {
+                  return (
+                    <>
+                      <img
+                        src={`${IMAGE_URL_BASE}${val2}`}
+                        key={index2}
+                        alt="example"
+                      />
+                    </>
+                  );
+                })}
+                <SeeAllWrapper onClick={() => handleClick(val.id)}>
+                  <span>See All</span>
+                </SeeAllWrapper>
+              </Carousel>
+            </ImageListWrapper>
+            <Gap height="1rem" />
+          </div>
+        );
+      })}
 
       <Gap height="3rem" />
     </Wrapper>

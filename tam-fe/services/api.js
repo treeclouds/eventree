@@ -1,4 +1,5 @@
 const API_BASE_URL = 'https://dev.toyotadealerconvention.com/api/v1';
+import Cookies from "universal-cookie";
 export const IMAGE_URL_BASE =
   "https://dev.toyotadealerconvention.com/media?key=";
 
@@ -45,17 +46,30 @@ const apiClient = async (endpoint, options = {}) => {
       return null;
     }
 
-    // Set default headers
+    // Retrieve the locale from cookies
+    const cookies = new Cookies();
+    const locale = cookies.get("NEXT_LOCALE") || "en"; // Default to "en" if not set
+
+    // Ensure proper formatting of the endpoint
+    if (endpoint.endsWith("/")) {
+      endpoint = endpoint.slice(0, -1); // Remove trailing slash
+    }
+
+    // Append the language query parameter to the endpoint
+    const langQuery = `lang=${locale}`;
+    endpoint += endpoint.includes("?") ? `&${langQuery}` : `?${langQuery}`;
+
+    // Set headers
     const headers = {
       Authorization: `Bearer ${token}`,
       ...options.headers,
     };
 
-    // Only add Content-Type if not FormData
     if (!(options.body instanceof FormData)) {
       headers["Content-Type"] = "application/json";
     }
 
+    // Make the API call
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers,
@@ -67,28 +81,27 @@ const apiClient = async (endpoint, options = {}) => {
         return null;
       }
       const errorData = await response.json().catch(() => ({}));
-      console.log(
+      console.error(
         "API request failed:",
         errorData.message || response.statusText
       );
       return null;
     }
 
+    // Return the response data
     const data = await response.json();
-    // Return the entire response data if no result property
     return data.result !== undefined ? data.result : data;
   } catch (error) {
-    console.log("API request error:", error);
+    console.error("API request error:", error);
     if (
       error.name === "TypeError" &&
       error.message.includes("Failed to fetch")
     ) {
-      console.log("Network error: Please check your internet connection");
+      console.error("Network error: Please check your internet connection");
     }
     return null;
   }
 };
-
 export const fetchUserProfile = async () => {
   try {
     return await apiClient("/user/profile/", {
@@ -161,6 +174,190 @@ export const getScanQRCode = async (qrCode) => {
   return await apiClient(`/programs/check-in/${qrCode}`, {
     method: "GET",
   });
+};
+
+export const fetchAccommodation = async () => {
+  try {
+    return await apiClient(`/accommodation/`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetchAccommodation :", error);
+    return null;
+  }
+};
+
+export const fetchAccommodationDetail = async (id) => {
+  try {
+    return await apiClient(`/accommodation/detail/${id}`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetchAccommodation :", error);
+    return null;
+  }
+};
+export const validateToken = async (token) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/user/validate-token`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response.status === 200;
+  } catch (error) {
+    console.error("Token validation failed:", error);
+    return false;
+  }
+};
+
+export const fetchGalleryNews = async () => {
+  try {
+    return await apiClient("/news_gallery", {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+export const fetchGalleryDetail = async (id) => {
+  try {
+    return await apiClient(`/news_gallery/detail/${id}`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+export const fetchSurveyAvailable = async () => {
+  try {
+    return await apiClient(`/survey/available`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+export const fetchSurveyList = async () => {
+  try {
+    return await apiClient(`/survey/list`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+export const fetchSurveyDetail = async (id) => {
+  try {
+    return await apiClient(`/survey/detail/${id}`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+export const postSurvey = async (id, payload) => {
+  try {
+    return await apiClient(`/survey/answer/${id}`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+export const fetchProgress = async () => {
+  try {
+    return await apiClient(`/survey/progress`, {
+      method: "GET",
+    });
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+};
+
+const apiClient2 = async (endpoint, options = {}) => {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  try {
+    const token = getStoredToken();
+
+    if (!token) {
+      handleUnauthorized();
+      return null;
+    }
+
+    // Retrieve the locale from cookies
+    const cookies = new Cookies();
+    const locale = cookies.get("NEXT_LOCALE") || "en"; // Default to "en" if not set
+
+    // Ensure proper formatting of the endpoint
+    if (endpoint.endsWith("/")) {
+      endpoint = endpoint.slice(0, -1); // Remove trailing slash
+    }
+
+    // Append the language query parameter to the endpoint
+    const langQuery = `lang=${locale}`;
+    endpoint += endpoint.includes("?") ? `&${langQuery}` : `?${langQuery}`;
+
+    // Set headers
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      ...options.headers,
+    };
+
+    if (!(options.body instanceof FormData)) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    // Make the API call
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+    console.log(":sdsd", response);
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({
+        message: "Unknown error",
+        status: false,
+      })); // Fallback error structure
+      // Throw an error object containing the response and custom message
+      throw { status: response.status, ...errorData };
+    }
+
+    // Return the response data
+    const data = await response.json();
+    return data.result !== undefined ? data.result : data;
+  } catch (error) {
+    console.error("API request error:", error);
+    throw error; // Re-throw the error to handle it in the calling function
+  }
+};
+
+export const claimSouvenir = async () => {
+  try {
+    return await apiClient2(`/souvenir/claim`, {
+      method: "POST", // No body is needed
+    });
+  } catch (error) {
+    console.error("Error claiming souvenir:", error);
+    return null;
+  }
 };
 
 export { apiClient };

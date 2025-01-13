@@ -62,7 +62,7 @@ a {
 .body-02{
   font-family: "Avenir";
   font-size: 0.875rem; /* 14px */
-  line-height: 1.428rem; /* 20px */
+  line-height: 142.857%; /* 20px */
 }
 .heading-06 {
   font-family: "Avenir", sans-serif;
@@ -331,6 +331,9 @@ a {
   padding-bottom: 3rem;
 }
 
+.pt-0 {
+  padding-top: 0 !important;
+}
 .pt-1 {
   padding-top: 0.25rem;
 }
@@ -352,6 +355,10 @@ a {
 .py-3 {
   padding-top: 1rem !important;
   padding-bottom: 1rem !important;
+}
+.py-4 {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
 }
 
 .px-1 {
@@ -450,8 +457,11 @@ a {
   margin-right: auto;
 }
 
+.color-default { color: #1A1A1A !important; }
 .color-brandPrimaryBold { color: #0A3D71; }
 .color-alert { color: #D42E1C; }
+.color-textSubtle { color: #3D3D3D; }
+.color-outlineBold { color: #A3A3A3; }
 
 .w-100 { width: 100%; }
 
@@ -476,6 +486,8 @@ a {
 .align-content-between { align-content: space-between !important;}
 .align-self-left { align-self: flex-start !important;}
 
-.border-color-outlineSoft {
-  border-color: #DBDBDB;
-}
+.text-start { text-align: start; }
+.text-center { text-align: center; }
+
+.border-color-outlineSoft { border-color: #DBDBDB; }
+.hr-naturalSoftest { border: none; border-bottom: 1px solid #F5F5F5; }

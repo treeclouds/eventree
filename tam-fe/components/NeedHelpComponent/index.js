@@ -10,18 +10,20 @@ import {
   ButtonContact,
 } from "./element";
 import Gap from "../Gap";
+import { useTranslation } from "next-i18next";
 const NeedHelpComponent = () => {
+  const { t } = useTranslation("common");
   return (
     <Wrapper>
       <Section id="section-1">
         <Gap height="1rem" />
         <HeaderFaq href="home">
           <img src="/icons/right-arrow.svg" alt="Logo" />
-          <p className="body-01 mx-auto">Emergency & Assistance</p>
+          <p className="body-01 mx-auto">{t("emergency.title")}</p>
         </HeaderFaq>
-        <p className="title-main py-3">Need help?</p>
+        <p className="title-main py-3">{t("needhelp.needhelp")}</p>
         <p className="color-brandPrimaryBold heading-06 pt-3 pb-4">
-          Committee contacts
+          {t("emergency.committee-contacts")}
         </p>
         <PaperCard className="mb-3 p-3">
           <div className="d-flex justify-content-between align-items-center">
@@ -30,8 +32,8 @@ const NeedHelpComponent = () => {
               <Gap height=".5rem" />
               <p className="body-01">081212344321</p>
             </div>
-            <ButtonContact className="button-mw-80px button-mh-30px button-tertiary-brandPrimaryBold px-3">
-              <span>Call</span>
+            <ButtonContact className="button-mw-100px button-mh-30px button-tertiary-brandPrimaryBold px-3">
+              <span>{t("call")}</span>
               <img src="/icons/call-blue.svg" alt="Logo" />
             </ButtonContact>
           </div>
@@ -42,8 +44,8 @@ const NeedHelpComponent = () => {
               <Gap height=".5rem" />
               <p className="body-01">081212344321</p>
             </div>
-            <ButtonContact className="button-mw-80px button-mh-30px button-tertiary-brandPrimaryBold px-3">
-              <span>Call</span>
+            <ButtonContact className="button-mw-100px button-mh-30px button-tertiary-brandPrimaryBold px-3">
+              <span>{t("call")}</span>
               <img src="/icons/call-blue.svg" alt="Logo" />
             </ButtonContact>
           </div>
@@ -54,8 +56,8 @@ const NeedHelpComponent = () => {
               <Gap height=".5rem" />
               <p className="body-01">081212344321</p>
             </div>
-            <ButtonContact className="button-mw-80px button-mh-30px button-tertiary-brandPrimaryBold px-3">
-              <span>Call</span>
+            <ButtonContact className="button-mw-100px button-mh-30px button-tertiary-brandPrimaryBold px-3">
+              <span>{t("call")}</span>
               <img src="/icons/call-blue.svg" alt="Logo" />
             </ButtonContact>
           </div>
@@ -66,15 +68,15 @@ const NeedHelpComponent = () => {
               <Gap height=".5rem" />
               <p className="body-01">081212344321</p>
             </div>
-            <ButtonContact className="button-mw-80px button-mh-30px button-tertiary-brandPrimaryBold px-3">
-              <span>Call</span>
+            <ButtonContact className="button-mw-100px button-mh-30px button-tertiary-brandPrimaryBold px-3">
+              <span>{t("call")}</span>
               <img src="/icons/call-blue.svg" alt="Logo" />
             </ButtonContact>
           </div>
         </PaperCard>
 
         <p className="color-brandPrimaryBold heading-06 pt-3 pb-4">
-          Hospital & Authorities
+          {t("emergency.hospital")}
         </p>
         <AddressWrapper className="mb-3">
           <PaperCard>
@@ -87,7 +89,7 @@ const NeedHelpComponent = () => {
             </p>
             <ButtonWrapper>
               <ButtonContact className="button-tertiary-brandPrimaryBold">
-                <span>Get Direction</span>
+                <span>{t("get-direction")}</span>
                 <img src="/icons/map-pin.svg" alt="Logo" />
               </ButtonContact>
               <ButtonContact className="button-alert">
@@ -106,7 +108,7 @@ const NeedHelpComponent = () => {
             </p>
             <ButtonWrapper>
               <ButtonContact className="button-tertiary-brandPrimaryBold">
-                <span>Get Direction</span>
+                <span>{t("get-direction")}</span>
                 <img src="/icons/map-pin.svg" alt="Logo" />
               </ButtonContact>
               <ButtonContact className="button-alert">
@@ -117,7 +119,7 @@ const NeedHelpComponent = () => {
           </PaperCard>
         </AddressWrapper>
 
-        <p className="color-brandPrimaryBold heading-06 pt-3 pb-4">Police</p>
+        <p className="color-brandPrimaryBold heading-06 pt-3 pb-4">{t("emergency.police")}</p>
         <AddressWrapper className="mb-3">
           <PaperCard>
             <p className="body-01 bold p-3">Polsek Kuta Selatan</p>
@@ -127,7 +129,7 @@ const NeedHelpComponent = () => {
             </p>
             <ButtonWrapper>
               <ButtonContact className="button-tertiary-brandPrimaryBold">
-                <span>Get Direction</span>
+                <span>{t("get-direction")}</span>
                 <img src="/icons/map-pin.svg" alt="Logo" />
               </ButtonContact>
               <ButtonContact className="button-alert">
@@ -139,7 +141,7 @@ const NeedHelpComponent = () => {
         </AddressWrapper>
 
         <p className="color-brandPrimaryBold heading-06 pt-3 pb-4">
-          Fire department
+          {t("emergency.fire-department")}
         </p>
         <AddressWrapper>
           <PaperCard>
@@ -149,7 +151,7 @@ const NeedHelpComponent = () => {
             </p>
             <ButtonWrapper>
               <ButtonContact className="button-tertiary-brandPrimaryBold">
-                <span>Get Direction</span>
+                <span>{t("get-direction")}</span>
                 <img src="/icons/map-pin.svg" alt="Logo" />
               </ButtonContact>
               <ButtonContact className="button-alert">

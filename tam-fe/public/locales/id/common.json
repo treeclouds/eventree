@@ -1,10 +1,28 @@
 {
   "greeting": "Halo",
   "welcome": "Selamat datang di situs kami!",
+  "welcome-user": "Selamat Datang",
   "loading": "Menunggu",
+  "confirm": "Konfirmasi",
+  "monday": "senin",
+  "tuesday": "selasa",
+  "wednesday": "rabu",
+  "thursday": "kamis",
+  "friday": "jumat",
+  "saturday": "sabtu",
+  "sunday": "minggu",
+  "get-direction": "Petunjuk Arah",
+  "call": "Telepon",
+  "others": "Lainnya",
+  "seat": "Kursi",
   "home": {
     "checkin": "Masuk",
-    "scanprogram": "Scan untuk masuk program"
+    "scanprogram": "Scan untuk masuk program",
+    "program-sub": "Jadilah bagian dari convention",
+    "accommodation-sub": "Semua detail, ada di sini",
+    "souvenir-sub": "Exclusif untuk Anda",
+    "others-sub": "Informasi untuk Anda",
+    "footer-text": "Sekian dari kami."
   },
   "profile": {
     "settings": "Pengaturan profil",
@@ -24,5 +42,61 @@
   },
   "mealplan": {
     "header": "Preferensi Makanan"
+  },
+  "programdetail": {
+    "upnext": "Selanjutnya",
+    "checkin-info": "Check-in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
+    "no-seat": "Nomor kursi Anda akan muncul di sini.",
+    "checkin-success": "Check-in ke Dealer People Award Berhasil!",
+    "input-code": "Masukkan kode",
+    "see-detail": "Lihat detail",
+    "rules": "Peraturan & Prosedur",
+    "rundown": "Jadwal acara",
+    "seat-layout": "Layout kursi",
+    "program-input": "Kode program",
+    "checkin-guide": "Check-in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
+    "checkin-guide2": "Nomor kursi Anda akan muncul di sini."
+  },
+  "needhelp": {
+    "needhelp": "Butuh Bantuan?",
+    "info": "Telepon atau chat kami",
+    "pic-phone": "Telepon PIC",
+    "whatsapp-phone": "Whatsapp PIC"
+  },
+  "accommodation": {
+    "accommodation": "Akomodasi",
+    "notes": "Catatan & Instruksi",
+    "hotel-address": "Alamat Hotel",
+    "shuttle-info": "Informasi Antar-Jemput",
+    "shuttle-avail": "Antar-jemput tersedia",
+    "loading": "Memuat detail akomodasi...",
+    "checkin": "Check-in",
+    "checkout": "Check-out",
+    "available": "Tersedia",
+    "getDirection": "Dapatkan Petunjuk Arah",
+    "shuttleInfo": "Informasi Antar-Jemput",
+    "noShuttle": "Antar-jemput tidak tersedia",
+    "contactAdmin": "Silakan hubungi admin untuk informasi lebih lanjut",
+    "errorLoading": "Gagal memuat detail akomodasi:"
+  },
+  "souvenir": {
+    "fill-survey": "Isi survei dan dapatkan suvenir",
+    "req-survey": "survei yang diperlukan",
+    "req-survey-info": "telah dikirim untuk mengambil suvenir",
+    "avail-survey": "Survei tersedia",
+    "pending-survey": "Survey tertunda",
+    "empty-survey": "Survei untuk program yang selesai akan ditampilkan di sini"
+  },
+  "faq": {
+    "question": "Punya pertanyaan?",
+    "general": "Umum",
+    "others": "Lainnya"
+  },
+  "emergency": {
+    "title": "Darurat & Bantuan",
+    "committee-contacts": "Kontak panitia",
+    "hospital": "Rumah Sakit",
+    "police": "Polisi",
+    "fire-department": "Pemadam kebakaran"
   }
 }

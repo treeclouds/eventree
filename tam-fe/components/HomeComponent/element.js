@@ -4,6 +4,8 @@ import styled from "styled-components";
 export const Wrapper = styled.div`
   padding: 0 5%;
   height: 100vh; /* Full viewport height */
+  background: linear-gradient(308deg, #B3EBFF -62.93%, #F5F5F5 58.61%), #FFF;
+
   overflow-y: auto; /* Enable vertical scrolling */
   scroll-snap-type: y mandatory; /* Add scroll snapping */
   scroll-behavior: smooth;
@@ -60,11 +62,26 @@ export const CardProfile = styled.div`
   }
 `;
 
+export const EndScrollMessage = styled.p`
+  color: var(--Content-Text-Dim, #707070);
+  font-family: var(--typeface-Body, Avenir);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: var(--weight-Regular, 400);
+  line-height: 22px;
+  text-align: center;
+  width: 100%;
+`;
+
 export const ContentWrapper = styled.div`
   display: grid;
 
   .title {
     color: ${colors.blue700};
+  }
+
+  .body-02 {
+    ${EndScrollMessage}
   }
 `;
 

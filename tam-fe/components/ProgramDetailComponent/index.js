@@ -16,6 +16,7 @@ import {
   SuccessCheckinWrapper,
 } from "./element";
 import Button from "../Button";
+import NeedHelp from "../NeedHelp";
 import QrScanner from "react-qr-scanner";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
@@ -26,6 +27,7 @@ import {
 } from "@/services/api";
 import Cookies from "universal-cookie";
 import moment from "moment";
+import { useTranslation } from "next-i18next";
 
 const ProgramDetail = (id) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -41,6 +43,7 @@ const ProgramDetail = (id) => {
   const [dressCode, setDressCode] = useState(null);
   const [rules, setRules] = useState(null);
   const [rundown, setRundown] = useState(null);
+  const { t } = useTranslation("common");
 
   useEffect(() => {
     if (!id?.id) return; // Ensure id is fully defined before making the call
@@ -90,6 +93,7 @@ const ProgramDetail = (id) => {
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
+    window.location.reload();
   };
 
   const handleInputCodeManually = async () => {
@@ -121,6 +125,7 @@ const ProgramDetail = (id) => {
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
+    window.location.reload();
   };
 
   const handleError = (err) => {
@@ -152,39 +157,7 @@ const ProgramDetail = (id) => {
   const [activeTab, setActiveTab] = useState(0);
   return (
     <div>
-      <StyledDrawer
-        anchor="bottom"
-        open={activeDrawer === "drawer1"}
-        onClose={() => toggleDrawer("drawer1")}
-      >
-        <div style={{ padding: "20px" }}>
-          <p className="body-01" style={{ textAlign: "center" }}>
-            Need Help?
-          </p>
-          <Gap height="1rem" />
-          <p className="heading-01" style={{ textAlign: "left" }}>
-            You can call or chat us
-          </p>
-          <Gap height="1rem" />
-          <div className="content-pic">
-            <div className="flex-inline gap-1">
-              <img src={"/icons/phone.svg"} alt="phone" />
-              <p>Call PIC</p>
-            </div>
-            <img src={"/icons/chevron-right.svg"} alt="phone" />
-          </div>
-          <Gap height="1rem" />
-
-          <div className="content-pic">
-            <div className="flex-inline gap-1">
-              <img src={"/icons/whatsapp.svg"} alt="phone" />
-              <p>WhatsApp PIC</p>
-            </div>
-            <img src={"/icons/chevron-right.svg"} alt="phone" />
-          </div>
-        </div>
-      </StyledDrawer>
-
+      <NeedHelp anchor="bottom" drawerName="drawer1" activeDrawer={activeDrawer} setActiveDrawer={setActiveDrawer} />
       <StyledDrawer
         type="drawer2"
         anchor="bottom"
@@ -306,17 +279,17 @@ const ProgramDetail = (id) => {
                 <img src={"/icons/location.svg"} alt="place" />
               </div>
               <div>
-                <p>{result?.venue}</p>
+                <p>{result?.address}</p>
               </div>
             </div>
-            <hr />
+            <hr className="hr-naturalSoftest"/>
             <div className="bottom-location">
               <div>
                 <img src={"/icons/calendar.svg"} alt="calendar" />
               </div>
               <div>
-                <p>{moment(result?.date).format("ddd, D MMM YYYY")}</p>
-                <p>
+                <p className="body-02 color-textSubtle">{moment(result?.date).format("ddd, D MMM YYYY")}</p>
+                <p className="body-02 color-textSubtle">
                   {formatTime(result?.start_time)} -
                   {formatTime(result?.end_time)}
                 </p>
@@ -325,10 +298,23 @@ const ProgramDetail = (id) => {
           </LocationWrapper>
           <Gap height="1rem" />
           <WarningWrapper>
-            <p className="body-01 sub-title">{result?.venue_gate || "-"} </p>
-            <p className="heading-01 title">
-              Seat: {result?.venue_seat || "-"}
-            </p>
+            {result?.checkin_date ? (
+              <>
+                <p className="body-01 sub-title">{result?.venue_gate || "-"} </p>
+                <p className="heading-01 title">
+                  {t("seat")}: {result?.venue_seat || "-"}
+                </p>
+              </>
+            ) : (
+              <div className="warning-info">
+                <img src="/icons/info-blue.svg" alt="icon" />
+                <div>
+                  <p className="body-02 color-brandPrimaryBold text-start">{t("programdetail.checkin-guide")}</p>
+                  <br></br>
+                  <p className="body-02 color-brandPrimaryBold text-start bold">{t("programdetail.checkin-guide2")}</p>
+                </div>
+              </div>
+            )}
           </WarningWrapper>
           <Gap height="1rem" />
           <SeatingLayoutWrapper>
@@ -340,7 +326,7 @@ const ProgramDetail = (id) => {
               style={{ padding: "5%", marginTop: "1rem" }}
               onClick={() => toggleDrawer("drawer2")}
             >
-              <ButtonOutlined>See Detail</ButtonOutlined>
+              <ButtonOutlined>{t("programdetail.see-detail")}</ButtonOutlined>
             </div>
           </SeatingLayoutWrapper>
           <Gap height="1rem" />
@@ -363,11 +349,11 @@ const ProgramDetail = (id) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01">Rules & Procedures</p>
-            <div className="body-02 listing">
+            <p className="heading-01">{t("programdetail.rules")}</p>
+            <div className="body-02 listing pt-0">
               <ul>
                 {rules?.map((val, index) => {
-                  return <li key={index}>{val}</li>;
+                  return <li className="pt-3" key={index}>{val}</li>;
                 })}
               </ul>
             </div>
@@ -375,14 +361,14 @@ const ProgramDetail = (id) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01">Rundown</p>
-            <Gap height="1rem" />
+            <p className="heading-01">{t("programdetail.rundown")}</p>
+            <Gap height="2rem" />
             <ScheduleWrapper>
               {rundown?.map((val, index) => {
                 return (
                   <div className="item-schedule">
                     <p className="body-02 subtle">{val?.time?.slice(0, 5)}</p>
-                    <p className="bold body-01 align-right">{val?.activity}</p>
+                    <p className="semibold body-01 align-right">{val?.activity}</p>
                   </div>
                 );
               })}

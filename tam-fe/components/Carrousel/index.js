@@ -19,7 +19,7 @@ const CarouselWrapper = styled.div`
   }
 `;
 
-const Carousel = ({ children }) => {
+const Carousel = ({ children, marginRight=0 }) => {
   const settings = {
     dots: false,
     infinite: false,
@@ -33,7 +33,7 @@ const Carousel = ({ children }) => {
   };
 
   return (
-    <CarouselWrapper>
+    <CarouselWrapper style={{ marginRight: marginRight }}>
       <Slider {...settings}>{children}</Slider>
     </CarouselWrapper>
   );

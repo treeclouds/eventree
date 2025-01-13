@@ -7,7 +7,7 @@ export const Wrapper = styled.div`
   height: 90vh;
 
   p {
-    color: ${colors.textSubtle};
+    color: ${colors.grey1};
   }
 `;
 
@@ -27,14 +27,19 @@ export const TabSection = styled.div`
   .tab-buttons {
     display: flex;
     flex-direction: row;
+    margin: 0 -5.25%;
   }
   .tab-div {
     width: 100%;
     padding: 5%;
+    border-bottom: 1px solid ${colors.outlineSoft};
+
+    color: ${colors.textSubtle};
   }
   .active {
     border-bottom: 1px solid ${colors.blue700};
     color: ${colors.blue700};
+    font-weight: 500;
   }
   /* Fullscreen scanner container */
   .fullscreen-scanner {
@@ -71,6 +76,9 @@ export const ActiveSurveyWrapper = styled.div`
   display: grid;
   row-gap: 5%;
 
+  .survey-done {
+    color: ${colors.brandPrimaryBold};
+  }
   .item {
     display: grid;
     grid-template-columns: 10% auto 10%;
@@ -79,6 +87,15 @@ export const ActiveSurveyWrapper = styled.div`
     border-radius: 14px;
     background-color: ${colors.white};
     padding: 3% 3%;
+
+    &.completed {
+      pointer-events: none; /* Prevent clicks */
+      opacity: 0.8; /* Keep the opacity normal for completed */
+      background-color: ${colors.white}; /* Highlight as completed */
+      p {
+        color: ${colors.grey1}; /* Adjust text color for contrast */
+      }
+    }
   }
   .thumbnail {
     object-fit: cover;
@@ -147,4 +164,16 @@ export const StyledDrawer = styled(Drawer)`
       object-fit: cover; /* Ensures the image covers the area without distortion */
     }
   }
+`;
+
+export const Avatar = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 60px;
+  height: 60px;
+
+  border-radius: 50%;
+  color: ${colors.white};
+  background-color: ${colors.grey1};
 `;
