@@ -764,4 +764,96 @@ router.get('/souvenir/edit/:id', async (req, res, next) => {
     }
 });
 
+router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT
+                TO_CHAR( tbl_user_program.checkin_date, 'Dy, DD Mon YYYY HH:mm') AS date,
+                tbl_users.fullname AS user_fullname,
+                tbl_programs.title_en AS program_name,
+                tbl_user_program.venue_gate AS gate,
+                tbl_user_program.venue_seat AS seat
+            FROM 
+                tbl_user_program
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id = tbl_user_program.user_id
+            LEFT JOIN
+                tbl_programs
+            ON
+                tbl_programs.id = tbl_user_program.program_id
+            WHERE 
+                tbl_user_program.checkin_date IS NOT NULL
+        `);
+        return res.render('report/checkin', { user: req.user, data: data.rows, });
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        connect.release();
+    }
+});
+
+router.get('/report/svnr-redemption', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT 
+                tbl_users.fullname AS user_fullname,
+                tbl_souvenir.name AS souvenir_name,
+                tbl_user_souvenir.location AS souvenir_location,
+               TO_CHAR(tbl_user_souvenir.date, 'Dy, DD Mon YYYY HH:mm') AS souvenir_date
+            FROM 
+                tbl_user_souvenir 
+            LEFT JOIN 
+                tbl_users
+            ON
+                tbl_users.id=tbl_user_souvenir.user_id
+            LEFT JOIN
+                tbl_souvenir
+            ON 
+                tbl_souvenir.id=tbl_user_souvenir.souvenir_id
+            WHERE 
+                tbl_user_souvenir.claimed IS NOT NULL   
+     
+        `);
+        return res.render('report/souvenir-redemption', { user: req.user, data: data.rows });
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        connect.release();
+    }
+});
+
+router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT 
+                tbl_users.fullname AS main_fullname, 
+                s_user.fullname AS spouse_fullname
+            FROM 
+                tbl_users  
+            LEFT JOIN
+                tbl_users s_user
+            ON
+                 s_user.parent_user=tbl_users.id::TEXT
+            WHERE
+                 tbl_users.type = $1
+            AND 
+                s_user.fullname IS NOT NULL
+        `, ['MAIN']);
+        return res.render('report/confirm-spouse', { user: req.user, data: data.rows });
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
 module.exports = router;
