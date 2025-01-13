@@ -17,7 +17,6 @@ const ProgramDetail = () => {
     if (router.locale !== i18n.language) {
       i18n.changeLanguage(router.locale); // Ensure the correct language is set
     }
-    alert(router.locale);
   }, [router.locale, i18n]);
 
   useEffect(() => {
