@@ -694,7 +694,7 @@ router.get('/accommodation/add', async (req, res) => {
         const data = await connect.query(`
             SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
         `);
-        return res.render('accommodation/forms', { user: req.user, data: null, id: null, successMessage: req.flash('success')[0], data: data.rows, });
+        return res.render('accommodation/forms', { user: req.user, data: null, id: null, successMessage: req.flash('success')[0] ?? null, data: data.rows, });
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/');
@@ -769,6 +769,7 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
     try {
         const data = await connect.query(`
             SELECT
+                tbl_user_program.id AS id,
                 TO_CHAR( tbl_user_program.checkin_date, 'Dy, DD Mon YYYY HH:mm') AS date,
                 tbl_users.fullname AS user_fullname,
                 tbl_programs.title_en AS program_name,
@@ -787,7 +788,27 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
             WHERE 
                 tbl_user_program.checkin_date IS NOT NULL
         `);
-        return res.render('report/checkin', { user: req.user, data: data.rows, });
+        return res.render('report/checkin', { user: req.user, data: data.rows, successMessage: req.flash('success')[0] ?? null, });
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        connect.release();
+    }
+});
+
+router.get('/checkin/cancel/:id', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+
+        await connect.query(`
+            UPDATE tbl_user_program SET checkin_date = $1 WHERE id = $2    
+        `, [null, id]);
+
+        req.flash('success', 'Checkin canceled successfully!');
+        return res.redirect('/report/checkin');
     } catch (e) {
         console.log(e);
         req.flash('failure', e.error);
