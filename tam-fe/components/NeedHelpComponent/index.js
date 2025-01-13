@@ -28,7 +28,7 @@ const NeedHelpComponent = () => {
         <PaperCard className="mb-3 p-3">
           <div className="d-flex justify-content-between align-items-center">
             <div>
-              <p className="body-02 dim">Committee 1</p>
+              <p className="body-02 dim">{t("emergency.committee")} 1</p>
               <Gap height=".5rem" />
               <p className="body-01">081212344321</p>
             </div>
@@ -40,7 +40,7 @@ const NeedHelpComponent = () => {
           <Divider className="my-3" />
           <div className="d-flex justify-content-between align-items-center">
             <div>
-              <p className="body-02 dim">Committee 1</p>
+              <p className="body-02 dim">{t("emergency.committee")} 2</p>
               <Gap height=".5rem" />
               <p className="body-01">081212344321</p>
             </div>
@@ -52,7 +52,7 @@ const NeedHelpComponent = () => {
           <Divider className="my-3" />
           <div className="d-flex justify-content-between align-items-center">
             <div>
-              <p className="body-02 dim">Committee 1</p>
+              <p className="body-02 dim">{t("emergency.committee")} 3</p>
               <Gap height=".5rem" />
               <p className="body-01">081212344321</p>
             </div>
@@ -64,7 +64,7 @@ const NeedHelpComponent = () => {
           <Divider className="my-3" />
           <div className="d-flex justify-content-between align-items-center">
             <div>
-              <p className="body-02 dim">Committee 1</p>
+              <p className="body-02 dim">{t("emergency.committee")} 4</p>
               <Gap height=".5rem" />
               <p className="body-01">081212344321</p>
             </div>
