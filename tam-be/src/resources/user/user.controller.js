@@ -6,8 +6,8 @@ const { sendMail } = require('../../config/mailgun_helpers');
 
 module.exports = {
     validateUserToken: async (req, res, next) => {
-        // try {
-        if (req.headers.authorization) {
+        const connect = await pool.connect();
+        try {
             let token = '';
             token = await req.headers.authorization.split(" ")[1];
 
@@ -25,18 +25,16 @@ module.exports = {
                     message: 'Innvalid Token Credentials!',
                 });
             }
+
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Invalid Token Credentials!',
+            });
+        } finally {
+            connect.release();
         }
-        return res.status(401).send({
-            status: false,
-            message: 'Invalid Token Credentials!',
-        });
-        // } catch (e) {
-        //     console.log(e);
-        //     return res.status(500).send({
-        //         status: false,
-        //         message: 'Invalid Token Credentials!',
-        //     });
-        // }
     },
     getUserLists: async (req, res, next) => {
         const connect = await pool.connect();
