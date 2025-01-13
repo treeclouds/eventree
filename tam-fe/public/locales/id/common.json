@@ -114,6 +114,7 @@
   },
   "emergency": {
     "title": "Darurat & Bantuan",
+    "committee" : "Panitia",
     "committee-contacts": "Kontak panitia",
     "hospital": "Rumah Sakit",
     "police": "Polisi",

@@ -43,14 +43,18 @@ const ProgramDetail = (data) => {
   const [errorMessage, setErrorMessage] = useState("");
   const { t } = useTranslation("common");
 
+  const [qrMessage, setQrMessage] = useState("");
+
   const handleScan = async (data) => {
     if (!data?.text) {
       console.error("Invalid QR Code data.");
+      setQrMessage("Invalid QR Code data.");
       return;
     }
 
     if (result?.access_pass !== data.text) {
       console.error("QR Code is not valid.");
+      setQrMessage("QR Code is not valid.");
       setSuccessCheckin(false);
       return;
     }
@@ -59,6 +63,7 @@ const ProgramDetail = (data) => {
 
     if (!response) {
       console.error("Failed to scan QR Code or no data found.");
+      setQrMessage("Invalid QR Code data.");
       setSuccessCheckin(false);
       return;
     }
@@ -67,6 +72,7 @@ const ProgramDetail = (data) => {
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
+    setQrMessage("");
     window.location.reload();
   };
 
@@ -179,6 +185,12 @@ const ProgramDetail = (data) => {
             ))}
           </div>
           <Gap height="2rem" />
+          {qrMessage ? (
+            <>
+              <p className="body-02 color-alert text-start semi-bold">{qrMessage}</p>
+              <Gap height=".5rem" />
+            </>
+          ) : ""}
           {activeTab === 0 ? (
             <div className="fullscreen-scanner">
               {/* Scanner Preview */}
