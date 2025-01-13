@@ -10,8 +10,6 @@ const PgSession = require('connect-pg-simple')(session);
 var cookieParser = require('cookie-parser');
 const flash = require('connect-flash');
 var cors = require('cors')
-var posix = require('posix');
-
 
 
 const app = express();
@@ -21,7 +19,6 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
 dotenv.config({ path: './.env' });
-posix.setrlimit('nofile', { soft: 15000 });
 
 // Serve static files from the "public" directory
 app.use(cors())
