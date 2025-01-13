@@ -100,15 +100,15 @@ app.use('/souvenir-dash', souvenirDashRouter)
 app.use('/media', mediaRouter);
 
 // API ROUTER
-app.use(process.env.BASE_URL + '/registration', registrationRouter);
-app.use(process.env.BASE_URL + '/user', userRouter);
-app.use(process.env.BASE_URL + '/authentication', authenticationRouter);
-app.use(process.env.BASE_URL + '/programs', programsRouter);
-app.use(process.env.BASE_URL + '/faq', faqRouter);
-app.use(process.env.BASE_URL + '/accommodation', accommodaitonRouter);
-app.use(process.env.BASE_URL + '/news_gallery', newsGalleryResourceReouter);
-app.use(process.env.BASE_URL + '/survey', surveyRouter);
-app.use(process.env.BASE_URL + '/souvenir', souvenirRouter);
+app.use('/api/v1/registration', registrationRouter);
+app.use('/api/v1/user', userRouter);
+app.use('/api/v1/authentication', authenticationRouter);
+app.use('/api/v1/programs', programsRouter);
+app.use('/api/v1/faq', faqRouter);
+app.use('/api/v1/accommodation', accommodaitonRouter);
+app.use('/api/v1/news_gallery', newsGalleryResourceReouter);
+app.use('/api/v1/survey', surveyRouter);
+app.use('/api/v1/souvenir', souvenirRouter);
 
 // Start the server
 app.listen(process.env.PORT, () => {
