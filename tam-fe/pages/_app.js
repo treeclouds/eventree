@@ -19,6 +19,9 @@ function MyApp({ Component, pageProps }) {
     if (storedLocale && storedLocale !== router.locale) {
       router.push(router.pathname, router.asPath, { locale: storedLocale });
     }
+
+    console.log("router.locale", router.locale);
+    console.log("storedLocale", storedLocale);
   }, [router]);
 
   return (
