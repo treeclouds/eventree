@@ -3,17 +3,28 @@ import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { fetchMyProgramDetail } from "@/services/api";
+import { useTranslation } from "next-i18next";
 
 const ProgramDetail = () => {
   const router = useRouter();
   const { slug } = router.query;
+  const { i18n } = useTranslation(); // Use next-i18next's useTranslation hook
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true); // New loading state
+  const [loading, setLoading] = useState(true);
+
+  // Sync i18n language with the router's locale
+  useEffect(() => {
+    if (router.locale !== i18n.language) {
+      i18n.changeLanguage(router.locale); // Ensure the correct language is set
+    }
+  }, [router.locale, i18n]);
 
   useEffect(() => {
+    if (!router.isReady) return;
+
     const getDetailProgram = async () => {
       try {
-        setLoading(true); // Set loading to true while fetching data
+        setLoading(true);
         const result = await fetchMyProgramDetail(slug);
         if (result) {
           setData(result);
@@ -23,19 +34,17 @@ const ProgramDetail = () => {
       } catch (error) {
         console.log("Error loading program:", error);
       } finally {
-        setLoading(false); // Set loading to false once the data is fetched
+        setLoading(false);
       }
     };
 
     getDetailProgram();
-  }, [slug]);
+  }, [router.isReady, slug]);
 
-  // Render loading state while data is being fetched
   if (loading) {
-    return <div>Loading...</div>; // Or any custom loading indicator
+    return <div>Loading...</div>;
   }
 
-  // Render the component when data is available
   return (
     <div>
       {data ? (
@@ -47,24 +56,22 @@ const ProgramDetail = () => {
   );
 };
 
-// Fetch translations and other data for this specific slug
+// Fetch translations and data
 export async function getStaticProps({ params, locale }) {
   return {
     props: {
-      ...(await serverSideTranslations(locale, ["common"])), // Load translations for the 'common' namespace
-      slug: params.slug, // Pass slug to the component
+      ...(await serverSideTranslations(locale, ["common"])), // Load the 'common' namespace
+      slug: params.slug,
     },
   };
 }
 
-// Define dynamic routes
+// Define dynamic paths
 export async function getStaticPaths() {
-  // You can pre-generate some slugs or leave it empty for fallback rendering
   return {
-    paths: [], // Leave empty if slugs are dynamic
-    fallback: "blocking", // Enable fallback for dynamic paths
+    paths: [],
+    fallback: "blocking",
   };
 }
-
 
 export default ProgramDetail;
