@@ -13,7 +13,7 @@ module.exports = {
 
                 const decodeToken = jwt.verify(token, process.env.SECRET_KEY, { ignoreExpiration: true });
                 if (decodeToken.id) {
-                    req.user = decodeToken;
+                    // req.user = decodeToken;
 
                     return res.status(200).send({
                         status: true,
