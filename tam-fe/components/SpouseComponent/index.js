@@ -36,6 +36,12 @@ const SpouseComponent = () => {
 
   const result = JSON.parse(localStorage.getItem("user"));
   const spouseData = result.spouse;
+  useEffect(() => {
+    // Redirect to "/mealplan" if spouseData is not available
+    if (!spouseData) {
+      router.push("/mealplan");
+    }
+  }, [spouseData, router]);
 
   const displayValue = (value) => value || "NA";
 
