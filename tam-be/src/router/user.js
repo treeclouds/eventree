@@ -60,7 +60,7 @@ router.post('/import-user', async (req, res, next) => {
         connect.query(`BEGIN`);
 
         data.forEach(async (e) => {
-            console.log(e);
+            // console.log(e);
             var email = e['10'] ?? '';
             var phone = e['9'] ?? '';
             var name = e.__EMPTY_8 ?? '';
@@ -82,8 +82,9 @@ router.post('/import-user', async (req, res, next) => {
             let id_souvenir = null;
             let id_user = '';
             if (e.__EMPTY_46 != 'NO SPOUSE ') {
-                console.log(e);
+                // console.log(e);
             }
+            console.log('here name = ', name);
 
             var passSpouse = await bcrypt.hash('12345678', 10);
 
