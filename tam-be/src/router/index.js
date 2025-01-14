@@ -333,12 +333,17 @@ router.get('/program/editData/:id', async (req, res) => {
         const dressCode = await connect.query(`
             SELECT * FROM tbl_program_dress_code WHERE program_id = $1`, [id]);
 
+        const programInfo = await connect.query(`
+                SELECT * FROM tbl_program_information WHERE program_id = $1    
+            `, [id]);
+
         return res.render('program/forms', {
             user: req.user,
             program: program.rows[0] ?? null,
             rules: rules.rows,
             rundown: rundown.rows,
             dressCode: dressCode.rows[0] ?? null,
+            info: programInfo.rows[0] ?? null,
             is_edit: 1
         });
     } catch (e) {
@@ -350,7 +355,7 @@ router.get('/program/editData/:id', async (req, res) => {
 });
 
 router.get('/program/add', dashboardMiddleware, (req, res) => {
-    res.render('program/forms', { user: req.user, is_edit: 0, program: null, });
+    res.render('program/forms', { user: req.user, is_edit: 0, program: null, info: null });
 });
 
 router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {

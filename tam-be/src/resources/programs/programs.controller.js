@@ -429,11 +429,13 @@ module.exports = {
                 query_td = `
                     tbl_programs.title_id AS title,
                     tbl_programs.description_id AS description,
+                    tbl_program_information.title_id AS information,
                 `;
             } else {
                 query_td = `
                 tbl_programs.title_en AS title,
                 tbl_programs.description_en AS description,
+                tbl_program_information.title_en AS information,
             `;
             }
 
@@ -468,6 +470,10 @@ module.exports = {
                     tbl_user_program
                 ON 
                     tbl_user_program.program_id=tbl_programs.id
+                LEFT JOIN
+                    tbl_program_information
+                ON
+                    tbl_program_information.program_id=tbl_programs.id
                 WHERE 
                     tbl_programs.id::TEXT = $1  
                 AND 
