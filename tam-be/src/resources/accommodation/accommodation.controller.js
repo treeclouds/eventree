@@ -5,6 +5,14 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+            const { lang } = req.query;
+            let information = ``;
+
+            if (lang == 'id') {
+                information = `tbl_accommodation_information.title_id AS accommodation_information,`;
+            } else {
+                information = `tbl_accommodation_information.title_en AS accommodation_information,`;
+            }
 
             const accommodation = await connect.query(`
                 SELECT 
@@ -17,6 +25,7 @@ module.exports = {
                     tbl_user_accommodation.room_preferences AS room_preferences,
                     tbl_user_accommodation.room_remark AS room_remark,
                     COALESCE(tbl_user_accommodation.check_in,tbl_accommodation.check_in) AS checkin,
+                    ${information}
                     COALESCE(tbl_user_accommodation.check_out,tbl_accommodation.check_out) AS checkout
                 FROM 
                     tbl_user_accommodation
@@ -24,6 +33,10 @@ module.exports = {
                     tbl_accommodation
                 ON
                     tbl_accommodation.id=tbl_user_accommodation.accommodation_id
+                LEFT JOIN
+                    tbl_accommodation_information
+                ON 
+                    tbl_accommodation_information.accommodation_id=tbl_accommodation.id
                 WHERE user_id::TEXT = $1    
             `, [id]);
 
@@ -51,6 +64,14 @@ module.exports = {
         try {
             const { id } = req.user;
             const { id_accommodation } = req.params;
+            const { lang } = req.query;
+            let information = ``;
+
+            if (lang == 'id') {
+                information = `tbl_accommodation_information.title_id AS accommodation_information,`;
+            } else {
+                information = `tbl_accommodation_information.title_en AS accommodation_information,`;
+            }
 
             const accommodation = await connect.query(`
                 SELECT 
@@ -59,6 +80,7 @@ module.exports = {
                     tbl_accommodation.address AS address,
                     tbl_accommodation.latitude AS latitude,
                     tbl_accommodation.longitude AS longitude,
+                    ${information}
                     COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in) AS default_checkin,
                     COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_out) AS default_checkout
                 FROM  
@@ -67,6 +89,10 @@ module.exports = {
                     tbl_user_accommodation
                 ON
                     tbl_user_accommodation.accommodation_id=tbl_accommodation.id
+                 LEFT JOIN
+                    tbl_accommodation_information
+                ON 
+                    tbl_accommodation_information.accommodation_id=tbl_accommodation.id
                 WHERE tbl_accommodation.id = $1    
                 AND tbl_user_accommodation.user_id = $2
             `, [id_accommodation, id]);
