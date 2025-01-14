@@ -59,6 +59,13 @@ const GalleryComponent = () => {
     p: 4,
   };
 
+  const downloadImage = (url, name) => {
+    // Creating a temporary anchor tag for downloading the image
+    const link = document.createElement("a");
+    link.href = url; // URL of the image
+    link.download = name; // Set a name for the image file
+    link.click(); // Trigger the download
+  };
   return (
     <Wrapper>
       <HeaderBack title="News & Gallery" type="dark" disableHelp={true} />
@@ -84,8 +91,13 @@ const GalleryComponent = () => {
           <div style={{ position: "relative" }}>
             <Slider {...settings}>
               {results?.images?.map((val, index) => {
+                const imageUrl = `${IMAGE_URL_BASE}${val}`;
+                const imageName = `image-${index}.jpg`; // Image name format, you can customize this
                 return (
-                  <ImageContainer key={index}>
+                  <ImageContainer
+                    key={index}
+                    onClick={() => downloadImage(imageUrl, imageName)}
+                  >
                     <img
                       src={`${IMAGE_URL_BASE}${val}`}
                       alt={`Image ${index}`}

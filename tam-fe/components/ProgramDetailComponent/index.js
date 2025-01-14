@@ -358,9 +358,7 @@ const ProgramDetail = (data) => {
           <RulesWrapper>
             <p className="heading-01 title">House Rules</p>
             <Accordion title="Information">
-              <p className="body-02">
-                Pecatu Hall Lobby is the location for drop off all participants
-              </p>
+              <p className="body-02">{result?.information || "-"}</p>
             </Accordion>
 
             <hr style={{ width: "90%", margin: "0 auto" }} />
