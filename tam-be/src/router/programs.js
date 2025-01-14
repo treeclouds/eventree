@@ -24,7 +24,7 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules, information_id, information_en } = req.body;
         let programPublic = 'program/';
         let settingPublic = 'setting_layout/';
         let dresscodePublic = 'dress_code/';
@@ -90,7 +90,24 @@ router.post('/update/:id', async (req, res, next) => {
             id
         ]);
 
+        const checkInformation = await connect.query(`
+            SELECT * FROM tbl_program_information WHERE program_id = $1    
+        `, [id]);
 
+        if (checkInformation.rowCount == 0) {
+            await connect.query(`
+                INSERT INTO tbl_program_information(program_id, title_id, title_en)
+                VALUES($1, $2, $3)    
+            `, [id, information_id, information_en]);
+        } else {
+            await connect.query(`
+                UPDATE tbl_program_information SET title_id = $1, title_en = $2 WHERE id = $3    
+            `, [
+                information_id,
+                information_en,
+                checkInformation.rows[0].id
+            ]);
+        }
 
         if (checkProgram.rows[0].qr_data) {
             var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
@@ -246,7 +263,7 @@ router.post('/create', async (req, res, next) => {
         var programPublic = 'program/';
         var settingPublic = 'setting_layout/';
         var dresscodePublic = 'dress_code/';
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en } = req.body;
 
         let programImage = null;
         let settingImage = null;
@@ -298,6 +315,13 @@ router.post('/create', async (req, res, next) => {
             programImage,
             accessPass
         ]);
+
+        if (information_id && information_en) {
+            await connect.query(`
+                INSERT INTO tbl_program_information(program_id, title_id, title_en)
+                VALUES($1, $2, $3)
+            `, [insertProgram.rows[0].id, title_id, title_en]);
+        }
 
         var generatedQR = await generateQr(accessPass, insertProgram.rows[0].id);
 
@@ -481,6 +505,8 @@ router.post('/import-participant/:id', async (req, res, next) => {
         return res.redirect('/program/detail/' + id);
     } catch (e) {
         next(e);
+    } finally {
+        connect.release();
     }
 });
 
@@ -533,6 +559,8 @@ router.get('/invite-all/:id', async (req, res, next) => {
         req.flash('failure', e);
         console.log(e);
         return res.redirect('/program/detail/' + id);
+    } finally {
+        connect.release();
     }
 });
 
@@ -593,7 +621,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
         req.flash('failure', e);
         return res.redirect('/program/detail/' + id_program);
     } finally {
-        await connect.release();
+        connect.release();
     }
 });
 
@@ -610,6 +638,8 @@ router.post('/delete-participant/:id/:id_program', async (req, res, next) => {
     } catch (e) {
         req.flash('failure', e);
         return res.redirect('/program/detail/' + id_program);
+    } finally {
+        connect.release();
     }
 });
 
@@ -625,11 +655,38 @@ router.post('/delete-program/:id', async (req, res, next) => {
             DELETE FROM tbl_user_program WHERE program_id = $1    
         `, [id]);
 
+        await connect.query(`
+            DELETE FROM tbl_survey WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_rundown WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_rules WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_dress_code_rules WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_dress_code WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            UPDATE FROM tbl_program_information WHERE program_id = $1
+        `);
+
         req.flash('success', 'Program has been deleted!');
         return res.redirect('/program');
     } catch (e) {
+        console.log(e);
         req.flash('failure', e);
         return res.redirect('/program');
+    } finally {
+        connect.release();
     }
 });
 
@@ -680,7 +737,7 @@ router.post('/add-participant/:id', async (req, res, next) => {
         req.flash('failure', e);
         return res.redirect('/program/detail/' + id);
     } finally {
-        await connect.release();
+        connect.release();
     }
 });
 
@@ -717,7 +774,7 @@ router.post('/re-generate/:id', async (req, res, next) => {
         req.flash('failure', e.error);
         return res.redirect('/program/detail/', +id);
     } finally {
-        await connect.release();
+        connect.release();
     }
 });
 
