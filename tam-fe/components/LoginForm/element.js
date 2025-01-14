@@ -6,13 +6,13 @@ export const Container = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
+  min-height: calc(100vh - 86.5px);
   background: linear-gradient(135deg, #f8e8e8 0%, #e8eaf8 100%);
   padding: 20px;
 `;
 
 export const Logo = styled.div`
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   text-align: center;
   
   img, svg {
@@ -24,7 +24,6 @@ export const Logo = styled.div`
 
 export const LoadingText = styled.div`
   text-align: center;
-  margin-top: 2rem;
   
   h2 {
     font-size: 24px;
@@ -34,7 +33,6 @@ export const LoadingText = styled.div`
   }
   
   p {
-    font-size: 18px;
     color: #666;
     margin: 0;
   }

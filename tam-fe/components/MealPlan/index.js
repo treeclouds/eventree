@@ -130,8 +130,7 @@ const MealPlan = () => {
 
             <Gap height="1rem" />
 
-            <h2 className="heading-06">Meal Preference</h2>
-            <p className="body-02-regular">
+            <p className="title-main">
               Please select your meal preference for your convenience
             </p>
 
@@ -152,7 +151,8 @@ const MealPlan = () => {
                     alt={item.label}
                   />
                   <Gap height="1rem" />
-                  <p className="body-02-regular semibold">{item.label}</p>
+                  <p className={`body-01-regular ${selected === item.id ? "bold" : "dim semibold"}`}>{item.label}</p>
+                  <Gap height=".5rem" />
                   <p className="body-02-regular dim">{item.description}</p>
                 </div>
               ))}
