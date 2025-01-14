@@ -12,14 +12,17 @@ const Card = ({ data, key }) => {
   const backgroundImg = `${IMAGE_URL_BASE}${data?.program_image}`;
   return (
     <WrapperCard
-      $bgImage={backgroundImg}
+      bgImage={backgroundImg}
+      isFinished={data?.status_text}
       key={key}
       onClick={handleClick}
     >
       {data?.status && (
         <div className="item1">
           <div className="body-02 info-data">
-            <img src={"/icons/circle-dot.svg"} alt="circle-dot" />{" "}
+            {data?.status_text?.toLowerCase() === "up next" && (
+              <img src="/icons/circle-dot.svg" alt="circle-dot" />
+            )}
             {data?.status_text}
           </div>
         </div>

@@ -257,7 +257,10 @@ const ProgramDetail = (data) => {
       </StyledDrawerTab>
 
       <ContentWrapper>
-        <HeaderWrapper backgroundimage={`${IMAGE_URL_BASE}${result?.image}`}>
+        <HeaderWrapper
+          isFinished={result?.status_text}
+          backgroundimage={`${IMAGE_URL_BASE}${result?.image}`}
+        >
           <HeaderBack toggleDrawer={() => toggleDrawer("drawer1")} />
           <div className="title-section">
             <div className="info-data">
@@ -377,20 +380,22 @@ const ProgramDetail = (data) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01">{t("programdetail.rundown")}</p>
-            <Gap height="2rem" />
-            <ScheduleWrapper>
-              {rundown?.map((val, index) => {
-                return (
-                  <div className="item-schedule">
-                    <p className="body-02 subtle">{val?.time?.slice(0, 5)}</p>
-                    <p className="semibold body-01 align-right">
-                      {val?.activity}
-                    </p>
-                  </div>
-                );
-              })}
-            </ScheduleWrapper>
+            <div className="section-rundown">
+              <p className="heading-01">{t("programdetail.rundown")}</p>
+              <Gap height="2rem" />
+              <ScheduleWrapper>
+                {rundown?.map((val, index) => {
+                  return (
+                    <div className="item-schedule">
+                      <p className="body-02 subtle">{val?.time?.slice(0, 5)}</p>
+                      <p className="semibold body-01 align-right">
+                        {val?.activity}
+                      </p>
+                    </div>
+                  );
+                })}
+              </ScheduleWrapper>
+            </div>
           </RulesWrapper>
         </div>
       </ContentWrapper>
@@ -409,7 +414,10 @@ const ProgramDetail = (data) => {
       )}
       <ButtonWrapper>
         <Button
-          disabled={result?.checkin_date ? true : false}
+          disabled={
+            result?.checkin_date ||
+            result?.status_text?.toLowerCase() === "finished"
+          }
           onClick={() => toggleDrawer("drawer4")}
         >
           Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}

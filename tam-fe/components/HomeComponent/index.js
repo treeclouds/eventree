@@ -289,9 +289,19 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
-          {myProgramData?.map((val, index) => {
-            return <Card data={val} key={"program_" + index} />;
-          })}
+          {console.log(myProgramData)}
+          {myProgramData
+            ?.sort((a, b) => {
+              const priorityA =
+                a.status_text?.toLowerCase() === "up next" ? 0 : 1;
+              const priorityB =
+                b.status_text?.toLowerCase() === "up next" ? 0 : 1;
+
+              return priorityA - priorityB; // Sort by priority
+            })
+            .map((val, index) => {
+              return <Card data={val} key={"program_" + index} />;
+            })}
         </Carousel>
       </Section>
 

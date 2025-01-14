@@ -2,6 +2,8 @@ import { colors } from "@/utils/colors";
 import styled from "styled-components";
 import { Drawer } from "@mui/material";
 export const HeaderWrapper = styled.div`
+  filter: ${({ isFinished }) =>
+    isFinished?.toLowerCase() === "finished" ? "grayscale(100%)" : "none"};
   display: grid;
   padding: 5%;
   background: ${({ backgroundimage }) =>
@@ -158,6 +160,9 @@ export const RulesWrapper = styled.div`
   border-radius: 14px;
   overflow: hidden; /* Ensure content like the image is clipped within the border */
   position: relative; /* Positioning for absolute children if necessary */
+  .section-rundown {
+    padding: 5%;
+  }
   .title {
     padding: 5%;
     font-size: 24px;
