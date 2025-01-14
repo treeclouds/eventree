@@ -67,10 +67,29 @@ export async function getStaticProps({ params, locale }) {
 }
 
 // Define dynamic paths
-export async function getStaticPaths() {
+// export async function getStaticPaths() {
+//   return {
+//     paths,
+//     fallback: "blocking",
+//   };
+// }
+export async function getStaticPaths({ locales }) {
+  const projects = getProjects({ locale: "en" });
+  const paths = projects.flatMap((_project) => {
+    return locales.map((locale) => {
+      return {
+        params: {
+          type: _project.slug,
+          slug: _project.slug,
+        },
+        locale: locale,
+      };
+    });
+  });
+
   return {
-    paths: [],
-    fallback: "blocking",
+    paths,
+    fallback: true,
   };
 }
 
