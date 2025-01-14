@@ -20,16 +20,17 @@ import Button from "@/components/Button";
 import { fetchUserProfile } from "@/services/api";
 import Cookies from "universal-cookie";
 import { WarningLogout } from "..";
+
 const NeedHelpComponent = () => {
   const cookies = new Cookies();
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [selectedValue, setSelectedValue] = React.useState("en");
   const [profileData, setProfileData] = useState(null);
   const [error, setError] = useState(null);
   const { t } = useTranslation("common");
   const [logoutWarning, setLogoutWarning] = useState(false);
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
+  const [selectedValue, setSelectedValue] = React.useState("en");
 
   useEffect(() => {
     const getProfileData = async () => {
@@ -50,6 +51,7 @@ const NeedHelpComponent = () => {
     };
 
     getProfileData();
+    setSelectedValue(locale);
   }, []);
 
   const displayValue = (value) => value || "NA";
