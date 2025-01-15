@@ -6,7 +6,7 @@ export const Container = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: calc(100vh - 86.5px);
+  min-height: 100vh;
   background: linear-gradient(135deg, #f8e8e8 0%, #e8eaf8 100%);
   padding: 20px;
 `;
