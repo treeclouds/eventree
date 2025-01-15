@@ -5,10 +5,21 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+            const { lang } = req.query;
+            let lang_query = ``;
+            if (lang == 'id') {
+                lang_query = `
+                    tbl_news_gallery.title_id AS title,
+                `;
+            } else {
+                lang_query = `
+                tbl_news_gallery.title_en AS title,
+            `;
+            }
             const data = await connect.query(`
                 SELECT 
                     tbl_news_gallery.id AS id,
-                    tbl_news_gallery.title_en AS title,
+                    ${lang_query}
                     ARRAY_AGG(tbl_news_gallery_image.image) AS images
                 FROM 
                     tbl_user_program
@@ -44,10 +55,23 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.params;
-            const detail = await connect.query(`
-                SELECT 
+            const { lang } = req.query;
+            let lang_query = ``;
+            if (lang == 'id') {
+                lang_query = `
+                     tbl_news_gallery.title_id AS title,
+                    tbl_news_gallery.description_id AS description,
+                `;
+            } else {
+                lang_query = `
                     tbl_news_gallery.title_en AS title,
                     tbl_news_gallery.description_en AS description,
+                `;
+            }
+
+            const detail = await connect.query(`
+                SELECT 
+                    ${lang_query}
                     COUNT(tbl_news_gallery_image.id) AS total_image,  
                     ARRAY_AGG(tbl_news_gallery_image.image) AS images
                 FROM 
