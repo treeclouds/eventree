@@ -32,11 +32,22 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+            const { lang } = req.query;
+            let lang_query = ``;
+            if (lang == 'id') {
+                lang_query = `
+                    tbl_programs.title_id AS program_name,
+                `;
+            } else {
+                lang_query = `
+                tbl_programs.title_en AS program_name,
+            `;
+            }
             let query = ` SELECT 
                     tbl_user_survey.survey_id AS id,
                     tbl_user_survey.status AS status,
                     tbl_survey.is_required AS is_mandatory,
-                    tbl_programs.title_en AS program_name,
+                    ${lang_query}
                     tbl_programs.image AS program_image
                 FROM 
                     tbl_user_survey 
@@ -75,13 +86,36 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.params;
+            const { lang } = req.query;
+            let lang_query = ``;
+            let question_query = ``;
+
+            if (lang == 'id') {
+                question_query = `
+                    question_id AS question,  
+                    option_question_id AS options,
+                `;
+                lang_query = `
+                    tbl_programs.title_id AS program_name,
+                    tbl_survey.finish_message_title_id AS finish_message_title,
+                    tbl_survey.finish_message_description_id AS finish_message_description,
+                `;
+            } else {
+                question_query = `
+                question_en AS question,  
+                option_question_en AS options,
+            `;
+                lang_query = `
+                    tbl_programs.title_en AS program_name,
+                    tbl_survey.finish_message_title_en AS finish_message_title,
+                    tbl_survey.finish_message_description_en AS finish_message_description,
+                `;
+            }
 
             const survey = await connect.query(`
                 SELECT 
-                    tbl_programs.title_en AS program_name,
+                    ${lang_query}
                     tbl_programs.image AS program_image,
-                    tbl_survey.finish_message_title_en AS finish_message_title,
-                    tbl_survey.finish_message_description_en AS finish_message_description,
                     tbl_survey.is_required AS is_mandatory
                 FROM 
                     tbl_survey 
@@ -99,8 +133,7 @@ module.exports = {
             const surveyQuestion = await connect.query(`
                 SELECT
                     id,
-                    question_en AS question,  
-                    option_question_en AS options,
+                    ${question_query}
                     type
                 FROM
                     tbl_survey_question
