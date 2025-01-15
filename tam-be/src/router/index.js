@@ -76,7 +76,14 @@ router.get('/', dashboardMiddleware, async (req, res) => {
             SELECT COUNT(tbl_users.id) AS total FROM tbl_users WHERE meal_preferences IS NULL    
         `);
 
-        console.log(unconfirmedSpouse.rows);
+        const loggedinUser = await connect.query(`
+                SELECT COUNT(id) AS total FROM tbl_users WHERE login = $1    
+            `, [true]);
+
+        const notLoggedinUser = await connect.query(`
+                      SELECT COUNT(id) AS total FROM tbl_users WHERE login = $1    
+                `, [false]);
+
         res.render('index', {
             user: req.user, data: {
                 check_in_total: userProgram.rows[0].total_user_program,
@@ -86,7 +93,9 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 souvenir_redemption_total: souvenirRedemption.rows[0].total_claimed_souvenir,
                 souvenir_unclaimed_total: souvenirAvailable.rows[0].total_unclaimed_souvenir,
                 spouse_total: spouse.rows[0].total,
-                spouse_not_confirmed_total: unconfirmedSpouse.rows[0].total
+                spouse_not_confirmed_total: unconfirmedSpouse.rows[0].total,
+                loggedin_user: loggedinUser.rows[0].total ?? 0,
+                not_loggedin_user: notLoggedinUser.rows[0].total ?? 0
             }
         });
     } catch (e) {

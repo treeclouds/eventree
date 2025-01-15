@@ -600,7 +600,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
             var data = user.rows[0];
             var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
                 fullname: data.fullname,
-                token: `http://tam-stg.vercel.app/login/magic/${token}`
+                token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
             });
 
             await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
@@ -641,6 +641,76 @@ router.post('/delete-user/:id', async (req, res, next) => {
         console.log(e);
         req.flash('failure', e.error);
         return res.redirect('/users');
+    }
+});
+
+router.post('/invite-bulk', async (req, res, next) => {
+    const { list } = req.body;
+    const connect = await pool.connect();
+    try {
+        let listId = [];
+        if (list) {
+            const listParse = JSON.parse(list);
+            console.log(listParse);
+            const userList = Object.values(listParse).map(user => ({
+                id: user[1],
+                name: user[2],
+                email: user[3],
+                phone: user[4],
+                role: user[5],
+                position: user[6],
+                actions: user[7]
+            }));
+
+            userList.forEach((e) => {
+                if (e.id) {
+                    listId.push(e.id);
+                }
+            });
+        }
+        if (listId.length > 0) {
+            for (let i = 0; i < listId.length; i++) {
+                const e = listId[i];
+                const user = await connect.query(`
+                    SELECT * FROM tbl_users WHERE id = $1::UUID  
+                `, [e]);
+                var token = jwt.sign({ id: e }, process.env.SECRET_KEY);
+                var data = user.rows[0];
+                var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                    fullname: data.fullname,
+                    token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+                });
+
+                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+            }
+        } else {
+            const users = await connect.query(`
+                SELECT * FROM tbl_users    
+            `);
+
+            users.rows.forEach(async (e) => {
+                var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
+
+                var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                    fullname: e.fullname,
+                    token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+                });
+
+                await sendMail([e.email], `${e.fullname} Toyota Dealer Convention 2025 Invitation`, `${e.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+            });
+        }
+        return res.status(200).send({
+            status: true,
+            message: "Invitation has been sent successfully!",
+        });
+    } catch (e) {
+        console.log(e);
+        return res.status(500).send({
+            status: false,
+            message: 'Server failure!',
+        });
+    } finally {
+        connect.release();
     }
 });
 
