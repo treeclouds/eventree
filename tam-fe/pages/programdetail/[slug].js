@@ -4,14 +4,6 @@ import React, { useEffect, useState } from "react";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { fetchMyProgramDetail } from "@/services/api";
 import { useTranslation, appWithTranslation } from "next-i18next";
-import nextI18NextConfig from "@/next-i18next.config.js"
-
-const emptyInitialI18NextConfig = {
-  i18n: {
-    defaultLocale: nextI18NextConfig.i18n.defaultLocale,
-    locales: nextI18NextConfig.i18n.locales,
-  },
-};
 
 const ProgramDetail = () => {
   const router = useRouter();
@@ -82,4 +74,4 @@ export async function getStaticPaths() {
   };
 }
 
-export default appWithTranslation(ProgramDetail, emptyInitialI18NextConfig);
+export default ProgramDetail;
