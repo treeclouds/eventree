@@ -3,7 +3,15 @@ import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { fetchMyProgramDetail } from "@/services/api";
-import { useTranslation } from "next-i18next";
+import { useTranslation, appWithTranslation } from "next-i18next";
+import nextI18NextConfig from "@/next-i18next.config.js"
+
+const emptyInitialI18NextConfig = {
+  i18n: {
+    defaultLocale: nextI18NextConfig.i18n.defaultLocale,
+    locales: nextI18NextConfig.i18n.locales,
+  },
+};
 
 const ProgramDetail = () => {
   const router = useRouter();
@@ -57,24 +65,21 @@ const ProgramDetail = () => {
 };
 
 // Fetch translations and data
-export async function getServerSideProps({ params, locale }) {
-  const { slug } = params;
-
+export async function getStaticProps({ params, locale }) {
   return {
     props: {
-      slug,
+      slug: params.slug,
       ...(await serverSideTranslations(locale, ["common"])), // Load the 'common' namespace
     },
   };
 }
 
-
 // Define dynamic paths
-// export async function getStaticPaths() {
-//   return {
-//     paths: [],
-//     fallback: "blocking",
-//   };
-// }
+export async function getStaticPaths() {
+  return {
+    paths: [],
+    fallback: "blocking",
+  };
+}
 
-export default ProgramDetail;
+export default appWithTranslation(ProgramDetail, emptyInitialI18NextConfig);
