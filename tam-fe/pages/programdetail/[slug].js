@@ -13,11 +13,11 @@ const ProgramDetail = () => {
   const [loading, setLoading] = useState(true);
 
   // Sync i18n language with the router's locale
-  useEffect(() => {
-    if (router.locale !== i18n.language) {
-      i18n.changeLanguage(router.locale); // Ensure the correct language is set
-    }
-  }, [router.locale, i18n]);
+  // useEffect(() => {
+  //   if (router.locale !== i18n.language) {
+  //     i18n.changeLanguage(router.locale); // Ensure the correct language is set
+  //   }
+  // }, [router.locale, i18n]);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -57,21 +57,24 @@ const ProgramDetail = () => {
 };
 
 // Fetch translations and data
-export async function getStaticProps({ params, locale }) {
+export async function getServerSideProps({ params, locale }) {
+  const { slug } = params;
+
   return {
     props: {
+      slug,
       ...(await serverSideTranslations(locale, ["common"])), // Load the 'common' namespace
-      slug: params.slug,
     },
   };
 }
 
+
 // Define dynamic paths
-export async function getStaticPaths() {
-  return {
-    paths: [],
-    fallback: "blocking",
-  };
-}
+// export async function getStaticPaths() {
+//   return {
+//     paths: [],
+//     fallback: "blocking",
+//   };
+// }
 
 export default ProgramDetail;
