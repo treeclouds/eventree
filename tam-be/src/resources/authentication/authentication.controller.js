@@ -112,8 +112,8 @@ module.exports = {
                 await connect.query(`
                 UPDATE tbl_users SET login = $1 WHERE id = $2
             `, [true, decode.id]);
-                console.log('https://app.toyotadealerconvention.com/magic/login/' + token);
-                return res.redirect('https://app.toyotadealerconvention.com/magic/login/' + token);
+                console.log('https://app.toyotadealerconvention.com/login/magic/' + token);
+                return res.redirect('https://app.toyotadealerconvention.com/login/magic/' + token);
             } else {
                 return res.status(500).send({
                     status: false,
