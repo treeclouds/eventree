@@ -23,7 +23,7 @@
               class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
             >
               <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
               >
                <%= data.not_check_in_total %>
               </span>
@@ -44,7 +44,7 @@
               class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
             >
               <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
               >
 
                 <%= data.souvenir_unclaimed_total %>
@@ -59,18 +59,13 @@
               Login
             </h3>
             <span
-              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
-              >0</span
-            >
+              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"><%= data.loggedin_user %></span>
             <p
-              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
-            >
-              <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
-              >
-                12.5%
+              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400">
+              <span class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400">
+              <%= data.not_loggedin_user %>
               </span>
-              Total User
+              Not Logged In
             </p>
           </div>
         </div>
@@ -87,7 +82,7 @@
               class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
             >
               <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
               >
                 <%= data.spouse_not_confirmed_total %>
               </span>
@@ -108,7 +103,7 @@
               class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
             >
               <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
               >
               
                 <%= data.meal_preferences_empty_total %>

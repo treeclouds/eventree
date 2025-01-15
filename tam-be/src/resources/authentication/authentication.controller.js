@@ -103,4 +103,31 @@ module.exports = {
             await connect.release();
         }
     },
+    updateLogin: async (req, res, next) => {
+        const connect = await pool.connect();
+        const { token } = req.params;
+        try {
+            const decode = jwt.verify(token, process.env.SECRET_KEY, { ignoreExpiration: true });
+            if (decode) {
+                await connect.query(`
+                UPDATE tbl_users SET login = $1 WHERE id = $2
+            `, [true, decode.id]);
+                console.log('https://app.toyotadealerconvention.com/magic/login/' + token);
+                return res.redirect('https://app.toyotadealerconvention.com/magic/login/' + token);
+            } else {
+                return res.status(500).send({
+                    status: false,
+                    message: "Not authorized",
+                });
+            }
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: "Not authorized",
+            });
+        } finally {
+            connect.release();
+        }
+    },
 }
