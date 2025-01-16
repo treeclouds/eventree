@@ -53,7 +53,8 @@ export const ContentWrapper = styled.div`
 `;
 
 export const ButtonWrapper = styled.div`
-  position: sticky;
+  position: fixed;
+  width: 100%;
   bottom: 0px;
   z-index: 999; /* Ensures the button stays on top of content */
   background-color: #fff; /* Matches the app's background */
