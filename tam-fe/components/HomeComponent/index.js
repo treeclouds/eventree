@@ -95,7 +95,6 @@ const HomeComponent = () => {
     const getAccommodationData = async () => {
       try {
         const result = await fetchAccommodation();
-        console.log("accomodation", result);
         if (result?.data?.length > 0) {
           setAccommodationData(result.data[0]);
         }
@@ -180,8 +179,6 @@ const HomeComponent = () => {
       const clientHeight = wrapperRef.current.clientHeight; // Visible height of the container
       const scrollPercentage =
         (scrollTop / (scrollHeight - clientHeight)) * 100; // Calculate percentage scrolled
-
-      // console.log("Scroll Percentage:", scrollPercentage);
 
       // Update button text based on scroll percentage
       if (scrollPercentage >= 42) {
@@ -308,7 +305,6 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
-          {console.log(myProgramData)}
           {myProgramData
             ?.sort((a, b) => {
               const priorityA =

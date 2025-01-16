@@ -11,7 +11,7 @@ const Card = ({ data, key }) => {
   
   return (
     <WrapperCard
-      backgroundimage={data?.link == "/souvenir" ? "/images/souvenir.png" : (data?.link == "/gallery" ? "/images/news-gallery.png" : data?.background)}
+      backgroundimage={data?.link == "/gallery" ? "/images/news-gallery.png" : data?.background}
       key={key}
       onClick={handleClick}
     >
