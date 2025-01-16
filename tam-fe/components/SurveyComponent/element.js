@@ -45,6 +45,7 @@ export const QuestionWrapper = styled.div`
 
 export const ButtonWrapper = styled.div`
   position: fixed;
+  width: 100%;
   bottom: 0;
   z-index: 989; /* Ensures the button stays on top of content */
   background-color: #fff; /* Matches the app's background */
