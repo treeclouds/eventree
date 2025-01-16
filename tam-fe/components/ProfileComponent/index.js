@@ -197,18 +197,18 @@ const NeedHelpComponent = () => {
         >
           <div style={{ padding: "20px" }}>
             <p className="body-01" style={{ textAlign: "center" }}>
-              Personal Information
+              {t("profile.personalinfo")}
             </p>
             <Gap height="1rem" />
             <p
               className="heading-01"
               style={{ textAlign: "left", fontWeight: 300 }}
             >
-              Your personal details
+              {t("profile.personaldetail")}
             </p>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Name</label>
+              <label>{t("profile.name")}</label>
               <input
                 type="text"
                 id="fname"
@@ -218,7 +218,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Email address</label>
+              <label>{t("profile.email")}</label>
               <input
                 type="text"
                 id="fname"
@@ -228,7 +228,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Phone number</label>
+              <label>{t("profile.phone")}</label>
               <input
                 type="text"
                 id="fname"
@@ -238,7 +238,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Company</label>
+              <label>{t("profile.company")}</label>
               <input
                 type="text"
                 id="fname"
@@ -257,18 +257,18 @@ const NeedHelpComponent = () => {
         >
           <div style={{ padding: "20px" }}>
             <p className="body-01" style={{ textAlign: "center" }}>
-              Spouse
+              {t("profile.spouse")}
             </p>
             <Gap height="1rem" />
             <p
               className="heading-01"
               style={{ textAlign: "left", fontWeight: 300 }}
             >
-              Spouse details
+              {t("profile.spousedetail")}
             </p>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Name</label>
+              <label>{t("profile.name")}</label>
               <input
                 type="text"
                 id="fname"
@@ -278,7 +278,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Email address</label>
+              <label>{t("profile.email")}</label>
               <input
                 type="text"
                 id="fname"
@@ -288,7 +288,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Phone number</label>
+              <label>{t("profile.phone")}</label>
               <input
                 type="text"
                 id="fname"
@@ -307,7 +307,7 @@ const NeedHelpComponent = () => {
         >
           <div style={{ padding: "20px" }}>
             <p className="body-01" style={{ textAlign: "center" }}>
-              Select language
+              {t("profile.selectlang")}
             </p>
             <Gap height="1.5rem" />
             <RadioLanguage onClick={() => setSelectedValue("en")}>
@@ -336,7 +336,7 @@ const NeedHelpComponent = () => {
               className="button-primary-brandPrimaryBold"
               onClick={handleLanguageChange}
             >
-              Confirm
+              {t("profile.confirm")}
             </Button>
           </DrawerFooter>
         </StyledDrawer>

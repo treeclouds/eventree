@@ -12,10 +12,12 @@ import Button from "../Button";
 import Warning from "../Warning";
 import { useRouter } from "next/router";
 import { fetchSurveyDetail, IMAGE_URL_BASE, postSurvey } from "@/services/api";
+import i18n from "i18next";
 
 const Survey = () => {
   const router = useRouter();
   const { slug } = router.query;
+  const { t } = i18n;
 
   const [surveyData, setSurveyData] = useState(null);
   const [headerData, setHeaderData] = useState(null);
@@ -171,11 +173,11 @@ const Survey = () => {
       <ButtonWrapper>
         {currentIndex < surveyData?.length - 1 ? (
           <Button disabled={!isAnswerProvided()} onClick={handleNext}>
-            Continue
+            {t("continue")}
           </Button>
         ) : (
           <Button disabled={!isAnswerProvided()} onClick={handleSubmit}>
-            Submit Survey
+            {t("submit")} Survey
           </Button>
         )}
       </ButtonWrapper>

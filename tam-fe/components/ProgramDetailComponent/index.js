@@ -159,7 +159,7 @@ const ProgramDetail = (data) => {
         onClose={() => toggleDrawer("drawer2")}
       >
         <div style={{ padding: "20px", margin: "0 auto", textAlign: "center" }}>
-          <p className="body-01">Seating Layout</p>
+          <p className="body-01">{t("programdetail.seat-layout")}</p>
           <Gap height="1rem" />
           <img src={`${IMAGE_URL_BASE}${result?.setting_layout}`} alt="bg" />
         </div>
@@ -425,7 +425,8 @@ const ProgramDetail = (data) => {
         <SuccessCheckinWrapper>
           <img src="/icons/user-check.svg" alt="icon" />
           <p className="body-02">
-            Check-in to <strong>Dealer People Award</strong> Successful!
+            Check-in to <strong>{result?.title}</strong>{" "}
+            {t("programdetail.success")} !
           </p>
           <CloseIcon
             fontSize="medium"

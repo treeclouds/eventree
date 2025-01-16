@@ -15,6 +15,8 @@
   "call": "Telepon",
   "others": "Lainnya",
   "seat": "Kursi",
+  "submit": "Kirim",
+  "continue": "Lanjut",
   "home": {
     "checkin": "Masuk",
     "scanprogram": "Scan untuk masuk program",
@@ -25,11 +27,20 @@
     "footer-text": "Sekian dari kami."
   },
   "profile": {
-    "settings": "Pengaturan profil",
+    "settings": "Pengaturan Profil",
     "personalize": "Personalisasi profil Anda",
     "spouse": "Pasangan",
     "mealpreference": "Preferensi Makanan",
     "language": "Bahasa",
+    "confirm": "Konfirmasi",
+    "selectlang": "Pilih bahasa",
+    "phone": "Nomor telepon",
+    "email": "Alamat email",
+    "name": "Nama",
+    "spousedetail": "Detail pasangan",
+    "company": "Perusahaan",
+    "personaldetail": "Detail pribadi Anda",
+    "personalinfo": "Informasi Pribadi",
     "logout": "Keluar"
   },
   "spouse": {
@@ -73,7 +84,8 @@
     "checkin-guide2": "Nomor kursi Anda akan muncul di sini.",
     "houserule": "Peraturan Rumah",
     "information": "Informasi",
-    "code": "Kode Etik"
+    "code": "Kode Etik",
+    "success": "Berhasil"
   },
   "needhelp": {
     "needhelp": "Butuh Bantuan?",
