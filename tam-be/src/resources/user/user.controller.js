@@ -314,4 +314,35 @@ module.exports = {
             connect.release();
         }
     },
+    getHomeOthers: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { id } = req.user;
+            const { lang } = req.query;
+
+            return res.status(200).send({
+                status: true,
+                message: 'success',
+                result: [
+                    {
+                        title: lang == 'id' ? 'Berita & Galeri' : 'News & Gallery',
+                        thumbnail: 'news.jpeg'
+                    },
+                    {
+                        title: lang == 'id' ? 'Pertanyaan yang Sering Diajukan' : 'Frequently Asked Question',
+                        thumbnail: 'news.jpeg'
+                    },
+
+                ]
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: "Server failure!",
+            });
+        } finally {
+            connect.release();
+        }
+    },
 }

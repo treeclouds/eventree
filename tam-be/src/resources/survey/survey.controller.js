@@ -17,7 +17,7 @@ module.exports = {
                 status: true,
                 message: "SUCCESS",
                 count: survey.rows[0].total,
-                thumbnail: 'souvenir.png',
+                thumbnail: 'souvenir.jpeg',
             });
         } catch (e) {
             return res.status(500).send({
