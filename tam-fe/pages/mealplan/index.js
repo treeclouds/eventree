@@ -4,7 +4,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 const MealPlans = () => {
   return (
-    <div style={{ backgroundColor: "white", minHeight: "100vh" }}>
+    <div style={{ backgroundColor: "#F5F5F5", minHeight: "100vh" }}>
       <MealPlan />
     </div>
   );

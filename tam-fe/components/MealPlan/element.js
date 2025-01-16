@@ -35,10 +35,10 @@ export const SelectionWrapper = styled.div`
   }
   .item {
     max-width: 170px;
-    border: 1px solid #dbdbdb;
+    border: 1px solid ${colors.white};
     border-radius: 10px;
     padding: 1.25rem 1rem;
-    background-color: transparent; /* Add default background color to prevent changes */
+    background-color: ${colors.white}; /* Add default background color to prevent changes */
 
     &.selected {
       border-color: ${colors.blue700}; /* Only change the border color */
