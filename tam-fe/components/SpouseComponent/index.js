@@ -27,6 +27,7 @@ const SpouseComponent = () => {
   const [selectedValue, setSelectedValue] = React.useState("en");
   const [selectedAttend, setSelectedAttend] = React.useState("attend");
   const [isLoading, setIsLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { t } = useTranslation("common");
   const [attendMessage, setAttendMessage] = useState(false);
 
@@ -38,8 +39,10 @@ const SpouseComponent = () => {
   const spouseData = result.spouse;
   useEffect(() => {
     // Redirect to "/mealplan" if spouseData is not available
-    if (!spouseData) {
+    if (!spouseData?.is_eligible_spouse) {
       router.push("/mealplan");
+    } else {
+      setLoading(false);
     }
   }, [spouseData, router]);
 
@@ -91,6 +94,10 @@ const SpouseComponent = () => {
   };
 
   let currentLanguage = cookie.get("NEXT_LOCALE");
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
   return (
     <Wrapper>
       <Gap height="1rem" />
