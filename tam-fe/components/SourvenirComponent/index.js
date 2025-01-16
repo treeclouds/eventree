@@ -53,7 +53,6 @@ const Souvenir = () => {
           setEligible(result.status_completed);
           setProgress(result);
         } else {
-          console.log("Progress not load");
         }
       } catch (error) {
         console.error("Error fetching accommodation:", error);

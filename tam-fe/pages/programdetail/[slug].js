@@ -37,10 +37,8 @@ const ProgramDetail = () => {
         if (result) {
           setData(result);
         } else {
-          console.log("Unable to fetch program data");
         }
       } catch (error) {
-        console.log("Error loading program:", error);
       } finally {
         setLoading(false);
       }

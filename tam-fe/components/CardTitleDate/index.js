@@ -8,6 +8,7 @@ const Card = ({ data, key }) => {
   const handleClick = () => {
     router.push(data?.link);
   };
+  
   return (
     <WrapperCard
       backgroundimage={data?.background}

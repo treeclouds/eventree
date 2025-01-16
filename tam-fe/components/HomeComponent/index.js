@@ -95,7 +95,6 @@ const HomeComponent = () => {
     const getAccommodationData = async () => {
       try {
         const result = await fetchAccommodation();
-        console.log("accomodation", result);
         if (result?.data?.length > 0) {
           setAccommodationData(result.data[0]);
         }
@@ -160,7 +159,7 @@ const HomeComponent = () => {
       info: "",
       title: "News & Gallery",
       subTitle: "",
-      background: "/images/gallery.png",
+      background: "/images/news-gallery.png",
       link: "/gallery",
     },
     {
@@ -181,13 +180,11 @@ const HomeComponent = () => {
       const scrollPercentage =
         (scrollTop / (scrollHeight - clientHeight)) * 100; // Calculate percentage scrolled
 
-      // console.log("Scroll Percentage:", scrollPercentage);
-
       // Update button text based on scroll percentage
       if (scrollPercentage >= 42) {
-        setButtonText("Go to Top");
+        setButtonText("Back to top");
       } else {
-        setButtonText("See More");
+        setButtonText("See more");
       }
     };
 
@@ -229,11 +226,11 @@ const HomeComponent = () => {
     if (currentSectionIndex === 3) {
       // If user is at Section 4, scroll back to Section 1
       sections[0].scrollIntoView({ behavior: "smooth" });
-      setButtonText("See More");
+      setButtonText("See more");
     } else if (currentSectionIndex >= 0 && currentSectionIndex < 3) {
       // Scroll to the next section
       sections[currentSectionIndex + 1].scrollIntoView({ behavior: "smooth" });
-      setButtonText(currentSectionIndex + 1 === 3 ? "Go to Top" : "See More");
+      setButtonText(currentSectionIndex + 1 === 3 ? "Back to top" : "See more");
     }
   };
 
@@ -278,7 +275,26 @@ const HomeComponent = () => {
           </div>
         </CardProfile>
       </Section>
-      <ShowMoreButton onClick={handleClick}>{buttonText}</ShowMoreButton>
+      <ShowMoreButton onClick={handleClick}>
+        {buttonText}
+        {buttonText == "See more" ?
+          <Image
+            src={"/icons/arrow-down.svg"}
+            alt="arrow-down.svg"
+            layout="intrinsic"
+            width={20}
+            height={20}
+          />
+          :
+          <Image
+            src={"/icons/arrow-up.svg"}
+            alt="arrow-up.svg"
+            layout="intrinsic"
+            width={20}
+            height={20}
+          />
+        }
+      </ShowMoreButton>
 
       {/* Section 1 */}
       <Section id="section-2">
@@ -289,7 +305,6 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
-          {console.log(myProgramData)}
           {myProgramData
             ?.sort((a, b) => {
               const priorityA =
