@@ -181,7 +181,7 @@ const HomeComponent = () => {
         (scrollTop / (scrollHeight - clientHeight)) * 100; // Calculate percentage scrolled
 
       // Update button text based on scroll percentage
-      if (scrollPercentage >= 42) {
+      if (scrollPercentage >= 62) {
         setButtonText("Back to top");
       } else {
         setButtonText("See more");
@@ -277,7 +277,7 @@ const HomeComponent = () => {
       </Section>
       <ShowMoreButton onClick={handleClick}>
         {buttonText}
-        {buttonText == "See more" ?
+        {buttonText == "See more" ? (
           <Image
             src={"/icons/arrow-down.svg"}
             alt="arrow-down.svg"
@@ -285,7 +285,7 @@ const HomeComponent = () => {
             width={20}
             height={20}
           />
-          :
+        ) : (
           <Image
             src={"/icons/arrow-up.svg"}
             alt="arrow-up.svg"
@@ -293,7 +293,7 @@ const HomeComponent = () => {
             width={20}
             height={20}
           />
-        }
+        )}
       </ShowMoreButton>
 
       {/* Section 1 */}
@@ -305,18 +305,36 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
+          {console.log(myProgramData)}
           {myProgramData
             ?.sort((a, b) => {
+              // Determine priority based on "Up Next" status
               const priorityA =
                 a.status_text?.toLowerCase() === "up next" ? 0 : 1;
               const priorityB =
                 b.status_text?.toLowerCase() === "up next" ? 0 : 1;
 
-              return priorityA - priorityB; // Sort by priority
+              // If priorities are different, sort by priority
+              if (priorityA !== priorityB) {
+                return priorityA - priorityB;
+              }
+
+              // If both are "Up Next", sort by date and time
+              if (priorityA === 0 && priorityB === 0) {
+                // Parse date strings into Date objects
+                const dateA = new Date(`${a.date} ${a.time.split(" - ")[0]}`);
+                const dateB = new Date(`${b.date} ${b.time.split(" - ")[0]}`);
+
+                // Compare the dates
+                return dateA - dateB;
+              }
+
+              // If not "Up Next", maintain original order
+              return 0;
             })
-            .map((val, index) => {
-              return <Card data={val} key={"program_" + index} />;
-            })}
+            .map((val, index) => (
+              <Card data={val} key={"program_" + index} />
+            ))}
         </Carousel>
       </Section>
 
