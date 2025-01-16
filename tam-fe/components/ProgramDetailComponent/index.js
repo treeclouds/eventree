@@ -356,14 +356,14 @@ const ProgramDetail = (data) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01 title">House Rules</p>
-            <Accordion title="Information">
+            <p className="heading-01 title">{t("programdetail.houserule")}</p>
+            <Accordion title={t("programdetail.information")}>
               <p className="body-02">{result?.information || "-"}</p>
             </Accordion>
 
             <hr style={{ width: "90%", margin: "0 auto" }} />
 
-            <Accordion title="Code of Conduct">
+            <Accordion title={t("programdetail.code")}>
               <ul>
                 {rules?.map((val, index) => {
                   return (

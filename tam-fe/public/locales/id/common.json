@@ -55,7 +55,10 @@
     "seat-layout": "Layout kursi",
     "program-input": "Kode program",
     "checkin-guide": "Check-in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
-    "checkin-guide2": "Nomor kursi Anda akan muncul di sini."
+    "checkin-guide2": "Nomor kursi Anda akan muncul di sini.",
+    "houserule": "Peraturan Rumah",
+    "information": "Informasi",
+    "code": "Kode Etik"
   },
   "needhelp": {
     "needhelp": "Butuh Bantuan?",
