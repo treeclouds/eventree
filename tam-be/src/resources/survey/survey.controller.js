@@ -147,11 +147,12 @@ module.exports = {
                 data: {
                     survey: survey.rows[0] ?? null,
                     question: surveyQuestion.rows,
-                    status: userSurvey.rows[0].status
+                    status: userSurvey.rowCount > 0 ? userSurvey.rows[0].status : false
                 }
             });
 
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
@@ -165,14 +166,15 @@ module.exports = {
         try {
             const { id } = req.params;
             const { answer } = req.body;
-
+            console.log(answer);
             for (let i = 0; i < answer.length; i++) {
                 const e = answer[i];
+                console.log(e);
                 const checkQuestion = await connect.query(`
                     SELECT * FROM tbl_survey_question WHERE id = $1    
                 `, [e.id]);
 
-                if (checkQuestion.rowCount == 0) {
+                if (checkQuestion.rowCount > 0) {
                     await connect.query(`
                         INSERT INTO tbl_survey_answer(survey_id, question_id, user_id, answer)
                         VALUES($1, $2, $3, $4)    
@@ -194,6 +196,7 @@ module.exports = {
                 message: 'SUCCESS'
             });
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",

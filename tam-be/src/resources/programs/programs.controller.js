@@ -466,7 +466,7 @@ module.exports = {
                     tbl_user_program.checkin_date AS checkin_date
                 FROM 
                     tbl_programs
-                LEFT JOIN
+                INNER JOIN
                     tbl_user_program
                 ON 
                     tbl_user_program.program_id=tbl_programs.id
@@ -476,9 +476,7 @@ module.exports = {
                     tbl_program_information.program_id=tbl_programs.id
                 WHERE 
                     tbl_programs.id::TEXT = $1  
-                AND 
-                    tbl_user_program.user_id = $2
-            `, [id, req.user.id]);
+            `, [id,]);
 
 
             const dressCode = await connect.query(`
@@ -489,11 +487,17 @@ module.exports = {
                 WHERE program_id = $1
             `, [id]);
 
+            const dressCodeRules = await connect.query(`
+                SELECT 
+                   ${lang == 'id' ? 'tbl_program_dress_code.rules_id' : ' tbl_program_dress_code.rules_en'} AS rules
+                FROM tbl_program_dress_code 
+                WHERE program_id = $1
+            `, [id]);
+
             const rules = await connect.query(`
                 SELECT 
-                    ARRAY_AGG(${lang == 'id' ? 'tbl_program_rules.title_id' : 'tbl_program_rules.title_en'}) as rules
-                FROM tbl_program_rules 
-                WHERE program_id = $1    
+                   ${lang == 'id' ? 'rules_id' : 'rules_en'} AS rules
+                FROM tbl_programs WHERE id = $1
             `, [id]);
 
             const rundown = await connect.query(`
@@ -505,20 +509,7 @@ module.exports = {
                 WHERE program_id = $1    
             `, [id]);
 
-            const dresscoderules = await connect.query(`
-                SELECT * FROM tbl_program_dress_code_rules WHERE program_id = $1    
-            `, [id]);
-            let listDressCodeRules = [];
 
-            for (let i = 0; i < dresscoderules.rows.length; i++) {
-                const e = dresscoderules.rows[i];
-                if (lang == 'id') {
-                    listDressCodeRules.push(e.title_id);
-                } else {
-                    listDressCodeRules.push(e.title_en);
-                }
-
-            }
 
             return res.status(200).send({
                 status: true,
@@ -527,9 +518,9 @@ module.exports = {
                 dress_code: {
                     dress_code_image: dressCode.rows[0] ? dressCode.rows[0].dress_code_image : null,
                     title: dressCode.rows[0] ? dressCode.rows[0].title : null,
-                    dress_rules: listDressCodeRules
+                    dress_rules: dressCodeRules.rows[0].rules
                 },
-                rules: rules.rows[0].rules ?? null,
+                rules: rules.rows[0].rules,
                 rundown: rundown.rows,
             });
         } catch (e) {

@@ -42,24 +42,25 @@ router.post('/import-user', async (req, res, next) => {
             spouseProgram = data[2][12];
             // Look for program list in first few rows
             for (let i = 0; i < Math.min(5, data.length); i++) {
-                if (data[i] && data[i].length > 13) {
+                if (data[i] && data[i].length > 12) {
                     const tempProgram = [];
-                    for (let j = 8; j <= 12; j++) {
+                    for (let j = 8; j < 12; j++) {
                         if (data[i][j] !== undefined && data[i][j] !== null && data[i][j] !== '') {
                             tempProgram.push(data[i][j]);
                         }
                     }
-                    if (tempProgram.length === 5) {
+                    if (tempProgram.length === 4) {
                         listProgram = tempProgram;
                         break;
                     }
                 }
             }
-            if (listProgram.length === 5) break;
+            if (listProgram.length === 4) break;
         }
+
         console.log(listProgram);
 
-        if (listProgram.length !== 5) {
+        if (listProgram.length !== 4) {
             console.error('Program list found:', listProgram);
             throw new Error('Could not find valid program list in Excel file');
         }
@@ -101,9 +102,7 @@ router.post('/import-user', async (req, res, next) => {
                 let mainUser = await processMainUser(connect, e, passBcrypted);
                 if (!mainUser) return;
 
-
                 const spousePromise = processSpouse(connect, e, mainUser, passBcrypted, spouseProgram);
-
 
                 const programPromises = processPrograms(connect, mainUser, e, programMap);
 
@@ -115,7 +114,7 @@ router.post('/import-user', async (req, res, next) => {
 
 
                 await Promise.all([
-                    spousePromise,
+                    // spousePromise,
                     ...programPromises,
                     accommodationPromise,
                     souvenirPromise
@@ -247,10 +246,10 @@ function processPrograms(connect, mainUser, e, programMap) {
     console.log('Program Map:', programMap);
 
     const programData = [
-        { seatIndex: 15, gate: null, insert: e[7] ? true : false },
-        { seatIndex: null, gate: null, insert: e[8] ? true : false },
-        { seatIndex: 17, gate: 16, insert: e[9] ? true : false },
-        { seatIndex: 19, gate: 18, insert: e[10] ? true : false }
+        { seatIndex: 15, gate: null, participant: 8 },
+        { seatIndex: null, gate: null, participant: 9 },
+        { seatIndex: 17, gate: 16, participant: 10 },
+        { seatIndex: 19, gate: 18, participant: 11 }
     ];
 
 
@@ -267,12 +266,12 @@ function processPrograms(connect, mainUser, e, programMap) {
 
         const seat = data.seatIndex ? e[data.seatIndex] : null;
         const gate = data.gate ? e[data.gate] : null;
-        const insert = data.insert;
+        const isParticipant = e[data.participant] === 'O';
+
 
         console.log(`Inserting program with seat: ${seat}, gate: ${gate}`);
 
-
-        if (insert) {
+        if (isParticipant) {
             return connect.query(
                 'SELECT id FROM tbl_user_program WHERE user_id = $1 AND program_id = $2',
                 [mainUser, programId]
@@ -313,6 +312,7 @@ function processPrograms(connect, mainUser, e, programMap) {
                     throw error;
                 });
         }
+
     });
 }
 

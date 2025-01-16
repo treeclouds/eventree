@@ -23,7 +23,11 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
+<<<<<<< HEAD
         const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules = '[]', program_id, rundown = '[]', dress_code_rules = '[]', information_id, information_en } = req.body;
+=======
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_en, program_rules_id } = req.body;
+>>>>>>> origin/lutfi-dev
         let programPublic = 'program/';
         let settingPublic = 'setting_layout/';
         let dresscodePublic = 'dress_code/';
@@ -56,7 +60,55 @@ router.post('/update/:id', async (req, res, next) => {
                 }
             }
 
+<<<<<<< HEAD
             // Update program
+=======
+        const checkProgram = await connect.query(`
+            SELECT * FROM tbl_programs WHERE id = $1    
+        `, [id]);
+
+        const program_rules_id_arr = program_rules_id.split(",").map(item => item.trim());
+        const program_rules_en_arr = program_rules_en.split(",").map(item => item.trim());
+
+        const updateProgram = await connect.query(`
+            UPDATE tbl_programs SET 
+            title_id = $1,
+            title_en = $2,
+            description_id = $3,
+            description_en = $4,
+            address = $5,
+            venue = $6,
+            latitude = $7,
+            longitude = $8,
+            date = $9,
+            start_time = $10,
+            end_time = $11,
+            rules_id = $12,
+            rules_en = $13
+            WHERE id::TEXT = $14
+        `, [
+            title_id,
+            title_en,
+            description_id,
+            description_en,
+            address,
+            venue,
+            latitude,
+            longitude,
+            date,
+            start_time,
+            end_time,
+            program_rules_id_arr,
+            program_rules_en_arr,
+            id
+        ]);
+
+        const checkInformation = await connect.query(`
+            SELECT * FROM tbl_program_information WHERE program_id = $1    
+        `, [id]);
+
+        if (checkInformation.rowCount == 0) {
+>>>>>>> origin/lutfi-dev
             await connect.query(`
                 UPDATE tbl_programs SET 
                 title_id = $1,
@@ -97,7 +149,97 @@ router.post('/update/:id', async (req, res, next) => {
 
             if (checkInformation.rowCount == 0) {
                 await connect.query(`
+<<<<<<< HEAD
                     INSERT INTO tbl_program_information(program_id, title_id, title_en)
+=======
+                    UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
+                `, [generatedQR.key, id]);
+                fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
+            }), 3000);
+        }
+
+
+        if (programImage) {
+            await connect.query(`
+                update tbl_programs SET image = $1 WHERE id::TEXT = $2    
+            `, [programImage, id]);
+        }
+
+        if (settingImage) {
+            await connect.query(`
+                update tbl_programs SET setting_layout = $1 WHERE id::TEXT = $2    
+            `, [settingImage, id]);
+        }
+
+        if (dressCodeImage) {
+            await connect.query(`
+                UPDATE tbl_program_dress_code SET image = $1 WHERE program_id = $2    
+            `, [dressCodeImage, id]);
+        }
+
+        await connect.query(`
+            DELETE FROM tbl_program_rules WHERE program_id = $1  
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_rundown WHERE program_id = $1  
+        `, [id]);
+
+
+
+        const programDressCode = await connect.query(`
+            SELECT * FROM tbl_program_dress_code WHERE program_id = $1    
+        `, [id]);
+        const dc_rules_id_arr = dc_rules_id.split(",").map(item => item.trim());
+        const dc_rules_en_arr = dc_rules_en.split(",").map(item => item.trim());
+        console.log(dc_rules_id_arr);
+        console.log(dc_rules_en_arr);
+        if (programDressCode.rowCount == 0) {
+            await connect.query(`
+                INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image, rules_id, rules_en)
+                VALUES($1, $2, $3, $4, $5, $6)    
+            `, [id, dress_code_description_id, dress_code_description_en, dressCodeImage, dc_rules_id_arr, dc_rules_en_arr]);
+        } else {
+            await connect.query(`
+                    UPDATE tbl_program_dress_code SET title_id = $1, title_en = $2, rules_id = $3, rules_en = $4
+                    WHERE id = $5
+                `, [dress_code_description_id, dress_code_description_en, dc_rules_id_arr, dc_rules_en_arr, programDressCode.rows[0].id]);
+
+            if (dressCodeImage) {
+                await connect.query(`
+                        UPDATE tbl_program_dress_code SET image = $1
+                        WHERE id = $2
+                    `, [dressCodeImage, programDressCode.rows[0].id]);
+            }
+        }
+
+        let rules_parse = null;
+
+        if (rules.length > 0) {
+            rules_parse = JSON.parse(rules);
+        }
+
+        let rundown_parse = null;
+
+        if (rundown.length > 0) {
+            rundown_parse = JSON.parse(rundown);
+        }
+
+        let dress_code_parse = null;
+
+        if (dress_code_rules.length > 0) {
+            dress_code_parse = JSON.parse(dress_code_rules);
+        }
+
+        if (rules_parse) {
+            for (let i = 0; i < rules_parse.length; i++) {
+                const e = rules_parse[i];
+                console.log(e.en);
+                const rulesEN = e.en;
+                const rulesID = e.id;
+                await connect.query(`
+                    INSERT INTO tbl_program_rules(program_id, title_id, title_en)
+>>>>>>> origin/lutfi-dev
                     VALUES($1, $2, $3)    
                 `, [id, information_id, information_en]);
             } else {
@@ -213,7 +355,7 @@ router.post('/create', async (req, res, next) => {
         var programPublic = 'program/';
         var settingPublic = 'setting_layout/';
         var dresscodePublic = 'dress_code/';
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_id, program_rules_en } = req.body;
 
         let programImage = null;
         let settingImage = null;
@@ -244,10 +386,11 @@ router.post('/create', async (req, res, next) => {
 
         const uniquePass = uuidv4().substring(0, 5).toUpperCase();
         const accessPass = crypto.createHash('sha256').update(uniquePass).digest('hex').substring(0, 5).toUpperCase();
-
+        const program_rules_id_arr = program_rules_id.split(", ").map(item => item.trim());
+        const program_rules_en_arr = program_rules_en.split(", ").map(item => item.trim());
         const insertProgram = await connect.query(`
-            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass)
-            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14)  
+            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass,rules_id, rules_en)
+            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14, $15, $16)  
             RETURNING id
         `, [
             title_id,
@@ -263,7 +406,9 @@ router.post('/create', async (req, res, next) => {
             end_time,
             settingImage,
             programImage,
-            accessPass
+            accessPass,
+            program_rules_id_arr,
+            program_rules_en_arr
         ]);
 
         if (information_id && information_en) {
@@ -279,21 +424,24 @@ router.post('/create', async (req, res, next) => {
             UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
         `, [generatedQR.key, insertProgram.rows[0].id]);
 
-        var dress_code_rules_parse = JSON.parse(dress_code_rules);
-        for (let i = 0; i < dress_code_rules_parse.length; i++) {
-            const e = dress_code_rules_parse[i];
-            await connect.query(`
-                INSERT INTO tbl_program_dress_code_rules(title_id, title_en, program_id)
-                VALUES($1, $2, $3)    
-            `, [e.rules_id, e.rules_en, insertProgram.rows[0].id]);
-        }
+        // var dress_code_rules_parse = JSON.parse(dress_code_rules);
+        // for (let i = 0; i < dress_code_rules_parse.length; i++) {
+        //     const e = dress_code_rules_parse[i];
+        //     await connect.query(`
+        //         INSERT INTO tbl_program_dress_code_rules(title_id, title_en, program_id)
+        //         VALUES($1, $2, $3)    
+        //     `, [e.rules_id, e.rules_en, insertProgram.rows[0].id]);
+        // }
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
+            const dc_rules_id_arr = dc_rules_id.split(", ").map(item => item.trim());
+            const dc_rules_en_arr = dc_rules_en.split(", ").map(item => item.trim());
             await connect.query(`
-            INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
-            VALUES($1, $2, $3, $4)    
-        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
+            INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image, rules_id, rules_en)
+            VALUES($1, $2, $3, $4, $5, $6)    
+        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage, dc_rules_id_arr, dc_rules_en_arr]);
         }
+
         var rules_parse = JSON.parse(rules);
         for (let i = 0; i < rules_parse.length; i++) {
             const e = rules_parse[i];

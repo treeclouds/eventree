@@ -43,7 +43,7 @@ router.post('/create', async (req, res, next) => {
 
         for (let i = 0; i < userProgram.rows.length; i++) {
             const e = userProgram.rows[i];
-
+            console.log(e.user_id);
             await connect.query(`
                 INSERT INTO tbl_user_survey(survey_id, user_id, status)
                 VALUES($1, $2, $3)    
