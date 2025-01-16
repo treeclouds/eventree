@@ -16,369 +16,383 @@ const { connect } = require('http2');
 router.post('/import-user', async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const uploadPath = 'public/document/';
-        let data = [];
-        let idUser;
         if (!req.files) {
             req.flash('failure', 'No file uploaded!');
             return res.redirect('/users/');
         }
 
         const { file } = req.files;
-
-        var checkExtension = checkFileIsExcel(file.mimetype);
-
-        if (!checkExtension) {
+        if (!checkFileIsExcel(file.mimetype)) {
             req.flash('failure', 'File extension is not allowed!');
             return res.redirect('/users/');
         }
 
-        var randName = getRandFileName();
-        var extension = path.extname(file.name);
-        var fileImport = randName + extension;
+        const uploadPath = 'public/document/';
+        const fileImport = getRandFileName() + path.extname(file.name);
         await moveFile(file, uploadPath + fileImport);
 
-        var workbook = xlsx.readFile(uploadPath + fileImport);
+        const workbook = xlsx.readFile(uploadPath + fileImport);
 
-        var sheet_name_list = workbook.SheetNames;
-        console.log(sheet_name_list);
-
-        for (let i = 0; i < sheet_name_list.length; i++) {
-            const e = sheet_name_list[i];
-            console.log(e);
-            var datas = xlsx.utils.sheet_to_json(
-                workbook.Sheets[e]);
-            console.log(data);
-            for (let idx = 0; idx < datas.length; idx++) {
-                const e = datas[idx];
-                if (idx > 1 && e.__EMPTY_4 != null) {
-                    data.push(e);
-                    console.log(e);
+        // Extract program list from all sheets until we find it
+        let listProgram = [];
+        let spouseProgram = null;
+        for (const sheetName of workbook.SheetNames) {
+            const sheet = workbook.Sheets[sheetName];
+            const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
+            spouseProgram = data[2][12];
+            // Look for program list in first few rows
+            for (let i = 0; i < Math.min(5, data.length); i++) {
+                if (data[i] && data[i].length > 13) {
+                    const tempProgram = [];
+                    for (let j = 8; j <= 12; j++) {
+                        if (data[i][j] !== undefined && data[i][j] !== null && data[i][j] !== '') {
+                            tempProgram.push(data[i][j]);
+                        }
+                    }
+                    if (tempProgram.length === 5) {
+                        listProgram = tempProgram;
+                        break;
+                    }
                 }
             }
+            if (listProgram.length === 5) break;
         }
-        connect.query(`BEGIN`);
+        console.log(listProgram);
 
-        data.forEach(async (e) => {
-            // console.log(e);
-            var email = e['10'] ?? '';
-            var phone = e['9'] ?? '';
-            var name = e.__EMPTY_8 ?? '';
-            var hotel = e.__EMPTY_32 ?? '';
-            var room_no = e.__EMPTY_33 ?? '';
-            var room_type = e.__EMPTY_34 ?? '';
-            var room_preferences = e.__EMPTY_35 ?? '';
-            var room_remark = e.__EMPTY_36 ?? '';
-            var checkin = `${e.__EMPTY_37 ?? ''} `;
-            var checkout = `${e.__EMPTY_38 ?? ''} `;
-            var souvenir_name = e.__EMPTY_41 ?? null;
-            var souvenir_location = e.__EMPTY_42 ?? null;
-            var spouse_souvenir = e.__EMPTY_45 ? e.__EMPTY_45 != 'NO SPOUSE' ? e.__EMPTY_45 : null : null;
-            const startDate = new Date(1900, 0, 1); // January 1, 1900
-            const actualCheckin = new Date(startDate.getTime() + (checkin - 1) * 24 * 60 * 60 * 1000);
-            const actualCheckout = new Date(startDate.getTime() + (checkout - 1) * 24 * 60 * 60 * 1000);
+        if (listProgram.length !== 5) {
+            console.error('Program list found:', listProgram);
+            throw new Error('Could not find valid program list in Excel file');
+        }
 
-            let id_accommodation = '';
-            let id_souvenir = null;
-            let id_user = '';
-            if (e.__EMPTY_46 != 'NO SPOUSE ') {
-                // console.log(e);
-            }
-            console.log('here name = ', name);
+        // Extract user list from all sheets
+        let listUser = [];
+        for (const sheetName of workbook.SheetNames) {
+            const sheet = workbook.Sheets[sheetName];
+            const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
+            // Skip header rows and add all non-empty rows
+            const users = data.slice(4).filter(row => row && row.length > 0);
+            listUser = listUser.concat(users);
+        }
 
-            var passSpouse = await bcrypt.hash('12345678', 10);
+        // Prepare password hash once
+        const passBcrypted = await bcrypt.hash('P4ssw0rd', 10);
 
-            var fields = await generateImportRequest(e);
+        await connect.query('BEGIN');
 
-            if (email != '' && phone != '') {
-                const checkUser = await connect.query(`
-                    SELECT * FROM tbl_users WHERE email = $1 AND phone = $2    
-                `, [email, phone]);
+        // Prepare program IDs map to avoid repeated queries
+        const programQueries = await Promise.all(
+            listProgram.map(program =>
+                connect.query('SELECT id FROM tbl_programs WHERE access_pass = $1', [program])
+            )
+        );
+        const programMap = new Map(
+            programQueries
+                .map((result, index) => result.rows[0] ? [listProgram[index], result.rows[0].id] : null)
+                .filter(Boolean)
+        );
 
-                if (checkUser.rowCount == 0) {
+        // Process users in batches
+        const BATCH_SIZE = 50;
+        for (let i = 0; i < listUser.length; i += BATCH_SIZE) {
+            const batch = listUser.slice(i, i + BATCH_SIZE);
+            await Promise.all(batch.map(async (e) => {
+                if (!e[5]) return;
 
-                    const insertUser = await connect.query(`
-                        INSERT INTO tbl_users(
-                            fullname,
-                            email,
-                            phone,
-                            password,
-                            city,
-                            meal_preferences,
-                            parent_user,
-                            category,
-                            gender,
-                            company_name,
-                            company_branch,
-                            position,
-                            type,
-                            is_eligible_spouse)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)   
-                        RETURNING id
-                    `, fields);
-                    id_user = insertUser.rows[0].id;
-                } else {
-                    id_user = checkUser.rows[0].id;
-                }
-            } else {
-                if (name != '') {
-                    const checkName = await connect.query(`
-                        SELECT * FROM tbl_users WHERE fullname = $1    
-                    `, [name]);
-
-                    if (checkName.rowCount == 0) {
-                        const insertUser = await connect.query(`
-                            INSERT INTO tbl_users(
-                                fullname,
-                                email,
-                                phone,
-                                password,
-                                city,
-                                meal_preferences,
-                                parent_user,
-                                category,
-                                gender,
-                                company_name,
-                                company_branch,
-                                position,
-                                type,
-                                is_eligible_spouse)
-                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)   
-                            RETURNING id
-                        `, fields);
-
-                        id_user = insertUser.rows[0].id;
-                    } else {
-                        id_user = checkName.rows[0].id;
-                    }
-                }
-            }
-
-            const checkHotel = await connect.query(`
-                SELECT * FROM tbl_accommodation WHERE LOWER(TRIM(hotel_name)) = LOWER(TRIM($1))   
-            `, [hotel]);
-
-            if (checkHotel.rowCount == 0) {
-                const hotelInsert = await connect.query(`
-                    INSERT INTO tbl_accommodation(hotel_name, check_in, check_out) 
-                    VALUES($1, $2, $3) 
-                    ON CONFLICT (hotel_name) 
-                    DO UPDATE 
-                    SET hotel_name = EXCLUDED.hotel_name,
-                    check_in = EXCLUDED.check_in,
-                    check_out = EXCLUDED.check_out
-                    RETURNING id;
-                `, [hotel, actualCheckin, actualCheckout]);
-                id_accommodation = hotelInsert.rows[0].id;
-            } else {
-                id_accommodation = checkHotel.rows[0].id;
-            }
-
-            const checkSouvenir = await connect.query(`
-                SELECT * FROM tbl_souvenir WHERE LOWER(TRIM(name)) = LOWER(TRIM($1))  
-            `, [souvenir_name]);
+                let mainUser = await processMainUser(connect, e, passBcrypted);
+                if (!mainUser) return;
 
 
-            if (checkSouvenir.rowCount == 0) {
-                if (souvenir_name) {
-                    const insertSouvenir = await connect.query(`
-                        INSERT INTO tbl_souvenir(name, image, total_claim)
-                        VALUES($1, $2, $3)  
-                        ON CONFLICT (name) 
-                        DO UPDATE 
-                        SET name = EXCLUDED.name 
-                        RETURNING id  
-                    `, [
-                        souvenir_name,
-                        null,
-                        0
-                    ]);
-                    id_souvenir = insertSouvenir.rows[0].id;
-                }
-            } else {
-                id_souvenir = checkSouvenir.rows[0].id;
-            }
-
-            if (id_souvenir) {
-                const checkUserSouvenir = await connect.query(`
-                SELECT * FROM tbl_user_souvenir WHERE user_id = $1 AND souvenir_id = $2    
-            `, [id_user, id_souvenir]);
-
-                if (checkUserSouvenir.rowCount == 0 && souvenir_location) {
-                    const dateObject = e.__EMPTY_43 ? new Date(e.__EMPTY_43.replace('Februari', 'February')) : null;
-                    const formattedDate = e.__EMPTY_43 ? dateObject.toISOString().split('T')[0] : null;
-                    const startTime = e.__EMPTY_44 ? e.__EMPTY_44.split('-')[0].replace('.', ':') : null;
-                    const endTime = e.__EMPTY_44 ? e.__EMPTY_44.split('-')[1].replace('.', ':') : null;
-                    await connect.query(`
-                    INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)   
-                    VALUES($1, $2, $3, $4, $5, $6, $7) 
-                `, [
-                        id_user,
-                        id_souvenir,
-                        formattedDate,
-                        startTime,
-                        endTime,
-                        souvenir_location,
-                        false
-                    ]);
-                }
-            }
-
-            const checkUserAccommodation = await connect.query(`
-                SELECT * FROM tbl_user_accommodation WHERE user_id = $1 AND accommodation_id = $2    
-            `, [id_user, id_accommodation]);
+                const spousePromise = processSpouse(connect, e, mainUser, passBcrypted, spouseProgram);
 
 
+                const programPromises = processPrograms(connect, mainUser, e, programMap);
 
-            if (checkUserAccommodation.rowCount == 0) {
-                await connect.query(`
-                    INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, user_id) 
-                    VALUES($1, $2, $3, $4, $5, $6, $7, $8)   
-                `, [
-                    id_accommodation,
-                    room_no,
-                    room_type,
-                    room_preferences,
-                    room_remark,
-                    actualCheckin,
-                    actualCheckout,
-                    id_user
+
+                const accommodationPromise = processAccommodation(connect, e, mainUser);
+
+
+                const souvenirPromise = processSouvenir(connect, e, mainUser);
+
+
+                await Promise.all([
+                    spousePromise,
+                    ...programPromises,
+                    accommodationPromise,
+                    souvenirPromise
                 ]);
-            }
+            }));
+        }
 
-            const checkSpouse = await connect.query(`
-                SELECT * FROM tbl_users WHERE parent_user = $1 AND type = $2    
-            `, [id_user, 'SPOUSE']);
-
-            if (checkSpouse.rowCount == 0 && e.__EMPTY_17) {
-                let emailSpouse = e.__EMPTY_21;
-                let phoneSpouse = e.__EMPTY_20;
-                let spouse_souvenir_id = null;
-                if (emailSpouse == 'NA') {
-                    emailSpouse = null;
-                }
-                if (phoneSpouse == 'NA') {
-                    phoneSpouse = null;
-                }
-                const loc = e.__EMPTY_46 ? e.__EMPTY_46 : null;
-                const dateObject = e.__EMPTY_47 ? new Date(e.__EMPTY_47.replace('Februari', 'February')) : null;
-                const formattedDate = dateObject ? dateObject.toISOString().split('T')[0] : null;
-                const startTime = e.__EMPTY_48 ? e.__EMPTY_48.split('-')[0].replace('.', ':') : null;
-                const endTime = e.__EMPTY_48 ? e.__EMPTY_48.split('-')[1].replace('.', ':') : null;
-
-                const insertSpouse = await connect.query(`
-                        INSERT INTO tbl_users(
-                            fullname,
-                            email,
-                            phone,
-                            password,
-                            parent_user,
-                            type,
-                            is_eligible_spouse)
-                        VALUES($1, $2, $3, $4, $5, $6, $7)
-                        RETURNING id  
-                `, [e.__EMPTY_17, emailSpouse, phoneSpouse, passSpouse, id_user, 'SPOUSE', false]);
-
-                if (spouse_souvenir) {
-                    const checkSpouseSouvenir = await connect.query(`
-                    SELECT * FROM tbl_souvenir WHERE  LOWER(TRIM(name)) = LOWER(TRIM($1))   
-                `, [spouse_souvenir]);
-
-                    if (checkSpouseSouvenir.rowCount == 0) {
-
-                        const insertSpouseSouvenir = await connect.query(`
-                            INSERT INTO tbl_souvenir(name, image, total_claim)
-                            VALUES($1, $2, $3)
-                            ON CONFLICT (name) 
-                            DO UPDATE 
-                            SET name = EXCLUDED.name
-                            RETURNING id
-                        `, [
-                            spouse_souvenir,
-                            null,
-                            0
-                        ]);
-
-                        spouse_souvenir_id = insertSpouseSouvenir.rows[0].id;
-
-                    } else {
-                        spouse_souvenir_id = checkSpouseSouvenir.rows[0].id;
-                    }
-                }
-
-                if (spouse_souvenir_id) {
-                    const checkSpouseUserSouvenir = await connect.query(`
-                        SELECT * from tbl_user_souvenir WHERE user_id = $1 AND souvenir_id = $2
-                    `, [insertSpouse.rows[0].id, spouse_souvenir_id]);
-
-                    if (checkSpouseUserSouvenir.rowCount == 0) {
-                        await connect.query(`
-                            INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
-                            VALUES($1, $2, $3, $4, $5, $6, $7)    
-                        `, [
-                            insertSpouse.rows[0].id,
-                            spouse_souvenir_id,
-                            formattedDate,
-                            startTime,
-                            endTime,
-                            loc,
-                            false
-                        ]);
-                    }
-                }
-            }
-
-            const checkUserAdditional = await connect.query(`
-                SELECT * FROM tbl_user_additional_info WHERE user_id = $1    
-            `, [id_user]);
-
-            if (checkUserAdditional.rowCount == 0) {
-                await connect.query(`
-                    INSERT INTO tbl_user_additional_info(
-                        lang,
-                        secretary_name,
-                        secretary_mail,
-                        secretary_phone,
-                        arrival_flight,
-                        est_arrival_date,
-                        est_arrival_time,
-                        departure_flight,
-                        est_departure_date,
-                        est_departure_time,
-                        user_id,
-                        transport) 
-                    VALUES($1, $2, $3, $4, $5, DATE '1900-01-01' + ($6 - 2) * INTERVAL '1 day', $7, $8, DATE '1900-01-01' + ($9 - 2) * INTERVAL '1 day', $10, $11, $12)   
-                `, [
-                    e.__EMPTY_49 ?? null,
-                    e.__EMPTY_51 ?? null,
-                    e.__EMPTY_52 ?? null,
-                    e.__EMPTY_53 ?? null,
-                    e.__EMPTY_54 ?? null,
-                    e.__EMPTY_55 ?? null,
-                    e.__EMPTY_56 ?? null,
-                    e.__EMPTY_58 ?? null,
-                    e.__EMPTY_59 ?? null,
-                    e.__EMPTY_60 ?? null,
-                    id_user,
-                    e.__EMPTY_57 ?? null,
-                ]);
-            }
-
-
-        });
-
-        connect.query(`COMMIT`);
-
+        await connect.query('COMMIT');
         req.flash('success', 'Import user success!');
         return res.redirect('/users');
-    } catch (e) {
-        console.log(e);
-        req.flash('failure', e.error);
+    } catch (error) {
+        await connect.query('ROLLBACK');
+        console.error('Import error:', error);
+        req.flash('failure', error.message);
         return res.redirect('/users');
     } finally {
         await connect.release();
     }
 });
+
+async function processMainUser(connect, e, passBcrypted) {
+    const user = await connect.query(
+        'SELECT id FROM tbl_users WHERE email = $1 AND phone = $2',
+        [e[26], e[25]]
+    );
+
+    if (user.rowCount > 0) return user.rows[0].id;
+
+    const result = await connect.query(`
+        INSERT INTO tbl_users(
+            fullname, email, phone, password, city, meal_preferences,
+            category, gender, company_name, company_branch, position,
+            type, is_eligible_spouse, login, tdc_id
+        ) VALUES($1, $2, $3, $4, '', null, $5, $6, $7, $8, $9, 'MAIN', true, false, $10)
+        RETURNING id
+    `, [e[5], e[26], e[25], passBcrypted, e[24], e[23], e[27], e[29], e[20], e[4]]);
+
+    return result.rows[0].id;
+}
+
+async function processSpouse(connect, e, mainUser, passBcrypted, spouseProgram) {
+    if (!e[45]) return;
+
+    const spouseData = [e[45], e[46], e[47], mainUser, 'SPOUSE', passBcrypted];
+
+    await connect.query(`
+        INSERT INTO tbl_users(fullname, phone, email, parent_user, type, password)
+        VALUES($1, $2, $3, $4, $5, $6)
+        ON CONFLICT (email, phone)
+        DO UPDATE SET fullname = EXCLUDED.fullname
+        RETURNING id
+    `, spouseData).then(async (result) => {
+        const checkProgram = await connect.query(`
+            SELECT * FROM tbl_programs WHERE access_pass = $1    
+        `, [spouseProgram]);
+
+        if (checkProgram.rowCount > 0) {
+            if (e[48]) {
+                let souvenir_id = null;
+                const checkSouvenir = await connect.query(`
+                SELECT * FROM tbl_souvenir WHERE name = $1    
+            `, [e[48]]);
+
+                if (checkSouvenir.rowCount == 0) {
+                    const insertSouvenir = await connect.query(`INSERT INTO tbl_souvenir(name, image,total_claim)
+                    VALUES($1, $2, $3)`, [
+                        e[48], null, 0
+                    ]);
+                    souvenir_id = insertSouvenir.rows[0].id;
+                } else {
+                    souvenir_id = checkSouvenir.rows[0].id;
+                }
+
+                await connect.query(`
+                    INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location,claimed)
+                    VALUES($1, $2, $3, $4, $5, $6, $7)    
+                `, [
+                    result.rows[0].id,
+                    souvenir_id,
+                    null,
+                    null,
+                    null,
+                    e[49],
+                    false
+                ]);
+            }
+
+            const checkSurvey = await connect.query(`
+                SELECT * FROM tbl_survey WHERE program_id = $1    
+            `, [checkProgram.rows[0].id]);
+
+
+            if (checkSurvey.rowCount > 0) {
+                await connect.query(`
+                    INSERT INTO tbl_user_survey(survey_id, user_id, status) 
+                    VALUES($1, $2, $3)  
+                `, [checkSurvey.rows[0].id, result.rows[0].id, false]);
+            }
+
+
+            await connect.query(`
+                INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, checkin_date)
+                VALUES($1, $2, $3, $4, $5)    
+            `, [result.rows[0].id, checkProgram.rows[0].id, null, null, null]);
+        }
+        return result;
+    })
+        .catch(error => {
+            console.error(`Error processing spouse program:`, error);
+            throw error;
+        });;
+
+
+}
+
+function processPrograms(connect, mainUser, e, programMap) {
+    console.log('Processing programs for user:', mainUser);
+    console.log('Program Map:', programMap);
+
+    const programData = [
+        { seatIndex: 15, gate: null, insert: e[7] ? true : false },
+        { seatIndex: null, gate: null, insert: e[8] ? true : false },
+        { seatIndex: 17, gate: 16, insert: e[9] ? true : false },
+        { seatIndex: 19, gate: 18, insert: e[10] ? true : false }
+    ];
+
+
+    return [...programMap.entries()].map(([programName, programId]) => {
+        console.log(`Processing program: ${programName} with ID: ${programId}`);
+
+        const index = Array.from(programMap.keys()).indexOf(programName);
+        const data = programData[index];
+
+        if (!data) {
+            console.warn(`No program data found for index ${index}`);
+            return Promise.resolve();
+        }
+
+        const seat = data.seatIndex ? e[data.seatIndex] : null;
+        const gate = data.gate ? e[data.gate] : null;
+        const insert = data.insert;
+
+        console.log(`Inserting program with seat: ${seat}, gate: ${gate}`);
+
+
+        if (insert) {
+            return connect.query(
+                'SELECT id FROM tbl_user_program WHERE user_id = $1 AND program_id = $2',
+                [mainUser, programId]
+            )
+                .then(existingProgram => {
+                    if (existingProgram.rowCount === 0) {
+
+                        return connect.query(`
+                    INSERT INTO tbl_user_program(
+                        user_id, 
+                        program_id, 
+                        venue_gate, 
+                        venue_seat, 
+                        checkin_date
+                    )
+                    VALUES($1, $2, $3, $4, null)
+                    RETURNING id
+                `, [mainUser, programId, gate, seat]);
+                    }
+                    return existingProgram;
+                })
+                .then(async (result) => {
+                    const surveyCheck = await connect.query(`
+                    SELECT * FROM tbl_survey WHERE program_id = $1    
+                `, [programId]);
+                    if (surveyCheck.rowCount > 0) {
+                        await connect.query(`
+                        INSERT INTO tbl_user_survey(survey_id, user_id, status)
+                        VALUES($1, $2, $3)
+                        RETURNING id
+                    `, [surveyCheck.rows[0].id, mainUser, 'PENDING']);
+                    }
+                    console.log(`Program insertion/check result:`, result.rows);
+                    return result;
+                })
+                .catch(error => {
+                    console.error(`Error processing program:`, error);
+                    throw error;
+                });
+        }
+    });
+}
+
+
+
+async function processAccommodation(connect, e, mainUser) {
+    if (!e[32]) return;
+
+    const parseDate = (dateStr) => {
+        if (!dateStr || dateStr === '') return null;
+
+        try {
+            const currentYear = new Date().getFullYear();
+            let date = new Date(dateStr);
+
+            if (isNaN(date.getTime())) {
+                date = new Date(`${dateStr} ${currentYear}`);
+            }
+
+            if (isNaN(date.getTime())) {
+                console.warn(`Invalid date: ${dateStr}`);
+                return null;
+            }
+
+            return date.toISOString().split('T')[0];
+        } catch (err) {
+            console.warn(`Error parsing date: ${dateStr}`, err);
+            return null;
+        }
+    };
+
+    const checkIn = parseDate(e[35]);
+    const checkOut = parseDate(e[36]);
+
+
+    const accommodationResult = await connect.query(`
+        INSERT INTO tbl_accommodation(hotel_name, check_in, check_out)
+        VALUES($1, $2::date, $3::date)
+        ON CONFLICT (hotel_name) 
+        DO UPDATE SET 
+            check_in = EXCLUDED.check_in,
+            check_out = EXCLUDED.check_out
+        RETURNING id
+    `, [e[32], checkIn, checkOut]);
+
+    const accommodationId = accommodationResult.rows[0].id;
+
+
+    await connect.query(`
+        INSERT INTO tbl_user_accommodation(
+            accommodation_id, 
+            room_no, 
+            room_type, 
+            room_preferences,
+            room_remark, 
+            check_in, 
+            check_out, 
+            user_id
+        )
+        VALUES ($1, $2, $3, '', $4, $5::date, $6::date, $7)
+        ON CONFLICT DO NOTHING
+    `, [
+        accommodationId,
+        e[33],
+        e[34],
+        e[37],
+        checkIn,
+        checkOut,
+        mainUser
+    ]);
+}
+
+async function processSouvenir(connect, e, mainUser) {
+    if (!e[38]) return;
+
+    const result = await connect.query(`
+        WITH inserted_souvenir AS (
+            INSERT INTO tbl_souvenir(name, image, total_claim)
+            VALUES($1, null, 0)
+            ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+            RETURNING id
+        )
+        INSERT INTO tbl_user_souvenir(
+            user_id, souvenir_id, date, start_time,
+            end_time, location, claimed
+        )
+        SELECT $2, id, $3, $4, null, $5, false
+        FROM inserted_souvenir
+        ON CONFLICT (user_id, souvenir_id) DO NOTHING
+    `, [e[38], mainUser, e[40], e[41], e[39]]);
+}
 
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
