@@ -39,7 +39,7 @@ const SpouseComponent = () => {
   const spouseData = result.spouse;
   useEffect(() => {
     // Redirect to "/mealplan" if spouseData is not available
-    if (!spouseData?.is_eligible_spouse) {
+    if (spouseData?.is_eligible_spouse === false) {
       router.push("/mealplan");
     } else {
       setLoading(false);
