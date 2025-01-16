@@ -271,7 +271,7 @@ const ProgramDetail = (data) => {
           </div>
         </HeaderWrapper>
 
-        <div className="content-section">
+        <div className="content-section safari-only">
           <LocationWrapper>
             <div className="top-location">
               <div>

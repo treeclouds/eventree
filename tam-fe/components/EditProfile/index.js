@@ -23,7 +23,6 @@ const EditProfile = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     // Logic for form submission
-    console.log("formData:", formData);
   };
   const handleBack = () => {};
   return (

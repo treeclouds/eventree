@@ -332,7 +332,6 @@ const apiClient2 = async (endpoint, options = {}) => {
       ...options,
       headers,
     });
-    console.log(":sdsd", response);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({

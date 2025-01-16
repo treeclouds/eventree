@@ -99,14 +99,17 @@ export const ShowMoreButton = styled.div`
   transform: translateX(-50%); /* Centers the button horizontally */
   background-color: #007bff;
   color: white;
-  padding: 1rem;
+  padding: .5rem .75rem;
   font-size: 1rem;
   border: none;
   cursor: pointer;
   width: auto; /* Let the width be based on content */
   text-align: center;
-  border-radius: 5px;
   z-index: 999;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
 
   //styleName: Body/Body 02 - Bolder;
   font-size: 14px;
@@ -114,7 +117,7 @@ export const ShowMoreButton = styled.div`
   line-height: 20px;
   text-align: center;
   color: ${colors.blue700};
-  border-radius: 15px;
+  border-radius: 100px;
 
   background-color: #fff;
 `;
