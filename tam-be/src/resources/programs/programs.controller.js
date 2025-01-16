@@ -223,46 +223,61 @@ module.exports = {
         const connect = await pool.connect();
         try {
             await connect.query('BEGIN');  // Start transaction
-            
+
             const { id } = req.user;
             const { lang = 'en', page = 1, limit = 20 } = req.query;  // Add pagination
             const offset = (page - 1) * limit;
-            
+
             // Use parameterized query instead of string interpolation
             const baseQuery = `
-                SELECT 
-                    tbl_programs.title_${lang} as program_name,
-                    tbl_programs.description_${lang} AS program_description,
-                    tbl_programs.image AS program_image,
-                    tbl_programs.date > NOW() AS status,
-                    CASE 
-                        WHEN tbl_programs.date > NOW() THEN 'Up Next'
-                        ELSE 'Finished'
-                    END AS status_text,
-                    TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
-                    TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || 
-                    TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
-                    CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
-                    tbl_user_program.*
-                FROM 
-                    tbl_user_program 
-                LEFT JOIN
-                    tbl_programs
-                ON
-                    tbl_programs.id = tbl_user_program.program_id
-                WHERE       
-                    tbl_user_program.user_id = $1
-                ORDER BY 
-                    tbl_programs.date DESC
-                LIMIT $2 OFFSET $3`;
+              WITH ranked_programs AS (
+    SELECT 
+        tbl_programs.title_${lang} AS program_name,
+        tbl_programs.description_${lang} AS program_description,
+        tbl_programs.image AS program_image,
+        tbl_programs.date > NOW() AS status,
+        TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
+        TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || 
+        TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
+        CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
+        tbl_user_program.*,
+        ROW_NUMBER() OVER (PARTITION BY (tbl_programs.date > NOW()) ORDER BY tbl_programs.date ASC) AS rn_up_next, -- Rank for upcoming
+        ROW_NUMBER() OVER (PARTITION BY (tbl_programs.date <= NOW()) ORDER BY tbl_programs.date DESC) AS rn_finished -- Rank for finished
+    FROM 
+        tbl_user_program 
+    LEFT JOIN
+        tbl_programs
+    ON
+        tbl_programs.id = tbl_user_program.program_id
+    WHERE       
+        tbl_user_program.user_id = $1
+)
+SELECT
+    program_name,
+    program_description,
+    program_image,
+    status,
+    CASE
+        WHEN status = TRUE AND rn_up_next = 1 THEN 'Up Next' -- Nearest upcoming date
+        WHEN status = FALSE AND rn_finished = 1 THEN 'Finished' -- Nearest past date
+        ELSE '' -- All others
+    END AS status_text,
+    date,
+    time,
+    location,
+    *
+FROM ranked_programs
+ORDER BY date DESC
+LIMIT $2 OFFSET $3;
+`;
 
-            // Get total count for pagination
+
             const countQuery = `
                 SELECT COUNT(*) 
                 FROM tbl_user_program 
                 WHERE user_id = $1`;
 
-            // Execute queries in parallel
+
             const [data, totalCount] = await Promise.all([
                 connect.query(baseQuery, [id, limit, offset]),
                 connect.query(countQuery, [id])
@@ -273,7 +288,7 @@ module.exports = {
             // Calculate pagination metadata
             const total = parseInt(totalCount.rows[0].count);
             const totalPages = Math.ceil(total / limit);
-            
+
             return res.status(200).send({
                 status: true,
                 message: 'SUCCESS',
@@ -286,8 +301,9 @@ module.exports = {
                 }
             });
         } catch (e) {
+            console.log(e);
             await connect.query('ROLLBACK');
-            
+
             // Log error with context for debugging
             console.error('MyProgram Error:', {
                 error: e.message,
@@ -304,7 +320,7 @@ module.exports = {
                     message: 'Please try again in a moment',
                 });
             }
-            
+
             if (e.code === '57014') { // query cancelled
                 return res.status(503).send({
                     status: false,
@@ -324,7 +340,7 @@ module.exports = {
         const connect = await pool.connect();
         try {
             await connect.query('BEGIN');
-            
+
             const { qr_result } = req.params;
             const { id } = req.user;
 
@@ -391,7 +407,7 @@ module.exports = {
 
         } catch (error) {
             await connect.query('ROLLBACK');
-            
+
             // Log the error with more context
             console.error('Checkin Error:', {
                 error: error.message,
