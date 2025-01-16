@@ -9,16 +9,16 @@ import {
   InstructionsWrapper,
   MapWrapper,
 } from "./element";
-
+import i18n from "i18next";
 import { IMAGE_URL_BASE } from "@/services/api";
-import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
+import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import { useTranslation } from "next-i18next";
 import moment from "moment";
 
 const ProgramDetail = ({ data, loading, error }) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [activeTab, setActiveTab] = useState(0);
-  const { t } = useTranslation("common");
+  const { t } = i18n;
 
   // Default coordinates for Mulia Resort Nusa Dua Bali
   const defaultPosition = { lat: -8.803554693667097, lng: 115.18891661525103 };
