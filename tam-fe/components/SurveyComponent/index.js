@@ -80,6 +80,11 @@ const Survey = () => {
     setCancelMessage(false);
   };
 
+  const isAnswerProvided = () => {
+    const currentAnswer =
+      answers[currentIndex]?.answer || answers[currentIndex]?.value;
+    return currentAnswer && currentAnswer.trim() !== ""; // Ensure it's not empty or just spaces
+  };
   return (
     <>
       {cancelMessage && (
@@ -162,13 +167,14 @@ const Survey = () => {
           </div>
         </QuestionWrapper>
       </Wrapper>
+
       <ButtonWrapper>
         {currentIndex < surveyData?.length - 1 ? (
-          <Button disabled={false} onClick={handleNext}>
+          <Button disabled={!isAnswerProvided()} onClick={handleNext}>
             Continue
           </Button>
         ) : (
-          <Button disabled={false} onClick={handleSubmit}>
+          <Button disabled={!isAnswerProvided()} onClick={handleSubmit}>
             Submit Survey
           </Button>
         )}

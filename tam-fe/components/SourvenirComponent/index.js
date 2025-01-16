@@ -203,7 +203,7 @@ const Souvenir = () => {
         </div>
       </StyledDrawer>
       <Wrapper>
-        <HeaderBack title="Souvenir" type="dark" />
+        <HeaderBack title="Souvenir" type="dark" goto="home" />
         <Gap height="1rem" />
         <h2 className="title-main">{t("souvenir.fill-survey")}</h2>
         <Gap height="2rem" />
@@ -218,7 +218,7 @@ const Souvenir = () => {
               <>
                 <strong>
                   {progress?.total_completed}/{progress?.total_mandatory}{" "}
-                    {t("souvenir.req-survey")}{" "}
+                  {t("souvenir.req-survey")}{" "}
                 </strong>
                 {t("souvenir.req-survey-info")}
               </>
