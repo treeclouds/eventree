@@ -75,7 +75,14 @@ const ProgramDetail = (data) => {
     setError(false);
     setErrorMessage(""); // Clear any error message
     setQrMessage("");
-    window.location.reload();
+
+    // Delay before executing the next part
+    setTimeout(() => {
+      // Second delay before reload
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000); // 1 second delay before reload
+    }, 1000); // 1 second delay before starting the reload process
   };
 
   const handleInputCodeManually = async () => {
