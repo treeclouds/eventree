@@ -19,15 +19,12 @@ const crypto = require('crypto');
 const fs = require('fs');
 const { publicFolderPath } = require('../../config');
 
+
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-<<<<<<< HEAD
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules = '[]', program_id, rundown = '[]', dress_code_rules = '[]', information_id, information_en } = req.body;
-=======
         const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_en, program_rules_id } = req.body;
->>>>>>> origin/lutfi-dev
         let programPublic = 'program/';
         let settingPublic = 'setting_layout/';
         let dresscodePublic = 'dress_code/';
@@ -37,32 +34,29 @@ router.post('/update/:id', async (req, res, next) => {
 
         await connect.query(`BEGIN`);
 
-        try {
-            if (req.files) {
-                const { program, setting, dress_code_image } = req.files;
-                if (program) {
-                    var randName = getRandFileName();
-                    var extension = path.extname(program.name);
-                    programImage = programPublic + randName + extension;
-                    uploadFile(program, programImage);
-                }
-                if (setting) {
-                    var randName = getRandFileName();
-                    var extension = path.extname(setting.name);
-                    settingImage = settingPublic + randName + extension;
-                    uploadFile(setting, settingImage);
-                }
-                if (dress_code_image) {
-                    var randName = getRandFileName();
-                    var extension = path.extname(dress_code_image.name);
-                    dressCodeImage = dresscodePublic + randName + extension;
-                    uploadFile(dress_code_image, dressCodeImage);
-                }
-            }
+        if (req.files) {
+            const { program, setting, dress_code_image } = req.files;
+            if (program) {
 
-<<<<<<< HEAD
-            // Update program
-=======
+                var randName = getRandFileName();
+                var extension = path.extname(program.name);
+                programImage = programPublic + randName + extension;
+                uploadFile(program, programImage);
+            }
+            if (setting) {
+                var randName = getRandFileName();
+                var extension = path.extname(setting.name);
+                settingImage = settingPublic + randName + extension;
+                uploadFile(setting, settingImage);
+            }
+            if (dress_code_image) {
+                var randName = getRandFileName();
+                var extension = path.extname(dress_code_image.name);
+                dressCodeImage = dresscodePublic + randName + extension;
+                uploadFile(dress_code_image, dressCodeImage);
+            }
+        }
+
         const checkProgram = await connect.query(`
             SELECT * FROM tbl_programs WHERE id = $1    
         `, [id]);
@@ -108,50 +102,34 @@ router.post('/update/:id', async (req, res, next) => {
         `, [id]);
 
         if (checkInformation.rowCount == 0) {
->>>>>>> origin/lutfi-dev
             await connect.query(`
-                UPDATE tbl_programs SET 
-                title_id = $1,
-                title_en = $2,
-                description_id = $3,
-                description_en = $4,
-                address = $5,
-                venue = $6,
-                latitude = $7,
-                longitude = $8,
-                date = $9,
-                start_time = $10,
-                end_time = $11,
-                image = COALESCE($13, image),
-                setting_layout = COALESCE($14, setting_layout)
-                WHERE id::TEXT = $12
+                INSERT INTO tbl_program_information(program_id, title_id, title_en)
+                VALUES($1, $2, $3)    
+            `, [id, information_id, information_en]);
+        } else {
+            await connect.query(`
+                UPDATE tbl_program_information SET title_id = $1, title_en = $2 WHERE id = $3    
             `, [
-                title_id,
-                title_en,
-                description_id,
-                description_en,
-                address,
-                venue,
-                latitude,
-                longitude,
-                date,
-                start_time,
-                end_time,
-                id,
-                programImage,
-                settingImage
+                information_id,
+                information_en,
+                checkInformation.rows[0].id
             ]);
+        }
 
-            // Update or insert program information
-            const checkInformation = await connect.query(`
-                SELECT * FROM tbl_program_information WHERE program_id = $1    
-            `, [id]);
+        if (checkProgram.rows[0].qr_data) {
+            var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
 
-            if (checkInformation.rowCount == 0) {
+            setTimeout((async () => {
+                const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
+                const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
+                console.log(data);
+                console.log(fileBuffer);
+                var file = {
+                    data: fileBuffer,
+                    mimetype: 'image/png',
+                };
+                uploadFile(file, generatedQR.key);
                 await connect.query(`
-<<<<<<< HEAD
-                    INSERT INTO tbl_program_information(program_id, title_id, title_en)
-=======
                     UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
                 `, [generatedQR.key, id]);
                 fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
@@ -239,112 +217,50 @@ router.post('/update/:id', async (req, res, next) => {
                 const rulesID = e.id;
                 await connect.query(`
                     INSERT INTO tbl_program_rules(program_id, title_id, title_en)
->>>>>>> origin/lutfi-dev
                     VALUES($1, $2, $3)    
-                `, [id, information_id, information_en]);
-            } else {
-                await connect.query(`
-                    UPDATE tbl_program_information SET title_id = $1, title_en = $2 WHERE id = $3    
-                `, [
-                    information_id,
-                    information_en,
-                    checkInformation.rows[0].id
-                ]);
+                `, [program_id, rulesID, rulesEN]);
             }
-
-            // Update or insert dress code
-            const programDressCode = await connect.query(`
-                SELECT * FROM tbl_program_dress_code WHERE program_id = $1    
-            `, [id]);
-
-            if (programDressCode.rowCount == 0) {
-                await connect.query(`
-                    INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
-                    VALUES($1, $2, $3, $4)    
-                `, [id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
-            } else {
-                await connect.query(`
-                    UPDATE tbl_program_dress_code 
-                    SET 
-                        title_id = $1, 
-                        title_en = $2,
-                        image = COALESCE($4, image)
-                    WHERE id = $3
-                `, [
-                    dress_code_description_id,
-                    dress_code_description_en,
-                    programDressCode.rows[0].id,
-                    dressCodeImage
-                ]);
-            }
-
-            // Parse and validate JSON inputs
-            let rules_parse = [];
-            let rundown_parse = [];
-            let dress_code_parse = [];
-
-            try {
-                rules_parse = JSON.parse(rules);
-                rundown_parse = JSON.parse(rundown);
-                dress_code_parse = JSON.parse(dress_code_rules);
-            } catch (parseError) {
-                console.error('Error parsing JSON:', parseError);
-                throw new Error('Invalid JSON format in rules, rundown, or dress code rules');
-            }
-
-            // Update rules using a transaction
-            await connect.query(`DELETE FROM tbl_program_rules WHERE program_id = $1`, [id]);
-            if (rules_parse && rules_parse.length > 0) {
-                for (const rule of rules_parse) {
-                    await connect.query(`
-                        INSERT INTO tbl_program_rules(program_id, rules)
-                        VALUES($1, $2)
-                    `, [id, rule]);
-                }
-            }
-
-            // Update rundown using a transaction
-            await connect.query(`DELETE FROM tbl_program_rundown WHERE program_id = $1`, [id]);
-            if (rundown_parse && rundown_parse.length > 0) {
-                for (const item of rundown_parse) {
-                    await connect.query(`
-                        INSERT INTO tbl_program_rundown(program_id, start_time, activity_id, activity_en)
-                        VALUES($1, $2, $3, $4)
-                    `, [id, item.time, item.activity_id, item.activity_en]);
-                }
-            }
-
-            // Update dress code rules using a transaction
-            await connect.query(`DELETE FROM tbl_program_dress_code_rules WHERE program_id = $1`, [id]);
-            if (dress_code_parse && dress_code_parse.length > 0) {
-                for (const rule of dress_code_parse) {
-                    await connect.query(`
-                        INSERT INTO tbl_program_dress_code_rules(program_id, title_id, title_en)
-                        VALUES($1, $2, $3)
-                    `, [id, rule.title_id, rule.title_en]);
-                }
-            }
-
-            await connect.query('COMMIT');
-
-            return res.status(200).send({
-                status: true,
-                message: 'Program updated successfully'
-            });
-
-        } catch (innerError) {
-            await connect.query('ROLLBACK');
-            throw innerError;
         }
+
+        if (rundown_parse) {
+            for (let i = 0; i < rundown_parse.length; i++) {
+                const e = rundown_parse[i];
+
+                const activityID = e.activity_id;
+                const activityEN = e.activity_en;
+                const startTime = e.time;
+                await connect.query(`
+                    INSERT INTO tbl_program_rundown(program_id, activity_id, activity_en, start_time)
+                    VALUES($1, $2, $3, $4)    
+                `, [program_id, activityID, activityEN, startTime]);
+            }
+        }
+
+        if (dress_code_parse) {
+            for (let i = 0; i < dress_code_parse.length; i++) {
+                const e = dress_code_parse[i];
+                const rules_id = e.rules_id;
+                const rules_en = e.rules_en;
+                await connect.query(`
+                    INSERT INTO tbl_program_dress_code_rules(program_id, title_id, title_en)
+                    VALUES($1, $2, $3)
+                `, [id, rules_id, rules_en]);
+            }
+        }
+        await connect.query(`COMMIT`);
+
+        return res.status(200).send({
+            status: true,
+            message: "Program updated successfully!",
+        });
     } catch (e) {
-        console.error(e);
-        await connect.query('ROLLBACK');
+        console.log(e);
         return res.status(500).send({
             status: false,
-            message: e.message || "Server failure!"
+            message: "Server failure!",
         });
     } finally {
-        connect.release();
+        await connect.release();
     }
 });
 
