@@ -364,7 +364,7 @@ router.get('/program/editData/:id', async (req, res) => {
 });
 
 router.get('/program/add', dashboardMiddleware, (req, res) => {
-    res.render('program/forms', { user: req.user, is_edit: 0, program: null, info: null });
+    res.render('program/forms', { user: req.user, is_edit: 0, program: null, info: null, dressCode: null, });
 });
 
 router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {

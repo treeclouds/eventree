@@ -24,7 +24,7 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules, information_id, information_en } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_en, program_rules_id } = req.body;
         let programPublic = 'program/';
         let settingPublic = 'setting_layout/';
         let dresscodePublic = 'dress_code/';
@@ -61,6 +61,9 @@ router.post('/update/:id', async (req, res, next) => {
             SELECT * FROM tbl_programs WHERE id = $1    
         `, [id]);
 
+        const program_rules_id_arr = program_rules_id.split(",").map(item => item.trim());
+        const program_rules_en_arr = program_rules_en.split(",").map(item => item.trim());
+
         const updateProgram = await connect.query(`
             UPDATE tbl_programs SET 
             title_id = $1,
@@ -73,8 +76,10 @@ router.post('/update/:id', async (req, res, next) => {
             longitude = $8,
             date = $9,
             start_time = $10,
-            end_time = $11
-            WHERE id::TEXT = $12
+            end_time = $11,
+            rules_id = $12,
+            rules_en = $13
+            WHERE id::TEXT = $14
         `, [
             title_id,
             title_en,
@@ -87,6 +92,8 @@ router.post('/update/:id', async (req, res, next) => {
             date,
             start_time,
             end_time,
+            program_rules_id_arr,
+            program_rules_en_arr,
             id
         ]);
 
@@ -156,24 +163,25 @@ router.post('/update/:id', async (req, res, next) => {
             DELETE FROM tbl_program_rundown WHERE program_id = $1  
         `, [id]);
 
-        await connect.query(`
-            DELETE FROM tbl_program_dress_code_rules WHERE program_id = $1    
-        `, [id]);
+
 
         const programDressCode = await connect.query(`
             SELECT * FROM tbl_program_dress_code WHERE program_id = $1    
         `, [id]);
-
+        const dc_rules_id_arr = dc_rules_id.split(",").map(item => item.trim());
+        const dc_rules_en_arr = dc_rules_en.split(",").map(item => item.trim());
+        console.log(dc_rules_id_arr);
+        console.log(dc_rules_en_arr);
         if (programDressCode.rowCount == 0) {
             await connect.query(`
-                INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
-                VALUES($1, $2, $3, $4)    
-            `, [id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
+                INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image, rules_id, rules_en)
+                VALUES($1, $2, $3, $4, $5, $6)    
+            `, [id, dress_code_description_id, dress_code_description_en, dressCodeImage, dc_rules_id_arr, dc_rules_en_arr]);
         } else {
             await connect.query(`
-                    UPDATE tbl_program_dress_code SET title_id = $1, title_en = $2
-                    WHERE id = $3
-                `, [dress_code_description_id, dress_code_description_en, programDressCode.rows[0].id]);
+                    UPDATE tbl_program_dress_code SET title_id = $1, title_en = $2, rules_id = $3, rules_en = $4
+                    WHERE id = $5
+                `, [dress_code_description_id, dress_code_description_en, dc_rules_id_arr, dc_rules_en_arr, programDressCode.rows[0].id]);
 
             if (dressCodeImage) {
                 await connect.query(`
@@ -263,7 +271,7 @@ router.post('/create', async (req, res, next) => {
         var programPublic = 'program/';
         var settingPublic = 'setting_layout/';
         var dresscodePublic = 'dress_code/';
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_id, program_rules_en } = req.body;
 
         let programImage = null;
         let settingImage = null;
@@ -294,10 +302,11 @@ router.post('/create', async (req, res, next) => {
 
         const uniquePass = uuidv4().substring(0, 5).toUpperCase();
         const accessPass = crypto.createHash('sha256').update(uniquePass).digest('hex').substring(0, 5).toUpperCase();
-
+        const program_rules_id_arr = program_rules_id.split(", ").map(item => item.trim());
+        const program_rules_en_arr = program_rules_en.split(", ").map(item => item.trim());
         const insertProgram = await connect.query(`
-            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass)
-            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14)  
+            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass,rules_id, rules_en)
+            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14, $15, $16)  
             RETURNING id
         `, [
             title_id,
@@ -313,7 +322,9 @@ router.post('/create', async (req, res, next) => {
             end_time,
             settingImage,
             programImage,
-            accessPass
+            accessPass,
+            program_rules_id_arr,
+            program_rules_en_arr
         ]);
 
         if (information_id && information_en) {
@@ -329,21 +340,24 @@ router.post('/create', async (req, res, next) => {
             UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
         `, [generatedQR.key, insertProgram.rows[0].id]);
 
-        var dress_code_rules_parse = JSON.parse(dress_code_rules);
-        for (let i = 0; i < dress_code_rules_parse.length; i++) {
-            const e = dress_code_rules_parse[i];
-            await connect.query(`
-                INSERT INTO tbl_program_dress_code_rules(title_id, title_en, program_id)
-                VALUES($1, $2, $3)    
-            `, [e.rules_id, e.rules_en, insertProgram.rows[0].id]);
-        }
+        // var dress_code_rules_parse = JSON.parse(dress_code_rules);
+        // for (let i = 0; i < dress_code_rules_parse.length; i++) {
+        //     const e = dress_code_rules_parse[i];
+        //     await connect.query(`
+        //         INSERT INTO tbl_program_dress_code_rules(title_id, title_en, program_id)
+        //         VALUES($1, $2, $3)    
+        //     `, [e.rules_id, e.rules_en, insertProgram.rows[0].id]);
+        // }
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
+            const dc_rules_id_arr = dc_rules_id.split(", ").map(item => item.trim());
+            const dc_rules_en_arr = dc_rules_en.split(", ").map(item => item.trim());
             await connect.query(`
-            INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
-            VALUES($1, $2, $3, $4)    
-        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
+            INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image, rules_id, rules_en)
+            VALUES($1, $2, $3, $4, $5, $6)    
+        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage, dc_rules_id_arr, dc_rules_en_arr]);
         }
+
         var rules_parse = JSON.parse(rules);
         for (let i = 0; i < rules_parse.length; i++) {
             const e = rules_parse[i];
