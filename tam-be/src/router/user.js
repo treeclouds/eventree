@@ -143,17 +143,28 @@ async function processMainUser(connect, e, passBcrypted) {
     );
 
     if (user.rowCount > 0) return user.rows[0].id;
+    const checkTdcId = await connect.query(`
+        SELECT * FROM tbl_users WHERE tdc_id = $1    
+    `, [e[4]]);
+    if (checkTdcId.rowCount == 0) {
+        const result = await connect.query(`
+            INSERT INTO tbl_users(
+                fullname, email, phone, password, city, meal_preferences,
+                category, gender, company_name, company_branch, position,
+                type, is_eligible_spouse, login, tdc_id
+            ) VALUES($1, $2, $3, $4, '', null, $5, $6, $7, $8, $9, 'MAIN', true, false, $10)
+            RETURNING id
+        `, [e[5], e[26], e[25], passBcrypted, e[23], e[24], e[29], e[27], e[20], e[4]]);
 
-    const result = await connect.query(`
-        INSERT INTO tbl_users(
-            fullname, email, phone, password, city, meal_preferences,
-            category, gender, company_name, company_branch, position,
-            type, is_eligible_spouse, login, tdc_id
-        ) VALUES($1, $2, $3, $4, '', null, $5, $6, $7, $8, $9, 'MAIN', true, false, $10)
-        RETURNING id
-    `, [e[5], e[26], e[25], passBcrypted, e[24], e[23], e[27], e[29], e[20], e[4]]);
+        return result.rows[0].id;
+    } else {
+        await connect.query(`
+            UPDATE tbl_users SET fullname = $1, phone=$2, email = $3, category = $4, gender = $5, company_name = $6, company_branch = $7, position = $8
+            WHERE id = $9
+        `, [e[5], e[25], e[26], e[23], e[24], e[29], e[27], e[20], checkTdcId.rows[0].id]);
 
-    return result.rows[0].id;
+        return checkTdcId.rows[0].id;
+    }
 }
 
 async function processSpouse(connect, e, mainUser, passBcrypted, spouseProgram) {
