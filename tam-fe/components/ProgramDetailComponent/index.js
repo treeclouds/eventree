@@ -21,9 +21,9 @@ import QrScanner from "react-qr-scanner";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
 import { getScanQRCode, IMAGE_URL_BASE } from "@/services/api";
-import Cookies from "universal-cookie";
 import moment from "moment";
-import { useTranslation } from "next-i18next";
+import i18n from "i18next";
+
 import Accordion from "./accordion";
 const ProgramDetail = (data) => {
   const {
@@ -41,7 +41,7 @@ const ProgramDetail = (data) => {
   const [error, setError] = useState(null);
 
   const [errorMessage, setErrorMessage] = useState("");
-  const { t } = useTranslation("common");
+  const { t } = i18n;
 
   const [qrMessage, setQrMessage] = useState("");
 
