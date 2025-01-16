@@ -209,7 +209,7 @@ const SpouseComponent = () => {
               type="text"
               id="fname"
               name="fname"
-              placeholder="Denny Fadhel Akbar"
+              placeholder="Place full name here"
               value={spouseData?.fullname}
             />
           </InputLayout>
@@ -220,7 +220,7 @@ const SpouseComponent = () => {
               type="text"
               id="fname"
               name="email"
-              placeholder="dennyfadhelakbar@toyota.co.id"
+              placeholder="Place email here"
               value={spouseData?.email}
             />
           </InputLayout>
@@ -232,7 +232,7 @@ const SpouseComponent = () => {
               id="fname"
               name="phone"
               value={spouseData?.phone}
-              placeholder="081212348765"
+              placeholder="place phone number here"
             />
           </InputLayout>
           <Gap height="1.5rem" />
