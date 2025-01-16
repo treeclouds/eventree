@@ -4,7 +4,7 @@ import styled from "styled-components";
 export const Wrapper = styled.div`
   display: flex;
   flex-direction: column; /* Ensures content stacks vertically */
-  min-height: 90vh; /* Makes the wrapper fill the full viewport height */
+  min-height: 90dvh; /* Makes the wrapper fill the full viewport height */
   padding: 5%;
 
   .cancel-section {
@@ -44,7 +44,7 @@ export const QuestionWrapper = styled.div`
 `;
 
 export const ButtonWrapper = styled.div`
-  position: sticky;
+  position: fixed;
   bottom: 0;
   z-index: 989; /* Ensures the button stays on top of content */
   background-color: #fff; /* Matches the app's background */

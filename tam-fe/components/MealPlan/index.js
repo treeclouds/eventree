@@ -134,7 +134,7 @@ const MealPlan = () => {
               Please select your meal preference for your convenience
             </p>
 
-            <Gap height="1rem" />
+            <Gap height="1.5rem" />
             <SelectionWrapper>
               {items.map((item) => (
                 <div
