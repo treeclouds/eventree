@@ -387,16 +387,27 @@ const ProgramDetail = (data) => {
               <p className="heading-01">{t("programdetail.rundown")}</p>
               <Gap height="2rem" />
               <ScheduleWrapper>
-                {rundown?.map((val, index) => {
-                  return (
-                    <div className="item-schedule">
-                      <p className="body-02 subtle">{val?.time?.slice(0, 5)}</p>
-                      <p className="semibold body-01 align-right">
-                        {val?.activity}
-                      </p>
-                    </div>
-                  );
-                })}
+                {rundown
+                  ?.sort((a, b) => {
+                    // Extract the time without the timezone (+00)
+                    const timeA = a?.time?.slice(0, 8); // Get "HH:mm:ss" from "HH:mm:ss+00"
+                    const timeB = b?.time?.slice(0, 8); // Get "HH:mm:ss" from "HH:mm:ss+00"
+
+                    // Compare times as strings (they will be sorted lexicographically)
+                    return timeA.localeCompare(timeB);
+                  })
+                  .map((val, index) => {
+                    return (
+                      <div key={index} className="item-schedule">
+                        <p className="body-02 subtle">
+                          {val?.time?.slice(0, 5)}
+                        </p>
+                        <p className="semibold body-01 align-right">
+                          {val?.activity}
+                        </p>
+                      </div>
+                    );
+                  })}
               </ScheduleWrapper>
             </div>
           </RulesWrapper>
