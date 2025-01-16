@@ -50,10 +50,6 @@ export const ContentWrapper = styled.div`
     border-bottom: 1px solid ${colors.outlineSoft};
     padding: 5% 0;
   }
-  
-  @media not all and (min-resolution: 0.001dpcm) {
-    padding-bottom: calc(5% + 87px);
-  }
 `;
 
 export const ButtonWrapper = styled.div`
