@@ -491,9 +491,3 @@ a {
 
 .border-color-outlineSoft { border-color: #DBDBDB; }
 .hr-naturalSoftest { border: none; border-bottom: 1px solid #F5F5F5; }
-
-@media not all and (min-resolution: 0.001dpcm) {
-  .safari-only {
-    padding-bottom: calc(5% + 87px);
-  }
-}

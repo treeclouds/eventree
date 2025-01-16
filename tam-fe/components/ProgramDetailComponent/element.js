@@ -41,6 +41,11 @@ export const ContentWrapper = styled.div`
 
   .content-section {
     padding: 5%;
+    padding-bottom: calc(5% + 86px);
+
+    @media not all and (min-resolution: 0.001dpcm) {
+      padding-bottom: calc(5% + 87px);
+    }
   }
   .rundown-wrapper {
     display: flex; /* Align elements in a row */
@@ -61,9 +66,6 @@ export const ButtonWrapper = styled.div`
   box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow above the button */
   text-align: center; /* Center the button if needed */
   padding: 5%;
-
-  height: calc(86px + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
 `;
 
 export const SuccessCheckinWrapper = styled.div`
