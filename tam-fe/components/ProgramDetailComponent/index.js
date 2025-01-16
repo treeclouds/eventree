@@ -23,7 +23,7 @@ import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
 import { getScanQRCode, IMAGE_URL_BASE } from "@/services/api";
 import moment from "moment";
 import i18n from "i18next";
-
+import DOMPurify from "dompurify";
 import Accordion from "./accordion";
 const ProgramDetail = (data) => {
   const {
@@ -358,7 +358,12 @@ const ProgramDetail = (data) => {
           <RulesWrapper>
             <p className="heading-01 title">{t("programdetail.houserule")}</p>
             <Accordion title={t("programdetail.information")}>
-              <p className="body-02">{result?.information || "-"}</p>
+              <div
+                className="body-02"
+                dangerouslySetInnerHTML={{
+                  __html: DOMPurify.sanitize(result?.information || "-"),
+                }}
+              />
             </Accordion>
 
             <hr style={{ width: "90%", margin: "0 auto" }} />
