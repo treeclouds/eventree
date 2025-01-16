@@ -154,7 +154,7 @@ const ProgramDetail = (data) => {
         <div style={{ padding: "20px", margin: "0 auto", textAlign: "center" }}>
           <p className="body-01">Seating Layout</p>
           <Gap height="1rem" />
-          <img src={"/images/setting-layout.png"} alt="bg" />
+          <img src={`${IMAGE_URL_BASE}${result?.setting_layout}`} alt="bg" />
         </div>
       </StyledDrawer>
 
@@ -326,14 +326,11 @@ const ProgramDetail = (data) => {
           <Gap height="1rem" />
           <SeatingLayoutWrapper>
             <img
-              src={"/images/setting-layout.png"}
+              src={`${IMAGE_URL_BASE}${result?.setting_layout}`}
               alt="seating"
             />
-            <Gap height="1rem" />
-            <p className="title-main pl-3">Seating Layout</p>
-            <Gap height="1rem" />
             <div
-              style={{ padding: "1rem", paddingTop: "0" }}
+              style={{ padding: "5%", marginTop: "1rem" }}
               onClick={() => toggleDrawer("drawer2")}
             >
               <ButtonOutlined>{t("programdetail.see-detail")}</ButtonOutlined>
