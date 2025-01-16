@@ -12,7 +12,6 @@ import {
 import i18n from "i18next";
 import { IMAGE_URL_BASE } from "@/services/api";
 import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
-import { useTranslation } from "next-i18next";
 import moment from "moment";
 
 const ProgramDetail = ({ data, loading, error }) => {

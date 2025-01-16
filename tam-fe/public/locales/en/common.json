@@ -38,7 +38,22 @@
     "attend": "Will she/he be attend?",
     "mealpreference": "Meal Preference",
     "language": "Language",
-    "logout": "Logout"
+    "logout": "Logout",
+    "registered-spouse": "Your registered spouse",
+    "yes": "Yes, he/she will attend",
+    "no": "No, he/she will NOT attend",
+    "personal": "Personal Information",
+    "review": "Review spouse information details",
+    "fullname": "Full Name",
+    "email": "Email address",
+    "phone": "Phone number",
+    "not-match": "Data not match?",
+    "contact-us": "Contact us",
+    "select-language": "Select language",
+    "confirm": "Confirm",
+    "callus": "You can call or chat us",
+    "needhelp": "Need Help?",
+    "pic": "Call PIC"
   },
   "mealplan": {
     "header": "Meal Preference"

@@ -121,7 +121,7 @@ const SpouseComponent = () => {
             onClick={() => toggleDrawer("drawer1")}
           >
             <div className="d-flex justify-content-between align-items-center">
-              <p className="body-01 mb-4">Your registered spouse</p>
+              <p className="body-01 mb-4">{t("spouse.registered-spouse")}</p>
               <img
                 className="ml-auto"
                 src="/icons/chevron-right.svg"
@@ -147,7 +147,7 @@ const SpouseComponent = () => {
         <PaperCard className="gap-1 p-3">
           <RadioSpouse onClick={() => setSelectedAttend("attend")}>
             <p className={selectedAttend === "attend" ? "active" : ""}>
-              Yes, he/she will attend
+              {t("spouse.yes")}
             </p>
             <Radio
               checked={selectedAttend === "attend"}
@@ -160,7 +160,7 @@ const SpouseComponent = () => {
           <Divider />
           <RadioSpouse onClick={() => setSelectedAttend("not_attend")}>
             <p className={selectedAttend === "attend" ? "" : "active"}>
-              No, he/she will NOT attend
+              {t("spouse.no")}
             </p>
             <Radio
               checked={selectedAttend === "not_attend"}
@@ -193,18 +193,18 @@ const SpouseComponent = () => {
       >
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
-            Personal Information
+            {t("spouse.personal")}
           </p>
           <Gap height="1rem" />
           <p
             className="heading-01"
             style={{ textAlign: "left", fontWeight: 300 }}
           >
-            Review spouse information details
+            {t("spouse.review")}
           </p>
           <Gap height="1.5rem" />
           <InputLayout>
-            <label>Full Name</label>
+            <label>{t("spouse.fullname")}</label>
             <input
               type="text"
               id="fname"
@@ -215,7 +215,7 @@ const SpouseComponent = () => {
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
-            <label>Email address</label>
+            <label>{t("spouse.email")}</label>
             <input
               type="text"
               id="fname"
@@ -226,7 +226,7 @@ const SpouseComponent = () => {
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
-            <label>Phone number</label>
+            <label>{t("spouse.phone")}</label>
             <input
               type="text"
               id="fname"
@@ -237,13 +237,13 @@ const SpouseComponent = () => {
           </InputLayout>
           <Gap height="1.5rem" />
           <div className="d-flex flex-direction-column justify-content-center align-items-center">
-            <p className="pb-2">Data not match?</p>
+            <p className="pb-2">{t("spouse.not-match")}</p>
             <div
               className="d-flex"
               onClick={() => toggleDrawer("drawerContact")}
             >
               <img className="mr-2" src="/icons/call-blue.svg" alt="Logo" />
-              <p className="color-brandPrimaryBold">Contact us</p>
+              <p className="color-brandPrimaryBold">{t("spouse.contact-us")}</p>
             </div>
           </div>
         </div>
@@ -256,7 +256,7 @@ const SpouseComponent = () => {
       >
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
-            Select language
+            {t("spouse.select-language")}
           </p>
           <Gap height="1.5rem" />
           <RadioLanguage className="p-0" onClick={() => setSelectedValue("en")}>
@@ -285,7 +285,7 @@ const SpouseComponent = () => {
             className="button-primary-brandPrimaryBold"
             onClick={handleLanguageChange}
           >
-            Confirm
+            {t("spouse.confirm")}
           </Button>
         </DrawerFooter>
       </StyledDrawer>
@@ -297,17 +297,17 @@ const SpouseComponent = () => {
       >
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
-            Need Help?
+            {t("spouse.needhelp")}
           </p>
           <Gap height="1rem" />
           <p className="heading-01" style={{ textAlign: "left" }}>
-            You can call or chat us
+            {t("spouse.callus")}
           </p>
           <Gap height="1rem" />
           <div className="content-pic">
             <div className="flex-inline gap-1">
               <img src={"/icons/phone.svg"} alt="phone" />
-              <p>Call PIC</p>
+              <p>{t("spouse.pic")}</p>
             </div>
             <img src={"/icons/chevron-right.svg"} alt="phone" />
           </div>

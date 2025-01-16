@@ -34,11 +34,26 @@
   },
   "spouse": {
     "spouse-confirmation": "Konfirmasi Pasangan",
-    "spouse-invitation": "Kami ingin mengirimkan undangan untuk pasangan Anda",
+    "spouse-invitation": "Kami ingin mengirimkan undangan kepada pasangan Anda",
     "attend": "Apakah dia akan hadir?",
     "mealpreference": "Preferensi Makanan",
     "language": "Bahasa",
-    "logout": "Keluar"
+    "logout": "Keluar",
+    "registered-spouse": "Pasangan Anda yang terdaftar",
+    "yes": "Ya, dia akan hadir",
+    "no": "Tidak, dia TIDAK akan hadir",
+    "personal": "Informasi Pribadi",
+    "review": "Tinjau detail informasi pasangan",
+    "fullname": "Nama Lengkap",
+    "email": "Alamat Email",
+    "phone": "Nomor Telepon",
+    "not-match": "Data tidak sesuai?",
+    "contact-us": "Hubungi kami",
+    "select-language": "Pilih bahasa",
+    "confirm": "Konfirmasi",
+    "callus": "Anda dapat menelepon atau mengobrol dengan kami",
+    "needhelp": "Butuh Bantuan?",
+    "pic": "Hubungi PIC"
   },
   "mealplan": {
     "header": "Preferensi Makanan"
@@ -117,7 +132,7 @@
   },
   "emergency": {
     "title": "Darurat & Bantuan",
-    "committee" : "Panitia",
+    "committee": "Panitia",
     "committee-contacts": "Kontak panitia",
     "hospital": "Rumah Sakit",
     "police": "Polisi",
