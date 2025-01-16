@@ -87,14 +87,14 @@ const Souvenir = () => {
             <div>
               <img
                 className="thumbnail"
-                src={`${IMAGE_URL_BASE}${item.program_image}`}
+                src={`${IMAGE_URL_BASE}${item?.program_image}`}
                 alt="background"
               />
             </div>
             {type === "activeSurvey" ? (
               <div>
                 <p className="body-01 semibold">
-                  {item.program_name || "Gala Dinner"}
+                  {item?.program_name || "Gala Dinner"}
                 </p>
 
                 <p
@@ -108,20 +108,20 @@ const Souvenir = () => {
                 >
                   {item.status === "COMPLETED" ? (
                     <>
-                      Survey submitted{" "}
+                      {t("souvenir.surveysubmitted")}
                       <CheckIcon
                         fontSize="small"
                         style={{ marginLeft: "0.3rem", marginBottom: "0.3rem" }}
                       />
                     </>
                   ) : (
-                    "Require for souvenir"
+                    t("souvenir.require")
                   )}
                 </p>
               </div>
             ) : (
               <div>
-                  <p className="body-01 color-default semibold">
+                <p className="body-01 color-default semibold">
                   {item.program_name || "Gala Dinner"}
                 </p>
                 <p className="dim body-02">{"Required for souvenir"}</p>
@@ -143,7 +143,9 @@ const Souvenir = () => {
         ))}
       </Wrapper>
     ) : (
-      <p className="body-01 text-center py-4 px-3">{t("souvenir.empty-survey")}</p>
+      <p className="body-01 text-center py-4 px-3">
+        {t("souvenir.empty-survey")}
+      </p>
     );
   };
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -174,16 +176,16 @@ const Souvenir = () => {
       >
         <div style={{ padding: "5%" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
-            Claim souvenir
+            {t("souvenir.claim")}
           </p>
           <Gap height="2rem" />
 
           <p className="heading-01" style={{ textAlign: "left" }}>
-            Show this page at the souvenir counter to claim your souvenir
+            {t("souvenir.show")}
           </p>
           <Gap height="1rem" />
           <div className="ticket-number">
-            <p className="body-01 bold">Souvenir Counter No.</p>
+            <p className="body-01 bold">{t("souvenir.counter")}</p>
             <Gap height="1rem" />
             <p className="heading-01">{detailClaim?.counter_location || "-"}</p>
           </div>
@@ -213,7 +215,7 @@ const Souvenir = () => {
           </div>
           <div>
             {progress?.total_completed === progress?.total_mandatory ? (
-              <>You can claim the souvenir</>
+              <>{t("souvenir.canclaim")}</>
             ) : (
               <>
                 <strong>
@@ -258,7 +260,7 @@ const Souvenir = () => {
       </Wrapper>
       <ButtonWrapper>
         <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
-          Claim souvenir
+          {t("souvenir.claim")}
         </Button>
       </ButtonWrapper>
     </>

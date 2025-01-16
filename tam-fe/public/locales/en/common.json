@@ -103,7 +103,13 @@
     "req-survey-info": "submitted to claim souvenir",
     "avail-survey": "Available survey",
     "pending-survey": "Pending survey",
-    "empty-survey": "Survey for the finished program will be shown here"
+    "empty-survey": "Survey for the finished program will be shown here",
+    "claim": "Claim souvenir",
+    "canclaim": "You can claim the souvenir",
+    "counter": "Souvenir Counter No.",
+    "show": "Show this page at the souvenir counter to claim your souvenir",
+    "surveysubmitted": "Survey submitted",
+    "require": "Require for souvenir"
   },
   "faq": {
     "question": "Have a question?",

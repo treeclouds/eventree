@@ -98,12 +98,18 @@
     "errorLoading": "Gagal memuat detail akomodasi:"
   },
   "souvenir": {
-    "fill-survey": "Isi survei dan dapatkan suvenir",
-    "req-survey": "survei yang diperlukan",
-    "req-survey-info": "telah dikirim untuk mengambil suvenir",
+    "fill-survey": "Isi survei dan dapatkan souvenir",
+    "req-survey": "survei wajib",
+    "req-survey-info": "dikirimkan untuk klaim souvenir",
     "avail-survey": "Survei tersedia",
-    "pending-survey": "Survey tertunda",
-    "empty-survey": "Survei untuk program yang selesai akan ditampilkan di sini"
+    "pending-survey": "Survei yang belum selesai",
+    "empty-survey": "Survei untuk program yang selesai akan ditampilkan di sini",
+    "claim": "Klaim souvenir",
+    "canclaim": "Anda dapat mengklaim souvenir",
+    "counter": "Counter Souvenir No.",
+    "show": "Tunjukkan halaman ini di counter souvenir untuk klaim souvenir Anda",
+    "surveysubmitted": "Survei telah dikirim",
+    "require": "Wajib untuk souvenir"
   },
   "faq": {
     "question": "Punya pertanyaan?",
