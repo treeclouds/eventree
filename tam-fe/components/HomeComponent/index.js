@@ -159,7 +159,7 @@ const HomeComponent = () => {
       info: "",
       title: "News & Gallery",
       subTitle: "",
-      background: "/images/gallery.png",
+      background: "/images/news-gallery.png",
       link: "/gallery",
     },
     {
