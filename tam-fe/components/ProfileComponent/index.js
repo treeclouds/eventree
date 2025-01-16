@@ -20,12 +20,13 @@ import Button from "@/components/Button";
 import { fetchUserProfile } from "@/services/api";
 import Cookies from "universal-cookie";
 import { WarningLogout } from "..";
-
+import Skeleton from "@mui/material/Skeleton";
 const NeedHelpComponent = () => {
   const cookies = new Cookies();
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [profileData, setProfileData] = useState(null);
   const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
   const { t } = useTranslation("common");
   const [logoutWarning, setLogoutWarning] = useState(false);
   const router = useRouter();
@@ -39,6 +40,7 @@ const NeedHelpComponent = () => {
         if (result) {
           setProfileData(result);
           setError(null);
+          setLoading(false);
         } else {
           setError("Unable to fetch profile data");
           // Optionally redirect to login if token is invalid
@@ -54,7 +56,7 @@ const NeedHelpComponent = () => {
     setSelectedValue(locale);
   }, []);
 
-  const displayValue = (value) => value || "NA";
+  const displayValue = (value) => value || "";
 
   const handleLanguageChange = () => {
     const selectedLocale = selectedValue;
@@ -79,6 +81,7 @@ const NeedHelpComponent = () => {
   return (
     <>
       {logoutWarning && <WarningLogout handleCancel={handleCancelLogout} />}
+
       <Wrapper>
         <Gap height="1rem" />
         <Section id="section-1">
@@ -96,26 +99,38 @@ const NeedHelpComponent = () => {
               <Avatar>
                 {profileData?.user?.fullname?.substring(0, 2) || "NA"}
               </Avatar>
-              <div>
-                <p className="body-01 semibold color-textSubtle pb-2">
-                  {displayValue(profileData?.user?.fullname)}
-                </p>
-                <p className="body-02 dim pb-1">
-                  {displayValue(profileData?.user?.email)}
-                </p>
-                <p className="body-02 dim pb-1">
-                  {displayValue(profileData?.user?.phone)}
-                </p>
-                <p className="body-02 dim">
-                  {displayValue(profileData?.user?.company_name)}
-                </p>
-              </div>
-              <img
-                className="mx-auto"
-                src="/icons/chevron-right.svg"
-                alt="Logo"
-              />
+              {loading ? (
+                <div>
+                  <Skeleton animation="wave" />
+                  <Skeleton animation="wave" />
+                  <Skeleton animation="wave" />
+                  <Skeleton animation="wave" />
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <p className="body-01 semibold color-textSubtle pb-2">
+                      {displayValue(profileData?.user?.fullname)}
+                    </p>
+                    <p className="body-02 dim pb-1">
+                      {displayValue(profileData?.user?.email)}
+                    </p>
+                    <p className="body-02 dim pb-1">
+                      {displayValue(profileData?.user?.phone)}
+                    </p>
+                    <p className="body-02 dim">
+                      {displayValue(profileData?.user?.company_name)}
+                    </p>
+                  </div>
+                  <img
+                    className="mx-auto"
+                    src="/icons/chevron-right.svg"
+                    alt="Logo"
+                  />
+                </>
+              )}
             </PaperCard>
+
             <PaperCard
               className="item-2 p-3"
               onClick={() => toggleDrawer("drawer2")}
@@ -126,7 +141,11 @@ const NeedHelpComponent = () => {
               </div>
               <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
               <p className="metadata-01 color-brandPrimaryBold">
-                {displayValue(profileData?.spouse?.fullname)}
+                {loading ? (
+                  <Skeleton animation="wave" />
+                ) : (
+                  displayValue(profileData?.spouse?.fullname)
+                )}
               </p>
             </PaperCard>
             <PaperCard className="item-3 p-3">
@@ -134,13 +153,18 @@ const NeedHelpComponent = () => {
                 <img src="/icons/meat.svg" alt="meat" />
                 <img src="/icons/fish.svg" alt="fish" />
               </div>
-              <p className="color-textSubtle mb-1">{t("profile.mealpreference")}</p>
+              <p className="color-textSubtle mb-1">
+                {t("profile.mealpreference")}
+              </p>
               <p className="metadata-01 color-brandPrimaryBold">
-                {displayValue(profileData?.user?.meal_preferences)}
+                {loading ? (
+                  <Skeleton animation="wave" />
+                ) : (
+                  displayValue(profileData?.user?.meal_preferences)
+                )}
               </p>
             </PaperCard>
           </ProfileCardWrapper>
-
           <div>
             <ProfileSettingItem
               className="d-flex justify-content-between"
