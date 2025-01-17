@@ -336,8 +336,10 @@ const ProgramDetail = (data) => {
               src={`${IMAGE_URL_BASE}${result?.setting_layout}`}
               alt="seating"
             />
+            <p className="heading-01 px-3 pt-3" style={{ fontWeight: "300" }}>{t("programdetail.seat-layout")}</p>
             <div
-              style={{ padding: "5%", marginTop: "1rem" }}
+              className="px-3 pb-3"
+              style={{ marginTop: "1rem" }}
               onClick={() => toggleDrawer("drawer2")}
             >
               <ButtonOutlined>{t("programdetail.see-detail")}</ButtonOutlined>
