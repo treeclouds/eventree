@@ -49,6 +49,7 @@ const Souvenir = () => {
     const checkProgress = async () => {
       try {
         const result = await fetchProgress();
+        console.log(result);
         if (result) {
           setEligible(result.status_completed);
           setProgress(result);
@@ -214,7 +215,7 @@ const Souvenir = () => {
             <img src={"/icons/info.svg"} alt="info" />
           </div>
           <div>
-            {progress?.total_completed === progress?.total_mandatory ? (
+            {progress?.total_completed >= progress?.total_mandatory ? (
               <>{t("souvenir.canclaim")}</>
             ) : (
               <>
