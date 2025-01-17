@@ -144,6 +144,7 @@ const ProgramDetail = (data) => {
   };
 
   const [activeTab, setActiveTab] = useState(0);
+
   return (
     <div>
       <NeedHelp
@@ -352,7 +353,7 @@ const ProgramDetail = (data) => {
               alt="seating"
             />
             <div className="dress-code-section">
-              <p className="heading-01">{dressCode?.title}</p>
+              <p className="heading-01" style={{ fontWeight: "300" }}>{t("programdetail.dress-code")}</p>
               <div className="body-02 listing">
                 <ul>
                   {dressCode?.dress_rules?.map((val, index) => {
@@ -436,6 +437,7 @@ const ProgramDetail = (data) => {
           />
         </SuccessCheckinWrapper>
       )}
+      
       <ButtonWrapper>
         <Button
           disabled={
