@@ -1,11 +1,10 @@
-// next-i18next.config.js
 module.exports = {
   i18n: {
-    locales: ["en", "id"], // List of languages (English and Indonesian)
-    defaultLocale: "en", // Default language (Indonesian)
-    localeDetection: false, // Disables automatic locale detection (you can enable it if desired)
+    locales: ["en", "id"],// Your supported languages
+    defaultLocale: 'en',
+    localeDetection: true, // Automatic locale detection
   },
-  defaultNS: "common",
-  ns: ["common"],
-  reloadOnPrerender: process.env.NODE_ENV === "development", // Optional: allows reloading on every page load in development
+  react: {
+    useSuspense: false, // This can help avoid issues with SSR
+  },
 };

@@ -4,7 +4,7 @@ import { Drawer } from "@mui/material";
 
 export const Wrapper = styled.div`
   padding: 0 5%;
-  height: 90vh;
+  height: 90dvh;
 
   p {
     color: ${colors.grey1};
@@ -114,7 +114,8 @@ export const PendingSurveyWrapper = styled(ActiveSurveyWrapper)`
 `;
 
 export const ButtonWrapper = styled.div`
-  position: sticky;
+  position: fixed;
+  width: 100%;
   bottom: 0;
   z-index: 989; /* Ensures the button stays on top of content */
   background-color: #fff; /* Matches the app's background */
@@ -126,7 +127,7 @@ export const ButtonWrapper = styled.div`
 export const StyledDrawer = styled(Drawer)`
   .MuiDrawer-paper {
     border-radius: 20px 20px 0 0; /* Apply border radius to the top corners */
-    height: 50%;
+    height: 55%;
     width: 100%; /* Full width */
     position: fixed;
     bottom: 0;

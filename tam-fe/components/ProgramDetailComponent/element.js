@@ -2,12 +2,14 @@ import { colors } from "@/utils/colors";
 import styled from "styled-components";
 import { Drawer } from "@mui/material";
 export const HeaderWrapper = styled.div`
+  filter: ${({ isFinished }) =>
+    isFinished?.toLowerCase() === "finished" ? "grayscale(100%)" : "none"};
   display: grid;
   padding: 5%;
-  background-image: url("/images/program-bg.png"); /* Use the image from public/images */
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background: ${({ backgroundimage }) =>
+    `linear-gradient(180deg, rgba(0, 0, 0, 0.0) 0%, rgba(0, 0, 0, 0.8) 68.44%), 
+    url(${backgroundimage}) lightgray 50% / cover no-repeat`};
+
   height: 250px; /* Adjust as needed */
   color: ${colors.white};
 
@@ -35,10 +37,15 @@ export const HeaderWrapper = styled.div`
 export const ContentWrapper = styled.div`
   flex: 1; /* Allows the content to take up remaining space in the layout */
   overflow-y: auto; /* Adds vertical scrolling if content overflows */
-  height: 90vh;
+  height: 90dvh;
 
   .content-section {
     padding: 5%;
+    /* padding-bottom: calc(5% + 86px);
+
+    @media not all and (min-resolution: 0.001dpcm) {
+      padding-bottom: calc(5% + 87px);
+    } */
   }
   .rundown-wrapper {
     display: flex; /* Align elements in a row */
@@ -51,7 +58,8 @@ export const ContentWrapper = styled.div`
 `;
 
 export const ButtonWrapper = styled.div`
-  position: sticky;
+  position: fixed;
+  width: 100%;
   bottom: 0px;
   z-index: 999; /* Ensures the button stays on top of content */
   background-color: #fff; /* Matches the app's background */
@@ -124,7 +132,6 @@ export const SeatingLayoutWrapper = styled.div`
     gap: 1rem;
     align-items: center;
   }
-  text-align: center;
   img {
     width: 100%;
   }
@@ -158,11 +165,31 @@ export const RulesWrapper = styled.div`
   border-radius: 14px;
   overflow: hidden; /* Ensure content like the image is clipped within the border */
   position: relative; /* Positioning for absolute children if necessary */
-
-  padding: 5%;
-
+  .section-rundown {
+    padding: 5%;
+  }
+  .title {
+    padding: 5%;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 300;
+    line-height: 35px;
+  }
   .listing {
     padding: 5%;
+  }
+  .accordion {
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 5%;
+    background-color: ${colors.lightGrey};
+    transition: background-color 0.3s;
+
+    &:hover {
+      background-color: ${colors.grey};
+    }
   }
 `;
 

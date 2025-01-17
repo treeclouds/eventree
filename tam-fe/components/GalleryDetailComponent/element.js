@@ -29,3 +29,39 @@ export const ImageListWrapper = styled.div`
     border-radius: 15px; /* Ensures the image respects the border-radius */
   }
 `;
+
+export const StyledArrow = styled.div`
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  color: white;
+  position: absolute;
+  z-index: 1000;
+
+  /* For previous (left) arrow */
+  &.slick-prev {
+    left: 5%; /* Position left arrow at 10% from the left */
+    margin-top: 60.3%;
+  }
+
+  /* For next (right) arrow */
+  &.slick-next {
+    right: 5%; /* Position right arrow at 10% from the right */
+    margin-top: 60.3%;
+  }
+`;
+
+export const ImageContainer = styled.div`
+  width: 100%; /* or any specific width you want */
+  height: 0;
+  padding-bottom: 100%; /* This sets the height to be equal to the width (1:1 aspect ratio) */
+  position: relative;
+
+  img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Maintain aspect ratio while fitting inside the container */
+  }
+`;

@@ -95,7 +95,6 @@ const HomeComponent = () => {
     const getAccommodationData = async () => {
       try {
         const result = await fetchAccommodation();
-        console.log("accomodation", result);
         if (result?.data?.length > 0) {
           setAccommodationData(result.data[0]);
         }
@@ -147,26 +146,20 @@ const HomeComponent = () => {
 
   const accommodationCard = getAccommodationCard();
 
-  const souvenirDummy = {
-    info: "2 Survey Available",
-    title: "Claim your souvenir",
-    subTitle: "complete the survey",
-    background: "/images/souvenir-bg.png",
-    link: "/souvenir",
-  };
-
   const otherDummy = [
     {
       info: "",
       title: "News & Gallery",
       subTitle: "",
-      background: "/images/gallery.png",
+      type: "other",
+      background: "/images/news-gallery.png",
       link: "/gallery",
     },
     {
       info: "",
       title: "Frequently Asked Question",
       subTitle: "",
+      type: "other",
       background: "/images/faq.png",
       link: "/faq",
     },
@@ -181,13 +174,11 @@ const HomeComponent = () => {
       const scrollPercentage =
         (scrollTop / (scrollHeight - clientHeight)) * 100; // Calculate percentage scrolled
 
-      // console.log("Scroll Percentage:", scrollPercentage);
-
       // Update button text based on scroll percentage
-      if (scrollPercentage >= 42) {
-        setButtonText("Go to Top");
+      if (scrollPercentage >= 62) {
+        setButtonText("Back to top");
       } else {
-        setButtonText("See More");
+        setButtonText("See more");
       }
     };
 
@@ -212,7 +203,16 @@ const HomeComponent = () => {
       document.getElementById("section-2"),
       document.getElementById("section-3"),
       document.getElementById("section-4"),
+      document.getElementById("section-5"),
+      document.getElementById("section-6"),
     ];
+
+    // If button text is "Back to top," scroll back to Section 1
+    if (buttonText === "Back to top") {
+      sections[0].scrollIntoView({ behavior: "smooth" });
+      setButtonText("See more");
+      return; // Exit the function to avoid further logic
+    }
 
     // Find the current section based on scroll position
     let currentSectionIndex = -1;
@@ -225,15 +225,14 @@ const HomeComponent = () => {
       }
     }
 
-    // Logic to scroll and toggle button text
-    if (currentSectionIndex === 3) {
-      // If user is at Section 4, scroll back to Section 1
-      sections[0].scrollIntoView({ behavior: "smooth" });
-      setButtonText("See More");
-    } else if (currentSectionIndex >= 0 && currentSectionIndex < 3) {
-      // Scroll to the next section
+    // Scroll to the next section
+    if (currentSectionIndex >= 0 && currentSectionIndex < sections.length - 1) {
       sections[currentSectionIndex + 1].scrollIntoView({ behavior: "smooth" });
-      setButtonText(currentSectionIndex + 1 === 3 ? "Go to Top" : "See More");
+      setButtonText(
+        currentSectionIndex + 1 === sections.length - 1
+          ? "Back to top"
+          : "See more"
+      );
     }
   };
 
@@ -278,7 +277,26 @@ const HomeComponent = () => {
           </div>
         </CardProfile>
       </Section>
-      <ShowMoreButton onClick={handleClick}>{buttonText}</ShowMoreButton>
+      <ShowMoreButton onClick={handleClick}>
+        {buttonText}
+        {buttonText == "See more" ? (
+          <Image
+            src={"/icons/arrow-down.svg"}
+            alt="arrow-down.svg"
+            layout="intrinsic"
+            width={20}
+            height={20}
+          />
+        ) : (
+          <Image
+            src={"/icons/arrow-up.svg"}
+            alt="arrow-up.svg"
+            layout="intrinsic"
+            width={20}
+            height={20}
+          />
+        )}
+      </ShowMoreButton>
 
       {/* Section 1 */}
       <Section id="section-2">
@@ -289,9 +307,40 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
-          {myProgramData?.map((val, index) => {
-            return <Card data={val} key={"program_" + index} />;
-          })}
+          {myProgramData
+            ?.sort((a, b) => {
+              // Determine priority based on "Up Next" status
+              const priorityA =
+                a.status_text?.toLowerCase() === "up next" ? 0 : 1;
+              const priorityB =
+                b.status_text?.toLowerCase() === "up next" ? 0 : 1;
+
+              // If priorities are different, sort by priority
+              if (priorityA !== priorityB) {
+                return priorityA - priorityB;
+              }
+
+              // Convert date and time to milliseconds
+              const parseDateTimeToMillis = (program) => {
+                const combinedDateTime = `${program.date} ${
+                  program.time.split(" - ")[0]
+                }`; // Combine date and start time
+                const momentDate = moment(
+                  combinedDateTime,
+                  "ddd, DD MMM YYYY HH:mm",
+                  true
+                ); // Parse strictly
+                return momentDate.isValid() ? momentDate.valueOf() : Infinity; // Use Infinity for invalid dates
+              };
+
+              const millisA = parseDateTimeToMillis(a);
+              const millisB = parseDateTimeToMillis(b);
+
+              return millisA - millisB;
+            })
+            .map((val, index) => (
+              <Card data={val} key={"program_" + index} />
+            ))}
         </Carousel>
       </Section>
 

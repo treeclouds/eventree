@@ -4,7 +4,6 @@ import { colors } from "@/utils/colors";
 import { Drawer } from "@mui/material";
 
 export const Wrapper = styled.div`
-  display: grid;
   padding: 0 5%;
 
   flex: 1; /* Fills available vertical space */
@@ -18,8 +17,16 @@ export const Wrapper = styled.div`
 
 export const SelectionWrapper = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: auto auto;
   column-gap: 1rem;
+  
+  @media (min-width: 768px) {
+    justify-content: start;
+  }
+  
+  @media (max-width: 767px) {
+    justify-content: space-around;
+  }
 
   img {
     width: 100%;
@@ -27,14 +34,15 @@ export const SelectionWrapper = styled.div`
     object-fit: contain;
   }
   .item {
-    border: 1px solid #dbdbdb;
+    max-width: 170px;
+    border: 1px solid ${colors.white};
     border-radius: 10px;
-    padding: 6% 5%;
-    background-color: transparent; /* Add default background color to prevent changes */
+    padding: 1.25rem 1rem;
+    background-color: ${colors.white}; /* Add default background color to prevent changes */
 
     &.selected {
-      border-color: ${colors.blue500}; /* Only change the border color */
-      color: ${colors.blue500};
+      border-color: ${colors.blue700}; /* Only change the border color */
+      color: ${colors.blue700};
       background-color: ${colors.blue50}; /* Add background without affecting layout */
     }
   }

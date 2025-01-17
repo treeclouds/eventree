@@ -7,12 +7,12 @@ export const AuthLoadingComponent = () => {
   return (
     <Container>
       <Logo>
-        <Image src={LogoSvg} alt="Company Logo" width={120} height={120} priority />
+        <Image src={LogoSvg} alt="Company Logo" priority />
       </Logo>
-      <LoadingComponent type="hashloader" size={50} color="#ff5733" />
+      {/* <LoadingComponent type="hashloader" size={50} color="#ff5733" /> */}
       <LoadingText>
-        <h2>One moment please,</h2>
-        <p>We're logging you in</p>
+        <p className="heading-01">One moment please,</p>
+        <p className="heading-01">We're logging you in</p>
       </LoadingText>
     </Container>
   );

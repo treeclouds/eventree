@@ -1,7 +1,8 @@
-const API_BASE_URL = 'https://dev.toyotadealerconvention.com/api/v1';
+// const API_BASE_URL = 'https://dev.toyotadealerconvention.com/api/v1';
+const API_BASE_URL = "https://api.toyotadealerconvention.com/api/v1";
 import Cookies from "universal-cookie";
 export const IMAGE_URL_BASE =
-  "https://dev.toyotadealerconvention.com/media?key=";
+  "https://d2sohzqkgkge3s.cloudfront.net/";
 
 const getStoredToken = () => {
   try {
@@ -97,11 +98,13 @@ const apiClient = async (endpoint, options = {}) => {
       error.name === "TypeError" &&
       error.message.includes("Failed to fetch")
     ) {
-      console.error("Network error: Please check your internet connection");
+      console.error("Network error: Please check your internet connection.");
     }
-    return null;
+    // Optionally, you can return a fallback response for better UI experience
+    return { error: "An error occurred while fetching data." };
   }
 };
+
 export const fetchUserProfile = async () => {
   try {
     return await apiClient("/user/profile/", {
@@ -329,7 +332,6 @@ const apiClient2 = async (endpoint, options = {}) => {
       ...options,
       headers,
     });
-    console.log(":sdsd", response);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({

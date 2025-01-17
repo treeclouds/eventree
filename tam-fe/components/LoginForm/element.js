@@ -12,7 +12,7 @@ export const Container = styled.div`
 `;
 
 export const Logo = styled.div`
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   text-align: center;
   
   img, svg {
@@ -24,7 +24,6 @@ export const Logo = styled.div`
 
 export const LoadingText = styled.div`
   text-align: center;
-  margin-top: 2rem;
   
   h2 {
     font-size: 24px;
@@ -34,7 +33,6 @@ export const LoadingText = styled.div`
   }
   
   p {
-    font-size: 18px;
     color: #666;
     margin: 0;
   }

@@ -9,16 +9,15 @@ import {
   InstructionsWrapper,
   MapWrapper,
 } from "./element";
-
+import i18n from "i18next";
 import { IMAGE_URL_BASE } from "@/services/api";
-import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
-import { useTranslation } from "next-i18next";
+import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import moment from "moment";
 
 const ProgramDetail = ({ data, loading, error }) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [activeTab, setActiveTab] = useState(0);
-  const { t } = useTranslation("common");
+  const { t } = i18n;
 
   // Default coordinates for Mulia Resort Nusa Dua Bali
   const defaultPosition = { lat: -8.803554693667097, lng: 115.18891661525103 };
@@ -111,20 +110,30 @@ const ProgramDetail = ({ data, loading, error }) => {
             <Gap height="1rem" />
             <LocationWrapper>
               <div className="left-location body-02">
-                <p>{t("accommodation.checkin")}</p>
+                <p>{t("accommodation.checkin")}:</p>
                 <p className="dim">
                   {moment(data.accommodation.default_checkin).format(
                     "ddd, D MMM YYYY"
                   ) || "Fri, 6 Feb 2025"}
                 </p>
+                <p className="dim">
+                  {moment(data.accommodation.default_checkin).format(
+                    "H:mm"
+                  ) || "15:00"}
+                </p>
               </div>
 
               <div className="right-location body-02">
-                <p>{t("accommodation.checkout")}</p>
+                <p>{t("accommodation.checkout")}:</p>
                 <p className="dim">
                   {moment(data.accommodation.default_checkout).format(
                     "ddd, D MMM YYYY"
                   ) || "Mon, 9 Feb 2025"}
+                </p>
+                <p className="dim">
+                  {moment(data.accommodation.default_checkin).format(
+                    "H:mm"
+                  ) || "17:00"}
                 </p>
               </div>
             </LocationWrapper>

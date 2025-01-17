@@ -12,10 +12,12 @@ import Button from "../Button";
 import Warning from "../Warning";
 import { useRouter } from "next/router";
 import { fetchSurveyDetail, IMAGE_URL_BASE, postSurvey } from "@/services/api";
+import i18n from "i18next";
 
 const Survey = () => {
   const router = useRouter();
   const { slug } = router.query;
+  const { t } = i18n;
 
   const [surveyData, setSurveyData] = useState(null);
   const [headerData, setHeaderData] = useState(null);
@@ -80,6 +82,11 @@ const Survey = () => {
     setCancelMessage(false);
   };
 
+  const isAnswerProvided = () => {
+    const currentAnswer =
+      answers[currentIndex]?.answer || answers[currentIndex]?.value;
+    return currentAnswer && currentAnswer.trim() !== ""; // Ensure it's not empty or just spaces
+  };
   return (
     <>
       {cancelMessage && (
@@ -162,14 +169,15 @@ const Survey = () => {
           </div>
         </QuestionWrapper>
       </Wrapper>
+
       <ButtonWrapper>
         {currentIndex < surveyData?.length - 1 ? (
-          <Button disabled={false} onClick={handleNext}>
-            Continue
+          <Button disabled={!isAnswerProvided()} onClick={handleNext}>
+            {t("continue")}
           </Button>
         ) : (
-          <Button disabled={false} onClick={handleSubmit}>
-            Submit Survey
+          <Button disabled={!isAnswerProvided()} onClick={handleSubmit}>
+            {t("submit")} Survey
           </Button>
         )}
       </ButtonWrapper>

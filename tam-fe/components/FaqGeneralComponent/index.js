@@ -8,7 +8,9 @@ import {
   FaqListNumber,
 } from "./element";
 import Gap from "../Gap";
+import { useTranslation } from "next-i18next";
 const FaqGeneralComponent = () => {
+  const { t } = useTranslation("common");
   return (
     <Wrapper>
       <Gap height="1rem" />
@@ -18,79 +20,47 @@ const FaqGeneralComponent = () => {
           <img src="/icons/right-arrow.svg" alt="Logo" />
           <p className="body-01 mx-auto">FAQ</p>
         </HeaderFaq>
-        <p className="title-main py-3">General</p>
+        <p className="title-main py-3">{t("faq.general")}</p>
         <FaqCard>
           <p className="color-brandPrimaryBold heading-06 p-3">
-            How to login on Toyota Dealer Convention 2025 from email link?
+            {t("faq.how-login-email-title")}
           </p>
           <Divider></Divider>
           <FaqListNumber>
-            <li>
-              Open the email from the Toyota Dealer Convention 2025 and click on
-              the link provided.
-            </li>
-            <li>
-              Your username has been automatically filled in, and please log in
-              using the password provided via your email.
-            </li>
-            <li>
-              If this is your first time, you will need to confirm several
-              things before you can log in to the website.
-            </li>
-            <li>
-              If you have already confirmed your meal preference, you can press
-              the finish button. Then, you will go to the main page of the
-              Toyota Dealer Convention website.
-            </li>
-            <li>
-              Congratulations, you have entered the Toyota Dealer Convention
-              2025 website!
-            </li>
+            <li>{t("faq.how-login-email1")}</li>
+            <li>{t("faq.how-login-email2")}</li>
+            <li>{t("faq.how-login-email3")}</li>
+            <li>{t("faq.how-login-email4")}</li>
+            <li>{t("faq.how-login-email5")}</li>
           </FaqListNumber>
         </FaqCard>
         <FaqCard className="margin-top">
           <p className="color-brandPrimaryBold heading-06 p-3">
-            How to login on Toyota Dealer Convention 2025 from browser?
+            {t("faq.how-login-browser-title")}
           </p>
           <Divider></Divider>
           <FaqListNumber>
-            <li>
-              Go to www.toyotadealerconvention.com. You will be directed to the
-              login page.
-            </li>
-            <li>
-              Please enter the email address you registered at the Toyota Dealer
-              Convention, complete the password, and press the enter button.
-            </li>
-            <li>
-              If this is your first time, you will need to confirm several
-              things before you can log in to the website.
-            </li>
-            <li>
-              If you have already confirmed your meal preference, you can press
-              the finish button. Then, you will go to the main page of the
-              Toyota Dealer Convention website.
-            </li>
+            <li>{t("faq.how-login-browser1")}</li>
+            <li>{t("faq.how-login-browser2")}</li>
+            <li>{t("faq.how-login-browser3")}</li>
+            <li>{t("faq.how-login-browser4")}</li>
           </FaqListNumber>
         </FaqCard>
 
         <FaqCard className="margin-top">
           <p className="color-brandPrimaryBold heading-06 p-3">
-            How to download your event pass?
+            {t("faq.how-download-title")}
           </p>
           <Divider></Divider>
           <FaqListNumber>
-            <li>Go to www.toyotadealerconvention.com</li>
-            <li>Fill in your Email and Password</li>
-            <li>Enable [√] Remember Me to make your next login faster</li>
-            <li>Click Login</li>
-            <li>On the homepage, click the Access Pass button</li>
-            <li>
-              On your Access Pass button on your homepage, you will have your
-              personalized QR Code, which we call a QR Code Access Pass
-            </li>
-            <li>To download, click the download symbol</li>
-            <li>Save it to your folder so it’s easy to access</li>
+            <li>{t("faq.how-download1")}</li>
+            <li>{t("faq.how-download2")}</li>
+            <li>{t("faq.how-download3")}</li>
+            <li>{t("faq.how-download4")}</li>
+            <li>{t("faq.how-download5")}</li>
+            <li>{t("faq.how-download6")}</li>
+            <li>{t("faq.how-download7")}</li>
+            <li>{t("faq.how-download8")}</li>
           </FaqListNumber>
         </FaqCard>
       </Section>

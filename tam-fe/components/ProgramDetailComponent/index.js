@@ -20,54 +20,30 @@ import NeedHelp from "../NeedHelp";
 import QrScanner from "react-qr-scanner";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
-import {
-  fetchMyProgramDetail,
-  getScanQRCode,
-  IMAGE_URL_BASE,
-} from "@/services/api";
-import Cookies from "universal-cookie";
+import { getScanQRCode, IMAGE_URL_BASE } from "@/services/api";
 import moment from "moment";
-import { useTranslation } from "next-i18next";
+import i18n from "i18next";
+import DOMPurify from "dompurify";
+import Accordion from "./accordion";
+const ProgramDetail = (data) => {
+  const {
+    data: result = null,
+    dress_code: dressCode = null,
+    rules = null,
+    rundown = null,
+  } = data?.data || {};
 
-const ProgramDetail = (id) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
+
   const [value, setValue] = useState("");
   const [successCheckin, setSuccessCheckin] = useState(false);
-  const cookie = new Cookies();
-  const languageCurrent = cookie.get("NEXT_LOCALE") || "en";
-  const [errorMsg, setErrorMsg] = useState(false);
+  const [error, setError] = useState(null);
+
   const [errorMessage, setErrorMessage] = useState("");
-  const [dressCode, setDressCode] = useState(null);
-  const [rules, setRules] = useState(null);
-  const [rundown, setRundown] = useState(null);
-  const { t } = useTranslation("common");
+  const { t } = i18n;
 
-  useEffect(() => {
-    if (!id?.id) return; // Ensure id is fully defined before making the call
-
-    const getDetailProgram = async () => {
-      try {
-        const result = await fetchMyProgramDetail(id?.id);
-        if (result) {
-          setResult(result?.data);
-          setDressCode(result?.dress_code);
-          setRules(result?.rules);
-          setRundown(result?.rundown);
-          setError(null);
-        } else {
-          setError("Unable to fetch profile data");
-        }
-      } catch (error) {
-        setError(error.message);
-        console.error("Error loading profile:", error);
-      }
-    };
-
-    getDetailProgram();
-  }, [id]);
+  const [qrMessage, setQrMessage] = useState("");
 
   const handleScan = async (data) => {
     if (!data?.text) {
@@ -77,6 +53,10 @@ const ProgramDetail = (id) => {
 
     if (result?.access_pass !== data.text) {
       console.error("QR Code is not valid.");
+      setQrMessage("QR Code is not valid.");
+      setTimeout(() => {
+        setQrMessage("");
+      }, 2000);
       setSuccessCheckin(false);
       return;
     }
@@ -85,6 +65,7 @@ const ProgramDetail = (id) => {
 
     if (!response) {
       console.error("Failed to scan QR Code or no data found.");
+      setQrMessage("Invalid QR Code data.");
       setSuccessCheckin(false);
       return;
     }
@@ -93,7 +74,15 @@ const ProgramDetail = (id) => {
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
-    window.location.reload();
+    setQrMessage("");
+
+    // Delay before executing the next part
+    setTimeout(() => {
+      // Second delay before reload
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000); // 1 second delay before reload
+    }, 1000); // 1 second delay before starting the reload process
   };
 
   const handleInputCodeManually = async () => {
@@ -155,9 +144,15 @@ const ProgramDetail = (id) => {
   };
 
   const [activeTab, setActiveTab] = useState(0);
+
   return (
     <div>
-      <NeedHelp anchor="bottom" drawerName="drawer1" activeDrawer={activeDrawer} setActiveDrawer={setActiveDrawer} />
+      <NeedHelp
+        anchor="bottom"
+        drawerName="drawer1"
+        activeDrawer={activeDrawer}
+        setActiveDrawer={setActiveDrawer}
+      />
       <StyledDrawer
         type="drawer2"
         anchor="bottom"
@@ -165,7 +160,7 @@ const ProgramDetail = (id) => {
         onClose={() => toggleDrawer("drawer2")}
       >
         <div style={{ padding: "20px", margin: "0 auto", textAlign: "center" }}>
-          <p className="body-01">Seating Layout</p>
+          <p className="body-01">{t("programdetail.seat-layout")}</p>
           <Gap height="1rem" />
           <img src={`${IMAGE_URL_BASE}${result?.setting_layout}`} alt="bg" />
         </div>
@@ -200,11 +195,21 @@ const ProgramDetail = (id) => {
             ))}
           </div>
           <Gap height="2rem" />
+          {qrMessage ? (
+            <>
+              <p className="body-02 color-alert text-start semi-bold">
+                {qrMessage}
+              </p>
+              <Gap height=".5rem" />
+            </>
+          ) : (
+            ""
+          )}
           {activeTab === 0 ? (
             <div className="fullscreen-scanner">
               {/* Scanner Preview */}
               <QrScanner
-                delay={300}
+                scanDelay={1000}
                 constraints={{
                   audio: false,
                   video: { facingMode: facingMode },
@@ -260,19 +265,24 @@ const ProgramDetail = (id) => {
       </StyledDrawerTab>
 
       <ContentWrapper>
-        <HeaderWrapper>
-          <HeaderBack toggleDrawer={() => toggleDrawer("drawer1")} />
+        <HeaderWrapper
+          isFinished={result?.status_text}
+          backgroundimage={`${IMAGE_URL_BASE}${result?.image}`}
+        >
+          <HeaderBack
+            goto="home"
+            toggleDrawer={() => toggleDrawer("drawer1")}
+          />
           <div className="title-section">
             <div className="info-data">
-              <img src={"/icons/circle-dot.svg"} alt="circle-dot" /> Up next
+              <img src={"/icons/circle-dot.svg"} alt="circle-dot" />{" "}
+              {result?.status_text}
             </div>
-            <p className="heading-01">
-              {languageCurrent === "en" ? result?.title_en : result?.title_id}
-            </p>
+            <p className="heading-01">{result?.title}</p>
           </div>
         </HeaderWrapper>
 
-        <div className="content-section">
+        <div className="content-section safari-only">
           <LocationWrapper>
             <div className="top-location">
               <div>
@@ -282,13 +292,15 @@ const ProgramDetail = (id) => {
                 <p>{result?.address}</p>
               </div>
             </div>
-            <hr className="hr-naturalSoftest"/>
+            <hr className="hr-naturalSoftest" />
             <div className="bottom-location">
               <div>
                 <img src={"/icons/calendar.svg"} alt="calendar" />
               </div>
               <div>
-                <p className="body-02 color-textSubtle">{moment(result?.date).format("ddd, D MMM YYYY")}</p>
+                <p className="body-02 color-textSubtle">
+                  {moment(result?.date).format("ddd, D MMM YYYY")}
+                </p>
                 <p className="body-02 color-textSubtle">
                   {formatTime(result?.start_time)} -
                   {formatTime(result?.end_time)}
@@ -300,7 +312,9 @@ const ProgramDetail = (id) => {
           <WarningWrapper>
             {result?.checkin_date ? (
               <>
-                <p className="body-01 sub-title">{result?.venue_gate || "-"} </p>
+                <p className="body-01 sub-title">
+                  {result?.venue_gate || "-"}{" "}
+                </p>
                 <p className="heading-01 title">
                   {t("seat")}: {result?.venue_seat || "-"}
                 </p>
@@ -309,9 +323,13 @@ const ProgramDetail = (id) => {
               <div className="warning-info">
                 <img src="/icons/info-blue.svg" alt="icon" />
                 <div>
-                  <p className="body-02 color-brandPrimaryBold text-start">{t("programdetail.checkin-guide")}</p>
+                  <p className="body-02 color-brandPrimaryBold text-start">
+                    {t("programdetail.checkin-guide")}
+                  </p>
                   <br></br>
-                  <p className="body-02 color-brandPrimaryBold text-start bold">{t("programdetail.checkin-guide2")}</p>
+                  <p className="body-02 color-brandPrimaryBold text-start bold">
+                    {t("programdetail.checkin-guide2")}
+                  </p>
                 </div>
               </div>
             )}
@@ -322,8 +340,10 @@ const ProgramDetail = (id) => {
               src={`${IMAGE_URL_BASE}${result?.setting_layout}`}
               alt="seating"
             />
+            <p className="heading-01 px-3 pt-3" style={{ fontWeight: "300" }}>{t("programdetail.seat-layout")}</p>
             <div
-              style={{ padding: "5%", marginTop: "1rem" }}
+              className="px-3 pb-3"
+              style={{ marginTop: "1rem" }}
               onClick={() => toggleDrawer("drawer2")}
             >
               <ButtonOutlined>{t("programdetail.see-detail")}</ButtonOutlined>
@@ -336,7 +356,7 @@ const ProgramDetail = (id) => {
               alt="seating"
             />
             <div className="dress-code-section">
-              <p className="heading-01">{dressCode?.title}</p>
+              <p className="heading-01" style={{ fontWeight: "300" }}>{t("programdetail.dress-code")}</p>
               <div className="body-02 listing">
                 <ul>
                   {dressCode?.dress_rules?.map((val, index) => {
@@ -349,30 +369,60 @@ const ProgramDetail = (id) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01">{t("programdetail.rules")}</p>
-            <div className="body-02 listing pt-0">
+            <p className="heading-01 title">{t("programdetail.houserule")}</p>
+            <Accordion title={t("programdetail.information")}>
+              <div
+                className="body-02"
+                dangerouslySetInnerHTML={{
+                  __html: DOMPurify.sanitize(result?.information || "-"),
+                }}
+              />
+            </Accordion>
+
+            <hr style={{ width: "90%", margin: "0 auto" }} />
+
+            <Accordion title={t("programdetail.code")}>
               <ul>
                 {rules?.map((val, index) => {
-                  return <li className="pt-3" key={index}>{val}</li>;
+                  return (
+                    <li className="pt-3" key={index}>
+                      {val}
+                    </li>
+                  );
                 })}
               </ul>
-            </div>
+            </Accordion>
           </RulesWrapper>
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01">{t("programdetail.rundown")}</p>
-            <Gap height="2rem" />
-            <ScheduleWrapper>
-              {rundown?.map((val, index) => {
-                return (
-                  <div className="item-schedule">
-                    <p className="body-02 subtle">{val?.time?.slice(0, 5)}</p>
-                    <p className="semibold body-01 align-right">{val?.activity}</p>
-                  </div>
-                );
-              })}
-            </ScheduleWrapper>
+            <div className="section-rundown">
+              <p className="heading-01">{t("programdetail.rundown")}</p>
+              <Gap height="2rem" />
+              <ScheduleWrapper>
+                {rundown
+                  ?.sort((a, b) => {
+                    // Extract the time without the timezone (+00)
+                    const timeA = a?.time?.slice(0, 8); // Get "HH:mm:ss" from "HH:mm:ss+00"
+                    const timeB = b?.time?.slice(0, 8); // Get "HH:mm:ss" from "HH:mm:ss+00"
+
+                    // Compare times as strings (they will be sorted lexicographically)
+                    return timeA.localeCompare(timeB);
+                  })
+                  .map((val, index) => {
+                    return (
+                      <div key={index} className="item-schedule">
+                        <p className="body-02 subtle">
+                          {val?.time?.slice(0, 5)}
+                        </p>
+                        <p className="semibold body-01 align-right">
+                          {val?.activity}
+                        </p>
+                      </div>
+                    );
+                  })}
+              </ScheduleWrapper>
+            </div>
           </RulesWrapper>
         </div>
       </ContentWrapper>
@@ -381,7 +431,8 @@ const ProgramDetail = (id) => {
         <SuccessCheckinWrapper>
           <img src="/icons/user-check.svg" alt="icon" />
           <p className="body-02">
-            Check-in to <strong>Dealer People Award</strong> Successful!
+            Check-in to <strong>{result?.title}</strong>{" "}
+            {t("programdetail.success")} !
           </p>
           <CloseIcon
             fontSize="medium"
@@ -389,9 +440,13 @@ const ProgramDetail = (id) => {
           />
         </SuccessCheckinWrapper>
       )}
+      
       <ButtonWrapper>
         <Button
-          disabled={result?.checkin_date ? true : false}
+          disabled={
+            result?.checkin_date ||
+            result?.status_text?.toLowerCase() === "finished"
+          }
           onClick={() => toggleDrawer("drawer4")}
         >
           Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}

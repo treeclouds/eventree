@@ -5,6 +5,7 @@ import "../styles/globals.css"; // Or your global styles
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Cookies from "universal-cookie";
+import i18n from "../i18n";
 
 import { useEffect } from "react";
 import { useRouter } from "next/router";
@@ -19,6 +20,8 @@ function MyApp({ Component, pageProps }) {
     if (storedLocale && storedLocale !== router.locale) {
       router.push(router.pathname, router.asPath, { locale: storedLocale });
     }
+
+    i18n.changeLanguage(storedLocale);
   }, [router]);
 
   return (

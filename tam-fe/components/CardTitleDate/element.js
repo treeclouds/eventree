@@ -8,18 +8,18 @@ export const WrapperCard = styled.div`
   border: 1px solid;
   border-radius: 15px;
   padding: 5%;
-
   color: white;
-  background-image: ${({ backgroundimage }) => `url(${backgroundimage})`};
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+
+  background: ${({ backgroundimage }) =>
+    `linear-gradient(180deg, rgba(0, 0, 0, 0.0) 0%, rgba(0, 0, 0, 0.8) 68.44%), 
+    url(${backgroundimage}) lightgray 50% / cover no-repeat`};
+
   .item1 {
     grid-row-start: 1;
   }
 
   .item2 {
-    grid-row-start: -1; /* places the item at the bottom of the grid */
+    grid-row-start: -1; /* Places the item at the bottom of the grid */
   }
 
   .info-data {

@@ -20,16 +20,18 @@ import Button from "@/components/Button";
 import { fetchUserProfile } from "@/services/api";
 import Cookies from "universal-cookie";
 import { WarningLogout } from "..";
+import Skeleton from "@mui/material/Skeleton";
 const NeedHelpComponent = () => {
   const cookies = new Cookies();
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [selectedValue, setSelectedValue] = React.useState("en");
   const [profileData, setProfileData] = useState(null);
   const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
   const { t } = useTranslation("common");
   const [logoutWarning, setLogoutWarning] = useState(false);
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
+  const [selectedValue, setSelectedValue] = React.useState("en");
 
   useEffect(() => {
     const getProfileData = async () => {
@@ -38,6 +40,7 @@ const NeedHelpComponent = () => {
         if (result) {
           setProfileData(result);
           setError(null);
+          setLoading(false);
         } else {
           setError("Unable to fetch profile data");
           // Optionally redirect to login if token is invalid
@@ -50,9 +53,10 @@ const NeedHelpComponent = () => {
     };
 
     getProfileData();
+    setSelectedValue(locale);
   }, []);
 
-  const displayValue = (value) => value || "NA";
+  const displayValue = (value) => value || "";
 
   const handleLanguageChange = () => {
     const selectedLocale = selectedValue;
@@ -77,6 +81,7 @@ const NeedHelpComponent = () => {
   return (
     <>
       {logoutWarning && <WarningLogout handleCancel={handleCancelLogout} />}
+
       <Wrapper>
         <Gap height="1rem" />
         <Section id="section-1">
@@ -94,26 +99,38 @@ const NeedHelpComponent = () => {
               <Avatar>
                 {profileData?.user?.fullname?.substring(0, 2) || "NA"}
               </Avatar>
-              <div>
-                <p className="body-01 semibold color-textSubtle pb-2">
-                  {displayValue(profileData?.user?.fullname)}
-                </p>
-                <p className="body-02 dim pb-1">
-                  {displayValue(profileData?.user?.email)}
-                </p>
-                <p className="body-02 dim pb-1">
-                  {displayValue(profileData?.user?.phone)}
-                </p>
-                <p className="body-02 dim">
-                  {displayValue(profileData?.user?.company_name)}
-                </p>
-              </div>
-              <img
-                className="mx-auto"
-                src="/icons/chevron-right.svg"
-                alt="Logo"
-              />
+              {loading ? (
+                <div>
+                  <Skeleton animation="wave" />
+                  <Skeleton animation="wave" />
+                  <Skeleton animation="wave" />
+                  <Skeleton animation="wave" />
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <p className="body-01 semibold color-textSubtle pb-2">
+                      {displayValue(profileData?.user?.fullname)}
+                    </p>
+                    <p className="body-02 dim pb-1">
+                      {displayValue(profileData?.user?.email)}
+                    </p>
+                    <p className="body-02 dim pb-1">
+                      {displayValue(profileData?.user?.phone)}
+                    </p>
+                    <p className="body-02 dim">
+                      {displayValue(profileData?.user?.company_name)}
+                    </p>
+                  </div>
+                  <img
+                    className="mx-auto"
+                    src="/icons/chevron-right.svg"
+                    alt="Logo"
+                  />
+                </>
+              )}
             </PaperCard>
+
             <PaperCard
               className="item-2 p-3"
               onClick={() => toggleDrawer("drawer2")}
@@ -124,7 +141,11 @@ const NeedHelpComponent = () => {
               </div>
               <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
               <p className="metadata-01 color-brandPrimaryBold">
-                {displayValue(profileData?.spouse?.fullname)}
+                {loading ? (
+                  <Skeleton animation="wave" />
+                ) : (
+                  displayValue(profileData?.spouse?.fullname)
+                )}
               </p>
             </PaperCard>
             <PaperCard className="item-3 p-3">
@@ -132,13 +153,18 @@ const NeedHelpComponent = () => {
                 <img src="/icons/meat.svg" alt="meat" />
                 <img src="/icons/fish.svg" alt="fish" />
               </div>
-              <p className="color-textSubtle mb-1">{t("profile.mealpreference")}</p>
+              <p className="color-textSubtle mb-1">
+                {t("profile.mealpreference")}
+              </p>
               <p className="metadata-01 color-brandPrimaryBold">
-                {displayValue(profileData?.user?.meal_preferences)}
+                {loading ? (
+                  <Skeleton animation="wave" />
+                ) : (
+                  displayValue(profileData?.user?.meal_preferences)
+                )}
               </p>
             </PaperCard>
           </ProfileCardWrapper>
-
           <div>
             <ProfileSettingItem
               className="d-flex justify-content-between"
@@ -171,18 +197,18 @@ const NeedHelpComponent = () => {
         >
           <div style={{ padding: "20px" }}>
             <p className="body-01" style={{ textAlign: "center" }}>
-              Personal Information
+              {t("profile.personalinfo")}
             </p>
             <Gap height="1rem" />
             <p
               className="heading-01"
               style={{ textAlign: "left", fontWeight: 300 }}
             >
-              Your personal details
+              {t("profile.personaldetail")}
             </p>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Name</label>
+              <label>{t("profile.name")}</label>
               <input
                 type="text"
                 id="fname"
@@ -192,7 +218,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Email address</label>
+              <label>{t("profile.email")}</label>
               <input
                 type="text"
                 id="fname"
@@ -202,7 +228,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Phone number</label>
+              <label>{t("profile.phone")}</label>
               <input
                 type="text"
                 id="fname"
@@ -212,7 +238,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Company</label>
+              <label>{t("profile.company")}</label>
               <input
                 type="text"
                 id="fname"
@@ -231,18 +257,18 @@ const NeedHelpComponent = () => {
         >
           <div style={{ padding: "20px" }}>
             <p className="body-01" style={{ textAlign: "center" }}>
-              Spouse
+              {t("profile.spouse")}
             </p>
             <Gap height="1rem" />
             <p
               className="heading-01"
               style={{ textAlign: "left", fontWeight: 300 }}
             >
-              Spouse details
+              {t("profile.spousedetail")}
             </p>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Name</label>
+              <label>{t("profile.name")}</label>
               <input
                 type="text"
                 id="fname"
@@ -252,7 +278,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Email address</label>
+              <label>{t("profile.email")}</label>
               <input
                 type="text"
                 id="fname"
@@ -262,7 +288,7 @@ const NeedHelpComponent = () => {
             </InputLayout>
             <Gap height="1.5rem" />
             <InputLayout>
-              <label>Phone number</label>
+              <label>{t("profile.phone")}</label>
               <input
                 type="text"
                 id="fname"
@@ -281,7 +307,7 @@ const NeedHelpComponent = () => {
         >
           <div style={{ padding: "20px" }}>
             <p className="body-01" style={{ textAlign: "center" }}>
-              Select language
+              {t("profile.selectlang")}
             </p>
             <Gap height="1.5rem" />
             <RadioLanguage onClick={() => setSelectedValue("en")}>
@@ -310,7 +336,7 @@ const NeedHelpComponent = () => {
               className="button-primary-brandPrimaryBold"
               onClick={handleLanguageChange}
             >
-              Confirm
+              {t("profile.confirm")}
             </Button>
           </DrawerFooter>
         </StyledDrawer>

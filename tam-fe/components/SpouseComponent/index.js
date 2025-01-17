@@ -27,6 +27,7 @@ const SpouseComponent = () => {
   const [selectedValue, setSelectedValue] = React.useState("en");
   const [selectedAttend, setSelectedAttend] = React.useState("attend");
   const [isLoading, setIsLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { t } = useTranslation("common");
   const [attendMessage, setAttendMessage] = useState(false);
 
@@ -36,6 +37,16 @@ const SpouseComponent = () => {
 
   const result = JSON.parse(localStorage.getItem("user"));
   const spouseData = result.spouse;
+  console.log(spouseData);
+  useEffect(() => {
+    // Redirect to "/mealplan" if spouseData is not available
+
+    if (spouseData?.is_eligible_spouse === false) {
+      router.push("/mealplan");
+    } else {
+      setLoading(false);
+    }
+  }, [spouseData, router]);
 
   const displayValue = (value) => value || "NA";
 
@@ -71,8 +82,8 @@ const SpouseComponent = () => {
     if (selectedAttend === "attend") {
       try {
         setIsLoading(true);
-        await inviteSpouse(spouseData.id);
-        router.push("/mealplan");
+        await inviteSpouse(spouseData?.id);
+        setAttendMessage(true);
       } catch (error) {
         console.error("Error sending invitation:", error);
       } finally {
@@ -83,8 +94,19 @@ const SpouseComponent = () => {
       router.push("/mealplan");
     }
   };
+  const handleWhatapp = () => {
+    const phoneNumber = "+6281906601922"; // Replace with the target phone number
+    const message = encodeURIComponent("Hello! I would like to chat with you.");
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
+
+    router.push(whatsappUrl);
+  };
 
   let currentLanguage = cookie.get("NEXT_LOCALE");
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
   return (
     <Wrapper>
       <Gap height="1rem" />
@@ -108,7 +130,7 @@ const SpouseComponent = () => {
             onClick={() => toggleDrawer("drawer1")}
           >
             <div className="d-flex justify-content-between align-items-center">
-              <p className="body-01 mb-4">Your registered spouse</p>
+              <p className="body-01 mb-4">{t("spouse.registered-spouse")}</p>
               <img
                 className="ml-auto"
                 src="/icons/chevron-right.svg"
@@ -134,7 +156,7 @@ const SpouseComponent = () => {
         <PaperCard className="gap-1 p-3">
           <RadioSpouse onClick={() => setSelectedAttend("attend")}>
             <p className={selectedAttend === "attend" ? "active" : ""}>
-              Yes, he/she will attend
+              {t("spouse.yes")}
             </p>
             <Radio
               checked={selectedAttend === "attend"}
@@ -147,7 +169,7 @@ const SpouseComponent = () => {
           <Divider />
           <RadioSpouse onClick={() => setSelectedAttend("not_attend")}>
             <p className={selectedAttend === "attend" ? "" : "active"}>
-              No, he/she will NOT attend
+              {t("spouse.no")}
             </p>
             <Radio
               checked={selectedAttend === "not_attend"}
@@ -180,57 +202,57 @@ const SpouseComponent = () => {
       >
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
-            Personal Information
+            {t("spouse.personal")}
           </p>
           <Gap height="1rem" />
           <p
             className="heading-01"
             style={{ textAlign: "left", fontWeight: 300 }}
           >
-            Review spouse information details
+            {t("spouse.review")}
           </p>
           <Gap height="1.5rem" />
           <InputLayout>
-            <label>Full Name</label>
+            <label>{t("spouse.fullname")}</label>
             <input
               type="text"
               id="fname"
               name="fname"
-              placeholder="Denny Fadhel Akbar"
+              placeholder="Place full name here"
               value={spouseData?.fullname}
             />
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
-            <label>Email address</label>
+            <label>{t("spouse.email")}</label>
             <input
               type="text"
               id="fname"
               name="email"
-              placeholder="dennyfadhelakbar@toyota.co.id"
+              placeholder="Place email here"
               value={spouseData?.email}
             />
           </InputLayout>
           <Gap height="1.5rem" />
           <InputLayout>
-            <label>Phone number</label>
+            <label>{t("spouse.phone")}</label>
             <input
               type="text"
               id="fname"
               name="phone"
               value={spouseData?.phone}
-              placeholder="081212348765"
+              placeholder="place phone number here"
             />
           </InputLayout>
           <Gap height="1.5rem" />
           <div className="d-flex flex-direction-column justify-content-center align-items-center">
-            <p className="pb-2">Data not match?</p>
+            <p className="pb-2">{t("spouse.not-match")}</p>
             <div
               className="d-flex"
               onClick={() => toggleDrawer("drawerContact")}
             >
               <img className="mr-2" src="/icons/call-blue.svg" alt="Logo" />
-              <p className="color-brandPrimaryBold">Contact us</p>
+              <p className="color-brandPrimaryBold">{t("spouse.contact-us")}</p>
             </div>
           </div>
         </div>
@@ -243,7 +265,7 @@ const SpouseComponent = () => {
       >
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
-            Select language
+            {t("spouse.select-language")}
           </p>
           <Gap height="1.5rem" />
           <RadioLanguage className="p-0" onClick={() => setSelectedValue("en")}>
@@ -272,7 +294,7 @@ const SpouseComponent = () => {
             className="button-primary-brandPrimaryBold"
             onClick={handleLanguageChange}
           >
-            Confirm
+            {t("spouse.confirm")}
           </Button>
         </DrawerFooter>
       </StyledDrawer>
@@ -284,23 +306,25 @@ const SpouseComponent = () => {
       >
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
-            Need Help?
+            {t("spouse.needhelp")}
           </p>
           <Gap height="1rem" />
           <p className="heading-01" style={{ textAlign: "left" }}>
-            You can call or chat us
+            {t("spouse.callus")}
           </p>
           <Gap height="1rem" />
-          <div className="content-pic">
-            <div className="flex-inline gap-1">
-              <img src={"/icons/phone.svg"} alt="phone" />
-              <p>Call PIC</p>
+          <a href={`tel:+6281906601922`}>
+            <div className="content-pic">
+              <div className="flex-inline gap-1">
+                <img src={"/icons/phone.svg"} alt="phone" />
+                <p>{t("spouse.pic")}</p>
+              </div>
+              <img src={"/icons/chevron-right.svg"} alt="phone" />
             </div>
-            <img src={"/icons/chevron-right.svg"} alt="phone" />
-          </div>
+          </a>
           <Gap height="1rem" />
 
-          <div className="content-pic">
+          <div className="content-pic" onClick={handleWhatapp}>
             <div className="flex-inline gap-1">
               <img src={"/icons/whatsapp.svg"} alt="phone" />
               <p>WhatsApp PIC</p>
@@ -312,6 +336,7 @@ const SpouseComponent = () => {
 
       {attendMessage && (
         <WarningSpouse
+          spouseEmail={spouseData?.email || "-"}
           handleCancel={handleWarningClose}
           attend={selectedAttend == "attend" ? true : false}
         />

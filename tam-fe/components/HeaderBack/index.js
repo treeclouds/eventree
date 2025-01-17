@@ -7,11 +7,16 @@ const Header = ({
   toggleDrawer,
   type = "light",
   disableHelp = false,
+  goto,
 }) => {
   const router = useRouter();
 
   const handleBackClick = () => {
-    router.back(); // Navigate to the previous page
+    if (goto === "home") {
+      router.push("/home");
+    } else {
+      router.back(); // Navigate to the previous page
+    }
   };
   const iconArrow =
     type === "dark" ? "/icons/arrow-left-dark.svg" : "/icons/arrow-left.svg";

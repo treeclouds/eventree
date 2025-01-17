@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { Overlay, AlertBox, Divider } from "./element"; // Assuming the styles are in a separate file
-import Gap from "../Gap";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 
-const WarningSpouse = ({ attend }) => {
+const WarningSpouse = ({ attend, email }) => {
   const router = useRouter();
+  const { t } = useTranslation("common");
 
   const handleContinue = () => {
     router.push("/mealplan"); // Navigate to the previous page
@@ -17,23 +18,19 @@ const WarningSpouse = ({ attend }) => {
         <div className="p-3">
           {attend && (
             <>
-              <p className="body-01 bold pt-2">The invitation has been sent.</p>
-              <p className="body-02 pt-3">Please check the inbox of:</p>
+              <p className="body-01 bold pt-2">{t("spouse.invsent")}</p>
+              <p className="body-02 pt-3">{t("spouse.pleasecheck")}</p>
               <p className="body-01 color-brandPrimaryBold bold pt-3">
-                dellanatalia@gmail.com
+                {email || "-"}
               </p>
-              <p className="body-02 pt-3">to login using the attached link</p>
+              <p className="body-02 pt-3">{t("spouse.login")}</p>
             </>
           )}
-          {!attend && (
-            <p className="body-01 bold pt-2">
-              We will not send invitation to your spouse.
-            </p>
-          )}
+          {!attend && <p className="body-01 bold pt-2">{t("spouse.")}</p>}
         </div>
         <Divider />
         <div className="body-01 py-3" onClick={handleContinue}>
-          Continue
+          {t("spouse.continue")}
         </div>
       </AlertBox>
     </div>
