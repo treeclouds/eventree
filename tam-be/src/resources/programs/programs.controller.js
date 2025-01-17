@@ -133,7 +133,7 @@ module.exports = {
             `);
 
             if (check.rowCount == 0) {
-                return res.status({
+                return res.status(403).send({
                     status: false,
                     message: 'Program not found!'
                 });
@@ -434,11 +434,121 @@ LIMIT $2 OFFSET $3;
         }
     },
 
+    checkinUpnextProgram: async (req, res) => {
+        const connect = await pool.connect();
+        try {
+            await connect.query('BEGIN');
+
+            const { qr_result } = req.params;
+            const { id } = req.user;
+
+            // 1. First check if program exists with this access pass and get the next up_next program
+            const checkResult = await connect.query(`
+                WITH current_program AS (
+                    SELECT id 
+                    FROM tbl_programs 
+                    WHERE access_pass = $1
+                ),
+                next_program AS (
+                    SELECT p.id
+                    FROM tbl_programs p
+                    WHERE p.date > NOW()
+                    ORDER BY p.date ASC, p.start_time ASC
+                    LIMIT 1
+                )
+                SELECT id FROM next_program
+                FOR UPDATE
+            `, [qr_result]);
+
+            if (checkResult.rowCount === 0) {
+                await connect.query('ROLLBACK');
+                return res.status(403).send({
+                    status: false,
+                    message: "No upcoming program found!"
+                });
+            }
+
+            const programId = checkResult.rows[0].id;
+
+            // 2. Check user program participation with row lock
+            const userPrograms = await connect.query(`
+                SELECT id FROM tbl_user_program 
+                WHERE user_id = $1 AND program_id = $2
+                FOR UPDATE
+            `, [id, programId]);
+
+            if (userPrograms.rowCount === 0) {
+                await connect.query('ROLLBACK');
+                return res.status(403).send({
+                    status: false,
+                    message: "You're not a participant of the next program!"
+                });
+            }
+
+            // 3. Update check-in status
+            await connect.query(`
+                UPDATE tbl_user_program 
+                SET checkin_date = NOW() 
+                WHERE program_id = $1 AND user_id = $2
+            `, [programId, id]);
+
+            // 4. Handle survey status update if needed
+            const checkUserSurvey = await connect.query(`
+                SELECT id FROM tbl_user_survey 
+                WHERE user_id = $1 
+                FOR UPDATE
+            `, [id]);
+
+            if (checkUserSurvey.rowCount > 0) {
+                await connect.query(`
+                    UPDATE tbl_user_survey 
+                    SET status = 'AVAILABLE' 
+                    WHERE id = $1
+                `, [checkUserSurvey.rows[0].id]);
+            }
+
+            await connect.query('COMMIT');
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS'
+            });
+
+        } catch (error) {
+            await connect.query('ROLLBACK');
+
+            // Log the error with more context
+            console.error('Checkin Up Next Error:', {
+                error: error.message,
+                code: error.code,
+                detail: error.detail,
+                user: req.user?.id,
+                qr: req.params?.qr_result
+            });
+
+            // If it's a deadlock, return a specific message
+            if (error.code === '40P01') {
+                return res.status(409).send({
+                    status: false,
+                    message: 'Please try again in a moment'
+                });
+            }
+
+            return res.status(500).send({
+                status: false,
+                message: 'Server failure!'
+            });
+        } finally {
+            connect.release();
+        }
+    },
+
     detail: async (req, res, next) => {
         const connect = await pool.connect();
         try {
             const { id } = req.params;
             const { lang } = req.query;
+            const { id: userId } = req.user;
             let query_td = ``;
 
             if (lang == 'id') {
@@ -486,14 +596,14 @@ LIMIT $2 OFFSET $3;
                     tbl_user_program
                 ON 
                     tbl_user_program.program_id=tbl_programs.id
+                    AND tbl_user_program.user_id = $2
                 LEFT JOIN
                     tbl_program_information
                 ON
                     tbl_program_information.program_id=tbl_programs.id
                 WHERE 
                     tbl_programs.id::TEXT = $1  
-            `, [id,]);
-
+            `, [id, userId]);
 
             const dressCode = await connect.query(`
                 SELECT 
