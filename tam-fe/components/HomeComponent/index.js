@@ -151,6 +151,7 @@ const HomeComponent = () => {
       info: "",
       title: "News & Gallery",
       subTitle: "",
+      type: "other",
       background: "/images/news-gallery.png",
       link: "/gallery",
     },
@@ -158,6 +159,7 @@ const HomeComponent = () => {
       info: "",
       title: "Frequently Asked Question",
       subTitle: "",
+      type: "other",
       background: "/images/faq.png",
       link: "/faq",
     },
@@ -318,18 +320,18 @@ const HomeComponent = () => {
                 return priorityA - priorityB;
               }
 
-              // If both are "Up Next", sort by date and time
-              if (priorityA === 0 && priorityB === 0) {
-                // Parse date strings into Date objects
-                const dateA = new Date(`${a.date} ${a.time.split(" - ")[0]}`);
-                const dateB = new Date(`${b.date} ${b.time.split(" - ")[0]}`);
+              // Parse the date and time using Moment.js
+              const parseDateTime = (program) =>
+                moment(
+                  `${program.date} ${program.time.split(" - ")[0]}`, // Combine date and start time
+                  "ddd, DD MMM YYYY HH:mm" // Match format
+                );
 
-                // Compare the dates
-                return dateA - dateB;
-              }
+              const dateA = parseDateTime(a);
+              const dateB = parseDateTime(b);
 
-              // If not "Up Next", maintain original order
-              return 0;
+              // Compare the parsed dates
+              return dateA.isBefore(dateB) ? -1 : dateA.isAfter(dateB) ? 1 : 0;
             })
             .map((val, index) => (
               <Card data={val} key={"program_" + index} />
@@ -371,6 +373,7 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
+          {console.log("otherDummy", otherDummy)}
           {otherDummy.map((val, index) => {
             return <CardTitleDate data={val} key={"other_" + index} />;
           })}
