@@ -144,6 +144,7 @@ const ProgramDetail = (data) => {
   };
 
   const [activeTab, setActiveTab] = useState(0);
+
   return (
     <div>
       <NeedHelp
@@ -339,8 +340,10 @@ const ProgramDetail = (data) => {
               src={`${IMAGE_URL_BASE}${result?.setting_layout}`}
               alt="seating"
             />
+            <p className="heading-01 px-3 pt-3" style={{ fontWeight: "300" }}>{t("programdetail.seat-layout")}</p>
             <div
-              style={{ padding: "5%", marginTop: "1rem" }}
+              className="px-3 pb-3"
+              style={{ marginTop: "1rem" }}
               onClick={() => toggleDrawer("drawer2")}
             >
               <ButtonOutlined>{t("programdetail.see-detail")}</ButtonOutlined>
@@ -353,7 +356,7 @@ const ProgramDetail = (data) => {
               alt="seating"
             />
             <div className="dress-code-section">
-              <p className="heading-01">{dressCode?.title}</p>
+              <p className="heading-01" style={{ fontWeight: "300" }}>{t("programdetail.dress-code")}</p>
               <div className="body-02 listing">
                 <ul>
                   {dressCode?.dress_rules?.map((val, index) => {
@@ -437,6 +440,7 @@ const ProgramDetail = (data) => {
           />
         </SuccessCheckinWrapper>
       )}
+      
       <ButtonWrapper>
         <Button
           disabled={
