@@ -19,9 +19,19 @@ import {
   fetchAccommodation,
   IMAGE_URL_BASE,
   fetchSurveyAvailable,
+  getScanQRCode,
 } from "@/services/api";
 import { useRouter } from "next/router";
 import moment from "moment";
+import QrScanner from "react-qr-scanner";
+import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
+import {
+  StyledDrawerTab,
+  SuccessCheckinWrapper,
+} from "../ProgramDetailComponent/element";
+import TextField from "@mui/material/TextField";
+import Button from "../Button";
+import CloseIcon from "@mui/icons-material/Close";
 
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
@@ -31,8 +41,20 @@ const HomeComponent = () => {
   const [accommodationData, setAccommodationData] = useState(null);
   const [souvenir, setSouvenir] = useState(null);
 
-  const [error, setError] = useState(null);
   const [latestIDProgram, setLatestIdProgram] = useState("");
+
+  const [activeDrawer, setActiveDrawer] = useState(null);
+  const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
+
+  const [value, setValue] = useState("");
+  const [successCheckin, setSuccessCheckin] = useState(false);
+  const [error, setError] = useState(null);
+  const [activeTab, setActiveTab] = useState(0);
+
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const [qrMessage, setQrMessage] = useState("");
+
   const router = useRouter();
   const profileDetail = localStorage.getItem("user");
   const user = profileDetail ? JSON.parse(profileDetail) : null;
@@ -127,6 +149,12 @@ const HomeComponent = () => {
 
     getSurveyAvailable();
   }, []);
+
+  const toggleDrawer = (drawerId) => {
+    setActiveDrawer((prevDrawer) =>
+      prevDrawer === drawerId ? null : drawerId
+    );
+  };
 
   const getAccommodationCard = () => {
     if (!accommodationData) return null;
@@ -236,164 +264,348 @@ const HomeComponent = () => {
     }
   };
 
-  const goToLatestProgram = () => {
-    router.push(`/programdetail/${latestIDProgram}`);
+  const openQRScanner = () => {
+    toggleDrawer("drawer4");
+  };
+
+  const tabs = [
+    { id: 1, label: "Scan QR Code" },
+    { id: 2, label: "Input Code" },
+  ];
+
+  const handleScan = async (data) => {
+    if (!data?.text) {
+      console.error("Invalid QR Code data.");
+      return;
+    }
+
+    if (result?.access_pass !== data.text) {
+      console.error("QR Code is not valid.");
+      setQrMessage("QR Code is not valid.");
+      setTimeout(() => {
+        setQrMessage("");
+      }, 2000);
+      setSuccessCheckin(false);
+      return;
+    }
+
+    const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
+
+    if (!response) {
+      console.error("Failed to scan QR Code or no data found.");
+      setQrMessage("Invalid QR Code data.");
+      setSuccessCheckin(false);
+      return;
+    }
+
+    setActiveDrawer(null);
+    setSuccessCheckin(true);
+    setError(false);
+    setErrorMessage(""); // Clear any error message
+    setQrMessage("");
+
+    // Delay before executing the next part
+    setTimeout(() => {
+      // Second delay before reload
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000); // 1 second delay before reload
+    }, 1000); // 1 second delay before starting the reload process
+  };
+
+  const handleInputCodeManually = async () => {
+    if (!value) {
+      setError(true);
+      setErrorMessage("Please input a valid code text");
+      return;
+    }
+
+    const uppercaseValue = value.toUpperCase();
+
+    if (result?.access_pass !== uppercaseValue) {
+      setError(true);
+      setSuccessCheckin(false);
+      setErrorMessage("QR Code is not valid");
+      return;
+    }
+
+    const response = await getScanQRCode(uppercaseValue); // Call your async function
+
+    if (!response) {
+      setError(true);
+      setSuccessCheckin(false);
+      setErrorMessage("Failed to scan QR Code or no data found.");
+      return;
+    }
+
+    setActiveDrawer(null);
+    setSuccessCheckin(true);
+    setError(false);
+    setErrorMessage(""); // Clear any error message
+    window.location.reload();
+  };
+
+  const handleError = (err) => {
+    console.error("Error scanning QR code: ", err);
+  };
+
+  const toggleCamera = () => {
+    // Switch between 'user' (front) and 'environment' (rear)
+    setFacingMode(facingMode === "environment" ? "user" : "environment");
   };
 
   return (
-    <Wrapper ref={wrapperRef}>
-      <Section id="section-1">
-        <Profile>
-          <p className="title-main" style={{ whiteSpace: "pre-line" }}>
-            {welcomeText}
-          </p>
-        </Profile>
-        <Gap height="1.3rem" />
-        <CardProfile>
-          <div className="left-card">
-            <div>
-              <p className="body-01 color-textSubtle semibold">
-                {user?.user?.gender}
-                {user?.user?.fullname}
-              </p>
-              <p className="sub-title dim">
-                {user?.user?.company_branch}, {user?.user?.company_name}
-              </p>
-            </div>
-            <div>
-              <p className="status color-textSubtle">{t("home.checkin")}</p>
-              <p className="sub-title subtle">{t("home.scanprogram")}</p>
-            </div>
-          </div>
-          <div className="right-card" onClick={goToLatestProgram}>
-            <Image
-              src={"/icons/logo-scan.svg"}
-              alt="logo-scan.svg"
-              layout="intrinsic" // Automatically calculates dimensions
-              objectFit="cover"
-              width={80}
-              height={80}
-            />
-          </div>
-        </CardProfile>
-      </Section>
-      <ShowMoreButton onClick={handleClick}>
-        {buttonText}
-        {buttonText == "See more" ? (
-          <Image
-            src={"/icons/arrow-down.svg"}
-            alt="arrow-down.svg"
-            layout="intrinsic"
-            width={20}
-            height={20}
-          />
-        ) : (
-          <Image
-            src={"/icons/arrow-up.svg"}
-            alt="arrow-up.svg"
-            layout="intrinsic"
-            width={20}
-            height={20}
-          />
-        )}
-      </ShowMoreButton>
-
-      {/* Section 1 */}
-      <Section id="section-2">
-        <Gap height="1.3rem" />
-        <ContentWrapper>
-          <p className="body-02 title">Program</p>
-          <p className="body-02">{t("home.program-sub")}</p>
-        </ContentWrapper>
-        <Gap height="1rem" />
-        <Carousel marginRight="-5.25%">
-          {myProgramData
-            ?.sort((a, b) => {
-              // Determine priority based on "Up Next" status
-              const priorityA =
-                a.status_text?.toLowerCase() === "up next" ? 0 : 1;
-              const priorityB =
-                b.status_text?.toLowerCase() === "up next" ? 0 : 1;
-
-              // If priorities are different, sort by priority
-              if (priorityA !== priorityB) {
-                return priorityA - priorityB;
-              }
-
-              // Convert date and time to milliseconds
-              const parseDateTimeToMillis = (program) => {
-                const combinedDateTime = `${program.date} ${
-                  program.time.split(" - ")[0]
-                }`; // Combine date and start time
-                const momentDate = moment(
-                  combinedDateTime,
-                  "ddd, DD MMM YYYY HH:mm",
-                  true
-                ); // Parse strictly
-                return momentDate.isValid() ? momentDate.valueOf() : Infinity; // Use Infinity for invalid dates
-              };
-
-              const millisA = parseDateTimeToMillis(a);
-              const millisB = parseDateTimeToMillis(b);
-
-              return millisA - millisB;
-            })
-            .map((val, index) => (
-              <Card data={val} key={"program_" + index} />
+    <>
+      <StyledDrawerTab
+        anchor="bottom"
+        open={activeDrawer === "drawer4"}
+        onClose={() => toggleDrawer("drawer4")}
+      >
+        <div
+          style={{
+            padding: "20px",
+            margin: "0 auto",
+            textAlign: "center",
+            width: "100%",
+          }}
+        >
+          <p className="body-01">Check-in</p>
+          <Gap height="2rem" />
+          <div className="tab-buttons">
+            {tabs.map((tab, index) => (
+              <div
+                key={index}
+                className={`tab-div body-02 ${
+                  activeTab === index ? "active" : ""
+                }`}
+                onClick={() => setActiveTab(index)}
+              >
+                {tab.label}
+              </div>
             ))}
-        </Carousel>
-      </Section>
+          </div>
+          <Gap height="2rem" />
+          {qrMessage ? (
+            <>
+              <p className="body-02 color-alert text-start semi-bold">
+                {qrMessage}
+              </p>
+              <Gap height=".5rem" />
+            </>
+          ) : (
+            ""
+          )}
+          {activeTab === 0 ? (
+            <div className="fullscreen-scanner">
+              {/* Scanner Preview */}
+              <QrScanner
+                scanDelay={1000}
+                constraints={{
+                  audio: false,
+                  video: { facingMode: facingMode },
+                }}
+                onError={handleError}
+                onScan={handleScan}
+                className="camera-preview"
+              />
 
-      {/* Section 2 */}
-      {accommodationData && (
-        <Section id="section-3">
+              {/* Overlay Controls */}
+              <div className="overlay-buttons">
+                <CameraswitchIcon onClick={toggleCamera} />
+              </div>
+            </div>
+          ) : (
+            <div>
+              <Gap height="1rem" />
+
+              <TextField
+                fullWidth
+                label="Program's Code"
+                variant="standard" // Standard variant
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                error={error} // Controls the red outline
+                helperText={
+                  error ? errorMessage : "This is 6-digits numberical code"
+                } // Displays helper or error text
+                focused
+              />
+              <Gap height="2rem" />
+              <Button onClick={handleInputCodeManually}>Confirm</Button>
+            </div>
+          )}
+        </div>
+      </StyledDrawerTab>
+
+      {successCheckin && (
+        <SuccessCheckinWrapper>
+          <img src="/icons/user-check.svg" alt="icon" />
+          <p className="body-02">
+            Check-in
+            {t("programdetail.success")} !
+          </p>
+          <CloseIcon
+            fontSize="medium"
+            onClick={() => setSuccessCheckin(false)}
+          />
+        </SuccessCheckinWrapper>
+      )}
+      <Wrapper ref={wrapperRef}>
+        <Section id="section-1">
+          <Profile>
+            <p className="title-main" style={{ whiteSpace: "pre-line" }}>
+              {welcomeText}
+            </p>
+          </Profile>
+          <Gap height="1.3rem" />
+          <CardProfile>
+            <div className="left-card">
+              <div>
+                <p className="body-01 color-textSubtle semibold">
+                  {user?.user?.gender}
+                  {user?.user?.fullname}
+                </p>
+                <p className="sub-title dim">
+                  {user?.user?.company_branch}, {user?.user?.company_name}
+                </p>
+              </div>
+              <div>
+                <p className="status color-textSubtle">{t("home.checkin")}</p>
+                <p className="sub-title subtle">{t("home.scanprogram")}</p>
+              </div>
+            </div>
+            <div className="right-card" onClick={openQRScanner}>
+              <Image
+                src={"/icons/logo-scan.svg"}
+                alt="logo-scan.svg"
+                layout="intrinsic" // Automatically calculates dimensions
+                objectFit="cover"
+                width={80}
+                height={80}
+              />
+            </div>
+          </CardProfile>
+        </Section>
+        <ShowMoreButton onClick={handleClick}>
+          {buttonText}
+          {buttonText == "See more" ? (
+            <Image
+              src={"/icons/arrow-down.svg"}
+              alt="arrow-down.svg"
+              layout="intrinsic"
+              width={20}
+              height={20}
+            />
+          ) : (
+            <Image
+              src={"/icons/arrow-up.svg"}
+              alt="arrow-up.svg"
+              layout="intrinsic"
+              width={20}
+              height={20}
+            />
+          )}
+        </ShowMoreButton>
+
+        {/* Section 1 */}
+        <Section id="section-2">
           <Gap height="1.3rem" />
           <ContentWrapper>
-            <p className="body-02 title">{t("accommodation.accommodation")}</p>
-            <p className="body-02">{t("home.accommodation-sub")}</p>
+            <p className="body-02 title">Program</p>
+            <p className="body-02">{t("home.program-sub")}</p>
           </ContentWrapper>
           <Gap height="1rem" />
-          <CardTitleDate data={accommodationCard} />
+          <Carousel marginRight="-5.25%">
+            {myProgramData
+              ?.sort((a, b) => {
+                // Determine priority based on "Up Next" status
+                const priorityA =
+                  a.status_text?.toLowerCase() === "up next" ? 0 : 1;
+                const priorityB =
+                  b.status_text?.toLowerCase() === "up next" ? 0 : 1;
+
+                // If priorities are different, sort by priority
+                if (priorityA !== priorityB) {
+                  return priorityA - priorityB;
+                }
+
+                // Convert date and time to milliseconds
+                const parseDateTimeToMillis = (program) => {
+                  const combinedDateTime = `${program.date} ${
+                    program.time.split(" - ")[0]
+                  }`; // Combine date and start time
+                  const momentDate = moment(
+                    combinedDateTime,
+                    "ddd, DD MMM YYYY HH:mm",
+                    true
+                  ); // Parse strictly
+                  return momentDate.isValid() ? momentDate.valueOf() : Infinity; // Use Infinity for invalid dates
+                };
+
+                const millisA = parseDateTimeToMillis(a);
+                const millisB = parseDateTimeToMillis(b);
+
+                return millisA - millisB;
+              })
+              .map((val, index) => (
+                <Card data={val} key={"program_" + index} />
+              ))}
+          </Carousel>
         </Section>
-      )}
 
-      {/* Section 3 */}
-      <Section id="section-4">
-        <Gap height="1.3rem" />
-        <ContentWrapper>
-          <p className="body-02 title">Souvenir</p>
-          <p className="body-02">{t("home.souvenir-sub")}</p>
-        </ContentWrapper>
-        <Gap height="1rem" />
+        {/* Section 2 */}
+        {accommodationData && (
+          <Section id="section-3">
+            <Gap height="1.3rem" />
+            <ContentWrapper>
+              <p className="body-02 title">
+                {t("accommodation.accommodation")}
+              </p>
+              <p className="body-02">{t("home.accommodation-sub")}</p>
+            </ContentWrapper>
+            <Gap height="1rem" />
+            <CardTitleDate data={accommodationCard} />
+          </Section>
+        )}
 
-        <CardTitleDate data={souvenir} />
-      </Section>
+        {/* Section 3 */}
+        <Section id="section-4">
+          <Gap height="1.3rem" />
+          <ContentWrapper>
+            <p className="body-02 title">Souvenir</p>
+            <p className="body-02">{t("home.souvenir-sub")}</p>
+          </ContentWrapper>
+          <Gap height="1rem" />
 
-      {/* Section 4 */}
-      <Section id="section-5">
-        <Gap height="1.3rem" />
-        <ContentWrapper>
-          <p className="body-02 title">{t("others")}</p>
-          <p className="body-02">{t("home.others-sub")}</p>
-        </ContentWrapper>
-        <Gap height="1rem" />
-        <Carousel marginRight="-5.25%">
-          {otherDummy.map((val, index) => {
-            return <CardTitleDate data={val} key={"other_" + index} />;
-          })}
-        </Carousel>
-      </Section>
+          <CardTitleDate data={souvenir} />
+        </Section>
 
-      {/* Section 5 */}
-      <Section id="section-6">
-        <Gap height="1.3rem" />
-        <ContentWrapper>
-          <EndScrollMessage>{t("home.footer-text")}</EndScrollMessage>
-        </ContentWrapper>
-      </Section>
+        {/* Section 4 */}
+        <Section id="section-5">
+          <Gap height="1.3rem" />
+          <ContentWrapper>
+            <p className="body-02 title">{t("others")}</p>
+            <p className="body-02">{t("home.others-sub")}</p>
+          </ContentWrapper>
+          <Gap height="1rem" />
+          <Carousel marginRight="-5.25%">
+            {otherDummy.map((val, index) => {
+              return <CardTitleDate data={val} key={"other_" + index} />;
+            })}
+          </Carousel>
+        </Section>
 
-      <Gap height="5rem" />
-    </Wrapper>
+        {/* Section 5 */}
+        <Section id="section-6">
+          <Gap height="1.3rem" />
+          <ContentWrapper>
+            <EndScrollMessage>{t("home.footer-text")}</EndScrollMessage>
+          </ContentWrapper>
+        </Section>
+
+        <Gap height="5rem" />
+      </Wrapper>
+    </>
   );
 };
 
