@@ -8,7 +8,7 @@ const Card = ({ data, key }) => {
   const handleClick = () => {
     router.push(data?.link);
   };
-  
+
   return (
     <WrapperCard
       backgroundimage={data?.background}
@@ -22,7 +22,7 @@ const Card = ({ data, key }) => {
       ) : null}
       <div className="item2">
         <p className="body-02">
-          {data?.subTitle ? data?.subTitle : "Complete the survey"}
+          {data?.type === "other" ? data?.subTitle : "Complete the survey"}
         </p>
         <p className="heading-01 semibold pt-3">
           {data?.title ? data?.title : "Claim your souvenir"}

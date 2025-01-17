@@ -151,6 +151,7 @@ const HomeComponent = () => {
       info: "",
       title: "News & Gallery",
       subTitle: "",
+      type: "other",
       background: "/images/news-gallery.png",
       link: "/gallery",
     },
@@ -158,6 +159,7 @@ const HomeComponent = () => {
       info: "",
       title: "Frequently Asked Question",
       subTitle: "",
+      type: "other",
       background: "/images/faq.png",
       link: "/faq",
     },
@@ -318,18 +320,23 @@ const HomeComponent = () => {
                 return priorityA - priorityB;
               }
 
-              // If both are "Up Next", sort by date and time
-              if (priorityA === 0 && priorityB === 0) {
-                // Parse date strings into Date objects
-                const dateA = new Date(`${a.date} ${a.time.split(" - ")[0]}`);
-                const dateB = new Date(`${b.date} ${b.time.split(" - ")[0]}`);
+              // Convert date and time to milliseconds
+              const parseDateTimeToMillis = (program) => {
+                const combinedDateTime = `${program.date} ${
+                  program.time.split(" - ")[0]
+                }`; // Combine date and start time
+                const momentDate = moment(
+                  combinedDateTime,
+                  "ddd, DD MMM YYYY HH:mm",
+                  true
+                ); // Parse strictly
+                return momentDate.isValid() ? momentDate.valueOf() : Infinity; // Use Infinity for invalid dates
+              };
 
-                // Compare the dates
-                return dateA - dateB;
-              }
+              const millisA = parseDateTimeToMillis(a);
+              const millisB = parseDateTimeToMillis(b);
 
-              // If not "Up Next", maintain original order
-              return 0;
+              return millisA - millisB;
             })
             .map((val, index) => (
               <Card data={val} key={"program_" + index} />

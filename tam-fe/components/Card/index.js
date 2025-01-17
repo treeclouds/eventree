@@ -17,16 +17,15 @@ const Card = ({ data, key }) => {
       key={key}
       onClick={handleClick}
     >
-      {data?.status && data?.status_text  && (
+      {data?.status_text?.toLowerCase() === "up next" && (
         <div className="item1">
           <div className="body-02 info-data">
-            {data?.status_text?.toLowerCase() === "up next" && (
-              <img src="/icons/circle-dot.svg" alt="circle-dot" />
-            )}
+            <img src="/icons/circle-dot.svg" alt="Status indicator" />
             {data?.status_text}
           </div>
         </div>
       )}
+
       <div className="item2">
         <p className="body-02">{data?.date}</p>
         <p className="body-02">{data?.time}</p>
