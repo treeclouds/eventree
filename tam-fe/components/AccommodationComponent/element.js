@@ -69,14 +69,18 @@ export const ButtonWrapper = styled.div`
 export const LocationWrapper = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background-color: ${colors.white};
-  border-radius: 14px;
-  padding: 5%;
+  gap: 2px;
   .right-location {
+    border-radius: 0 14px 14px 0;
+    padding: 1rem;
+    background-color: ${colors.white};
     text-align: right;
   }
 
   .left-location {
+    border-radius: 14px 0 0 14px;
+    padding: 1rem;
+    background-color: ${colors.white};
     text-align: left;
   }
 `;

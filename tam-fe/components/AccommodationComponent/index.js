@@ -110,20 +110,30 @@ const ProgramDetail = ({ data, loading, error }) => {
             <Gap height="1rem" />
             <LocationWrapper>
               <div className="left-location body-02">
-                <p>{t("accommodation.checkin")}</p>
+                <p>{t("accommodation.checkin")}:</p>
                 <p className="dim">
                   {moment(data.accommodation.default_checkin).format(
                     "ddd, D MMM YYYY"
                   ) || "Fri, 6 Feb 2025"}
                 </p>
+                <p className="dim">
+                  {moment(data.accommodation.default_checkin).format(
+                    "H:mm"
+                  ) || "15:00"}
+                </p>
               </div>
 
               <div className="right-location body-02">
-                <p>{t("accommodation.checkout")}</p>
+                <p>{t("accommodation.checkout")}:</p>
                 <p className="dim">
                   {moment(data.accommodation.default_checkout).format(
                     "ddd, D MMM YYYY"
                   ) || "Mon, 9 Feb 2025"}
+                </p>
+                <p className="dim">
+                  {moment(data.accommodation.default_checkin).format(
+                    "H:mm"
+                  ) || "17:00"}
                 </p>
               </div>
             </LocationWrapper>
