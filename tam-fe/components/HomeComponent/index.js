@@ -320,18 +320,23 @@ const HomeComponent = () => {
                 return priorityA - priorityB;
               }
 
-              // Parse the date and time using Moment.js
-              const parseDateTime = (program) =>
-                moment(
-                  `${program.date} ${program.time.split(" - ")[0]}`, // Combine date and start time
-                  "ddd, DD MMM YYYY HH:mm" // Match format
-                );
+              // Convert date and time to milliseconds
+              const parseDateTimeToMillis = (program) => {
+                const combinedDateTime = `${program.date} ${
+                  program.time.split(" - ")[0]
+                }`; // Combine date and start time
+                const momentDate = moment(
+                  combinedDateTime,
+                  "ddd, DD MMM YYYY HH:mm",
+                  true
+                ); // Parse strictly
+                return momentDate.isValid() ? momentDate.valueOf() : Infinity; // Use Infinity for invalid dates
+              };
 
-              const dateA = parseDateTime(a);
-              const dateB = parseDateTime(b);
+              const millisA = parseDateTimeToMillis(a);
+              const millisB = parseDateTimeToMillis(b);
 
-              // Compare the parsed dates
-              return dateA.isBefore(dateB) ? -1 : dateA.isAfter(dateB) ? 1 : 0;
+              return millisA - millisB;
             })
             .map((val, index) => (
               <Card data={val} key={"program_" + index} />
@@ -373,7 +378,6 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
-          {console.log("otherDummy", otherDummy)}
           {otherDummy.map((val, index) => {
             return <CardTitleDate data={val} key={"other_" + index} />;
           })}

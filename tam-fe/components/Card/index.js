@@ -17,7 +17,7 @@ const Card = ({ data, key }) => {
       key={key}
       onClick={handleClick}
     >
-      {data?.status && (
+      {data?.status && data?.status_text?.toLowerCase() === "up next" && (
         <div className="item1">
           <div className="body-02 info-data">
             {data?.status_text?.toLowerCase() === "up next" && (
