@@ -1,16 +1,22 @@
 import React from "react";
 import { Gap } from "..";
 import { StyledDrawer } from "./element";
-import { useTranslation } from "next-i18next";
+import i18n from "i18next";
 
-const NeedHelp = ({ anchor = "bottom", drawerName, activeDrawer, setActiveDrawer }) => {
-  const { t } = useTranslation("common");
+const NeedHelp = ({
+  anchor = "bottom",
+  drawerName,
+  activeDrawer,
+  setActiveDrawer,
+}) => {
+  const { t } = i18n;
+
   const toggleDrawer = (drawerId) => {
     setActiveDrawer((prevDrawer) =>
       prevDrawer === drawerId ? null : drawerId
     );
   };
-  
+
   return (
     <StyledDrawer
       anchor={anchor}
