@@ -623,7 +623,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
         if (user.rowCount > 0) {
             var token = jwt.sign({ id: user.rows[0].id }, process.env.SECRET_KEY);
             var data = user.rows[0];
-            var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+            var html = await ejs.renderFile('views/partials/to_participant.ejs', {
                 fullname: data.fullname,
                 token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
             });
@@ -701,7 +701,7 @@ router.post('/invite-bulk', async (req, res, next) => {
                 `, [e]);
                 var token = jwt.sign({ id: e }, process.env.SECRET_KEY);
                 var data = user.rows[0];
-                var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                var html = await ejs.renderFile('views/partials/to_participant.ejs', {
                     fullname: data.fullname,
                     token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
                 });
@@ -716,7 +716,7 @@ router.post('/invite-bulk', async (req, res, next) => {
             users.rows.forEach(async (e) => {
                 var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
 
-                var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                var html = await ejs.renderFile('views/partials/to_participant.ejs', {
                     fullname: e.fullname,
                     token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
                 });

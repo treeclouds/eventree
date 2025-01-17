@@ -274,7 +274,7 @@ module.exports = {
             if (!checkSpouse.rows[0].email) {
                 // Send Email to main USER
                 var data = checkSpouse.rows[0];
-                var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+                var html = await ejs.renderFile('views/partials/to_participant.ejs', {
                     fullname: data.fullname,
                     token: `http://tam-stg.vercel.app/login/magic/${token}`
                 });
@@ -293,7 +293,7 @@ module.exports = {
 
             var data = mainUser.rows[0];
 
-            var html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
+            var html = await ejs.renderFile('views/partials/to_participant.ejs', {
                 fullname: data.fullname,
                 token: `http://tam-stg.vercel.app/login/magic/${token}`
             });
