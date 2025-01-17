@@ -268,7 +268,10 @@ const ProgramDetail = (data) => {
           isFinished={result?.status_text}
           backgroundimage={`${IMAGE_URL_BASE}${result?.image}`}
         >
-          <HeaderBack toggleDrawer={() => toggleDrawer("drawer1")} />
+          <HeaderBack
+            goto="home"
+            toggleDrawer={() => toggleDrawer("drawer1")}
+          />
           <div className="title-section">
             <div className="info-data">
               <img src={"/icons/circle-dot.svg"} alt="circle-dot" />{" "}
