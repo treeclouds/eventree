@@ -816,6 +816,50 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
+router.get('/report/subsurvey', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const reportSurvey = await connect.query(`
+            SELECT 
+                tbl_user_survey.id AS id,
+                tbl_users.fullname AS fullname,
+                tbl_user_survey.status AS survey_status,
+                tbl_programs.title_en AS program_name,
+                tbl_survey.is_required AS mandatory,
+                tbl_survey_answer.created_at AS answer_at
+            FROM 
+                tbl_user_survey
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id=tbl_user_survey.user_id
+            LEFT JOIN 
+                tbl_survey
+            ON
+                tbl_survey.id=tbl_user_survey.survey_id
+            LEFT JOIN
+                tbl_programs
+            ON
+                tbl_survey.program_id=tbl_programs.id
+            LEFT JOIN
+                tbl_survey_answer
+            ON
+                tbl_survey_answer.survey_id=tbl_survey.id
+            WHERE 
+                tbl_user_survey.status = 'COMPLETED'
+            AND
+                tbl_survey_answer.user_id=tbl_users.id
+        `);
+
+        return res.render('report/survey', { user: req.user, data: reportSurvey.rows, });
+    } catch (e) {
+        console.log(e);
+        return res.redirect('/');
+    } finally {
+        connect.release();
+    }
+});
+
 router.get('/checkin/cancel/:id', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {

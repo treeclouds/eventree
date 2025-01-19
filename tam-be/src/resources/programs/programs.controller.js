@@ -433,7 +433,6 @@ LIMIT $2 OFFSET $3;
             connect.release();
         }
     },
-
     checkinUpnextProgram: async (req, res) => {
         const connect = await pool.connect();
         try {
