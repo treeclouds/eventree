@@ -45,7 +45,7 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
      return;
    }
 
-   const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
+   const response = await getScanQRCodeWinVersion(data.text); // Fetch data using the scanned QR code
 
    if (!response) {
      console.error("Failed to scan QR Code or no data found.");
