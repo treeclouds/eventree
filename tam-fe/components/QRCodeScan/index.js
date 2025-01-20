@@ -33,11 +33,18 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
   const handleScan = useCallback(
     debounce(async (data) => {
       if (!data?.text) {
+        setQrMessage("No QR Code data detected. Please try again.");
+        setSuccessCheckin(false);
         return; // Ignore empty or invalid scans
       }
 
       try {
-        const response = await getScanQRCodeWinVersion(data.text); // Fetch data using the scanned QR code
+        // Clear previous messages before starting a new scan
+        setQrMessage("");
+        setSuccessCheckin(false);
+
+        // Fetch data using the scanned QR code
+        const response = await getScanQRCodeWinVersion(data.text);
 
         if (!response) {
           setQrMessage("Invalid QR Code data.");
@@ -45,7 +52,7 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
           return;
         }
 
-        // Handle success
+        // Handle successful scan
         setQrMessage("Check-in successful!");
         setSuccessCheckin(true);
 
@@ -53,11 +60,15 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
         setTimeout(() => window.location.reload(), 1000);
       } catch (error) {
         console.error("Error during QR code scan:", error);
-        setQrMessage("Failed to scan QR Code.");
+
+        // Handle error state
+        setQrMessage("Failed to scan QR Code. Please try again.");
+        setSuccessCheckin(false);
       }
     }, 1000), // 1-second debounce delay
     []
   );
+  
 
   const handleInputCodeManually = async () => {
     if (!value) {
