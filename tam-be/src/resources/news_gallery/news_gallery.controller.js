@@ -84,6 +84,8 @@ module.exports = {
                     ) AS images
                 FROM 
                     tbl_news_gallery
+                LEFT JOIN tbl_news_gallery_image
+                    ON tbl_news_gallery_image.ng_id = tbl_news_gallery.id
                 WHERE tbl_news_gallery.id = $1
                 GROUP BY tbl_news_gallery.id
             `, [id, limit, offset]);
@@ -117,4 +119,5 @@ module.exports = {
             connect.release();
         }
     },
+
 };
