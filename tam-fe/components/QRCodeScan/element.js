@@ -70,7 +70,7 @@ export const StyledDrawerTab = styled(StyledDrawer)`
 
 export const SuccessCheckinWrapper = styled.div`
   position: sticky;
-  top: 100px; /* Adjust this value to create a gap above ButtonWrapper */
+  bottom: 100px; /* Adjust this value to create a gap above ButtonWrapper */
   z-index: 1000; /* Ensure it is above ButtonWrapper */
   background-color: ${colors.brandPrimaryBold}; /* Matches the app's background */
   text-align: center; /* Center the button if needed */
