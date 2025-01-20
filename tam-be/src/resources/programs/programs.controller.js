@@ -235,6 +235,7 @@ module.exports = {
         tbl_programs.title_${lang} AS program_name,
         tbl_programs.description_${lang} AS program_description,
         tbl_programs.image AS program_image,
+        tbl_programs.access_pass AS access_pass,
         tbl_programs.date > NOW() AS status,
         TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
         TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || 
