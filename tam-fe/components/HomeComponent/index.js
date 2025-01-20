@@ -65,6 +65,8 @@ const HomeComponent = () => {
           );
 
           const nearestProgramDate = moment(nearestProgram.date);
+          setAccessPass(result?.[0]?.access_pass);
+
           if (nearestProgramDate.isSame(today, "day")) {
             setWelcomeText(
               `Your next program starts at ${nearestProgram.time}`
@@ -91,30 +93,6 @@ const HomeComponent = () => {
 
     getMyProgramList();
   }, []);
-
-  useEffect(() => {
-    const getProgramDetail = async () => {
-      try {
-        if (!myProgramData || myProgramData.length === 0) {
-          return; // Exit if myProgramData is not available or empty
-        }
-
-        const result = await fetchMyProgramDetail(myProgramData[0]?.program_id);
-        if (result) {
-          setAccessPass(result.data.access_pass);
-        } else {
-          setError("Unable to fetch profile data");
-          // Optionally redirect to login if token is invalid
-          // router.push('/login');
-        }
-      } catch (error) {
-        setError(error.message);
-        console.error("Error loading profile:", error);
-      }
-    };
-
-    getProgramDetail();
-  }, [myProgramData]);
 
   useEffect(() => {
     const getAccommodationData = async () => {
@@ -374,7 +352,7 @@ const HomeComponent = () => {
         </Carousel>
       </Section>
       <QRScanner
-        accessPass={myProgramData?.[0]?.access_pass || accesPass || ""}
+        accessPass={accesPass || ""}
         openQR={openQR}
         onClose={closeQrScanner}
       />
