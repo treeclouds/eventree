@@ -37,8 +37,10 @@ const SpouseComponent = () => {
 
   const result = JSON.parse(localStorage.getItem("user"));
   const spouseData = result.spouse;
+  console.log(spouseData);
   useEffect(() => {
     // Redirect to "/mealplan" if spouseData is not available
+
     if (spouseData?.is_eligible_spouse === false) {
       router.push("/mealplan");
     } else {
@@ -80,8 +82,8 @@ const SpouseComponent = () => {
     if (selectedAttend === "attend") {
       try {
         setIsLoading(true);
-        await inviteSpouse(spouseData.id);
-        router.push("/mealplan");
+        await inviteSpouse(spouseData?.id);
+        setAttendMessage(true);
       } catch (error) {
         console.error("Error sending invitation:", error);
       } finally {
@@ -334,6 +336,7 @@ const SpouseComponent = () => {
 
       {attendMessage && (
         <WarningSpouse
+          spouseEmail={spouseData?.email || "-"}
           handleCancel={handleWarningClose}
           attend={selectedAttend == "attend" ? true : false}
         />

@@ -50,7 +50,7 @@
     "mealpreference": "Preferensi Makanan",
     "language": "Bahasa",
     "logout": "Keluar",
-    "registered-spouse": "Pasangan Anda yang terdaftar",
+    "registered-spouse": "Pasangan yang terdaftar",
     "yes": "Ya, dia akan hadir",
     "no": "Tidak, dia TIDAK akan hadir",
     "personal": "Informasi Pribadi",
@@ -62,9 +62,14 @@
     "contact-us": "Hubungi kami",
     "select-language": "Pilih bahasa",
     "confirm": "Konfirmasi",
-    "callus": "Anda dapat menelepon atau mengobrol dengan kami",
+    "callus": "Anda dapat menghubungi atau mengobrol dengan kami",
     "needhelp": "Butuh Bantuan?",
-    "pic": "Hubungi PIC"
+    "pic": "Hubungi PIC",
+    "invsent": "Undangan telah dikirim.",
+    "pleasecheck": "Silakan periksa kotak masuk dari:",
+    "login": "untuk masuk menggunakan tautan yang dilampirkan",
+    "notsend": "Kami tidak akan mengirimkan undangan kepada pasangan Anda.",
+    "continue": "Lanjutkan"
   },
   "mealplan": {
     "header": "Preferensi Makanan"
