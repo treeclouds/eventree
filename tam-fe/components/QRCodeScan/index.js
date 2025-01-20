@@ -36,11 +36,8 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
       return;
     }
 
-    // Display the scanned QR code data to the user
-    setQrMessage(`Scanned Data: ${data?.text}`);
-
     if (accessPass !== data.text) {
-      setQrMessage("QR Code is not valid.");
+      setQrMessage(`QR Code is not valid: ${data?.text}`);
       setTimeout(() => {
         setQrMessage("");
       }, 2000);
