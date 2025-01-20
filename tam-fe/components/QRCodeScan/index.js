@@ -118,12 +118,6 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
         </SuccessCheckinWrapper>
       )}
 
-      {qrMessage && (
-        <SuccessCheckinWrapper>
-          <p className="body-02">{qrMessage}</p>
-        </SuccessCheckinWrapper>
-      )}
-
       <StyledDrawerTab anchor="bottom" open={openQR} onClose={onClose}>
         <div
           style={{
@@ -148,7 +142,11 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
               </div>
             ))}
           </div>
-
+          {qrMessage && (
+            <p className="body-02 color-alert text-start semi-bold">
+              {qrMessage}
+            </p>
+          )}
           {activeTab === 0 ? (
             <div className="fullscreen-scanner">
               {/* Scanner Preview */}
