@@ -111,7 +111,7 @@
     "errorLoading": "Error loading accommodation details:"
   },
   "souvenir": {
-    "fill-survey": "Fill the survey and get the souvenir",
+    "fill-survey": "Submit the survey and get the souvenir",
     "req-survey": "required survey",
     "req-survey-info": "submitted to claim souvenir",
     "avail-survey": "Available survey",
