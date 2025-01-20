@@ -30,44 +30,45 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
     setFacingMode(facingMode === "environment" ? "user" : "environment");
   };
   // Debounced handleScan to reduce multiple triggers
-  const handleScan = useCallback(
-    debounce(async (data) => {
-      if (!data?.text) {
-        setQrMessage("No QR Code data detected. Please try again.");
-        setSuccessCheckin(false);
-        return; // Ignore empty or invalid scans
-      }
+ const handleScan = async (data) => {
+   if (!data?.text) {
+     console.error("Invalid QR Code data.");
+     return;
+   }
 
-      try {
-        // Clear previous messages before starting a new scan
-        setQrMessage("");
-        setSuccessCheckin(false);
+   if (accessPass !== data.text) {
+     setQrMessage("QR Code is not valid.");
+     setTimeout(() => {
+       setQrMessage("");
+     }, 2000);
+     setSuccessCheckin(false);
+     return;
+   }
 
-        // Fetch data using the scanned QR code
-        const response = await getScanQRCodeWinVersion(data.text);
+   const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
 
-        if (!response) {
-          setQrMessage("Invalid QR Code data.");
-          setSuccessCheckin(false);
-          return;
-        }
+   if (!response) {
+     console.error("Failed to scan QR Code or no data found.");
+     setQrMessage("Invalid QR Code data.");
+     setSuccessCheckin(false);
+     return;
+   }
 
-        // Handle successful scan
-        setQrMessage("Check-in successful!");
-        setSuccessCheckin(true);
+   setActiveDrawer(null);
+   setSuccessCheckin(true);
+   setError(false);
+   setErrorMessage(""); // Clear any error message
+   setQrMessage("");
 
-        // Optionally reload
-        setTimeout(() => window.location.reload(), 1000);
-      } catch (error) {
-        console.error("Error during QR code scan:", error);
+   // Delay before executing the next part
+   setTimeout(() => {
+     // Second delay before reload
+     setTimeout(() => {
+       window.location.reload();
+     }, 1000); // 1 second delay before reload
+   }, 1000); // 1 second delay before starting the reload process
+ };
 
-        // Handle error state
-        setQrMessage("Failed to scan QR Code. Please try again.");
-        setSuccessCheckin(false);
-      }
-    }, 1000), // 1-second debounce delay
-    []
-  );
   
 
   const handleInputCodeManually = async () => {
