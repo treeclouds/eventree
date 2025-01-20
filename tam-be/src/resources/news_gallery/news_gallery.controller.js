@@ -55,11 +55,14 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.params;
-            const { lang } = req.query;
+            const { lang, page = 1 } = req.query; // Default to page 1 if not provided
+            const limit = 10;
+            const offset = (page - 1) * limit;
+
             let lang_query = ``;
-            if (lang == 'id') {
+            if (lang === 'id') {
                 lang_query = `
-                     tbl_news_gallery.title_id AS title,
+                    tbl_news_gallery.title_id AS title,
                     tbl_news_gallery.description_id AS description,
                 `;
             } else {
@@ -72,25 +75,40 @@ module.exports = {
             const detail = await connect.query(`
                 SELECT 
                     ${lang_query}
-                    COUNT(tbl_news_gallery_image.id) AS total_image,  
-                    ARRAY_AGG(tbl_news_gallery_image.image) AS images
+                    COUNT(tbl_news_gallery_image.id) AS total_image,
+                    ARRAY(
+                        SELECT image
+                        FROM tbl_news_gallery_image
+                        WHERE tbl_news_gallery_image.ng_id = tbl_news_gallery.id
+                        LIMIT $2 OFFSET $3
+                    ) AS images
                 FROM 
                     tbl_news_gallery
-                INNER JOIN 
-                    tbl_news_gallery_image
-                ON
-                    tbl_news_gallery_image.ng_id=tbl_news_gallery.id
-                WHERE tbl_news_gallery.id = $1    
+                WHERE tbl_news_gallery.id = $1
                 GROUP BY tbl_news_gallery.id
+            `, [id, limit, offset]);
+
+            const totalImagesQuery = await connect.query(`
+                SELECT COUNT(*) AS total_images
+                FROM tbl_news_gallery_image
+                WHERE ng_id = $1
             `, [id]);
+
+            const totalImages = parseInt(totalImagesQuery.rows[0].total_images, 10);
+            const totalPages = Math.ceil(totalImages / limit);
 
             return res.status(200).send({
                 status: true,
                 message: "SUCCESS",
-                result: detail.rows[0] ?? null
+                result: detail.rows[0] ?? null,
+                pagination: {
+                    currentPage: parseInt(page, 10),
+                    totalPages,
+                    totalImages,
+                },
             });
         } catch (e) {
-            console.log(e);
+            console.error(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
