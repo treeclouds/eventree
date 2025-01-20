@@ -36,20 +36,20 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
       return;
     }
 
-    if (accessPass !== data.text) {
-      setQrMessage(`QR Code is not valid: ${data?.text}`);
-      setTimeout(() => {
-        setQrMessage("");
-      }, 2000);
-      setSuccessCheckin(false);
-      return;
-    }
+    // if (accessPass !== data.text) {
+    //   setQrMessage(`QR Code is not valid: ${data?.text}`);
+    //   setTimeout(() => {
+    //     setQrMessage("");
+    //   }, 2000);
+    //   setSuccessCheckin(false);
+    //   return;
+    // }
 
     const response = await getScanQRCodeWinVersion(data.text); // Fetch data using the scanned QR code
 
-    if (!response) {
+    if (!response.status) {
       console.error("Failed to scan QR Code or no data found.");
-      setQrMessage("Invalid QR Code data.");
+      setQrMessage(response?.message || "Access Code Wrong");
       setSuccessCheckin(false);
       return;
     }
