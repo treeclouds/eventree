@@ -67,8 +67,8 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
       // Second delay before reload
       setTimeout(() => {
         window.location.reload();
-      }, 1000); // 1 second delay before reload
-    }, 1000); // 1 second delay before starting the reload process
+      }, 10000); // 1 second delay before reload
+    }, 10000); // 1 second delay before starting the reload process
   };
 
   const handleInputCodeManually = async () => {
