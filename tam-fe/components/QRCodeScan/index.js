@@ -30,46 +30,46 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
     setFacingMode(facingMode === "environment" ? "user" : "environment");
   };
   // Debounced handleScan to reduce multiple triggers
- const handleScan = async (data) => {
-   if (!data?.text) {
-     console.error("Invalid QR Code data.");
-     return;
-   }
+  const handleScan = async (data) => {
+    if (!data?.text) {
+      console.error("Invalid QR Code data.");
+      return;
+    }
 
-   if (accessPass !== data.text) {
-     setQrMessage("QR Code is not valid.");
-     setTimeout(() => {
-       setQrMessage("");
-     }, 2000);
-     setSuccessCheckin(false);
-     return;
-   }
+    // Display the scanned QR code data to the user
+    setQrMessage(`Scanned Data: ${data.text}`);
 
-   const response = await getScanQRCodeWinVersion(data.text); // Fetch data using the scanned QR code
+    if (accessPass !== data.text) {
+      setQrMessage("QR Code is not valid.");
+      setTimeout(() => {
+        setQrMessage("");
+      }, 2000);
+      setSuccessCheckin(false);
+      return;
+    }
 
-   if (!response) {
-     console.error("Failed to scan QR Code or no data found.");
-     setQrMessage("Invalid QR Code data.");
-     setSuccessCheckin(false);
-     return;
-   }
+    const response = await getScanQRCodeWinVersion(data.text); // Fetch data using the scanned QR code
 
-   setActiveDrawer(null);
-   setSuccessCheckin(true);
-   setError(false);
-   setErrorMessage(""); // Clear any error message
-   setQrMessage("");
+    if (!response) {
+      console.error("Failed to scan QR Code or no data found.");
+      setQrMessage("Invalid QR Code data.");
+      setSuccessCheckin(false);
+      return;
+    }
 
-   // Delay before executing the next part
-   setTimeout(() => {
-     // Second delay before reload
-     setTimeout(() => {
-       window.location.reload();
-     }, 1000); // 1 second delay before reload
-   }, 1000); // 1 second delay before starting the reload process
- };
+    setSuccessCheckin(true);
+    setError(false);
+    setErrorMessage(""); // Clear any error message
+    setQrMessage(`Successfully Scanned: ${data.text}`);
 
-  
+    // Delay before executing the next part
+    setTimeout(() => {
+      // Second delay before reload
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000); // 1 second delay before reload
+    }, 1000); // 1 second delay before starting the reload process
+  };
 
   const handleInputCodeManually = async () => {
     if (!value) {
@@ -118,6 +118,12 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
         </SuccessCheckinWrapper>
       )}
 
+      {qrMessage && (
+        <SuccessCheckinWrapper>
+          <p className="body-02">{qrMessage}</p>
+        </SuccessCheckinWrapper>
+      )}
+
       <StyledDrawerTab anchor="bottom" open={openQR} onClose={onClose}>
         <div
           style={{
@@ -142,16 +148,7 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
               </div>
             ))}
           </div>
-          {qrMessage ? (
-            <>
-              <p className="body-02 color-alert text-start semi-bold">
-                {qrMessage}
-              </p>
-              <Gap height=".5rem" />
-            </>
-          ) : (
-            ""
-          )}
+
           {activeTab === 0 ? (
             <div className="fullscreen-scanner">
               {/* Scanner Preview */}
