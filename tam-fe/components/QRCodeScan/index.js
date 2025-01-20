@@ -8,8 +8,9 @@ import Button from "../Button";
 import { StyledDrawerTab, SuccessCheckinWrapper } from "./element";
 import i18n from "i18next";
 import { debounce } from "lodash";
+import CloseIcon from "@mui/icons-material/Close";
 
-const QRScanner = ({ accessPass, openQR, onClose }) => {
+const QRScanner = ({ accessPass, titleProgram, openQR, onClose }) => {
   const tabs = [
     { id: 1, label: "Scan QR Code" },
     { id: 2, label: "Input Code" },
@@ -36,14 +37,14 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
       return;
     }
 
-    // if (accessPass !== data.text) {
-    //   setQrMessage(`QR Code is not valid: ${data?.text}`);
-    //   setTimeout(() => {
-    //     setQrMessage("");
-    //   }, 2000);
-    //   setSuccessCheckin(false);
-    //   return;
-    // }
+    if (accessPass !== data.text) {
+      setQrMessage(`QR Code is not valid: ${data?.text}`);
+      setTimeout(() => {
+        setQrMessage("");
+      }, 2000);
+      setSuccessCheckin(false);
+      return;
+    }
 
     const response = await getScanQRCodeWinVersion(data.text); // Fetch data using the scanned QR code
 
@@ -53,7 +54,7 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
       setSuccessCheckin(false);
       return;
     }
-
+    onClose();
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
@@ -105,7 +106,7 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
         <SuccessCheckinWrapper>
           <img src="/icons/user-check.svg" alt="icon" />
           <p className="body-02">
-            Check-in to <strong>{result?.title}</strong>{" "}
+            Check-in to <strong> {titleProgram} </strong>{" "}
             {t("programdetail.success")} !
           </p>
           <CloseIcon
@@ -114,7 +115,6 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
           />
         </SuccessCheckinWrapper>
       )}
-
       <StyledDrawerTab anchor="bottom" open={openQR} onClose={onClose}>
         <div
           style={{
@@ -126,12 +126,10 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
         >
           <p className="body-01 pt-3">Check-in</p>
           <Gap height="1.5rem" />
+          {qrMessage && (
+            <p className="body-02 color-alert semi-bold">{qrMessage}</p>
+          )}
           <div className="tab-buttons">
-            {qrMessage && (
-              <p className="body-02 color-alert text-start semi-bold">
-                {qrMessage}
-              </p>
-            )}
             {tabs.map((tab, index) => (
               <div
                 key={index}
@@ -144,7 +142,6 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
               </div>
             ))}
           </div>
-
           {activeTab === 0 ? (
             <div className="fullscreen-scanner">
               {/* Scanner Preview */}

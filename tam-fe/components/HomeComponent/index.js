@@ -65,7 +65,7 @@ const HomeComponent = () => {
           );
 
           const nearestProgramDate = moment(nearestProgram.date);
-          setAccessPass(result?.[0]?.access_pass);
+          setAccessPass(result?.[0]);
 
           if (nearestProgramDate.isSame(today, "day")) {
             setWelcomeText(
@@ -352,7 +352,8 @@ const HomeComponent = () => {
         </Carousel>
       </Section>
       <QRScanner
-        accessPass={accesPass || ""}
+        accessPass={accesPass.access_pass || ""}
+        titleProgram={accesPass.program_name || ""}
         openQR={openQR}
         onClose={closeQrScanner}
       />
