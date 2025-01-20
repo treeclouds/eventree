@@ -238,7 +238,7 @@ export const ScheduleWrapper = styled.div`
 
 export const StyledDrawerTab = styled(StyledDrawer)`
   .MuiDrawer-paper {
-    height: 65%;
+    height: 80vh;
   }
   .tab-buttons {
     display: flex;
@@ -254,13 +254,12 @@ export const StyledDrawerTab = styled(StyledDrawer)`
   }
   /* Fullscreen scanner container */
   .fullscreen-scanner {
-    height: 45vh; /* Full height of the viewport */
+    height: calc(100% - 120px); /* Full height of the viewport */
     position: relative; /* For overlay controls */
     display: flex;
     justify-content: center;
     align-items: center;
     background-color: black; /* Good for QR contrast */
-    border-radius: 20px;
   }
 
   /* Camera feed */

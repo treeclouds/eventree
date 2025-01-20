@@ -173,14 +173,14 @@ const ProgramDetail = (data) => {
       >
         <div
           style={{
-            padding: "20px",
             margin: "0 auto",
             textAlign: "center",
             width: "100%",
+            height: "100%"
           }}
         >
-          <p className="body-01">Check-in</p>
-          <Gap height="2rem" />
+          <p className="body-01 pt-3">Check-in</p>
+          <Gap height="1.5rem" />
           <div className="tab-buttons">
             {tabs.map((tab, index) => (
               <div
@@ -194,7 +194,6 @@ const ProgramDetail = (data) => {
               </div>
             ))}
           </div>
-          <Gap height="2rem" />
           {qrMessage ? (
             <>
               <p className="body-02 color-alert text-start semi-bold">
@@ -242,9 +241,7 @@ const ProgramDetail = (data) => {
               )} */}
             </div>
           ) : (
-            <div>
-              <Gap height="1rem" />
-
+            <div style={{padding: "1rem"}}>
               <TextField
                 fullWidth
                 label="Program's Code"
