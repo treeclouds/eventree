@@ -37,7 +37,7 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
     }
 
     // Display the scanned QR code data to the user
-    setQrMessage(`Scanned Data: ${data.text}`);
+    setQrMessage(`Scanned Data: ${data?.text}`);
 
     if (accessPass !== data.text) {
       setQrMessage("QR Code is not valid.");
@@ -130,6 +130,11 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
           <p className="body-01 pt-3">Check-in</p>
           <Gap height="1.5rem" />
           <div className="tab-buttons">
+            {qrMessage && (
+              <p className="body-02 color-alert text-start semi-bold">
+                {qrMessage}
+              </p>
+            )}
             {tabs.map((tab, index) => (
               <div
                 key={index}
@@ -142,11 +147,7 @@ const QRScanner = ({ accessPass, openQR, onClose }) => {
               </div>
             ))}
           </div>
-          {qrMessage && (
-            <p className="body-02 color-alert text-start semi-bold">
-              {qrMessage}
-            </p>
-          )}
+
           {activeTab === 0 ? (
             <div className="fullscreen-scanner">
               {/* Scanner Preview */}
