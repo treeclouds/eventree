@@ -19,9 +19,11 @@ import {
   fetchAccommodation,
   IMAGE_URL_BASE,
   fetchSurveyAvailable,
+  fetchMyProgramDetail,
 } from "@/services/api";
 import { useRouter } from "next/router";
 import moment from "moment";
+import QRScanner from "../QRCodeScan";
 
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
@@ -45,7 +47,7 @@ const HomeComponent = () => {
         : nearest
     ).program_id;
   };
-
+  const [accesPass, setAccessPass] = useState("");
   const [welcomeText, setWelcomeText] = useState("");
   useEffect(() => {
     const getMyProgramList = async () => {
@@ -63,7 +65,6 @@ const HomeComponent = () => {
           );
 
           const nearestProgramDate = moment(nearestProgram.date);
-
           if (nearestProgramDate.isSame(today, "day")) {
             setWelcomeText(
               `Your next program starts at ${nearestProgram.time}`
@@ -90,6 +91,30 @@ const HomeComponent = () => {
 
     getMyProgramList();
   }, []);
+
+  useEffect(() => {
+    const getProgramDetail = async () => {
+      try {
+        if (!myProgramData || myProgramData.length === 0) {
+          return; // Exit if myProgramData is not available or empty
+        }
+
+        const result = await fetchMyProgramDetail(myProgramData[0]?.program_id);
+        if (result) {
+          setAccessPass(result.data.access_pass);
+        } else {
+          setError("Unable to fetch profile data");
+          // Optionally redirect to login if token is invalid
+          // router.push('/login');
+        }
+      } catch (error) {
+        setError(error.message);
+        console.error("Error loading profile:", error);
+      }
+    };
+
+    getProgramDetail();
+  }, [myProgramData]);
 
   useEffect(() => {
     const getAccommodationData = async () => {
@@ -236,8 +261,13 @@ const HomeComponent = () => {
     }
   };
 
-  const goToLatestProgram = () => {
-    router.push(`/programdetail/${latestIDProgram}`);
+  const [openQR, setOpenQR] = useState(false);
+  const openQRScanner = () => {
+    setOpenQR(true);
+    // router.push(`/programdetail/${latestIDProgram}`);
+  };
+  const closeQrScanner = () => {
+    setOpenQR(false);
   };
 
   return (
@@ -265,7 +295,7 @@ const HomeComponent = () => {
               <p className="sub-title subtle">{t("home.scanprogram")}</p>
             </div>
           </div>
-          <div className="right-card" onClick={goToLatestProgram}>
+          <div className="right-card" onClick={openQRScanner}>
             <Image
               src={"/icons/logo-scan.svg"}
               alt="logo-scan.svg"
@@ -343,6 +373,11 @@ const HomeComponent = () => {
             ))}
         </Carousel>
       </Section>
+      <QRScanner
+        accessPass={myProgramData?.[0]?.access_pass || accesPass || ""}
+        openQR={openQR}
+        onClose={closeQrScanner}
+      />
 
       {/* Section 2 */}
       {accommodationData && (

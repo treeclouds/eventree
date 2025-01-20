@@ -179,6 +179,13 @@ export const getScanQRCode = async (qrCode) => {
   });
 };
 
+export const getScanQRCodeWinVersion = async (qrCode) => {
+  return await apiClient(`/programs/check-in-upnext/${qrCode}`, {
+    method: "GET",
+  });
+};
+
+
 export const fetchAccommodation = async () => {
   try {
     return await apiClient(`/accommodation/`, {
