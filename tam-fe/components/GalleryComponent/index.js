@@ -12,6 +12,7 @@ const GalleryComponent = () => {
     const getGallery = async () => {
       try {
         const result = await fetchGalleryNews();
+        console.log(result);
         if (result?.length > 0) {
           setGallery(result);
         }
@@ -39,7 +40,7 @@ const GalleryComponent = () => {
             <Gap height="1rem" />
             <ImageListWrapper>
               <Carousel>
-                {val?.images?.map((val2, index2) => {
+                {val?.images?.slice(0, 3)?.map((val2, index2) => {
                   return (
                     <>
                       <img
