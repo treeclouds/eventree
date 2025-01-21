@@ -82,9 +82,9 @@
                 </svg>
             </div>
             <% if (is_edit == 1) { %>
-                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date" value="<%= new Date(program.date).toLocaleDateString('en-CA') %>">
+                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date" value="<%= new Date(program.date).toLocaleDateString('en-CA') %>" required>
             <% } else { %>
-                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date">         
+                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date" required>         
             <% } %>
           </div>
     </div>
@@ -302,7 +302,7 @@
                     <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Activity</label>
                     <button onclick="addRundown()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
                 </div>
-                <div class="relative">
+                <!-- <div class="relative">
                     <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
                         <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
                             <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
@@ -311,31 +311,12 @@
                     <input type="time" id="rundown_time" name="rundown_time" class="mb-5 bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" value="00:00" required />
                 </div>
                 <input type="text" name="activity_id[]" id="activity_id" class="mb-5 block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in Bahasa">
-                <input type="text" name="activity_en[]" id="activity_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in English">
+                <input type="text" name="activity_en[]" id="activity_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in English"> -->
             </div>
-            <div class="relative overflow-x-auto">
-                <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                    <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                        <tr>
-                            <th scope="col" class="px-6 py-3">
-                                Time 
-                            </th>
-                            <th scope="col" class="px-6 py-3">
-                                Activity ID
-                            </th>
-                            <th scope="col" class="px-6 py-3">
-                                Activity EN
-                            </th>
-                            <th scope="col" class="px-6 py-3">
-                                Action
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody id="rundown-tbody">
-                    
-                    </tbody>
-                </table>
+            <div class="rundown-form">
+
             </div>
+
             </div>
       </div>
     </div>
@@ -447,22 +428,26 @@
                 activity_en: element.activity_en
             });
 
-            const tbody = document.getElementById('rundown-tbody');
+            const rundownForm = $('.rundown-form');
 
-            tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
-                    <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${element.start_time}
-                    </td>
-                    <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${element.activity_id}
-                    </td>
-                    <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${element.activity_en}
-                    </td>
-                    <td class="px-6 py-4">
+            rundownForm.append(`
+            <div class="w-full flex my-5"> 
+                    <div class="w-full mr-5">
+                        <input type="text" name="activity_id[]" id="activity_id" value="${element.activity_id}" class="mb-5 block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in Bahasa">
+                        <input type="text" name="activity_en[]" id="activity_en" value="${element.activity_en}" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in English">    
+                    </div>
+                       <div class="w-2/3 ml-5">
                         <button type="button" onclick="removeRundownRow(this,${rundownIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                    </td>
-                </tr>`;
+                        <div class="relative">
+                            <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                                <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                                <input type="time" id="rundown_time" value="${element.start_time.slice(0, 5)}" name="rundown_time" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" value="00:00" required />
+                        </div>
+                    </div>
+            </div>`);
                 rundownIndex++;
         }
        
@@ -535,36 +520,56 @@
     };
 
     function addRundown() {
-        console.log('test');
-        const rundown_time = document.getElementById('rundown_time').value;
-        const activity_en = document.getElementById('activity_en').value;
-        const activity_id = document.getElementById('activity_id').value;
+        // console.log('test');
+        // const rundown_time = document.getElementById('rundown_time').value;
+        // const activity_en = document.getElementById('activity_en').value;
+        // const activity_id = document.getElementById('activity_id').value;
         const tbody = document.getElementById('rundown-tbody');
+        const rundownForm = $('.rundown-form');
 
-        tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
-                <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${rundown_time}
-                </td>
-                <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${activity_id}
-                </td>
-                 <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${activity_en}
-                </td>
-                <td class="px-6 py-4">
-                    <button type="button" onclick="removeRundownRow(this,${rundownIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                </td>
-            </tr>`;
+        rundownForm.append(`
+            <div class="w-full flex my-5"> 
+                    <div class="w-full mr-5">
+                        <input type="text" name="activity_id[]" id="activity_id" class="mb-5 block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in Bahasa">
+                        <input type="text" name="activity_en[]" id="activity_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in English">    
+                    </div>
+                       <div class="w-2/3 ml-5">
+                        <button type="button" onclick="removeRundownRow(this,${rundownIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                                <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                                <input type="time" id="rundown_time" name="rundown_time" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" value="00:00" required />
+                        </div>
+                    </div>
+            </div>`);
 
-            rundown_description_data.push({
-                time: rundown_time,
-                activity_id: activity_id,
-                activity_en: activity_en
-            });
+        // tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
+        //         <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+        //         ${rundown_time}
+        //         </td>
+        //         <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+        //         ${activity_id}
+        //         </td>
+        //          <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+        //         ${activity_en}
+        //         </td>
+        //         <td class="px-6 py-4">
+        //             <button type="button" onclick="removeRundownRow(this,${rundownIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+        //         </td>
+        //     </tr>`;
 
-            document.getElementById('rundown_time').value = '00:00';
-            document.getElementById('activity_en').value = '';
-            document.getElementById('activity_id').value = '';
+            // rundown_description_data.push({
+            //     time: rundown_time,
+            //     activity_id: activity_id,
+            //     activity_en: activity_en
+            // });
+
+            // document.getElementById('rundown_time').value = '00:00';
+            // document.getElementById('activity_en').value = '';
+            // document.getElementById('activity_id').value = '';
             rundownIndex++;
     }
 
@@ -594,9 +599,9 @@
 
         // Create FormData object from the form
         const formData = new FormData(form);
-
+        console.log(formData.getAll('activity_id[]'));
         formData.append('rules',JSON.stringify(rules_description_data));
-        formData.append('rundown', JSON.stringify(rundown_description_data));
+        // formData.append('rundown', JSON.stringify(rundown_description_data));
         formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
         
         if(id.value == 0) {

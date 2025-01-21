@@ -133,7 +133,7 @@ module.exports = {
                 data: {
                     accommodation: accommodation.rows[0] ?? null,
                     instruction: accommodationInstruction.rows,
-                    shuttle: accommodationShuttle.rows
+                    shuttle: accommodationShuttle.rows,
                 }
             });
 

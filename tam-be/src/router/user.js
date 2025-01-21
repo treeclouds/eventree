@@ -95,7 +95,9 @@ router.post('/import-user', async (req, res, next) => {
                 .filter(Boolean)
         );
 
-        // Process users in batches
+        console.log(programMap);
+
+        // // Process users in batches
         const BATCH_SIZE = 50;
         for (let i = 0; i < listUser.length; i += BATCH_SIZE) {
             const batch = listUser.slice(i, i + BATCH_SIZE);
@@ -105,22 +107,22 @@ router.post('/import-user', async (req, res, next) => {
                 let mainUser = await processMainUser(connect, e, passBcrypted);
                 if (!mainUser) return;
 
-                const spousePromise = processSpouse(connect, e, mainUser, passBcrypted, spouseProgram);
+                // const spousePromise = processSpouse(connect, e, mainUser, passBcrypted, spouseProgram);
 
                 const programPromises = processPrograms(connect, mainUser, e, programMap);
 
 
-                const accommodationPromise = processAccommodation(connect, e, mainUser);
+                // const accommodationPromise = processAccommodation(connect, e, mainUser);
 
 
-                const souvenirPromise = processSouvenir(connect, e, mainUser);
+                // const souvenirPromise = processSouvenir(connect, e, mainUser);
 
 
                 await Promise.all([
-                    spousePromise,
+                    // spousePromise,
                     ...programPromises,
-                    accommodationPromise,
-                    souvenirPromise
+                    // accommodationPromise,
+                    // souvenirPromise
                 ]);
             }));
         }
@@ -286,7 +288,7 @@ function processPrograms(connect, mainUser, e, programMap) {
         { seatIndex: null, gate: null, participant: 8 },
         { seatIndex: 15, gate: null, participant: 9 },
         { seatIndex: null, gate: null, participant: 10 },
-        { seatIndex: 17, gate: 16, participant: 12 },
+        { seatIndex: 17, gate: 16, participant: 11 },
         { seatIndex: 19, gate: 18, participant: 12 }
     ];
 
@@ -392,7 +394,7 @@ async function processAccommodation(connect, e, mainUser) {
             check_in = EXCLUDED.check_in,
             check_out = EXCLUDED.check_out
         RETURNING id
-    `, [e[32], checkIn, checkOut]);
+    `, [e[33], checkIn, checkOut]);
 
     const accommodationId = accommodationResult.rows[0].id;
 
