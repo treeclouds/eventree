@@ -2,7 +2,7 @@ import { colors } from "@/utils/colors";
 import styled from "styled-components";
 
 export const Container = styled.div`
-  background-image: url("/images/standby.png");
+  background-image: url("/images/standby-bg.png");
   background-size: cover;
   background-position: center;
   height: 100vh; /* Full viewport height */

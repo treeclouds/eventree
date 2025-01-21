@@ -15,7 +15,7 @@ const CarouselWrapper = styled.div`
   }
 
   .slick-slide {
-    transform: translateX(-20px); /* Move the slides */
+    //transform: translateX(-75px); /* Move the slides */
   }
 `;
 
@@ -27,9 +27,10 @@ const Carousel = ({ children, marginRight=0 }) => {
     swipeToSlide: true,
     slidesToShow: 1, // Show one main slide at a time
     slidesToScroll: 1,
-    centerMode: true, // Enables the centered slide effect
+    centerMode: false, // Enables the centered slide effect
     focusOnSelect: true, // Allows clicking to select a slide
-    centerPadding: "20px", // Control the amount of space on either side of the centered slide
+    // centerPadding: "-256px", // Control the amount of space on either side of the centered slide
+    variableWidth: true,
   };
 
   return (

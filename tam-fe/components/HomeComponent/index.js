@@ -256,21 +256,22 @@ const HomeComponent = () => {
             {welcomeText}
           </p>
         </Profile>
-        <Gap height="1.3rem" />
+        <Gap height="2rem" />
         <CardProfile>
           <div className="left-card">
             <div>
-              <p className="body-01 color-textSubtle semibold">
+              <p className="body-01 color-white semibold">
                 {user?.user?.gender}
                 {user?.user?.fullname}
               </p>
-              <p className="sub-title dim">
+              <p className="metadata-01 color-disabled">
                 {user?.user?.company_branch}, {user?.user?.company_name}
               </p>
             </div>
             <div>
-              <p className="status color-textSubtle">{t("home.checkin")}</p>
-              <p className="sub-title subtle">{t("home.scanprogram")}</p>
+              <p className="heading-01 color-white">{t("home.checkin")}</p>
+              <Gap height="2px" />
+              <p className="metadata-01 color-white">{t("home.scanprogram")}</p>
             </div>
           </div>
           <div className="right-card" onClick={openQRScanner}>
@@ -347,7 +348,7 @@ const HomeComponent = () => {
               return millisA - millisB;
             })
             .map((val, index) => (
-              <Card data={val} key={"program_" + index} />
+              <Card data={val} key={"program_" + index} maxWidth="265px"/>
             ))}
         </Carousel>
       </Section>
@@ -393,7 +394,7 @@ const HomeComponent = () => {
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
           {otherDummy.map((val, index) => {
-            return <CardTitleDate data={val} key={"other_" + index} />;
+            return <CardTitleDate data={val} key={"other_" + index} width="265px"/>;
           })}
         </Carousel>
       </Section>

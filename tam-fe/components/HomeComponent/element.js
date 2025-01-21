@@ -16,10 +16,11 @@ export const Profile = styled.div`
 
 export const CardProfile = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr max-content;
 
+  height: 200px;
   border-radius: 15px 15px 50px 15px; /* Custom border-radius for corners */
-  background-image: url("/images/background.svg"); /* Use the image from public/images */
+  background-image: url("/images/background.png"); /* Use the image from public/images */
   background-size: cover; /* Ensures the image covers the div */
   background-position: center; /* Centers the image */
   background-repeat: no-repeat; /* Prevents the image from repeating */
