@@ -24,7 +24,10 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_id, program_rules_en, program_rules_id } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_en, program_rules_id } = req.body;
+        const activity_id = req.body['activity_id[]'];
+        const activity_en = req.body['activity_en[]'];
+        const rundown_time = req.body['rundown_time'];
         let programPublic = 'program/';
         let settingPublic = 'setting_layout/';
         let dresscodePublic = 'dress_code/';
@@ -216,8 +219,7 @@ router.post('/update/:id', async (req, res, next) => {
         `, [id]);
         const dc_rules_id_arr = dc_rules_id.split(",").map(item => item.trim());
         const dc_rules_en_arr = dc_rules_en.split(",").map(item => item.trim());
-        console.log(dc_rules_id_arr);
-        console.log(dc_rules_en_arr);
+
         if (programDressCode.rowCount == 0) {
             await connect.query(`
                 INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image, rules_id, rules_en)
@@ -237,7 +239,66 @@ router.post('/update/:id', async (req, res, next) => {
             }
         }
 
+<<<<<<< HEAD
         await connect.query('COMMIT');
+=======
+        let rules_parse = null;
+
+        if (rules.length > 0) {
+            rules_parse = JSON.parse(rules);
+        }
+
+        let rundown_parse = null;
+
+        if (rundown.length > 0) {
+            rundown_parse = JSON.parse(rundown);
+        }
+
+        let dress_code_parse = null;
+
+        if (dress_code_rules.length > 0) {
+            dress_code_parse = JSON.parse(dress_code_rules);
+        }
+
+        if (rules_parse) {
+            for (let i = 0; i < rules_parse.length; i++) {
+                const e = rules_parse[i];
+                console.log(e.en);
+                const rulesEN = e.en;
+                const rulesID = e.id;
+                await connect.query(`
+                    INSERT INTO tbl_program_rules(program_id, title_id, title_en)
+                    VALUES($1, $2, $3)    
+                `, [program_id, rulesID, rulesEN]);
+            }
+        }
+
+        for (let i = 0; i < activity_id.length; i++) {
+            const aID = activity_id[i];
+            const aEN = activity_en[i];
+            const aT = rundown_time[i];
+
+
+            await connect.query(`
+                    INSERT INTO tbl_program_rundown(program_id, activity_id, activity_en, start_time)
+                    VALUES($1, $2, $3, $4)    
+                `, [program_id, aID, aEN, aT]);
+        }
+
+
+        if (dress_code_parse) {
+            for (let i = 0; i < dress_code_parse.length; i++) {
+                const e = dress_code_parse[i];
+                const rules_id = e.rules_id;
+                const rules_en = e.rules_en;
+                await connect.query(`
+                    INSERT INTO tbl_program_dress_code_rules(program_id, title_id, title_en)
+                    VALUES($1, $2, $3)
+                `, [id, rules_id, rules_en]);
+            }
+        }
+        await connect.query(`COMMIT`);
+>>>>>>> origin/lutfi-dev
 
         return res.status(200).send({
             status: true,
@@ -262,11 +323,12 @@ router.post('/create', async (req, res, next) => {
         var settingPublic = 'setting_layout/';
         var dresscodePublic = 'dress_code/';
         const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_id, program_rules_en } = req.body;
-
+        const activity_id = req.body['activity_id[]'];
+        const activity_en = req.body['activity_en[]'];
+        const rundown_time = req.body['rundown_time'];
         let programImage = null;
         let settingImage = null;
         let dressCodeImage = null;
-
         if (req.files) {
             const { program, setting, dress_code_image } = req.files;
 
@@ -361,17 +423,22 @@ router.post('/create', async (req, res, next) => {
             ]);
         }
 
-        var rundown_parse = JSON.parse(rundown);
-        for (let i = 0; i < rundown_parse.length; i++) {
-            const e = rundown_parse[i];
+        // var rundown_parse = JSON.parse(rundown);
+        for (let i = 0; i < activity_id.length; i++) {
+            const aID = activity_id[i];
+            const aEN = activity_en[i];
+            const aT = rundown_time[i];
+            console.log(aID);
+            console.log(aEN);
+            console.log(aT);
             await connect.query(`
                 INSERT INTO tbl_program_rundown (program_id, start_time, activity_id, activity_en)    
                 VALUES($1, $2, $3, $4)
             `, [
                 insertProgram.rows[0].id,
-                e.time,
-                e.activity_id,
-                e.activity_en
+                aT,
+                aID,
+                aEN
             ]);
         }
 
