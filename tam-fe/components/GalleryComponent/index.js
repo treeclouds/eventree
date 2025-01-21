@@ -51,12 +51,15 @@ const GalleryComponent = () => {
                     </>
                   );
                 })}
-                <SeeAllWrapper onClick={() => handleClick(val.id)}>
-                  <span>See All</span>
+                <SeeAllWrapper
+                  style={{ width: "250px" }}
+                  onClick={() => handleClick(val.id)}
+                >
+                  <div className="text-section">See All</div>
                 </SeeAllWrapper>
               </Carousel>
             </ImageListWrapper>
-            <Gap height="1rem" />
+            <Gap height="4em" />
           </div>
         );
       })}
