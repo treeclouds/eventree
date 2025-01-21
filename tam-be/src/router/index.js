@@ -8,15 +8,15 @@ const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 const { generateQr } = require('../config/generate_qr');
 
-router.post('/upload-file', async (req, res) => {
-    const { image } = req.files;
-    uploadFile(image, image.name);
+// router.post('/upload-file', async (req, res) => {
+//     const { image } = req.files;
+//     uploadFile(image, image.name);
 
-    return res.status(200).send({
-        status: true,
-        message: 'SUCCESS'
-    });
-});
+//     return res.status(200).send({
+//         status: true,
+//         message: 'SUCCESS'
+//     });
+// });
 
 // router.post('/generate-qr', async (req, res, next) => {
 //     try {
