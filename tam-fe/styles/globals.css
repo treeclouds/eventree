@@ -468,6 +468,8 @@ a {
 .color-alert { color: #D42E1C; }
 .color-textSubtle { color: #3D3D3D; }
 .color-outlineBold { color: #A3A3A3; }
+.color-white { color: #ffffff; }
+.color-disabled { color: #BFBFBF; }
 
 .w-100 { width: 100%; }
 
