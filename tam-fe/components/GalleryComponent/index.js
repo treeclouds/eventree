@@ -12,6 +12,7 @@ const GalleryComponent = () => {
     const getGallery = async () => {
       try {
         const result = await fetchGalleryNews();
+        console.log(result);
         if (result?.length > 0) {
           setGallery(result);
         }
@@ -39,7 +40,7 @@ const GalleryComponent = () => {
             <Gap height="1rem" />
             <ImageListWrapper>
               <Carousel>
-                {val?.images?.map((val2, index2) => {
+                {val?.images?.slice(0, 3)?.map((val2, index2) => {
                   return (
                     <>
                       <img
@@ -50,12 +51,15 @@ const GalleryComponent = () => {
                     </>
                   );
                 })}
-                <SeeAllWrapper onClick={() => handleClick(val.id)}>
-                  <span>See All</span>
+                <SeeAllWrapper
+                  style={{ width: "calc(100vw - 0px)" }}
+                  onClick={() => handleClick(val.id)}
+                >
+                  <div className="text-section">See All</div>
                 </SeeAllWrapper>
               </Carousel>
             </ImageListWrapper>
-            <Gap height="1rem" />
+            <Gap height="4em" />
           </div>
         );
       })}
