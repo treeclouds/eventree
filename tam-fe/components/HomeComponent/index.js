@@ -19,9 +19,11 @@ import {
   fetchAccommodation,
   IMAGE_URL_BASE,
   fetchSurveyAvailable,
+  fetchMyProgramDetail,
 } from "@/services/api";
 import { useRouter } from "next/router";
 import moment from "moment";
+import QRScanner from "../QRCodeScan";
 
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
@@ -45,7 +47,7 @@ const HomeComponent = () => {
         : nearest
     ).program_id;
   };
-
+  const [accesPass, setAccessPass] = useState("");
   const [welcomeText, setWelcomeText] = useState("");
   useEffect(() => {
     const getMyProgramList = async () => {
@@ -63,6 +65,7 @@ const HomeComponent = () => {
           );
 
           const nearestProgramDate = moment(nearestProgram.date);
+          setAccessPass(result?.[0]);
 
           if (nearestProgramDate.isSame(today, "day")) {
             setWelcomeText(
@@ -236,8 +239,13 @@ const HomeComponent = () => {
     }
   };
 
-  const goToLatestProgram = () => {
-    router.push(`/programdetail/${latestIDProgram}`);
+  const [openQR, setOpenQR] = useState(false);
+  const openQRScanner = () => {
+    setOpenQR(true);
+    // router.push(`/programdetail/${latestIDProgram}`);
+  };
+  const closeQrScanner = () => {
+    setOpenQR(false);
   };
 
   return (
@@ -265,7 +273,7 @@ const HomeComponent = () => {
               <p className="sub-title subtle">{t("home.scanprogram")}</p>
             </div>
           </div>
-          <div className="right-card" onClick={goToLatestProgram}>
+          <div className="right-card" onClick={openQRScanner}>
             <Image
               src={"/icons/logo-scan.svg"}
               alt="logo-scan.svg"
@@ -343,6 +351,12 @@ const HomeComponent = () => {
             ))}
         </Carousel>
       </Section>
+      <QRScanner
+        accessPass={accesPass.access_pass || ""}
+        titleProgram={accesPass.program_name || ""}
+        openQR={openQR}
+        onClose={closeQrScanner}
+      />
 
       {/* Section 2 */}
       {accommodationData && (
