@@ -24,7 +24,7 @@ export const CardProfile = styled.div`
   background-size: cover; /* Ensures the image covers the div */
   background-position: center; /* Centers the image */
   background-repeat: no-repeat; /* Prevents the image from repeating */
-  padding: 5%;
+  padding: 1rem;
 
   .left-card {
     display: flex;
