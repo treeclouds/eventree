@@ -16,7 +16,7 @@ export const ImageListWrapper = styled.div`
   column-gap: 1rem;
   border-radius: 15px;
   width: 100%;
-  overflow-y: auto;
+  overflow-y: none;
 
   div:nth-child(even) {
     margin-top: 10%; /* Shift every odd child (first, third, etc.) downward */

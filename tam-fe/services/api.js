@@ -233,9 +233,9 @@ export const fetchGalleryNews = async () => {
   }
 };
 
-export const fetchGalleryDetail = async (id) => {
+export const fetchGalleryDetail = async (id, page = 1) => {
   try {
-    return await apiClient(`/news_gallery/detail/${id}`, {
+    return await apiClient(`/news_gallery/detail/${id}?page=${page}`, {
       method: "GET",
     });
   } catch (error) {

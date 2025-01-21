@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import { Card, Carousel, Gap, HeaderBack } from "..";
 import {
   ImageListWrapper,
@@ -16,23 +17,68 @@ import Box from "@mui/material/Box";
 const GalleryComponent = () => {
   const router = useRouter();
   const idGallery = router.query.slug;
-  const [results, setResults] = useState(null);
+  const [results, setResults] = useState({ images: [] }); // Initialize as an empty array for images
+  const [page, setPage] = useState(1); // Track the current page
+  const [loading, setLoading] = useState(false); // For loading state
+  const [hasMore, setHasMore] = useState(true); // To know if there's more data
   const [currentSlide, setCurrentSlide] = useState(0);
   useEffect(() => {
-    const getGalleryDetail = async () => {
-      try {
-        const result = await fetchGalleryDetail(idGallery);
-        if (result) {
-          setResults(result);
-        }
-      } catch (error) {
-        console.error("Error fetching accommodation:", error);
+    if (!idGallery) return; // Ensure idGallery exists before making the API call
+
+    const initializeGallery = async () => {
+      const initialResult = await fetchGalleryDetail(idGallery, 1); // Start from page 1
+      if (initialResult) {
+        setResults(initialResult);
+        setPage(2); // Prepare for the next page
       }
     };
 
-    getGalleryDetail();
+    initializeGallery();
   }, [idGallery]);
+  // Scroll event listener
+  const loadMore = useCallback(async () => {
+    if (!hasMore || loading) return;
 
+    setLoading(true);
+    try {
+      const result = await fetchGalleryDetail(idGallery, page);
+      if (result?.images?.length) {
+        setResults((prev) => ({
+          ...prev,
+          images: [
+            ...prev.images,
+            ...result.images.filter(
+              (image) => !prev.images.find((prevImage) => prevImage === image)
+            ),
+          ],
+        }));
+        setPage((prevPage) => prevPage + 1);
+      } else {
+        setHasMore(false);
+      }
+    } catch (error) {
+      console.error("Error loading more images:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [idGallery, page, hasMore, loading]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + window.scrollY >=
+          document.body.offsetHeight - 500 &&
+        !loading
+      ) {
+        loadMore();
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [loadMore, loading]);
   const [open, setOpen] = useState(false);
   const handleOpen = () => setOpen(true);
   const handleClose = () => {
@@ -76,13 +122,21 @@ const GalleryComponent = () => {
 
       <Gap height="1rem" />
       <ImageListWrapper>
-        {results?.images?.map((val, index) => {
-          return (
-            <div onClick={handleOpen}>
-              <img src={`${IMAGE_URL_BASE}${val}`} key={index} alt="example" />
-            </div>
-          );
-        })}
+        {results?.images?.map((val, index) => (
+          <div onClick={handleOpen} key={index}>
+            <Image
+              src={`${IMAGE_URL_BASE}${val}`} // Optimized image URL
+              alt={`Image ${index}`}
+              width={300} // Adjust dimensions based on your layout
+              height={200} // Adjust dimensions based on your layout
+              placeholder="blur" // Optional: Blur effect while loading
+              blurDataURL={`${IMAGE_URL_BASE}${val}?w=10&q=10`} // Low-quality preview
+              quality={75} // Set quality to balance performance and clarity
+            />
+          </div>
+        ))}
+        {loading && <p>Loading more...</p>}
+        {!hasMore && <p>No more data to load.</p>}
       </ImageListWrapper>
 
       <Gap height="5rem" />
