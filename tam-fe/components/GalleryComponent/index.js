@@ -52,7 +52,7 @@ const GalleryComponent = () => {
                   );
                 })}
                 <SeeAllWrapper
-                  style={{ width: "250px" }}
+                  style={{ width: "calc(100vw - 0px)" }}
                   onClick={() => handleClick(val.id)}
                 >
                   <div className="text-section">See All</div>
