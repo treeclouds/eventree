@@ -44,6 +44,7 @@ const FaqGeneralComponent = () => {
             <li>{t("faq.how-login-browser2")}</li>
             <li>{t("faq.how-login-browser3")}</li>
             <li>{t("faq.how-login-browser4")}</li>
+            <li>{t("faq.how-login-browser5")}</li>
           </FaqListNumber>
         </FaqCard>
 
@@ -57,10 +58,6 @@ const FaqGeneralComponent = () => {
             <li>{t("faq.how-download2")}</li>
             <li>{t("faq.how-download3")}</li>
             <li>{t("faq.how-download4")}</li>
-            <li>{t("faq.how-download5")}</li>
-            <li>{t("faq.how-download6")}</li>
-            <li>{t("faq.how-download7")}</li>
-            <li>{t("faq.how-download8")}</li>
           </FaqListNumber>
         </FaqCard>
       </Section>
