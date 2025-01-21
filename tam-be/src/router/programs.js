@@ -24,7 +24,7 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_en, program_rules_id } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_id, program_rules_en, program_rules_id } = req.body;
         let programPublic = 'program/';
         let settingPublic = 'setting_layout/';
         let dresscodePublic = 'dress_code/';
@@ -163,7 +163,53 @@ router.post('/update/:id', async (req, res, next) => {
             DELETE FROM tbl_program_rundown WHERE program_id = $1  
         `, [id]);
 
+        let rules_parse = null;
 
+        if (rules.length > 0) {
+            rules_parse = JSON.parse(rules);
+        }
+
+        if (rules_parse) {
+            for (let i = 0; i < rules_parse.length; i++) {
+                const e = rules_parse[i];
+                await connect.query(`
+                    INSERT INTO tbl_program_rules(program_id, title_id, title_en)
+                    VALUES($1, $2, $3)    
+                `, [program_id, e.id, e.en]);
+            }
+        }
+
+        let rundown_parse = null;
+
+        if (rundown.length > 0) {
+            rundown_parse = JSON.parse(rundown);
+        }
+
+        if (rundown_parse && rundown_parse.length > 0) {
+            for (let i = 0; i < rundown_parse.length; i++) {
+                const e = rundown_parse[i];
+                await connect.query(`
+                    INSERT INTO tbl_program_rundown (program_id, start_time, activity_id, activity_en)    
+                    VALUES($1, $2, $3, $4)
+                `, [id, e.time, e.activity_id, e.activity_en]);
+            }
+        }
+
+        let dress_code_parse = null;
+
+        if (dress_code_rules.length > 0) {
+            dress_code_parse = JSON.parse(dress_code_rules);
+        }
+
+        if (dress_code_parse) {
+            for (let i = 0; i < dress_code_parse.length; i++) {
+                const e = dress_code_parse[i];
+                await connect.query(`
+                    INSERT INTO tbl_program_dress_code_rules(program_id, title_id, title_en)
+                    VALUES($1, $2, $3)
+                `, [id, e.rules_id, e.rules_en]);
+            }
+        }
 
         const programDressCode = await connect.query(`
             SELECT * FROM tbl_program_dress_code WHERE program_id = $1    
@@ -191,63 +237,7 @@ router.post('/update/:id', async (req, res, next) => {
             }
         }
 
-        let rules_parse = null;
-
-        if (rules.length > 0) {
-            rules_parse = JSON.parse(rules);
-        }
-
-        let rundown_parse = null;
-
-        if (rundown.length > 0) {
-            rundown_parse = JSON.parse(rundown);
-        }
-
-        let dress_code_parse = null;
-
-        if (dress_code_rules.length > 0) {
-            dress_code_parse = JSON.parse(dress_code_rules);
-        }
-
-        if (rules_parse) {
-            for (let i = 0; i < rules_parse.length; i++) {
-                const e = rules_parse[i];
-                console.log(e.en);
-                const rulesEN = e.en;
-                const rulesID = e.id;
-                await connect.query(`
-                    INSERT INTO tbl_program_rules(program_id, title_id, title_en)
-                    VALUES($1, $2, $3)    
-                `, [program_id, rulesID, rulesEN]);
-            }
-        }
-
-        if (rundown_parse) {
-            for (let i = 0; i < rundown_parse.length; i++) {
-                const e = rundown_parse[i];
-
-                const activityID = e.activity_id;
-                const activityEN = e.activity_en;
-                const startTime = e.time;
-                await connect.query(`
-                    INSERT INTO tbl_program_rundown(program_id, activity_id, activity_en, start_time)
-                    VALUES($1, $2, $3, $4)    
-                `, [program_id, activityID, activityEN, startTime]);
-            }
-        }
-
-        if (dress_code_parse) {
-            for (let i = 0; i < dress_code_parse.length; i++) {
-                const e = dress_code_parse[i];
-                const rules_id = e.rules_id;
-                const rules_en = e.rules_en;
-                await connect.query(`
-                    INSERT INTO tbl_program_dress_code_rules(program_id, title_id, title_en)
-                    VALUES($1, $2, $3)
-                `, [id, rules_id, rules_en]);
-            }
-        }
-        await connect.query(`COMMIT`);
+        await connect.query('COMMIT');
 
         return res.status(200).send({
             status: true,
