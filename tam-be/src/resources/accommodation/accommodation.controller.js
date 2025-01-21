@@ -71,11 +71,11 @@ module.exports = {
             if (lang == 'id') {
                 instruction_query = `   tbl_accommodation_instruction.title_id AS title,
                     tbl_accommodation_instruction.description_id AS description`;
-                information = `tbl_accommodation_information.title_id AS accommodation_information,`;
+                information = `tbl_accommodation_information.title_id AS accommodation_information`;
             } else {
-                information = `tbl_accommodation_information.title_en AS accommodation_information,`;
+                information = `tbl_accommodation_information.title_en AS accommodation_information`;
                 instruction_query = `   tbl_accommodation_instruction.title_en AS title,
-                tbl_accommodation_instruction.description_en AS description`;
+                    tbl_accommodation_instruction.description_en AS description`;
             }
 
             const accommodation = await connect.query(`
