@@ -4,10 +4,11 @@ import styled from "styled-components";
 export const WrapperCard = styled.div`
   display: grid;
   grid-template-rows: 1fr 1fr; /* Divide the parent into two equal rows */
+  max-width: ${({ maxWidth }) => maxWidth ? maxWidth : "unset"};
   height: 313px; /* Adjust height as needed */
   border: 1px solid;
   border-radius: 15px;
-  padding: 5%;
+  padding: 1rem;
 
   color: white;
   background: ${({ bgImage }) =>

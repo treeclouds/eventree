@@ -3,7 +3,7 @@ import { WrapperCard } from "./element";
 import Gap from "../Gap";
 import { useRouter } from "next/router";
 
-const Card = ({ data, key }) => {
+const Card = ({ data, key, width="unset" }) => {
   const router = useRouter();
   const handleClick = () => {
     router.push(data?.link);
@@ -14,6 +14,7 @@ const Card = ({ data, key }) => {
       backgroundimage={data?.background}
       key={key}
       onClick={handleClick}
+      width={width}
     >
       {data?.info ? (
         <div className="item1">

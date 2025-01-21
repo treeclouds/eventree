@@ -4,7 +4,7 @@ import Gap from "../Gap";
 import { useRouter } from "next/router";
 import { IMAGE_URL_BASE } from "@/services/api";
 
-const Card = ({ data, key }) => {
+const Card = ({ data, key, maxWidth="unset" }) => {
   const router = useRouter();
   const handleClick = () => {
     router.push(`/programdetail/${data.program_id}`);
@@ -16,6 +16,7 @@ const Card = ({ data, key }) => {
       isFinished={data?.status_text}
       key={key}
       onClick={handleClick}
+      maxWidth={maxWidth}
     >
       {data?.status_text?.toLowerCase() === "up next" && (
         <div className="item1">
