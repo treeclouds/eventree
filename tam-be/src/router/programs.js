@@ -239,9 +239,6 @@ router.post('/update/:id', async (req, res, next) => {
             }
         }
 
-<<<<<<< HEAD
-        await connect.query('COMMIT');
-=======
         let rules_parse = null;
 
         if (rules.length > 0) {
@@ -298,7 +295,6 @@ router.post('/update/:id', async (req, res, next) => {
             }
         }
         await connect.query(`COMMIT`);
->>>>>>> origin/lutfi-dev
 
         return res.status(200).send({
             status: true,
