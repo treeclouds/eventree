@@ -3,7 +3,7 @@ import { Overlay, AlertBox, Divider } from "./element"; // Assuming the styles a
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next";
 
-const WarningSpouse = ({ attend, email }) => {
+const WarningSpouse = ({ attend, spouseEmail }) => {
   const router = useRouter();
   const { t } = useTranslation("common");
 
@@ -21,7 +21,7 @@ const WarningSpouse = ({ attend, email }) => {
               <p className="body-01 bold pt-2">{t("spouse.invsent")}</p>
               <p className="body-02 pt-3">{t("spouse.pleasecheck")}</p>
               <p className="body-01 color-brandPrimaryBold bold pt-3">
-                {email || "-"}
+                {spouseEmail || "-"}
               </p>
               <p className="body-02 pt-3">{t("spouse.login")}</p>
             </>
