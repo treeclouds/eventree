@@ -112,7 +112,7 @@ const NeedHelpComponent = () => {
                 <img src="/icons/map-pin.svg" alt="Logo" />
               </ButtonContact>
               <ButtonContact className="button-alert">
-                <span>(0361) 775827</span>
+                <span>(0361) 3000911</span>
                 <img src="/icons/call-white.svg" alt="Logo" />
               </ButtonContact>
             </ButtonWrapper>
@@ -133,7 +133,7 @@ const NeedHelpComponent = () => {
                 <img src="/icons/map-pin.svg" alt="Logo" />
               </ButtonContact>
               <ButtonContact className="button-alert">
-                <span>(0361) 775827</span>
+                <span>(0361) 772110</span>
                 <img src="/icons/call-white.svg" alt="Logo" />
               </ButtonContact>
             </ButtonWrapper>
@@ -155,7 +155,7 @@ const NeedHelpComponent = () => {
                 <img src="/icons/map-pin.svg" alt="Logo" />
               </ButtonContact>
               <ButtonContact className="button-alert">
-                <span>(0361) 775827</span>
+                <span>(0361) 777600</span>
                 <img src="/icons/call-white.svg" alt="Logo" />
               </ButtonContact>
             </ButtonWrapper>
