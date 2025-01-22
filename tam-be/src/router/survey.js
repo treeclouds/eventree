@@ -131,6 +131,10 @@ router.post('/delete-survey/:id', async (req, res, next) => {
             DELETE FROM tbl_survey_question WHERE survey_id = $1    
         `, [id]);
 
+        await connect.query(`
+            DELETE FROM tbl_user_survey WHERE survey_id = $1    
+        `, [id]);
+
         req.flash('success', 'Deleted successfully!');
         res.redirect('/survey');
     } catch (e) {

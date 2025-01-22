@@ -107,22 +107,21 @@ router.post('/import-user', async (req, res, next) => {
                 let mainUser = await processMainUser(connect, e, passBcrypted);
                 if (!mainUser) return;
 
-                // const spousePromise = processSpouse(connect, e, mainUser, passBcrypted, spouseProgram);
+                const spousePromise = processSpouse(connect, e, mainUser, passBcrypted, spouseProgram);
 
                 const programPromises = processPrograms(connect, mainUser, e, programMap);
 
 
-                // const accommodationPromise = processAccommodation(connect, e, mainUser);
+                const accommodationPromise = processAccommodation(connect, e, mainUser);
 
-
-                // const souvenirPromise = processSouvenir(connect, e, mainUser);
+                const souvenirPromise = processSouvenir(connect, e, mainUser);
 
 
                 await Promise.all([
-                    // spousePromise,
+                    spousePromise,
                     ...programPromises,
-                    // accommodationPromise,
-                    // souvenirPromise
+                    accommodationPromise,
+                    souvenirPromise
                 ]);
             }));
         }
@@ -179,6 +178,7 @@ async function processSpouse(connect, e, mainUser, passBcrypted, spouseProgram) 
         await connect.query(`
             UPDATE tbl_users SET fullname= $1, email = $2, phone = $3 WHERE id = $4
         `, [e[46], e[47], e[48], checkSpouse.rows[0].id]);
+        await processAccommodation(connect, e, checkSpouse.rows[0].id);
 
         if (e[49]) {
             const spSouveinsert = await connect.query(`
@@ -206,6 +206,10 @@ async function processSpouse(connect, e, mainUser, passBcrypted, spouseProgram) 
                 SELECT * FROM tbl_survey WHERE program_id = $1    
             `, [spouseProgram.id]);
 
+            const checkProgram = await connect.query(`
+                SELECT * FROM tbl_user_program WHERE program_id = $1 AND user_id = $2 
+            `, [spouseProgram.id, checkSpouse.rows[0].id]);
+
 
             if (checkSurvey.rowCount > 0) {
                 await connect.query(`
@@ -214,11 +218,12 @@ async function processSpouse(connect, e, mainUser, passBcrypted, spouseProgram) 
                 `, [checkSurvey.rows[0].id, checkSpouse.rows[0].id, false]);
             }
 
-
-            await connect.query(`
-                INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, checkin_date)
-                VALUES($1, $2, $3, $4, $5)    
-            `, [checkSpouse.rows[0].id, spouseProgram.id, null, null, null]);
+            if (checkProgram.rowCount == 0) {
+                await connect.query(`
+                    INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, checkin_date)
+                    VALUES($1, $2, $3, $4, $5)    
+                `, [checkSpouse.rows[0].id, spouseProgram.id, null, null, null]);
+            }
         }
         return checkSpouse.rows[0].id;
     } else {
@@ -229,6 +234,7 @@ async function processSpouse(connect, e, mainUser, passBcrypted, spouseProgram) 
             DO UPDATE SET fullname = EXCLUDED.fullname
             RETURNING id
         `, spouseData).then(async (result) => {
+            await processAccommodation(connect, e, result.rows[0].id);
             if (e[49]) {
                 const spSouveinsert = await connect.query(`
                     WITH inserted_souvenir AS (
@@ -257,6 +263,10 @@ async function processSpouse(connect, e, mainUser, passBcrypted, spouseProgram) 
                     SELECT * FROM tbl_survey WHERE program_id = $1    
                 `, [spouseProgram.id]);
 
+                const checkProgram = await connect.query(`
+                    SELECT * FROM tbl_user_program WHERE program_id = $1 AND user_id = $2   
+                `, [spouseProgram.id, result.rows[0].id]);
+
 
                 if (checkSurvey.rowCount > 0) {
                     await connect.query(`
@@ -265,11 +275,12 @@ async function processSpouse(connect, e, mainUser, passBcrypted, spouseProgram) 
                     `, [checkSurvey.rows[0].id, result.rows[0].id, false]);
                 }
 
-
-                await connect.query(`
-                    INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, checkin_date)
-                    VALUES($1, $2, $3, $4, $5)    
-                `, [result.rows[0].id, spouseProgram.id, null, null, null]);
+                if (checkProgram.rowCount == 0) {
+                    await connect.query(`
+                        INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, checkin_date)
+                        VALUES($1, $2, $3, $4, $5)    
+                    `, [result.rows[0].id, spouseProgram.id, null, null, null]);
+                }
             }
             return result;
         })
@@ -358,7 +369,7 @@ function processPrograms(connect, mainUser, e, programMap) {
 
 async function processAccommodation(connect, e, mainUser) {
     if (!e[33]) return;
-
+    if (e[33] == null) return;
     const parseDate = (dateStr) => {
         if (!dateStr || dateStr === '') return null;
 
@@ -424,7 +435,7 @@ async function processAccommodation(connect, e, mainUser) {
 }
 
 async function processSouvenir(connect, e, mainUser) {
-    if (!e[38]) return;
+    if (!e[39]) return;
 
     const result = await connect.query(`
         WITH inserted_souvenir AS (
@@ -444,7 +455,7 @@ async function processSouvenir(connect, e, mainUser) {
             FROM tbl_user_souvenir
             WHERE user_id = $2 AND souvenir_id = (SELECT id FROM inserted_souvenir)
         )
-    `, [e[38], mainUser, e[41] ?? null, e[42] ?? null, e[40]]);
+    `, [e[39], mainUser, e[41] ?? null, e[42] ?? null, e[40]]);
 }
 
 router.post('/update/:id', async (req, res, next) => {
