@@ -16,7 +16,7 @@ const FaqGeneralComponent = () => {
       <Gap height="1rem" />
       <Section id="section-1">
         <Gap height="1rem" />
-        <HeaderFaq href="/faq">
+        <HeaderFaq href="/home">
           <img src="/icons/right-arrow.svg" alt="Logo" />
           <p className="body-01 mx-auto">FAQ</p>
         </HeaderFaq>
