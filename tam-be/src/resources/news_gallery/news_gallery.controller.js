@@ -20,14 +20,14 @@ module.exports = {
                 SELECT 
                     tbl_news_gallery.id AS id,
                     ${lang_query}
-                    ARRAY_AGG(tbl_news_gallery_image.image) AS images
+                    COALESCE(ARRAY_AGG(tbl_news_gallery_image.image) FILTER (WHERE tbl_news_gallery_image.image IS NOT NULL), ARRAY[]::text[]) AS images
                 FROM 
                     tbl_user_program
                 INNER JOIN
                     tbl_news_gallery
                 ON
                     tbl_news_gallery.program_id=tbl_user_program.program_id
-                INNER JOIN 
+                LEFT JOIN 
                     tbl_news_gallery_image
                 ON
                     tbl_news_gallery_image.ng_id=tbl_news_gallery.id
