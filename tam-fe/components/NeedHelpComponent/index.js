@@ -37,42 +37,6 @@ const NeedHelpComponent = () => {
               <img src="/icons/call-blue.svg" alt="Logo" />
             </ButtonContact>
           </div>
-          <Divider className="my-3" />
-          <div className="d-flex justify-content-between align-items-center">
-            <div>
-              <p className="body-02 dim">{t("emergency.committee")} 2</p>
-              <Gap height=".5rem" />
-              <p className="body-01 semibold">081212344321</p>
-            </div>
-            <ButtonContact href="tel:081212344321" className="button-mw-100px button-mh-30px button-tertiary-brandPrimaryBold px-3">
-              <span className="metadata-01">{t("call")}</span>
-              <img src="/icons/call-blue.svg" alt="Logo" />
-            </ButtonContact>
-          </div>
-          <Divider className="my-3" />
-          <div className="d-flex justify-content-between align-items-center">
-            <div>
-              <p className="body-02 dim">{t("emergency.committee")} 3</p>
-              <Gap height=".5rem" />
-              <p className="body-01 semibold">081212344321</p>
-            </div>
-            <ButtonContact href="tel:081212344321" className="button-mw-100px button-mh-30px button-tertiary-brandPrimaryBold px-3">
-              <span className="metadata-01">{t("call")}</span>
-              <img src="/icons/call-blue.svg" alt="Logo" />
-            </ButtonContact>
-          </div>
-          <Divider className="my-3" />
-          <div className="d-flex justify-content-between align-items-center">
-            <div>
-              <p className="body-02 dim">{t("emergency.committee")} 4</p>
-              <Gap height=".5rem" />
-              <p className="body-01 semibold">081212344321</p>
-            </div>
-            <ButtonContact href="tel:081212344321" className="button-mw-100px button-mh-30px button-tertiary-brandPrimaryBold px-3">
-              <span className="metadata-01">{t("call")}</span>
-              <img src="/icons/call-blue.svg" alt="Logo" />
-            </ButtonContact>
-          </div>
         </PaperCard>
 
         <p className="color-brandPrimaryBold heading-06 pt-3 pb-4">
