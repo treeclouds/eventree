@@ -103,6 +103,12 @@ module.exports = {
             const { lang } = req.query;
             let information = ``;
             let instruction_query = ``;
+            let accommodation = null;
+
+            const user = await connect.query(`
+                SELECT * FROM tbl_users WHERE id = $1    
+            `, [id]);
+
 
             if (lang == 'id') {
                 instruction_query = `   tbl_accommodation_instruction.title_id AS title,
@@ -114,29 +120,48 @@ module.exports = {
                     tbl_accommodation_instruction.description_en AS description`;
             }
 
-            const accommodation = await connect.query(`
-                SELECT 
-                    tbl_accommodation.hotel_name AS hotel_name,
-                    tbl_accommodation.image AS image,
-                    tbl_accommodation.address AS address,
-                    tbl_accommodation.latitude AS latitude,
-                    tbl_accommodation.longitude AS longitude,
-                    ${information}
-                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in) AS default_checkin,
-                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_out) AS default_checkout
-                FROM  
-                    tbl_accommodation 
-                LEFT JOIN
-                    tbl_user_accommodation
-                ON
-                    tbl_user_accommodation.accommodation_id=tbl_accommodation.id
-                 LEFT JOIN
-                    tbl_accommodation_information
-                ON 
-                    tbl_accommodation_information.accommodation_id=tbl_accommodation.id
-                WHERE tbl_accommodation.id = $1    
-                AND tbl_user_accommodation.user_id = $2
-            `, [id_accommodation, id]);
+            if (user.rows[0].type == 'PANITIA') {
+                accommodation = await connect.query(`
+                    SELECT 
+                        tbl_accommodation.hotel_name AS hotel_name,
+                        tbl_accommodation.image AS image,
+                        tbl_accommodation.address AS address,
+                        tbl_accommodation.latitude AS latitude,
+                        tbl_accommodation.longitude AS longitude,
+                        ${information}
+                         tbl_accommodation.check_in  AS default_checkin,
+                         tbl_accommodation.check_out AS default_checkout
+                    FROM  
+                        tbl_accommodation 
+                    WHERE tbl_accommodation.id = $1    
+                `, [id_accommodation]);
+            } else {
+                accommodation = await connect.query(`
+                    SELECT 
+                        tbl_accommodation.hotel_name AS hotel_name,
+                        tbl_accommodation.image AS image,
+                        tbl_accommodation.address AS address,
+                        tbl_accommodation.latitude AS latitude,
+                        tbl_accommodation.longitude AS longitude,
+                        ${information}
+                        COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in) AS default_checkin,
+                        COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_out) AS default_checkout
+                    FROM  
+                        tbl_accommodation 
+                    LEFT JOIN
+                        tbl_user_accommodation
+                    ON
+                        tbl_user_accommodation.accommodation_id=tbl_accommodation.id
+                     LEFT JOIN
+                        tbl_accommodation_information
+                    ON 
+                        tbl_accommodation_information.accommodation_id=tbl_accommodation.id
+                    WHERE tbl_accommodation.id = $1    
+                    AND tbl_user_accommodation.user_id = $2
+                `, [id_accommodation, id]);
+            }
+
+
 
             const accommodationInstruction = await connect.query(`
                 SELECT 
@@ -159,9 +184,6 @@ module.exports = {
                     date ASC
             `, [id_accommodation]);
 
-            const userAccommodation = await connect.query(`
-                SELECT * FROM tbl_user_accommodation WHERE user_id = $1    
-            `, [id]);
 
             return res.status(200).send({
                 status: true,
