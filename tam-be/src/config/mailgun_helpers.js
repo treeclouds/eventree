@@ -2,7 +2,7 @@ const Mailgun = require('mailgun.js');
 const formData = require('form-data');
 
 module.exports = {
-    sendMail: async (to, subject, text, html) => {
+    sendMail: async (to, subject, name, token) => {
         const mailgun = new Mailgun(formData);
 
         const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
@@ -11,8 +11,8 @@ module.exports = {
             from: "No Reply <brad@mg.toyotadealerconvention.com>",
             to: to,
             subject: subject,
-            text: text,
-            html: html,
+            template: "participant",
+            'h:X-Mailgun-Variables': { fullname: name, token: token }
         })
             .then(msg => console.log(msg))
             .catch((err) => {

@@ -8,6 +8,18 @@ module.exports = {
             const { lang } = req.query;
             let information = ``;
 
+            const user = await connect.query(`
+                SELECT * FROM tbl_users WHERE id = $1    
+            `, [id]);
+
+            let where_query = ``;
+
+            if (user.rows[0].type == 'PANITIA') {
+                where_query = ``;
+            } else {
+                where_query = `WHERE user_id::TEXT = $1`;
+            }
+
             if (lang == 'id') {
                 information = `tbl_accommodation_information.title_id AS accommodation_information,`;
             } else {
@@ -37,7 +49,7 @@ module.exports = {
                     tbl_accommodation_information
                 ON 
                     tbl_accommodation_information.accommodation_id=tbl_accommodation.id
-                WHERE user_id::TEXT = $1    
+                ${where_query}
             `, [id]);
 
             return res.status(200).send({

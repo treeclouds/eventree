@@ -684,7 +684,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
                 token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
             });
 
-            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
         }
 
         req.flash('success', user.rows[0].fullname + ' invitation has been sent!');
