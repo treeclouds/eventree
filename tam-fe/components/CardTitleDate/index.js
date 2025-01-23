@@ -24,10 +24,10 @@ const Card = ({ data, key, width="unset" }) => {
       <div className="item2">
         <p className="body-02">
           {data?.type === "other" ? data?.subTitle : ""}
-          {data?.link === "/souvenir" ? "Complete the survey" : ""}
+          {data?.link === "/souvenir" ? "Complete the Survey" : ""}
         </p>
         <p className="heading-01 semibold pt-3">
-          {data?.title ? data?.title : "Claim your souvenir"}
+          {data?.title ? data?.title : "Claim Your Souvenir"}
         </p>
       </div>
     </WrapperCard>
