@@ -23,6 +23,7 @@
                         <select name="user_type" id="user_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
                             <option <%= userData.type === "MAIN" ? "selected" : "" %> value="MAIN">Main User</option>
                             <option <%= userData.type === "SPOUSE" ? "selected" : "" %> value="SPOUSE">Spouse User</option>
+                            <option <%= userData.type === "PANITIA" ? "selected" : "" %> value="PANITIA">Panitia</option>
                         </select>
                     <% } else { %>
                         <select name="user_type" id="user_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
