@@ -165,7 +165,16 @@
     document.querySelector('#button-invite').addEventListener('click', async function () {
         var data = table.rows('.selected').data();
         const formData = new FormData();
-        formData.append('list', JSON.stringify(data));
+        let list = [];
+
+
+        data.each(function(rowData, index) {
+            console.log(rowData);
+            list.push(rowData[1]);
+        });
+        console.log(list);
+
+        formData.append('list', JSON.stringify(list));
 
         const response = await fetch('/user-dash/invite-bulk',{
             method:'POST',

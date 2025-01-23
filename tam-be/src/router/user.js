@@ -685,10 +685,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
         if (user.rowCount > 0) {
             var token = jwt.sign({ id: user.rows[0].id }, process.env.SECRET_KEY);
             var data = user.rows[0];
-            var html = await ejs.renderFile('views/partials/to_participant.ejs', {
-                fullname: data.fullname,
-                token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
-            });
+
 
             await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
         }
@@ -735,55 +732,37 @@ router.post('/invite-bulk', async (req, res, next) => {
     const { list } = req.body;
     const connect = await pool.connect();
     try {
+        // var listC = Array.isArray(list) ? list : [list]
         let listId = [];
-        if (list) {
-            const listParse = JSON.parse(list);
-            console.log(listParse);
-            const userList = Object.values(listParse).map(user => ({
-                id: user[1],
-                name: user[2],
-                email: user[3],
-                phone: user[4],
-                role: user[5],
-                position: user[6],
-                actions: user[7]
-            }));
+        console.log(list);
 
-            userList.forEach((e) => {
-                if (e.id) {
-                    listId.push(e.id);
-                }
-            });
-        }
-        if (listId.length > 0) {
-            for (let i = 0; i < listId.length; i++) {
-                const e = listId[i];
+
+        const listParse = JSON.parse(list);
+
+        if (listParse.length > 0) {
+            console.log(listParse);
+            for (let i = 0; i < listParse.length; i++) {
+                const e = listParse[i];
+                console.log(e);
                 const user = await connect.query(`
-                    SELECT * FROM tbl_users WHERE id = $1::UUID  
-                `, [e]);
+                        SELECT * FROM tbl_users WHERE id = $1  
+                    `, [e]);
+                console.log(user.rows);
                 var token = jwt.sign({ id: e }, process.env.SECRET_KEY);
                 var data = user.rows[0];
-                var html = await ejs.renderFile('views/partials/to_participant.ejs', {
-                    fullname: data.fullname,
-                    token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
-                });
+                console.log(data);
 
-                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
             }
         } else {
             const users = await connect.query(`
-                SELECT * FROM tbl_users    
-            `);
+                    SELECT * FROM tbl_users   WHERE type = $1 
+                `, 'MAIN');
 
             users.rows.forEach(async (e) => {
                 var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
 
-                var html = await ejs.renderFile('views/partials/to_participant.ejs', {
-                    fullname: e.fullname,
-                    token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
-                });
-
-                await sendMail([e.email], `${e.fullname} Toyota Dealer Convention 2025 Invitation`, `${e.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
             });
         }
         return res.status(200).send({
