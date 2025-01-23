@@ -653,12 +653,17 @@ router.post('/create', async (req, res, next) => {
             false
         ]);
 
-        req.flash('success', 'User created successfully!');
-        return res.redirect('/users');
+        // req.flash('success', 'User created successfully!');
+        // return res.redirect('/users');
+        return res.status(200).send({
+            status: true,
+            message: "SUCCESS",
+        });
     } catch (e) {
-        console.log(e);
-        req.flash('failure', e.error);
-        return res.redirect('/users/add');
+        return res.status(500).send({
+            status: false,
+            message: 'Server failure!',
+        });
     } finally {
         await connect.release();
     }
