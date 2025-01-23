@@ -133,6 +133,10 @@ module.exports = {
                          tbl_accommodation.check_out AS default_checkout
                     FROM  
                         tbl_accommodation 
+                    LEFT JOIN
+                        tbl_accommodation_information
+                    ON 
+                        tbl_accommodation_information.accommodation_id=tbl_accommodation.id
                     WHERE tbl_accommodation.id = $1    
                 `, [id_accommodation]);
             } else {
