@@ -2,7 +2,7 @@ const pool = require('../../config/connect');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const ejs = require('ejs');
-const { sendMail, sendSpouseMail } = require('../../config/mailgun_helpers');
+const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../../config/mailgun_helpers');
 
 module.exports = {
     validateUserToken: async (req, res, next) => {
@@ -285,9 +285,8 @@ module.exports = {
 
             if (!checkSpouse.rows[0].email) {
                 // Send Email to main USER
-                var data = checkSpouse.rows[0];
 
-                await sendSpouseMail([checkSpouse.rows[0].email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, checkSpouse.rows[0].fullname, data.fullname ?? '-', `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+                await sendSpouseWithoutMail([data.email], `${checkSpouse.rows[0].fullname ?? ''} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
 
                 return res.status(200).send({
                     status: true,

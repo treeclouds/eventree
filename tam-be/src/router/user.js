@@ -309,32 +309,36 @@ router.post('/create', async (req, res, next) => {
             is_eligible_spouse ?? false
         ]);
 
-        await connect.query(`
-            INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out,user_id)
-            VALUES($1, $2, $3, $4, $5, $6, $7, $8)
-        `, [
-            accommodation,
-            room_no,
-            room_type,
-            room_preferences,
-            room_remark,
-            check_in,
-            check_out,
-            insertUser.rows[0].id
-        ]);
+        if (accommodation) {
+            await connect.query(`
+                INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out,user_id)
+                VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+            `, [
+                accommodation,
+                room_no,
+                room_type,
+                room_preferences,
+                room_remark,
+                check_in,
+                check_out,
+                insertUser.rows[0].id
+            ]);
+        }
 
-        await connect.query(`
-            INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
-            VALUES($1, $2, $3, $4, $5, $6, $7)    
-        `, [
-            insertUser.rows[0].id,
-            souvenir_id,
-            souvenir_date,
-            souvenir_start_time,
-            souvenir_end_time,
-            souvenir_location,
-            false
-        ]);
+        if (souvenir_id) {
+            await connect.query(`
+                INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
+                VALUES($1, $2, $3, $4, $5, $6, $7)    
+            `, [
+                insertUser.rows[0].id,
+                souvenir_id,
+                souvenir_date,
+                souvenir_start_time,
+                souvenir_end_time,
+                souvenir_location,
+                false
+            ]);
+        }
 
         // req.flash('success', 'User created successfully!');
         // return res.redirect('/users');

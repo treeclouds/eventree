@@ -41,4 +41,23 @@ module.exports = {
 
         return mg;
     },
+    sendSpouseWithoutMail: async (to, subject, main_name, token) => {
+        const mailgun = new Mailgun(formData);
+        const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
+
+        mg.messages.create('mg.toyotadealerconvention.com', {
+            from: "No Reply <brad@mg.toyotadealerconvention.com>",
+            to: to,
+            subject: subject,
+            template: "spouse_without_mail",
+            'h:X-Mailgun-Variables': { main_name: main_name, token: token }
+        })
+            .then(msg => console.log(msg))
+            .catch((err) => {
+                console.log('ini');
+                console.error(err);
+            });
+
+        return mg;
+    }
 }
