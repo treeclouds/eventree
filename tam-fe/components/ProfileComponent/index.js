@@ -272,6 +272,7 @@ const NeedHelpComponent = () => {
               <input
                 type="text"
                 id="fname"
+                readOnly
                 name="fname"
                 placeholder={displayValue(profileData?.spouse?.fullname)}
               />
@@ -282,6 +283,7 @@ const NeedHelpComponent = () => {
               <input
                 type="text"
                 id="fname"
+                readOnly
                 name="email"
                 placeholder={displayValue(profileData?.spouse?.email)}
               />
@@ -293,6 +295,7 @@ const NeedHelpComponent = () => {
                 type="text"
                 id="fname"
                 name="phone"
+                readOnly
                 placeholder={displayValue(profileData?.spouse?.phone)}
               />
             </InputLayout>
