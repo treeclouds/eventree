@@ -41,4 +41,9 @@ export const WrapperCard = styled.div`
     width: max-content;
     background: rgba(26, 26, 26, 0.6);
   }
+
+  &.disabled {
+    -webkit-filter: grayscale(100%); /* Safari 6.0 - 9.0 */
+    filter: grayscale(100%);
+  }
 `;
