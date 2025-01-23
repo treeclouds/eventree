@@ -184,7 +184,7 @@ const HomeComponent = () => {
       subTitle: "",
       type: "other",
       background: "/images/faq.png",
-      link: "/faq",
+      link: "/faq/general",
     },
   ];
   useEffect(() => {

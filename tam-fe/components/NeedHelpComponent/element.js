@@ -52,7 +52,7 @@ export const ButtonWrapper = styled.div`
   padding-bottom: 1rem;
 `;
 
-export const ButtonContact = styled.button`
+export const ButtonContact = styled.a`
   display: flex;
   align-items: center;
   justify-content: center;
