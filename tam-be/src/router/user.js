@@ -569,16 +569,19 @@ router.post('/update/:id', async (req, res, next) => {
             ]);
         }
 
-        return res.json({
-            status: true,
-            message: 'User updated successfully!'
+        return res.status(500).send({
+            success: false,
+            message: "Server failure!",
         });
     } catch (e) {
         console.log(e);
-        req.flash('failure', e.error);
-        res.redirect('/users/edit/' + id);
+        return res.status(500).send({
+            success: false,
+            message: "Server failure!",
+            err: e,
+        });
     } finally {
-        await connect.release();
+        connect.release();
     }
 });
 

@@ -270,29 +270,31 @@ module.exports = {
                 });
             }
 
-            var token = jwt.sign({ id: checkSpouse.rows[0].id }, process.env.SECRET_KEY);
-
-            // if (!checkSpouse.rows[0].email) {
-            //     // Send Email to main USER
-            //     var data = checkSpouse.rows[0];
-            //     var html = await ejs.renderFile('views/partials/to_spouse.ejs', {
-            //         fullname: data.fullname,
-            //         token: `http://tam-stg.vercel.app/login/magic/${token}`
-            //     });
-
-            //     await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
-
-            //     return res.status(200).send({
-            //         status: true,
-            //         message: "Email has been sent to " + data.email
-            //     });
-            // }
-
             const mainUser = await connect.query(`
                 SELECT * FROM tbl_users WHERE id::TEXT = $1    
             `, [checkSpouse.rows[0].id]);
 
             var data = mainUser.rows[0];
+
+            var token = jwt.sign({ id: checkSpouse.rows[0].id }, process.env.SECRET_KEY);
+
+            if (!checkSpouse.rows[0].email) {
+                // Send Email to main USER
+                var data = checkSpouse.rows[0];
+                var html = await ejs.renderFile('views/partials/spouse_without_email.ejs', {
+                    fullname: checkSpouse.rows[0] ? checkSpouse.rows[0].fullname : 'N/A',
+                    main_fullname: mainUser.rows[0] ? mainUser.rows[0].fullname : 'N/A',
+                    token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+                });
+
+                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+
+                return res.status(200).send({
+                    status: true,
+                    message: "Email has been sent to " + data.email
+                });
+            }
+
 
             var html = await ejs.renderFile('views/partials/to_spouse.ejs', {
                 fullname: checkSpouse.rows[0] ? checkSpouse.rows[0].fullname : 'N/A',
