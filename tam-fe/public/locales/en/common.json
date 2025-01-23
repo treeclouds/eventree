@@ -159,5 +159,11 @@
     "hospital": "Hospital & Authorities",
     "police": "Police",
     "fire-department": "Fire department"
+  },
+  "logout": {
+    "title": "Log out",
+    "subtitle": "Are you sure you want to log out?",
+    "yes": "Yes",
+    "no": "No"
   }
 }

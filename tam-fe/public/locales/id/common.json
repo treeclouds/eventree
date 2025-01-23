@@ -159,5 +159,11 @@
     "hospital": "Rumah Sakit",
     "police": "Polisi",
     "fire-department": "Pemadam kebakaran"
+  },
+  "logout": {
+    "title": "Keluar",
+    "subtitle": "Apakah Anda yakin ingin keluar?",
+    "yes": "Ya",
+    "no": "Tidak"
   }
 }
