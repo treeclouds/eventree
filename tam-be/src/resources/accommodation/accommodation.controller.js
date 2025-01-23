@@ -15,7 +15,7 @@ module.exports = {
             let where_query = ``;
 
             if (user.rows[0].type == 'PANITIA') {
-                where_query = ``;
+                where_query = `GROUP BY tbl_accommodation.id`;
             } else {
                 where_query = `WHERE user_id::TEXT = '${id}'`;
             }
