@@ -2,12 +2,14 @@ import React from "react";
 import { WrapperCard } from "./element";
 import Gap from "../Gap";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 
 const Card = ({ data, allowAccess, key, width = "unset" }) => {
   const router = useRouter();
   const handleClick = () => {
     router.push(data?.link);
   };
+  const { t } = useTranslation("common");
 
   return (
     <WrapperCard
@@ -30,9 +32,7 @@ const Card = ({ data, allowAccess, key, width = "unset" }) => {
           {data?.link === "/souvenir" ? "Complete the survey" : ""}
         </p>
         <p className="heading-01 semibold pt-3">
-          {allowAccess
-            ? data?.title
-            : "Your hotel information will be shown here"}
+          {allowAccess ? data?.title : t("home.comingsoon")}
         </p>
       </div>
     </WrapperCard>

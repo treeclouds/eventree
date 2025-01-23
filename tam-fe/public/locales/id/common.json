@@ -20,11 +20,12 @@
   "home": {
     "checkin": "Masuk",
     "scanprogram": "Scan untuk masuk program",
-    "program-sub": "Jadilah bagian dari convention",
+    "program-sub": "Jadilah bagian dari konvensi",
     "accommodation-sub": "Semua detail, ada di sini",
     "souvenir-sub": "Exclusif untuk Anda",
     "others-sub": "Informasi untuk Anda",
-    "footer-text": "Sekian dari kami."
+    "footer-text": "Sekian dari kami.",
+    "comingsoon": "Informasi Hotel Anda Akan Ditampilkan di Sini"
   },
   "profile": {
     "settings": "Pengaturan Profil",
