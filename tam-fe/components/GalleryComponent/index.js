@@ -8,11 +8,12 @@ const GalleryComponent = () => {
 
   const [gallery, setGallery] = useState(null);
 
+
+
   useEffect(() => {
     const getGallery = async () => {
       try {
         const result = await fetchGalleryNews();
-        console.log(result);
         if (result?.length > 0) {
           setGallery(result);
         }
@@ -36,27 +37,40 @@ const GalleryComponent = () => {
       {gallery?.map((val, index) => {
         return (
           <div key={index}>
-            <p className="heading-01 subtle">{val?.title || "Empty title"} </p>
+            <p className="heading-01 subtle">{val?.title || "Empty title"}</p>
             <Gap height="1rem" />
             <ImageListWrapper>
               <Carousel>
-                {val?.images?.slice(0, 3)?.map((val2, index2) => {
-                  return (
-                    <>
+                {val?.images?.length > 0 ? (
+                  val?.images?.slice(0, 3)?.map((val2, index2) => {
+                    return (
                       <img
                         src={`${IMAGE_URL_BASE}${val2}`}
                         key={index2}
                         alt="example"
                       />
-                    </>
-                  );
-                })}
-                <SeeAllWrapper
-                  style={{ width: "calc(100vw - 0px)" }}
-                  onClick={() => handleClick(val.id)}
-                >
-                  <div className="text-section">See All</div>
-                </SeeAllWrapper>
+                    );
+                  })
+                ) : (
+                  <div className="empty-list">
+                    <img
+                      src="/images/empty-gallery.svg"
+                      alt="empty"
+                      style={{
+                        width: "100%",
+                        objectFit: "cover",
+                      }}
+                    />
+                  </div> // Placeholder for empty images
+                )}
+                {val?.images?.length > 0 && (
+                  <SeeAllWrapper
+                    style={{ width: "calc(100vw - 0px)" }}
+                    onClick={() => handleClick(val.id)}
+                  >
+                    <div className="text-section">See All</div>
+                  </SeeAllWrapper>
+                )}
               </Carousel>
             </ImageListWrapper>
             <Gap height="4em" />
