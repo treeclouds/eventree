@@ -10,7 +10,7 @@ router.post('/create', async (req, res, next) => {
     try {
         const imagePath = 'news_gallery/';
         const { title_id, title_en, description_id, description_en, program_id } = req.body;
-        const { images } = req.files;
+        let imageUpload = [];
 
         // Start transaction
         await connect.query('BEGIN');
@@ -22,9 +22,13 @@ router.post('/create', async (req, res, next) => {
         `, [title_id, title_en, description_id, description_en, program_id]);
 
         const galleryId = insert.rows[0].id;
+        if (req.files) {
+            const { images } = req.files;
+            imageUpload = images;
+        }
 
         // Normalize images to array
-        const upload = Array.isArray(images) ? images : [images];
+        const upload = Array.isArray(imageUpload) ? imageUpload : [imageUpload];
         const totalFiles = upload.length;
         let completedFiles = 0;
 
