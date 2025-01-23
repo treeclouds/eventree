@@ -32,7 +32,7 @@ const Card = ({ data, allowAccess, key, width = "unset" }) => {
         <p className="heading-01 semibold pt-3">
           {allowAccess
             ? data?.title
-            : "Your Hotel Information will be shown here"}
+            : "Your hotel information will be shown here"}
         </p>
       </div>
     </WrapperCard>
