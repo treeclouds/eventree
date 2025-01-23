@@ -15,7 +15,7 @@ module.exports = {
             let where_query = ``;
 
             if (user.rows[0].type == 'PANITIA') {
-                where_query = `GROUP BY tbl_accommodation.id,tbl_user_accommodation.id,tbl_accommodation_information.id,tbl_accommodation_information.title_en,tbl_accommodation_information.title_id`;
+
             } else {
                 where_query = `WHERE user_id::TEXT = '${id}'`;
             }
@@ -25,6 +25,30 @@ module.exports = {
             } else {
                 information = `tbl_accommodation_information.title_en AS accommodation_information,`;
             }
+
+
+            if (user.rows[0].type == 'PANITIA') {
+                const accommodation = await connect.query(`
+                    SELECT 
+                        tbl_accommodation.id AS id,
+                        tbl_accommodation.hotel_name AS hotel_name,
+                        tbl_accommodation.image AS accommodation_image,
+                        tbl_accommodation.address AS accommodation_address
+                    FROM 
+                        tbl_accommodation
+                `,);
+
+                return res.status(200).send({
+                    status: true,
+                    message: 'SUCCESS',
+                    result: {
+                        thumbnail: accommodation.rowCount > 0 ? accommodation.rows[0].image : 'IMG_0004.jpeg',
+                        data: accommodation.rows,
+                        rows: accommodation.rowCount,
+                    }
+                });
+            }
+
 
             const accommodation = await connect.query(`
                 SELECT 
