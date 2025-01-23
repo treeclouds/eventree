@@ -21,4 +21,24 @@ module.exports = {
 
         return mg;
     },
+    sendSpouseMail: async (to, subject, name, main_name, token) => {
+        const mailgun = new Mailgun(formData);
+        const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
+        console.log(name);
+        console.log(main_name);
+        mg.messages.create('mg.toyotadealerconvention.com', {
+            from: "No Reply <brad@mg.toyotadealerconvention.com>",
+            to: to,
+            subject: subject,
+            template: "spouse",
+            'h:X-Mailgun-Variables': { fullname: name, main_fullname: main_name, token: token }
+        })
+            .then(msg => console.log(msg))
+            .catch((err) => {
+                console.log('ini');
+                console.error(err);
+            });
+
+        return mg;
+    },
 }

@@ -660,6 +660,7 @@ router.post('/create', async (req, res, next) => {
             message: "SUCCESS",
         });
     } catch (e) {
+        console.log(e);
         return res.status(500).send({
             status: false,
             message: 'Server failure!',

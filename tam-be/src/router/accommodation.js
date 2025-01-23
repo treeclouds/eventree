@@ -144,9 +144,7 @@ router.post('/update/:id', async (req, res, next) => {
                 `, [fileExName, id]);
         }
 
-        await connect.query(`
-            DELETE FROM tbl_accommodation_instruction WHERE accommodation_id = $1    
-        `, [id]);
+
 
         await connect.query(`
             DELETE FROM tbl_accommodation_shuttle WHERE accommodation_id = $1    
@@ -168,6 +166,9 @@ router.post('/update/:id', async (req, res, next) => {
         }
 
         if (notes) {
+            await connect.query(`
+                DELETE FROM tbl_accommodation_instruction WHERE accommodation_id = $1    
+            `, [id]);
             var notes_parse = JSON.parse(notes);
             for (let i = 0; i < notes_parse.length; i++) {
                 const e = notes_parse[i];

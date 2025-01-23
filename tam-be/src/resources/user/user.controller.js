@@ -2,7 +2,7 @@ const pool = require('../../config/connect');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const ejs = require('ejs');
-const { sendMail } = require('../../config/mailgun_helpers');
+const { sendMail, sendSpouseMail } = require('../../config/mailgun_helpers');
 
 module.exports = {
     validateUserToken: async (req, res, next) => {
@@ -260,9 +260,6 @@ module.exports = {
                 SELECT * FROM tbl_users WHERE id::TEXT = $1
             `, [spouse_id]);
 
-            console.log(spouse_id);
-            console.log(checkSpouse.rows);
-
             if (checkSpouse.rowCount == 0) {
                 return res.status(403).send({
                     status: false,
@@ -272,22 +269,25 @@ module.exports = {
 
             const mainUser = await connect.query(`
                 SELECT * FROM tbl_users WHERE id::TEXT = $1    
-            `, [checkSpouse.rows[0].id]);
+            `, [checkSpouse.rows[0].parent_user]);
 
             var data = mainUser.rows[0];
+
+
+            if (mainUser.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "Main User not found!",
+                });
+            }
 
             var token = jwt.sign({ id: checkSpouse.rows[0].id }, process.env.SECRET_KEY);
 
             if (!checkSpouse.rows[0].email) {
                 // Send Email to main USER
                 var data = checkSpouse.rows[0];
-                var html = await ejs.renderFile('views/partials/spouse_without_email.ejs', {
-                    fullname: checkSpouse.rows[0] ? checkSpouse.rows[0].fullname : 'N/A',
-                    main_fullname: mainUser.rows[0] ? mainUser.rows[0].fullname : 'N/A',
-                    token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
-                });
 
-                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+                await sendSpouseMail([checkSpouse.rows[0].email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, checkSpouse.rows[0].fullname, data.fullname ?? '-', `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
 
                 return res.status(200).send({
                     status: true,
@@ -296,17 +296,17 @@ module.exports = {
             }
 
 
-            var html = await ejs.renderFile('views/partials/to_spouse.ejs', {
-                fullname: checkSpouse.rows[0] ? checkSpouse.rows[0].fullname : 'N/A',
-                main_fullname: mainUser.rows[0] ? mainUser.rows[0].fullname : 'N/A',
-                token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
-            });
+            // var html = await ejs.renderFile('views/partials/to_spouse.ejs', {
+            //     fullname: checkSpouse.rows[0] ? checkSpouse.rows[0].fullname : 'N/A',
+            //     main_fullname: mainUser.rows[0] ? mainUser.rows[0].fullname : 'N/A',
+            //     token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+            // });
 
-            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, `${data.fullname} Toyota Dealer Convention 2025 Invitation`, html);
+            await sendSpouseMail([checkSpouse.rows[0].email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, checkSpouse.rows[0].fullname, data.fullname ?? '-', `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
 
             return res.status(200).send({
                 status: true,
-                message: "Email has been sent to " + data.email
+                message: "Email has been sent to " + checkSpouse.rows[0].email
             });
         } catch (e) {
             console.log(e);
