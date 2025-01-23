@@ -336,7 +336,7 @@ const SpouseComponent = () => {
 
       {attendMessage && (
         <WarningSpouse
-          spouseEmail={spouseData?.email || "-"}
+          spouseEmail={spouseData?.email}
           handleCancel={handleWarningClose}
           attend={selectedAttend == "attend" ? true : false}
         />

@@ -4,7 +4,7 @@ import Gap from "../Gap";
 import { useRouter } from "next/router";
 import { IMAGE_URL_BASE } from "@/services/api";
 
-const Card = ({ data, key, maxWidth="unset" }) => {
+const Card = ({ allowAccess, data, key, maxWidth = "unset" }) => {
   const router = useRouter();
   const handleClick = () => {
     router.push(`/programdetail/${data.program_id}`);
@@ -15,15 +15,22 @@ const Card = ({ data, key, maxWidth="unset" }) => {
       bgImage={backgroundImg}
       isFinished={data?.status_text}
       key={key}
-      onClick={handleClick}
+      onClick={allowAccess ? handleClick : null}
       maxWidth={maxWidth}
+      className={allowAccess ? "" : "disabled"}
     >
-      {data?.status_text?.toLowerCase() === "up next" && (
-        <div className="item1">
-          <div className="body-02 info-data">
-            <img src="/icons/circle-dot.svg" alt="Status indicator" />
-            {data?.status_text}
+      {allowAccess ? (
+        data?.status_text?.toLowerCase() === "up next" && (
+          <div className="item1">
+            <div className="body-02 info-data">
+              <img src="/icons/circle-dot.svg" alt="Status indicator" />
+              {data?.status_text}
+            </div>
           </div>
+        )
+      ) : (
+        <div className="item1">
+          <div className="body-02 info-data">Coming soon</div>
         </div>
       )}
 

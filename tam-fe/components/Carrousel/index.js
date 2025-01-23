@@ -5,7 +5,7 @@ import styled from "styled-components";
 const CarouselWrapper = styled.div`
   .slick-slide {
     transition: transform 0.5s ease;
-    margin: 0 8px 0 0; /* Horizontal gap between slides */
+    margin: 0 10px 0 0; /* Horizontal gap between slides */
   }
 
   /* Adjust slick-track for flex layout */

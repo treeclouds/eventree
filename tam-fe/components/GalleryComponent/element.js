@@ -12,12 +12,12 @@ export const Wrapper = styled.div`
 export const ImageListWrapper = styled.div`
   border-radius: 15px;
   width: 100%;
-  height: 400px; /* Fixed height for the container */
+  height: 265px; /* Fixed height for the container */
   overflow: hidden; /* Ensures the image doesn't overflow the container */
 
   img {
-    max-width: 300px; /* Makes the image follow the width of the div */
-    height: 400px; /* Fixed height for the container */
+    max-width: 265px; /* Makes the image follow the width of the div */
+    height: 265px; /* Fixed height for the container */
     object-fit: cover; /* Crops the image to fit the container properly */
     border-radius: 15px; /* Ensures the image respects the border-radius */
   }
@@ -25,8 +25,8 @@ export const ImageListWrapper = styled.div`
 
 export const SeeAllWrapper = styled.div`
   position: relative;
-  width: 300px; /* Fixed width */
-  height: 400px; /* Fixed height */
+  width: 265px; /* Fixed width */
+  height: 265px; /* Fixed height */
   background-image: url("/images/background-survey.png"); /* Background image */
   background-size: cover; /* Ensures the image covers the entire div */
   background-position: center; /* Centers the image */
@@ -68,7 +68,7 @@ export const SeeAllWrapper = styled.div`
     font-weight: bold;
     z-index: 200; /* Places text above the overlay */
     text-align: center;
-    margin-top: 45%;
+    margin-top: 25%;
     margin-right: 10%;
   }
 `;

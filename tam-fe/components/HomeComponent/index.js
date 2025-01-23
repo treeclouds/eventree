@@ -12,7 +12,7 @@ import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
 import Card from "../Card";
 import Carousel from "../Carrousel";
-import { CardTitleDate } from "..";
+import { CardTitleAccomodation, CardTitleDate } from "..";
 import Image from "next/image";
 import {
   fetchMyProgramList,
@@ -24,6 +24,7 @@ import {
 import { useRouter } from "next/router";
 import moment from "moment";
 import QRScanner from "../QRCodeScan";
+import Slider from "react-slick";
 
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
@@ -49,6 +50,22 @@ const HomeComponent = () => {
   };
   const [accesPass, setAccessPass] = useState("");
   const [welcomeText, setWelcomeText] = useState("");
+
+  const [allowAccess, setAllowAccess] = useState(false);
+
+  useEffect(() => {
+    const userPanitia = user.user.type === "PANITIA";
+
+    if (userPanitia) {
+      setAllowAccess(true);
+    } else {
+      const currentDate = new Date();
+      const accessDate = new Date("2025-02-01T00:00:00.000Z");
+
+      setAllowAccess(currentDate >= accessDate);
+    }
+  }, [user]);
+
   useEffect(() => {
     const getMyProgramList = async () => {
       try {
@@ -99,7 +116,7 @@ const HomeComponent = () => {
       try {
         const result = await fetchAccommodation();
         if (result?.data?.length > 0) {
-          setAccommodationData(result.data[0]);
+          setAccommodationData(result.data);
         }
       } catch (error) {
         console.error("Error fetching accommodation:", error);
@@ -131,11 +148,16 @@ const HomeComponent = () => {
     getSurveyAvailable();
   }, []);
 
-  const getAccommodationCard = () => {
+  const getAccommodationCard = (accommodationData) => {
     if (!accommodationData) return null;
 
+    const formattedCheckin = moment(accommodationData.checkin).format("D");
+    const formattedCheckout = moment(accommodationData.checkout).format(
+      "D MMM YY"
+    );
+
     return {
-      info: `6 - 9 Feb`,
+      info: `${formattedCheckin} - ${formattedCheckout}`,
       title: accommodationData.hotel_name,
       subTitle: accommodationData.accommodation_address,
       background: accommodationData.accommodation_image
@@ -146,8 +168,6 @@ const HomeComponent = () => {
       }`,
     };
   };
-
-  const accommodationCard = getAccommodationCard();
 
   const otherDummy = [
     {
@@ -246,6 +266,17 @@ const HomeComponent = () => {
   };
   const closeQrScanner = () => {
     setOpenQR(false);
+  };
+
+  const settings = {
+    dots: false,
+    infinite: false,
+    speed: 500,
+    swipeToSlide: true,
+    slidesToShow: 1, // Show one main slide at a time
+    slidesToScroll: 1,
+    centerMode: false, // Enables the centered slide effect
+    focusOnSelect: true, // Allows clicking to select a slide
   };
 
   return (
@@ -348,7 +379,12 @@ const HomeComponent = () => {
               return millisA - millisB;
             })
             .map((val, index) => (
-              <Card data={val} key={"program_" + index} maxWidth="265px"/>
+              <Card
+                allowAccess={allowAccess}
+                data={val}
+                key={"program_" + index}
+                maxWidth="265px"
+              />
             ))}
         </Carousel>
       </Section>
@@ -368,7 +404,15 @@ const HomeComponent = () => {
             <p className="body-02">{t("home.accommodation-sub")}</p>
           </ContentWrapper>
           <Gap height="1rem" />
-          <CardTitleDate data={accommodationCard} />
+          <Slider {...settings}>
+            {accommodationData?.map((val, index) => (
+              <CardTitleAccomodation
+                allowAccess={allowAccess}
+                data={getAccommodationCard(val)}
+                key={"accommodationData_" + index}
+              />
+            ))}
+          </Slider>
         </Section>
       )}
 
@@ -394,7 +438,9 @@ const HomeComponent = () => {
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
           {otherDummy.map((val, index) => {
-            return <CardTitleDate data={val} key={"other_" + index} width="265px"/>;
+            return (
+              <CardTitleDate data={val} key={"other_" + index} width="265px" />
+            );
           })}
         </Carousel>
       </Section>
