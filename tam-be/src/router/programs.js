@@ -25,9 +25,12 @@ router.post('/update/:id', async (req, res, next) => {
     try {
         const { id } = req.params;
         const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_en, program_rules_id } = req.body;
-        const activity_id = req.body['activity_id[]'];
-        const activity_en = req.body['activity_en[]'];
-        const rundown_time = req.body['rundown_time'];
+        const activity_id = Array.isArray(req.body['activity_id[]']) ? req.body['activity_id[]'] : [req.body['activity_id[]']];
+        const activity_en = Array.isArray(req.body['activity_en[]']) ? req.body['activity_en[]'] : [req.body['activity_en[]']];
+        const rundown_time = Array.isArray(req.body['rundown_time'])
+            ? req.body['rundown_time']
+            : [req.body['rundown_time']];
+        console.log(rundown_time);
         let programPublic = 'program/';
         let settingPublic = 'setting_layout/';
         let dresscodePublic = 'dress_code/';
@@ -162,10 +165,6 @@ router.post('/update/:id', async (req, res, next) => {
             DELETE FROM tbl_program_rules WHERE program_id = $1  
         `, [id]);
 
-        await connect.query(`
-            DELETE FROM tbl_program_rundown WHERE program_id = $1  
-        `, [id]);
-
 
 
         const programDressCode = await connect.query(`
@@ -199,11 +198,6 @@ router.post('/update/:id', async (req, res, next) => {
             rules_parse = JSON.parse(rules);
         }
 
-        let rundown_parse = null;
-
-        if (rundown.length > 0) {
-            rundown_parse = JSON.parse(rundown);
-        }
 
         let dress_code_parse = null;
 
@@ -223,17 +217,22 @@ router.post('/update/:id', async (req, res, next) => {
                 `, [program_id, rulesID, rulesEN]);
             }
         }
-
-        for (let i = 0; i < activity_id.length; i++) {
-            const aID = activity_id[i];
-            const aEN = activity_en[i];
-            const aT = rundown_time[i];
-
-
+        if (activity_id.length > 0) {
             await connect.query(`
-                    INSERT INTO tbl_program_rundown(program_id, activity_id, activity_en, start_time)
-                    VALUES($1, $2, $3, $4)    
-                `, [program_id, aID, aEN, aT]);
+                DELETE FROM tbl_program_rundown WHERE program_id = $1  
+            `, [id]);
+
+            for (let i = 0; i < activity_id.length; i++) {
+                const aID = activity_id[i];
+                const aEN = activity_en[i];
+                const aT = rundown_time[i];
+
+                console.log(aT);
+                await connect.query(`
+                        INSERT INTO tbl_program_rundown(program_id, activity_id, activity_en, start_time)
+                        VALUES($1, $2, $3, $4)    
+                    `, [program_id, aID, aEN, aT]);
+            }
         }
 
 
