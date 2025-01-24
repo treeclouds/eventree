@@ -134,7 +134,7 @@ module.exports = {
         // Determine email and phone, set to null if matching main user
         const email = mainUserDetails.rows[0].email === e[54] ? null : e[54];
         const phone = mainUserDetails.rows[0].phone === e[53] ? null : e[53];
-        const fullname = e[46];
+        const fullname = e[52];
 
         // Check for existing spouse by parent user and name
         const existingSpouse = await connect.query(
