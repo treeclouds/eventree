@@ -124,6 +124,7 @@ module.exports = {
 
     processSpouse: async (connect, e, mainUser, passBcrypted, spouseProgram) => {
         if (!e[52]) return null;
+        if (e[52] == '') return null;
 
         // Fetch main user details for comparison
         const mainUserDetails = await connect.query(
@@ -367,6 +368,7 @@ module.exports = {
                             await connect.query(`
                             INSERT INTO tbl_user_survey(survey_id, user_id, status)
                             VALUES($1, $2, $3)
+                            ON CONFLICT (survey_id, user_id) DO NOTHING 
                             RETURNING id
                         `, [surveyCheck.rows[0].id, mainUser, 'PENDING']);
                         }
