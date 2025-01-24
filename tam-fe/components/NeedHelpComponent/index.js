@@ -30,9 +30,9 @@ const NeedHelpComponent = () => {
             <div>
               <p className="body-02 dim">{t("emergency.committee")} 1</p>
               <Gap height=".5rem" />
-              <p className="body-01 semibold">081212344321</p>
+              <p className="body-01 semibold">0819-0660-1922</p>
             </div>
-            <ButtonContact href="tel:081212344321" className="button-mw-100px button-mh-30px button-tertiary-brandPrimaryBold px-3">
+            <ButtonContact href="tel:081906601922" className="button-mw-100px button-mh-30px button-tertiary-brandPrimaryBold px-3">
               <span className="metadata-01">{t("call")}</span>
               <img src="/icons/call-blue.svg" alt="Logo" />
             </ButtonContact>
