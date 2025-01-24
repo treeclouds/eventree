@@ -20,6 +20,7 @@ import {
   IMAGE_URL_BASE,
   fetchSurveyAvailable,
   fetchMyProgramDetail,
+  fetchUserProfile,
 } from "@/services/api";
 import { useRouter } from "next/router";
 import moment from "moment";
@@ -65,6 +66,26 @@ const HomeComponent = () => {
       setAllowAccess(currentDate >= accessDate);
     }
   }, [user]);
+
+  //overwrite previous userData
+  useEffect(() => {
+    const handleUserRedirect = async () => {
+      try {
+        // Fetch user profile
+        const userData = await fetchUserProfile();
+
+        // Save user data to localStorage
+        if (userData) {
+          localStorage.setItem("user", JSON.stringify(userData));
+        }
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
+        // Optional: Handle errors appropriately, such as redirecting to an error page or login
+      }
+    };
+
+    handleUserRedirect();
+  }, []);
 
   useEffect(() => {
     const getMyProgramList = async () => {

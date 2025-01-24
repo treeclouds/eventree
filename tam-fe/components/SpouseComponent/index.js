@@ -20,7 +20,7 @@ import { useRouter } from "next/router";
 import Button from "@/components/Button";
 import WarningSpouse from "../WarningSpouse";
 import Cookies from "universal-cookie";
-import { inviteSpouse } from "@/services/api";
+import { fetchUserProfile, inviteSpouse } from "@/services/api";
 
 const SpouseComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -36,16 +36,34 @@ const SpouseComponent = () => {
   const cookie = new Cookies();
 
   const result = JSON.parse(localStorage.getItem("user"));
-  const spouseData = result.spouse;
-  console.log(spouseData);
-  useEffect(() => {
-    // Redirect to "/mealplan" if spouseData is not available
+  const spouseData = result.spouse; //ga ku hapus karena terpakai buat display
 
-    if (spouseData?.is_eligible_spouse === false) {
-      router.push("/mealplan");
-    } else {
-      setLoading(false);
-    }
+  useEffect(() => {
+    const handleUserRedirect = async () => {
+      try {
+        // Fetch user profile
+        const userData = await fetchUserProfile();
+
+        // Save user data to localStorage
+        if (userData) {
+          localStorage.setItem("user", JSON.stringify(userData));
+          console.log("user", userData);
+        }
+        const { meal_preferences, is_eligible_spouse } = userData.user;
+        if (meal_preferences !== null) {
+          router.push("/home");
+        } else if (is_eligible_spouse) {
+          setLoading(false);
+        } else if (!is_eligible_spouse && meal_preferences === null) {
+          router.push("/mealplan");
+        }
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
+        // Optional: Handle errors appropriately, such as redirecting to an error page or login
+      }
+    };
+
+    handleUserRedirect();
   }, [spouseData, router]);
 
   const displayValue = (value) => value || "NA";
