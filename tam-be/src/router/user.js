@@ -252,9 +252,9 @@ router.post('/update/:id', async (req, res, next) => {
             ]);
         }
 
-        return res.status(500).send({
-            success: false,
-            message: "Server failure!",
+        return res.status(200).send({
+            success: true,
+            message: "Success",
         });
     } catch (e) {
         console.log(e);
@@ -340,18 +340,20 @@ router.post('/create', async (req, res, next) => {
             ]);
         }
 
-        // req.flash('success', 'User created successfully!');
-        // return res.redirect('/users');
-        return res.status(200).send({
-            status: true,
-            message: "SUCCESS",
-        });
+        req.flash('success', 'User created successfully!');
+        return res.redirect('/users');
+        // return res.status(200).send({
+        //     status: true,
+        //     message: "SUCCESS",
+        // });
     } catch (e) {
         console.log(e);
-        return res.status(500).send({
-            status: false,
-            message: 'Server failure!',
-        });
+        req.flash('failure', e);
+        return res.redirect('/users')
+        // return res.status(500).send({
+        //     status: false,
+        //     message: 'Server failure!',
+        // });
     } finally {
         await connect.release();
     }
@@ -432,8 +434,8 @@ router.post('/invite-bulk', async (req, res, next) => {
                 const e = listParse[i];
                 console.log(e);
                 const user = await connect.query(`
-                        SELECT * FROM tbl_users WHERE id = $1  
-                    `, [e]);
+                        SELECT * FROM tbl_users WHERE id = $1 AND type = $2
+                    `, [e, 'MAIN']);
                 console.log(user.rows);
                 var token = jwt.sign({ id: e }, process.env.SECRET_KEY);
                 var data = user.rows[0];
