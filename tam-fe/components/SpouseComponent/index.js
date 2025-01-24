@@ -238,6 +238,7 @@ const SpouseComponent = () => {
               name="fname"
               placeholder="Place full name here"
               value={spouseData?.fullname}
+              readOnly
             />
           </InputLayout>
           <Gap height="1.5rem" />
@@ -249,6 +250,7 @@ const SpouseComponent = () => {
               name="email"
               placeholder="Place email here"
               value={spouseData?.email}
+              readOnly
             />
           </InputLayout>
           <Gap height="1.5rem" />
@@ -260,6 +262,7 @@ const SpouseComponent = () => {
               name="phone"
               value={spouseData?.phone}
               placeholder="place phone number here"
+              readOnly
             />
           </InputLayout>
           <Gap height="1.5rem" />
