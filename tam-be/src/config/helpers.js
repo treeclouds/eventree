@@ -158,10 +158,11 @@ module.exports = {
             await connect.query(`
                 UPDATE tbl_users 
                 SET 
+                    fullname = COALESCE($4, fullname)
                     email = COALESCE($1, email), 
                     phone = COALESCE($2, phone)
                 WHERE id = $3
-            `, [email, phone, spouseId]);
+            `, [email, phone, spouseId, fullname]);
         } else {
             // Insert new spouse
             const result = await connect.query(`
