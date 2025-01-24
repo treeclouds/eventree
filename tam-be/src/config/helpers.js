@@ -170,6 +170,7 @@ module.exports = {
                     fullname, email, phone, parent_user, type, password
                 ) VALUES($1, $2, $3, $4, $5, $6)
                 ON CONFLICT (fullname, parent_user) DO UPDATE SET 
+                    fullname = EXCLUDED.fullname,
                     email = EXCLUDED.email, 
                     phone = EXCLUDED.phone
                 RETURNING id
