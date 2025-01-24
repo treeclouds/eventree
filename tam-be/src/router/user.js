@@ -445,8 +445,8 @@ router.post('/invite-bulk', async (req, res, next) => {
             }
         } else {
             const users = await connect.query(`
-                    SELECT * FROM tbl_users   WHERE type = $1 
-                `, 'MAIN');
+                    SELECT * FROM tbl_users  WHERE type = $1 
+                `, ['MAIN']);
 
             users.rows.forEach(async (e) => {
                 var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
