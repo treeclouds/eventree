@@ -451,7 +451,7 @@ router.post('/invite-bulk', async (req, res, next) => {
             users.rows.forEach(async (e) => {
                 var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
 
-                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+                await sendMail([e.email], `${e.fullname} Toyota Dealer Convention 2025 Invitation`, e.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
             });
         }
         return res.status(200).send({
