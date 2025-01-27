@@ -53,9 +53,9 @@
                     <div class="relative">
 
                             <input type="datetime-local" id="check_out" name="check_out" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
-                            value="<%= data && id && data.check_in ? 
+                            value="<%= data && id && data.check_out ? 
                             (() => {
-                                const date = new Date(data.check_in);
+                                const date = new Date(data.check_out);
                                 const pad = (num) => String(num).padStart(2, '0');
                                 return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
                             })() 

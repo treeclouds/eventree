@@ -23,6 +23,8 @@ router.post('/create', async (req, res, next) => {
             uploadFile(images, fileExName);
         }
 
+        await connect.query(`BEGIN`);
+
         const insert = await connect.query(`
             INSERT INTO tbl_accommodation(hotel_name, image, address, latitude, longitude, check_in, check_out)
             VALUES($1, $2, $3, $4, $5, $6, $7)  
@@ -69,6 +71,8 @@ router.post('/create', async (req, res, next) => {
             `, [insert.rows[0].id, information_id, information_en]);
         }
 
+
+        await connect.query(`COMMIT`);
         return res.status(200).send({
             status: true,
             message: 'Accommodation created successfully!'
@@ -88,7 +92,7 @@ router.post('/delete/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-
+        await connect.query(`BEGIN`);
         await connect.query(`
             DELETE FROM tbl_accommodation WHERE id::TEXT = $1    
         `, [id]);
@@ -108,6 +112,7 @@ router.post('/delete/:id', async (req, res, next) => {
         await connect.query(`
             DELETE FROM tbl_accommodation_instruction WHERE accommodation_id = $1    
         `, [IDBCursorWithValue]);
+        await connect.query(`COMMIT`);
 
         req.flash('success', 'Accommodation deleted successfully!');
         res.redirect('/accommodation');
@@ -131,6 +136,8 @@ router.post('/update/:id', async (req, res, next) => {
 
             uploadFile(images, fileExName);
         }
+
+        await connect.query(`BEGIN`);
 
         await connect.query(`
             UPDATE tbl_accommodation SET hotel_name = $1, address = $2, latitude = $3, longitude = $4, check_in = $5, check_out = $6
@@ -204,6 +211,8 @@ router.post('/update/:id', async (req, res, next) => {
                 UPDATE tbl_accommodation_information SET title_id = $1, title_en = $2 WHERE id = $3
             `, [information_id, information_en, checkInformation.rows[0].id]);
         }
+
+        await connect.query(`COMMIT`);
 
         // req.flash('success', 'Accommodation updated successfully!');
         // return res.redirect('/accommodation');
