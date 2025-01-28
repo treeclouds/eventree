@@ -307,16 +307,7 @@ const ProgramDetail = (data) => {
           </LocationWrapper>
           <Gap height="1rem" />
           <WarningWrapper>
-            {result?.checkin_date ? (
-              <>
-                <p className="body-01 sub-title">
-                  {result?.venue_gate || "-"}{" "}
-                </p>
-                <p className="heading-01 title">
-                  {t("seat")}: {result?.venue_seat || "-"}
-                </p>
-              </>
-            ) : (
+            {!result?.checkin_date ? (
               <div className="warning-info">
                 <img src="/icons/info-blue.svg" alt="icon" />
                 <div>
@@ -329,6 +320,17 @@ const ProgramDetail = (data) => {
                   </p>
                 </div>
               </div>
+            ) : !result?.venue_gate && !result?.venue_seat ? (
+              <p className="heading-01 title">Checked-In</p>
+            ) : (
+              <>
+                <p className="body-01 sub-title">
+                  {result?.venue_gate || "-"}{" "}
+                </p>
+                <p className="heading-01 title">
+                  {t("seat")}: {result?.venue_seat || "-"}
+                </p>
+              </>
             )}
           </WarningWrapper>
           <Gap height="1rem" />
