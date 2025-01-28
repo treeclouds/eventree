@@ -174,7 +174,7 @@ const HomeComponent = () => {
 
     const formattedCheckin = moment(accommodationData.checkin).format("D");
     const formattedCheckout = moment(accommodationData.checkout).format(
-      "D MMM YY"
+      "D MMM"
     );
 
     return {
