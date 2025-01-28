@@ -19,9 +19,9 @@ const Header = ({
     }
   };
   const iconArrow =
-    type === "dark" ? "/icons/arrow-left-dark.svg" : "/icons/arrow-left.svg";
+    type === "dark" ? "/icons/arrow-left.svg" : "/icons/arrow-left-dark.svg";
   const iconHelp =
-    type === "dark" ? "/icons/help-circle-dark.svg" : "/icons/help-circle.svg";
+    type === "dark" ? "/icons/help-circle.svg" : "/icons/help-circle-dark.svg";
 
   return (
     <HeaderContainer>
