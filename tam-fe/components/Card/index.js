@@ -36,7 +36,7 @@ const Card = ({ allowAccess, data, key, maxWidth = "unset" }) => {
 
       <div className="item2">
         <p className="body-02">{data?.date}</p>
-        <p className="body-02">{data?.time}</p>
+        <p className="body-02">{data?.time} WITA</p>
         <p className="metadata-01 color-outlineBold">{data?.location}</p>
         <Gap height="1rem" />
         <p className="heading-01 semibold">{data?.program_name}</p>

@@ -176,7 +176,7 @@ const ProgramDetail = (data) => {
             margin: "0 auto",
             textAlign: "center",
             width: "100%",
-            height: "100%"
+            height: "100%",
           }}
         >
           <p className="body-01 pt-3">Check-in</p>
@@ -241,7 +241,7 @@ const ProgramDetail = (data) => {
               )} */}
             </div>
           ) : (
-            <div style={{padding: "1rem"}}>
+            <div style={{ padding: "1rem" }}>
               <TextField
                 fullWidth
                 label="Program's Code"
@@ -300,7 +300,7 @@ const ProgramDetail = (data) => {
                 </p>
                 <p className="body-02 color-textSubtle">
                   {formatTime(result?.start_time)} -
-                  {formatTime(result?.end_time)}
+                  {formatTime(result?.end_time)} WITA
                 </p>
               </div>
             </div>
@@ -338,7 +338,9 @@ const ProgramDetail = (data) => {
                 src={`${IMAGE_URL_BASE}${result?.setting_layout}`}
                 alt="seating"
               />
-              <p className="heading-01 px-3 pt-3" style={{ fontWeight: "300" }}>{t("programdetail.seat-layout")}</p>
+              <p className="heading-01 px-3 pt-3" style={{ fontWeight: "300" }}>
+                {t("programdetail.seat-layout")}
+              </p>
               <div
                 className="px-3 pb-3"
                 style={{ marginTop: "1rem" }}
@@ -355,7 +357,9 @@ const ProgramDetail = (data) => {
               alt="seating"
             />
             <div className="dress-code-section">
-              <p className="heading-01" style={{ fontWeight: "300" }}>{t("programdetail.dress-code")}</p>
+              <p className="heading-01" style={{ fontWeight: "300" }}>
+                {t("programdetail.dress-code")}
+              </p>
               <div className="body-02 listing">
                 <ul>
                   {dressCode?.dress_rules?.map((val, index) => {
@@ -439,7 +443,7 @@ const ProgramDetail = (data) => {
           />
         </SuccessCheckinWrapper>
       )}
-      
+
       <ButtonWrapper>
         <Button
           disabled={
