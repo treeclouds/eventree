@@ -74,13 +74,13 @@ const HomeComponent = () => {
         // Fetch user profile
         const userData = await fetchUserProfile();
 
-        // Save user data to localStorage
-        if (userData) {
+        // Only update localStorage if we get valid user data
+        if (userData && userData.user && !userData.error) {
           localStorage.setItem("user", JSON.stringify(userData));
         }
       } catch (error) {
         console.error("Error fetching user profile:", error);
-        // Optional: Handle errors appropriately, such as redirecting to an error page or login
+        // Don't modify localStorage on error to preserve existing valid user data
       }
     };
 

@@ -44,18 +44,22 @@ const SpouseComponent = () => {
         // Fetch user profile
         const userData = await fetchUserProfile();
 
-        // Save user data to localStorage
-        if (userData) {
+        // Only update localStorage if we get valid user data
+        if (userData && userData.user && !userData.error) {
           localStorage.setItem("user", JSON.stringify(userData));
           console.log("user", userData);
         }
-        const { meal_preferences, is_eligible_spouse } = userData.user;
-        if (meal_preferences !== null) {
-          router.push("/home");
-        } else if (is_eligible_spouse) {
-          setLoading(false);
-        } else if (!is_eligible_spouse && meal_preferences === null) {
-          router.push("/mealplan");
+        
+        // Only proceed with redirection if we have valid user data
+        if (userData?.user) {
+          const { meal_preferences, is_eligible_spouse } = userData.user;
+          if (meal_preferences !== null) {
+            router.push("/home");
+          } else if (is_eligible_spouse) {
+            setLoading(false);
+          } else if (!is_eligible_spouse && meal_preferences === null) {
+            router.push("/mealplan");
+          }
         }
       } catch (error) {
         console.error("Error fetching user profile:", error);
