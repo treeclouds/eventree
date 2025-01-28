@@ -133,7 +133,11 @@ const NeedHelpComponent = () => {
 
             <PaperCard
               className="item-2 p-3"
-              onClick={() => toggleDrawer("drawer2")}
+              onClick={
+                profileData?.user?.is_eligible_spouse
+                  ? () => toggleDrawer("drawer2")
+                  : undefined
+              }
             >
               <div className="d-flex justify-content-between mb-3">
                 <img src="/icons/heel.svg" alt="heel" />
