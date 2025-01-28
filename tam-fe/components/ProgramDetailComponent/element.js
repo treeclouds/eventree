@@ -1,6 +1,7 @@
 import { colors } from "@/utils/colors";
 import styled from "styled-components";
 import { Drawer } from "@mui/material";
+
 export const HeaderWrapper = styled.div`
   filter: ${({ isFinished }) =>
     isFinished?.toLowerCase() === "finished" ? "grayscale(100%)" : "none"};
@@ -195,12 +196,19 @@ export const RulesWrapper = styled.div`
 
 export const StyledDrawer = styled(Drawer)`
   .MuiDrawer-paper {
-    border-radius: 20px 20px 0 0; /* Apply border radius to the top corners */
+    border-radius: 20px 20px 0 0;
     height: ${(props) => (props.type === "drawer2" ? "45%" : "30%")};
-    width: 100%; /* Full width */
+    width: 100%;
     position: fixed;
-    bottom: 0;
-    box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.2); /* Optional shadow for the drawer */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
   }
   .content-pic {
     display: flex;

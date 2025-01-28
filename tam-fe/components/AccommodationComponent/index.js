@@ -133,7 +133,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                 <p className="dim">
                   {moment(data.accommodation.default_checkin).format(
                     "H:mm"
-                  ) || "17:00"}
+                  ) || "12:00"}
                 </p>
               </div>
             </LocationWrapper>
