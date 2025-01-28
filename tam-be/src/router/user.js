@@ -138,8 +138,7 @@ router.post('/import-user', async (req, res, next) => {
         // Always release the database connection
         await connect.release();
     }
-});
-
+}); 
 
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
@@ -467,6 +466,47 @@ router.post('/invite-bulk', async (req, res, next) => {
         });
     } finally {
         connect.release();
+    }
+});
+
+// Export users to Excel
+router.get('/export', async (req, res) => {
+    const connect = await pool.connect();
+    try {
+        const query = `
+            SELECT u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender, 
+                u.company_name, u.company_branch, u."position", u."type", 
+                u.is_eligible_spouse, u.tdc_id,
+                a.room_no, a.room_type, a.room_preferences, a.room_remark, a.check_in, a.check_out
+            FROM tbl_users u
+            LEFT JOIN tbl_user_accommodation a ON u.id = a.user_id
+            WHERE u."type" = 'MAIN' OR u."type" = 'SPOUSE'
+            ORDER BY u.id ASC
+        `;
+        const result = await connect.query(query);
+        
+        // Create workbook and worksheet
+        const workbook = xlsx.utils.book_new();
+        const worksheet = xlsx.utils.json_to_sheet(result.rows);
+        
+        // Add worksheet to workbook
+        xlsx.utils.book_append_sheet(workbook, worksheet, 'Users');
+        
+        // Generate Excel file
+        const excelBuffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+        
+        // Set response headers
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', 'attachment; filename=users.xlsx');
+        
+        // Send the file
+        res.send(excelBuffer);
+    } catch (error) {
+        console.error('Export error:', error);
+        req.flash('failure', 'Failed to export users');
+        res.redirect('/users');
+    } finally {
+        await connect.release();
     }
 });
 

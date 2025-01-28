@@ -21,4 +21,6 @@ RUN chmod -R 777 /var/www/tam-be/public
 
 CMD ["npm", "run", "start:pm2", "--watch"]
 
+#CMD ["npm","run","tailwind:css"]
+
 EXPOSE 3000

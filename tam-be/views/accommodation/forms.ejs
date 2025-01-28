@@ -248,92 +248,171 @@
 
    async function submitAccommodation(e) {
         e.preventDefault();
-        const form = document.getElementById('accommodation-forms');
-        const formData = new FormData(form);
-        formData.append('notes', JSON.stringify(notes));
-        formData.append('shuttle', JSON.stringify(shuttle));
+        try {
+            const form = document.getElementById('accommodation-forms');
+            const formData = new FormData(form);
+            
+            // Validate notes array before adding to form data
+            if (notes && notes.length > 0) {
+                formData.append('notes', JSON.stringify(notes));
+            } else {
+                formData.append('notes', JSON.stringify([]));
+            }
+            
+            // Validate shuttle array before adding to form data
+            if (shuttle && shuttle.length > 0) {
+                formData.append('shuttle', JSON.stringify(shuttle));
+            } else {
+                formData.append('shuttle', JSON.stringify([]));
+            }
 
-        const response = await fetch('/accommodation-dash/create',{
-            method:'POST',
-            body:formData,
-        });
+            const response = await fetch('/accommodation-dash/create',{
+                method:'POST',
+                body:formData,
+            });
 
-        const responseData = await response.json();
-        if(responseData.status) {
+            const responseData = await response.json();
+            if(responseData.status) {
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Success',
+                    text: responseData.message,
+                    icon: 'success',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 3000,
+                }).then((e) => {
+                    window.location.href = '/accommodation';
+                });
+            } else {
+                throw new Error(responseData.message || 'Failed to save accommodation');
+            }
+        } catch (error) {
+            console.error('Error saving accommodation:', error);
             Swal.fire({
                 toast: true,
                 timerProgressBar: true,
-                title: 'Success',
-                text: responseData.message,
-                icon: 'success',
-                position: "top-end",
-                showConfirmButton: false,
-                timer: 3000,
-            }).then((e) => {
-                window.location.href = '/accommodation';
-            })
-        } else {
-            Swal.fire({
-                toast: true,
-                timerProgressBar: true,
-                title: 'Failure',
-                text: responseData.message,
+                title: 'Error',
+                text: error.message || 'Failed to save accommodation',
                 icon: 'error',
                 position: "top-end",
                 showConfirmButton: false,
                 timer: 3000,
-            })
+            });
         }
     }
 
    async function updateAccommodation(e) {
         e.preventDefault();
-        console.log('update');
-        const form = document.getElementById('accommodation-forms');
-        const formData = new FormData(form);
-        formData.append('notes', JSON.stringify(notes));
-        formData.append('shuttle', JSON.stringify(shuttle));
+        try {
+            const form = document.getElementById('accommodation-forms');
+            const formData = new FormData(form);
 
-        const response = await fetch('/accommodation-dash/update/<%= id %>',{
-            method:'POST',
-            body:formData,
-        });
+            // Validate required fields
+            const name = formData.get('name');
+            if (!name) {
+                throw new Error('Name is required');
+            }
 
-        const responseData = await response.json();
+            // Clear existing arrays before adding current form data
+            notes = [];
+            shuttle = [];
 
-        if(responseData.status) {
+            // Get all note rows from the table
+            const notesTable = document.getElementById('accommodation-rules');
+            const noteRows = notesTable.getElementsByTagName('tr');
+            for (let i = 0; i < noteRows.length; i++) {
+                const cells = noteRows[i].getElementsByTagName('th');
+                if (cells.length >= 4) {
+                    notes.push({
+                        titleId: cells[0].textContent.trim(),
+                        titleEn: cells[1].textContent.trim(),
+                        descriptionId: cells[2].textContent.trim(),
+                        descriptionEn: cells[3].textContent.trim()
+                    });
+                }
+            }
+
+            // Get all shuttle rows from the table
+            const shuttleTable = document.getElementById('shuttle-info');
+            const shuttleRows = shuttleTable.getElementsByTagName('tr');
+            for (let i = 0; i < shuttleRows.length; i++) {
+                const cells = shuttleRows[i].getElementsByTagName('th');
+                if (cells.length >= 2) {
+                    shuttle.push({
+                        date: cells[0].textContent.trim(),
+                        time: cells[1].textContent.trim()
+                    });
+                }
+            }
+
+            // Add arrays to formData
+            formData.append('notes', JSON.stringify(notes));
+            formData.append('shuttle', JSON.stringify(shuttle));
+
+            // Get information fields
+            const information_id = formData.get('information_id');
+            const information_en = formData.get('information_en');
+
+            // Add information to formData if present
+            if (information_id || information_en) {
+                formData.append('information', JSON.stringify({
+                    title_id: information_id || '',
+                    title_en: information_en || ''
+                }));
+            }
+
+            const response = await fetch('/accommodation-dash/update/<%= id %>', {
+                method: 'POST',
+                body: formData,
+            });
+
+            const responseData = await response.json();
+
+            if (responseData.status) {
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Success',
+                    text: responseData.message,
+                    icon: 'success',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 3000,
+                }).then(() => {
+                    window.location.href = '/accommodation';
+                });
+            } else {
+                throw new Error(responseData.message || 'Failed to update accommodation');
+            }
+        } catch (error) {
+            console.error('Error updating accommodation:', error);
             Swal.fire({
                 toast: true,
                 timerProgressBar: true,
-                title: 'Success',
-                text: responseData.message,
-                icon: 'success',
-                position: "top-end",
-                showConfirmButton: false,
-                timer: 3000,
-            }).then((e) => {
-                window.location.href = '/accommodation';
-            })
-        } else {
-            Swal.fire({
-                toast: true,
-                timerProgressBar: true,
-                title: 'Failure',
-                text: responseData.message,
+                title: 'Error',
+                text: error.message || 'Failed to update accommodation',
                 icon: 'error',
                 position: "top-end",
                 showConfirmButton: false,
                 timer: 3000,
-            })
+            });
         }
     }
 
     async function getInstruction() {
+        // Clear existing notes before fetching
+        notes = [];
+        index = 0;
+        
         const response =  await fetch('/accommodation-dash/get-notes-instruction/<%= data && id ? id : '' %>', 
        {
          method: 'GET'
        });
         const responseData = await response.json();
+        const tbody = document.getElementById('accommodation-rules');
+        tbody.innerHTML = ''; // Clear existing table content
 
        for (let i = 0; i < responseData.result.length; i++) {
         const e = responseData.result[i];
@@ -358,6 +437,7 @@
                 ${e.description_en}
                 </th>
                 <td class="px-6 py-4">
+                    <button type="button" onclick="editNote(${index})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
                     <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                 </td>
             </tr>`;
@@ -366,13 +446,18 @@
    }
 
    async function getShuttle() {
-    const response =  await fetch('/accommodation-dash/get-shuttle/<%= data && id ? id : '' %>', 
+        // Clear existing shuttle data before fetching
+        shuttle = [];
+        shuttleIndex = 0;
+        
+        const response =  await fetch('/accommodation-dash/get-shuttle/<%= data && id ? id : '' %>', 
        {
          method: 'GET'
        });
 
        const responseData = await response.json();
        const tbody = document.getElementById('shuttle-info');
+       tbody.innerHTML = ''; // Clear existing table content
 
         for (let i = 0; i < responseData.result.length; i++) {
             var e = responseData.result[i];
@@ -389,6 +474,7 @@
                 ${e.time}
                 </th>
                 <td class="px-6 py-4">
+                    <button type="button" onclick="editShuttle(${shuttleIndex})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
                     <button type="button" onclick="removeShuttle(this,${shuttleIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                 </td>
             </tr>`;
@@ -423,6 +509,7 @@
                 ${shuttleTime}
                 </th>
                 <td class="px-6 py-4">
+                    <button type="button" onclick="editShuttle(${shuttleIndex})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
                     <button type="button" onclick="removeShuttle(this,${shuttleIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                 </td>
             </tr>`;
@@ -434,57 +521,346 @@
    }
 
     function addNotes() {
+        if (editingNoteIndex !== -1) {
+            updateNote(editingNoteIndex);
+            return;
+        }
+
         var titleId = $('#title_id').val();
         var titleEn = $('#title_en').val();
         var descriptionId = $('#description_id').val();
         var descriptionEn = $('#description_en').val();
-        notes.push({
-            titleId: titleId,
-            titleEn: titleEn,
-            descriptionId: descriptionId,
-            descriptionEn: descriptionEn
-        });
-      const tbody = document.getElementById('accommodation-rules');
-        tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
+
+        // Add validation
+        if (!titleId || !titleEn || !descriptionId || !descriptionEn) {
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Error',
+                text: 'All note fields are required',
+                icon: 'error',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            });
+            return;
+        }
+
+        // Create the note object
+        const note = {
+            titleId: titleId.trim(),
+            titleEn: titleEn.trim(),
+            descriptionId: descriptionId.trim(),
+            descriptionEn: descriptionEn.trim()
+        };
+
+        notes.push(note);
+        const tbody = document.getElementById('accommodation-rules');
+        
+        tbody.innerHTML += `
+            <tr class="bg-white dark:bg-gray-800">
                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${titleId}
+                    ${note.titleId}
                 </th>
                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${titleEn}
-                </th>
-                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${descriptionId}
+                    ${note.titleEn}
                 </th>
                 <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${descriptionEn}
+                    ${note.descriptionId}
+                </th>
+                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                    ${note.descriptionEn}
                 </th>
                 <td class="px-6 py-4">
-                    <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                    <button type="button" onclick="editNote(${notes.length - 1})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
+                    <button type="button" onclick="removeRow(this,${notes.length - 1})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
                 </td>
             </tr>`;
-            index++;
-            console.log(notes);
-            $('#description_id').val('');
-            $('#description_en').val('');
-            $('#title_id').val('');
-            $('#title_en').val('');
+        
+        index++;
+
+        // Clear the form fields after successful addition
+        $('#title_id').val('');
+        $('#title_en').val('');
+        $('#description_id').val('');
+        $('#description_en').val('');
+
+        // Show success message
+        Swal.fire({
+            toast: true,
+            timerProgressBar: true,
+            title: 'Success',
+            text: 'Note added successfully',
+            icon: 'success',
+            position: "top-end",
+            showConfirmButton: false,
+            timer: 2000,
+        });
     }
 
-    function removeShuttle(button,index) {
-        const row = button.parentElement.parentElement;
-        delete shuttle[index];
-        shuttle.splice(index,1);
-        row.remove();
-        shuttleIndex--;
-    }
- 
+    let editingNoteIndex = -1;
+    let editingShuttleIndex = -1;
 
-   function removeRow(button,index) {
+    function editNote(index) {
+        editingNoteIndex = index;
+        const note = notes[index];
+        
+        // Fill the form with existing data
+        $('#title_id').val(note.titleId);
+        $('#title_en').val(note.titleEn);
+        $('#description_id').val(note.descriptionId);
+        $('#description_en').val(note.descriptionEn);
+        
+        // Change the Add button to Update
+        const addButton = document.querySelector('button[onclick="addNotes()"]');
+        addButton.textContent = 'Update';
+        addButton.onclick = function() { updateNote(index); };
+        
+        // Show cancel button if not already shown
+        if (!document.getElementById('cancelNoteEdit')) {
+            const cancelButton = document.createElement('button');
+            cancelButton.id = 'cancelNoteEdit';
+            cancelButton.type = 'button';
+            cancelButton.className = 'text-white h-10 bg-gray-500 hover:bg-gray-600 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-600 dark:hover:bg-gray-700 focus:outline-none dark:focus:ring-gray-800';
+            cancelButton.textContent = 'Cancel';
+            cancelButton.onclick = cancelNoteEdit;
+            addButton.parentNode.insertBefore(cancelButton, addButton.nextSibling);
+        }
+    }
+
+    function cancelNoteEdit() {
+        editingNoteIndex = -1;
+        
+        // Clear form
+        $('#title_id').val('');
+        $('#title_en').val('');
+        $('#description_id').val('');
+        $('#description_en').val('');
+        
+        // Reset Add button
+        const addButton = document.querySelector('button[onclick="updateNote()"]');
+        addButton.textContent = 'Add +';
+        addButton.onclick = addNotes;
+        
+        // Remove cancel button
+        const cancelButton = document.getElementById('cancelNoteEdit');
+        if (cancelButton) {
+            cancelButton.remove();
+        }
+    }
+
+    function updateNote(index) {
+        const titleId = $('#title_id').val();
+        const titleEn = $('#title_en').val();
+        const descriptionId = $('#description_id').val();
+        const descriptionEn = $('#description_en').val();
+
+        // Validate inputs
+        if (!titleId || !titleEn || !descriptionId || !descriptionEn) {
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Error',
+                text: 'All note fields are required',
+                icon: 'error',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            });
+            return;
+        }
+
+        // Update the note
+        notes[index] = {
+            titleId: titleId.trim(),
+            titleEn: titleEn.trim(),
+            descriptionId: descriptionId.trim(),
+            descriptionEn: descriptionEn.trim()
+        };
+
+        // Update the table row
+        const tbody = document.getElementById('accommodation-rules');
+        const rows = tbody.getElementsByTagName('tr');
+        rows[index].innerHTML = `
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${titleId}
+            </th>
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${titleEn}
+            </th>
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${descriptionId}
+            </th>
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${descriptionEn}
+            </th>
+            <td class="px-6 py-4">
+                <button type="button" onclick="editNote(${index})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
+                <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+            </td>
+        `;
+
+        // Clear form and reset buttons
+        cancelNoteEdit();
+
+        // Show success message
+        Swal.fire({
+            toast: true,
+            timerProgressBar: true,
+            title: 'Success',
+            text: 'Note updated successfully',
+            icon: 'success',
+            position: "top-end",
+            showConfirmButton: false,
+            timer: 2000,
+        });
+    }
+
+    function editShuttle(index) {
+        editingShuttleIndex = index;
+        const shuttleData = shuttle[index];
+        
+        // Fill the form with existing data
+        $('#shuttle_date').val(shuttleData.date);
+        $('#shuttle_time').val(shuttleData.time);
+        
+        // Change the Add button to Update
+        const addButton = document.querySelector('button[onclick="addShuttle()"]');
+        addButton.textContent = 'Update';
+        addButton.onclick = function() { updateShuttle(index); };
+        
+        // Show cancel button if not already shown
+        if (!document.getElementById('cancelShuttleEdit')) {
+            const cancelButton = document.createElement('button');
+            cancelButton.id = 'cancelShuttleEdit';
+            cancelButton.type = 'button';
+            cancelButton.className = 'text-white h-10 bg-gray-500 hover:bg-gray-600 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-600 dark:hover:bg-gray-700 focus:outline-none dark:focus:ring-gray-800';
+            cancelButton.textContent = 'Cancel';
+            cancelButton.onclick = cancelShuttleEdit;
+            addButton.parentNode.insertBefore(cancelButton, addButton.nextSibling);
+        }
+    }
+
+    function cancelShuttleEdit() {
+        editingShuttleIndex = -1;
+        
+        // Clear form
+        $('#shuttle_date').val('');
+        $('#shuttle_time').val('');
+        
+        // Reset Add button
+        const addButton = document.querySelector('button[onclick="updateShuttle()"]');
+        addButton.textContent = 'Add +';
+        addButton.onclick = addShuttle;
+        
+        // Remove cancel button
+        const cancelButton = document.getElementById('cancelShuttleEdit');
+        if (cancelButton) {
+            cancelButton.remove();
+        }
+    }
+
+    function updateShuttle(index) {
+        const shuttleDate = $('#shuttle_date').val();
+        const shuttleTime = $('#shuttle_time').val();
+
+        // Validate inputs
+        if (!shuttleDate || !shuttleTime) {
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Error',
+                text: 'All shuttle fields are required',
+                icon: 'error',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            });
+            return;
+        }
+
+        // Update the shuttle
+        shuttle[index] = {
+            date: shuttleDate,
+            time: shuttleTime
+        };
+
+        // Update the table row
+        const tbody = document.getElementById('shuttle-info');
+        const rows = tbody.getElementsByTagName('tr');
+        rows[index].innerHTML = `
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${shuttleDate}
+            </th>
+            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                ${shuttleTime}
+            </th>
+            <td class="px-6 py-4">
+                <button type="button" onclick="editShuttle(${index})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
+                <button type="button" onclick="removeShuttle(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+            </td>
+        `;
+
+        // Clear form and reset buttons
+        cancelShuttleEdit();
+
+        // Show success message
+        Swal.fire({
+            toast: true,
+            timerProgressBar: true,
+            title: 'Success',
+            text: 'Shuttle updated successfully',
+            icon: 'success',
+            position: "top-end",
+            showConfirmButton: false,
+            timer: 2000,
+        });
+    }
+
+    function removeShuttle(button, index) {
         const row = button.parentElement.parentElement;
-        delete notes[index];
-        notes.splice(index,1);
+        
+        // Remove the item and clean up the array
+        shuttle = shuttle.filter((_, i) => i !== index);
+        
+        // Remove the row from the table
         row.remove();
-        index--;
+        
+        // Update all remaining row indices
+        const tbody = document.getElementById('shuttle-info');
+        const rows = tbody.getElementsByTagName('tr');
+        for (let i = 0; i < rows.length; i++) {
+            const removeButton = rows[i].querySelector('button');
+            removeButton.setAttribute('onclick', `removeShuttle(this,${i})`);
+        }
+        
+        shuttleIndex = shuttle.length;
+        
+        console.log('Removed shuttle at index:', index);
+        console.log('Current shuttle array:', shuttle);
+    }
+
+    function removeRow(button, index) {
+        const row = button.parentElement.parentElement;
+        
+        // Remove the item and clean up the array
+        notes = notes.filter((_, i) => i !== index);
+        
+        // Remove the row from the table
+        row.remove();
+        
+        // Update all remaining row indices
+        const tbody = document.getElementById('accommodation-rules');
+        const rows = tbody.getElementsByTagName('tr');
+        for (let i = 0; i < rows.length; i++) {
+            const removeButton = rows[i].querySelector('button');
+            removeButton.setAttribute('onclick', `removeRow(this,${i})`);
+        }
+        
+        index = notes.length;
+        
+        console.log('Removed note at index:', index);
+        console.log('Current notes array:', notes);
     }
 
         let map;
@@ -576,4 +952,3 @@
         // Load the map
         window.onload = initMap;
   </script>
-
