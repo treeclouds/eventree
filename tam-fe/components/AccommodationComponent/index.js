@@ -31,7 +31,7 @@ const ProgramDetail = ({ data, loading, error }) => {
 
   const handleGetDirections = () => {
     const address =
-      data?.accommodation_address ||
+      data?.accommodation?.address ||
       "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362";
     window.location.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
       address
@@ -117,9 +117,8 @@ const ProgramDetail = ({ data, loading, error }) => {
                   ) || "Fri, 6 Feb 2025"}
                 </p>
                 <p className="dim">
-                  {moment(data.accommodation.default_checkin).format(
-                    "H:mm"
-                  ) || "15:00"}
+                  {moment(data.accommodation.default_checkin).format("H:mm") ||
+                    "15:00"}
                 </p>
               </div>
 
@@ -131,9 +130,8 @@ const ProgramDetail = ({ data, loading, error }) => {
                   ) || "Mon, 9 Feb 2025"}
                 </p>
                 <p className="dim">
-                  {moment(data.accommodation.default_checkin).format(
-                    "H:mm"
-                  ) || "17:00"}
+                  {moment(data.accommodation.default_checkin).format("H:mm") ||
+                    "17:00"}
                 </p>
               </div>
             </LocationWrapper>
@@ -178,9 +176,10 @@ const ProgramDetail = ({ data, loading, error }) => {
                   {t("accommodation.hotel-address")}
                 </h2>
                 <p className="body-02">
-                  {data?.accommodation_address ||
+                  {data?.accommodation?.address ||
                     "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362"}
                 </p>
+                <Gap height="0.5rem" />
                 <ButtonOutlined onClick={handleGetDirections}>
                   {t("accommodation.getDirection")}
                 </ButtonOutlined>
