@@ -25,7 +25,8 @@
     "souvenir-sub": "Exclusively yours",
     "others-sub": "For your information",
     "footer-text": "That's all from us",
-    "comingsoon": "Your Hotel Information Will Be Shown Here"
+    "comingsoon": "Your Hotel Information Will Be Shown Here",
+    "back-to-top": "Back to top"
   },
   "profile": {
     "settings": "Profile settings",
@@ -90,7 +91,7 @@
     "checkin-guide2": "Your Seat Number will be shown here.",
     "houserule": "House Rules",
     "information": "Information",
-    "code": "Code of conduct",
+    "code": "Rules & Procedures",
     "success": "Successful",
     "dress-code": "Dress Code"
   },

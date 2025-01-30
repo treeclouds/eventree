@@ -130,8 +130,9 @@ const ProgramDetail = ({ data, loading, error }) => {
                   ) || "Mon, 9 Feb 2025"}
                 </p>
                 <p className="dim">
-                  {moment(data.accommodation.default_checkin).format("H:mm") ||
-                    "17:00"}
+                  {moment(data.accommodation.default_checkin).format(
+                    "H:mm"
+                  ) || "12:00"}
                 </p>
               </div>
             </LocationWrapper>

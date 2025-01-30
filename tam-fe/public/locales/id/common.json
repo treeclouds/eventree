@@ -18,14 +18,15 @@
   "submit": "Kirim",
   "continue": "Lanjut",
   "home": {
-    "checkin": "Masuk",
+    "checkin": "Check In",
     "scanprogram": "Scan untuk masuk program",
     "program-sub": "Jadilah bagian dari konvensi",
     "accommodation-sub": "Semua detail, ada di sini",
     "souvenir-sub": "Eksklusif untuk Anda",
     "others-sub": "Informasi untuk Anda",
     "footer-text": "Sekian dari kami.",
-    "comingsoon": "Informasi Hotel Anda Akan Ditampilkan di Sini"
+    "comingsoon": "Informasi Hotel Anda Akan Ditampilkan di Sini",
+    "back-to-top": "Kembali ke Atas"
   },
   "profile": {
     "settings": "Pengaturan Profil",
@@ -90,7 +91,7 @@
     "checkin-guide2": "Nomor kursi Anda akan muncul di sini.",
     "houserule": "Peraturan Rumah",
     "information": "Informasi",
-    "code": "Kode Etik",
+    "code": "Tata Tertib",
     "success": "Berhasil",
     "dress-code": "Petunjuk Pakaian"
   },

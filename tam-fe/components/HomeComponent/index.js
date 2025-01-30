@@ -6,7 +6,7 @@ import {
   ContentWrapper,
   Section,
   ShowMoreButton,
-  EndScrollMessage
+  EndScrollMessage,
 } from "./element";
 import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
@@ -74,13 +74,13 @@ const HomeComponent = () => {
         // Fetch user profile
         const userData = await fetchUserProfile();
 
-        // Save user data to localStorage
-        if (userData) {
+        // Only update localStorage if we get valid user data
+        if (userData && userData.user && !userData.error) {
           localStorage.setItem("user", JSON.stringify(userData));
         }
       } catch (error) {
         console.error("Error fetching user profile:", error);
-        // Optional: Handle errors appropriately, such as redirecting to an error page or login
+        // Don't modify localStorage on error to preserve existing valid user data
       }
     };
 
@@ -174,7 +174,7 @@ const HomeComponent = () => {
 
     const formattedCheckin = moment(accommodationData.checkin).format("D");
     const formattedCheckout = moment(accommodationData.checkout).format(
-      "D MMM YY"
+      "D MMM"
     );
 
     return {
@@ -208,6 +208,81 @@ const HomeComponent = () => {
       link: "/faq/general",
     },
   ];
+
+  const [lastScrollTop, setLastScrollTop] = useState(0);
+
+  useEffect(() => {
+    let maxScroll = 0;
+    const handleScroll = () => {
+      if (!wrapperRef.current) return;
+
+      const section1 = document.getElementById('section-1');
+      const section2 = document.getElementById('section-2');
+      const section3 = document.getElementById('section-3');
+      const section4 = document.getElementById('section-4');
+      const section5 = document.getElementById('section-5');
+
+      // Get positions of all sections
+      const rect2 = section2?.getBoundingClientRect();
+      const rect3 = section3?.getBoundingClientRect();
+      const rect4 = section4?.getBoundingClientRect();
+      const rect5 = section5?.getBoundingClientRect();
+
+      // When section 5 starts approaching, section 4 should start moving up
+      if (rect5 && rect5.top <= 410) {
+        const opacity = (rect5.top - 200) / 210;  // Gradually fade from 410 to 200
+        section4.style.opacity = Math.max(0, Math.min(1, opacity));
+        section4.style.transform = `translateY(${Math.min(0, rect5.top - 410)}px)`;
+      } else {
+        section4.style.opacity = '1';
+        section4.style.transform = 'translateY(0)';
+      }
+
+      // Store max scroll position when section 5 reaches top
+      if (rect5 && rect5.top <= 130) {
+        maxScroll = wrapperRef.current.scrollTop;
+        wrapperRef.current.scrollTop = maxScroll;
+      }
+
+      // Fade section 1 when section 2 reaches around 100px
+      if (rect2 && rect2.top <= 200) {
+        section1.style.opacity = '0';
+      } else {
+        section1.style.opacity = '1';
+      }
+
+      // Fade section 2 when section 3 reaches around 100px
+      if (rect3 && rect3.top <= 200) {
+        section2.style.opacity = '0';
+      } else {
+        section2.style.opacity = '1';
+      }
+
+      // Fade section 3 when section 4 reaches around 100px
+      if (rect4 && rect4.top <= 200) {
+        section3.style.opacity = '0';
+      } else {
+        section3.style.opacity = '1';
+      }
+
+      // Fade section 4 when section 5 reaches around 200px
+      if (rect5 && rect5.top <= 200) {
+        section4.style.opacity = '0';
+      } else {
+        section4.style.opacity = '1';
+      }
+
+      // Section 5 never fades
+      section5.style.opacity = '1';
+
+    };
+
+    if (wrapperRef.current) {
+      wrapperRef.current.addEventListener('scroll', handleScroll);
+      return () => wrapperRef.current?.removeEventListener('scroll', handleScroll);
+    }
+  }, []);
+
   useEffect(() => {
     const handleScroll = () => {
       if (!wrapperRef.current) return;
@@ -242,38 +317,38 @@ const HomeComponent = () => {
   }, []);
 
   const handleClick = () => {
+    // If button text is "Back to top," scroll back to top
+    if (buttonText === "Back to top") {
+      wrapperRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+      setButtonText("See more");
+      return;
+    }
+
     const sections = [
       document.getElementById("section-1"),
       document.getElementById("section-2"),
       document.getElementById("section-3"),
       document.getElementById("section-4"),
       document.getElementById("section-5"),
-      document.getElementById("section-6"),
     ];
-
-    // If button text is "Back to top," scroll back to Section 1
-    if (buttonText === "Back to top") {
-      sections[0].scrollIntoView({ behavior: "smooth" });
-      setButtonText("See more");
-      return; // Exit the function to avoid further logic
-    }
 
     // Find the current section based on scroll position
     let currentSectionIndex = -1;
     for (let i = 0; i < sections.length; i++) {
       if (
         sections[i] &&
-        sections[i].getBoundingClientRect().top <= window.innerHeight / 2
+        sections[i].getBoundingClientRect().top <= 200
       ) {
         currentSectionIndex = i;
       }
     }
 
     // Scroll to the next section
-    if (currentSectionIndex >= 0 && currentSectionIndex < sections.length - 1) {
-      sections[currentSectionIndex + 1].scrollIntoView({ behavior: "smooth" });
+    const nextIndex = currentSectionIndex + 1;
+    if (nextIndex < sections.length) {
+      sections[nextIndex].scrollIntoView({ behavior: "smooth" });
       setButtonText(
-        currentSectionIndex + 1 === sections.length - 1
+        nextIndex === sections.length - 1
           ? "Back to top"
           : "See more"
       );
@@ -449,7 +524,6 @@ const HomeComponent = () => {
         <CardTitleDate data={souvenir} />
       </Section>
 
-      {/* Section 4 */}
       <Section id="section-5">
         <Gap height="1.3rem" />
         <ContentWrapper>
@@ -466,8 +540,7 @@ const HomeComponent = () => {
         </Carousel>
       </Section>
 
-      {/* Section 5 */}
-      <Section id="section-6">
+      <Section id="section-6" $isFooter>
         <Gap height="1.3rem" />
         <ContentWrapper>
           <EndScrollMessage>{t("home.footer-text")}</EndScrollMessage>
