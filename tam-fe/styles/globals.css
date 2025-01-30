@@ -104,6 +104,9 @@ a {
 .bold{
   font-weight: 600 !important;
 }
+.reg-text{
+  font-weight: 300 !important;
+}
 .dim{
   color: #707070;
 }

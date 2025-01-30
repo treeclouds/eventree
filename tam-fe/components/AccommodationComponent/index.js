@@ -130,16 +130,15 @@ const ProgramDetail = ({ data, loading, error }) => {
                   ) || "Mon, 9 Feb 2025"}
                 </p>
                 <p className="dim">
-                  {moment(data.accommodation.default_checkin).format(
-                    "H:mm"
-                  ) || "12:00"}
+                  {moment(data.accommodation.default_checkin).format("H:mm") ||
+                    "12:00"}
                 </p>
               </div>
             </LocationWrapper>
             <Gap height="1rem" />
 
             <InstructionsWrapper>
-              <p className="heading-01">{t("accommodation.notes")}</p>
+              <p className="heading-01 reg-text">{t("accommodation.notes")}</p>
               {data?.instruction?.length === 0 ? (
                 <p>{t("accommodation.contactAdmin")}</p>
               ) : (
@@ -173,7 +172,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                 </APIProvider>
               </div>
               <div className="bottom-section">
-                <h2 className="heading-01">
+                <h2 className="heading-01 reg-text">
                   {t("accommodation.hotel-address")}
                 </h2>
                 <p className="body-02">
