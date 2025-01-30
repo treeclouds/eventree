@@ -90,19 +90,19 @@ a {
   font-size: .75rem; /* 12px */
   line-height: 1rem; /* 16px */
 }
-.semibold{
-  font-weight: 500;
-}
-.bold{
-  font-weight: 600;
 
-}
 .heading-01{
   font-family: "M PLUS 2"; /* Simplified font family */
   font-size: 1.5rem; /* 24px converted to rem (assuming the root font size is 16px) */
   font-style: normal;
   font-weight: 400; /* Simplified to match var(--weight-Regular, 400) */
   line-height: 145.833%; /* Kept as percentage for consistency */
+}
+.semibold{
+  font-weight: 400 !important;
+}
+.bold{
+  font-weight: 600 !important;
 }
 .dim{
   color: #707070;

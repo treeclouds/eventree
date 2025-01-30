@@ -39,10 +39,13 @@ export const ContentWrapper = styled.div`
   padding: 5%;
 
   .img-section {
+    height: 300px;
+
     img {
+      height: 300px;
       width: 100%;
       border-radius: 14px;
-      object-fit: contain;
+      object-fit: fill;
     }
   }
 

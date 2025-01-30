@@ -39,7 +39,7 @@ const Card = ({ allowAccess, data, key, maxWidth = "unset" }) => {
         <p className="body-02">{data?.time} WITA</p>
         <p className="metadata-01 color-outlineBold">{data?.location}</p>
         <Gap height="1rem" />
-        <p className="heading-01 semibold">{data?.program_name}</p>
+        <p className="bold heading-01">{data?.program_name}</p>
       </div>
     </WrapperCard>
   );
