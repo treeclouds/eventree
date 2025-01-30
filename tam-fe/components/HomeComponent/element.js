@@ -2,11 +2,14 @@ import { colors } from "@/utils/colors";
 import styled from "styled-components";
 
 export const Wrapper = styled.div`
-  padding: 0 5%;
   height: 100vh;
   overflow-y: auto;
   scroll-behavior: smooth;
   overflow-x: hidden;
+`;
+
+export const PaddingHomeWrapper = styled.div`
+  padding: 0 5%;
 `;
 
 export const Profile = styled.div`

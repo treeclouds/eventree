@@ -377,7 +377,7 @@ const HomeComponent = () => {
 
   return (
     <Wrapper ref={wrapperRef}>
-      <Section id="section-1">
+      <Section id="section-1" className="home-padding">
         <Profile>
           <p className="title-main" style={{ whiteSpace: "pre-line" }}>
             {welcomeText}
@@ -437,7 +437,7 @@ const HomeComponent = () => {
       {/* Section 1 */}
       <Section id="section-2">
         <Gap height="1.3rem" />
-        <ContentWrapper>
+        <ContentWrapper className="home-padding">
           <p className="body-02 title">Program</p>
           <p className="body-02">{t("home.program-sub")}</p>
         </ContentWrapper>
@@ -493,7 +493,7 @@ const HomeComponent = () => {
 
       {/* Section 2 */}
       {accommodationData && (
-        <Section id="section-3">
+        <Section id="section-3" className="home-padding">
           <Gap height="1.3rem" />
           <ContentWrapper>
             <p className="body-02 title">{t("accommodation.accommodation")}</p>
@@ -513,7 +513,7 @@ const HomeComponent = () => {
       )}
 
       {/* Section 3 */}
-      <Section id="section-4">
+      <Section id="section-4" className="home-padding">
         <Gap height="1.3rem" />
         <ContentWrapper>
           <p className="body-02 title">Souvenir</p>
@@ -526,7 +526,7 @@ const HomeComponent = () => {
 
       <Section id="section-5">
         <Gap height="1.3rem" />
-        <ContentWrapper>
+        <ContentWrapper className="home-padding">
           <p className="body-02 title">{t("others")}</p>
           <p className="body-02">{t("home.others-sub")}</p>
         </ContentWrapper>
