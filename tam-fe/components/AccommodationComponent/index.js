@@ -486,7 +486,10 @@ const ProgramDetail = ({ data, loading, error }) => {
     )}`;
   };
 
-  const shouldHideButtons = shuttleData?.shuttle?.length <= 3;
+  const uniqueDates = [
+    ...new Set(shuttleData?.shuttle?.map((tab) => tab.date)),
+  ];
+  const shouldHideButtons = uniqueDates.length <= 3;
 
   return (
     <div>
@@ -657,54 +660,60 @@ const ProgramDetail = ({ data, loading, error }) => {
                   &gt;
                 </button>
               )}
-              <div className="tab-buttons" ref={tabButtonsRef}>
-                {shuttleData?.shuttle?.map((tab, index) => {
-                  const day = moment(tab.date).format("ddd"); // Get the day (e.g., Thu)
-                  const restOfDate = moment(tab.date).format("DD MMM"); // Get the rest of the date
 
-                  return (
-                    <div
-                      key={index}
-                      className={`tab-div body-02 ${
-                        activeTab === index ? "active" : ""
-                      }`}
-                      onClick={() => setActiveTab(index)}
-                    >
-                      <p>{day}</p>
-                      <p>{restOfDate}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </TabSectionWithNavigation>
-            <Gap height="1rem" />
-            <p className="body-01">
-              {" "}
-              {shuttleData?.shuttle?.[activeTab]?.title || ""}{" "}
-            </p>
-            <p className="body-01">
-              {shuttleData?.shuttle?.[activeTab]?.times?.length || "0"} Shuttle
-              {t("accommodation.available")}
-            </p>
-            <Gap height="1rem" />
-            <ScheduleWrapper>
-              {shuttleData?.shuttle?.[activeTab]?.times?.length > 0 ? (
-                shuttleData?.shuttle?.[activeTab]?.times?.map(
-                  (valtime, index) => {
-                    const formattedTimes = valtime;
+              <div className="tab-buttons" ref={tabButtonsRef}>
+                {[...new Set(shuttleData?.shuttle?.map((tab) => tab.date))].map(
+                  (uniqueDate, index) => {
+                    const day = moment(uniqueDate).format("ddd"); // Get the day (e.g., Thu)
+                    const restOfDate = moment(uniqueDate).format("DD MMM"); // Get the rest of the date
+
                     return (
-                      <div key={index} className="item-schedule">
-                        {formattedTimes}
+                      <div
+                        key={index}
+                        className={`tab-div body-02 ${
+                          activeTab === index ? "active" : ""
+                        }`}
+                        onClick={() => setActiveTab(index)}
+                      >
+                        <p>{day}</p>
+                        <p>{restOfDate}</p>
                       </div>
                     );
                   }
-                )
-              ) : (
-                <div className="no-schedule">
-                  {t("accommodation.noShuttle")}
+                )}
+              </div>
+            </TabSectionWithNavigation>
+            <Gap height="1rem" />
+
+            <Gap height="1rem" />
+            {shuttleData?.shuttle
+              ?.filter((tab) => tab.date === uniqueDates[activeTab]) // Get all shuttles matching the selected date
+              ?.map((schedule, scheduleIndex) => (
+                <div key={scheduleIndex}>
+                  {" "}
+                  {/* Use div instead of fragment for better performance */}
+                  <p className="body-01"> {schedule.title || ""} </p>
+                  <p className="body-01">
+                    {schedule.times?.length || "0"} Shuttle{" "}
+                    {t("accommodation.available")}
+                  </p>
+                  <Gap height="1rem" />
+                  <ScheduleWrapper>
+                    {schedule.times.length > 0 ? (
+                      schedule.times.map((valtime, timeIndex) => (
+                        <div key={timeIndex} className="item-schedule">
+                          {valtime}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="no-schedule">
+                        {t("accommodation.noShuttle")}
+                      </div>
+                    )}
+                  </ScheduleWrapper>
+                  <Gap height="1rem" />
                 </div>
-              )}
-            </ScheduleWrapper>
+              ))}
           </>
         ) : null}
       </ContentWrapper>
