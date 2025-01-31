@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ButtonOutlined, Gap, HeaderBack } from "..";
 import {
   TabSection,
@@ -21,6 +21,430 @@ const ProgramDetail = ({ data, loading, error }) => {
   const { t } = i18n;
   const [scrollPosition, setScrollPosition] = useState(0);
   const tabButtonsRef = useRef(null);
+
+  const [shuttleData, setShuttleData] = useState([]);
+
+  const newStaticData = {
+    MULIA: {
+      shuttle: [
+        {
+          date: "2025-02-05T00:00:00Z",
+          title: "Airport to Hotel Mulia - Arrival",
+          times: [
+            "09:00",
+            "09:45",
+            "10:30",
+            "11:15",
+            "12:00",
+            "12:45",
+            "13:30",
+            "14:15",
+            "15:00",
+            "15:45",
+            "16:30",
+            "17:15",
+            "18:00",
+            "18:45",
+            "19:30",
+            "20:15",
+          ],
+        },
+        {
+          date: "2025-02-05T00:00:00Z",
+          title: "Hotel Mulia to Ulam - Informal Dinner",
+          times: ["17:20", "17:35"],
+        },
+        {
+          date: "2025-02-05T00:00:00Z",
+          title: "Ulam to Hotel Mulia - Return",
+          times: ["20:00", "20:15"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Hotel Mulia to BNDCC 2 - DPA Event",
+          times: ["07:15", "07:45"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "BNDCC 2 to Hotel Mulia - DPA Event Return",
+          times: ["11:45", "12:15"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Hotel Mulia to BNDCC 2 - Service Manager Dinner",
+          times: ["16:45", "17:15"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "BNDCC 2 to Hotel Mulia - Service Manager Dinner Return",
+          times: ["20:30", "21:00"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Mulia to BNDCC 1 - Rangga Event",
+          times: ["07:45"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Mulia - Rangga Event Return",
+          times: ["11:30"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Mulia to BNDCC 1 - Toyota Convention",
+          times: ["08:15"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Mulia - Toyota Convention Return",
+          times: ["11:30"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Mulia to BNDCC 1 - Gala Dinner",
+          times: ["18:20"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Mulia - Gala Dinner Return",
+          times: ["21:00"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Mulia to Airport - Departure",
+          times: [
+            "05:00",
+            "06:00",
+            "07:00",
+            "08:00",
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00",
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00",
+            "18:00",
+            "19:00",
+            "20:00",
+          ],
+        },
+      ],
+    },
+    SOFITEL: {
+      shuttle: [
+        {
+          date: "2025-02-05T00:00:00Z",
+          title: "Airport to Hotel Sofitel - Arrival",
+          times: ["09:00", "13:00", "17:00", "21:00"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Hotel Sofitel to BNDCC 2 - DPA Event",
+          times: ["07:40", "07:50"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "BNDCC 2 to Hotel Sofitel - DPA Event Return",
+          times: ["11:45", "11:55"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Hotel Sofitel to BNDCC 2 - Service Manager Dinner",
+          times: ["17:05", "17:20"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "BNDCC 2 to Hotel Sofitel - Service Manager Dinner Return",
+          times: ["20:30", "20:45"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Sofitel to BNDCC 1 - Toyota Convention",
+          times: ["08:15", "08:25"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Sofitel - Toyota Convention Return",
+          times: ["11:30", "11:40"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Sofitel to Hotel Mulia - Spouse Program",
+          times: ["08:05", "08:30"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Mulia to Sofitel - Spouse Program Return",
+          times: ["12:00", "12:25"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Sofitel to Airport - Departure",
+          times: [
+            "05:00",
+            "06:00",
+            "07:00",
+            "08:00",
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00",
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00",
+            "18:00",
+            "19:00",
+            "20:00",
+          ],
+        },
+      ],
+    },
+    CONRAD: {
+      shuttle: [
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Airport to Hotel Conrad - Arrival",
+          times: ["09:00", "12:00", "15:00", "18:00"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Conrad to BNDCC 1 - Toyota Convention",
+          times: ["08:05", "08:20"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Conrad - Toyota Convention Return",
+          times: ["11:30", "11:45"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Conrad to Hotel Mulia - Spouse Program",
+          times: ["08:05", "08:30"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Mulia to Conrad - Spouse Program Return",
+          times: ["12:00", "12:35"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Conrad to BNDCC 1 - Gala Dinner",
+          times: ["18:10", "18:25"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Conrad - Gala Dinner Return",
+          times: ["21:00", "21:15"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Conrad to Airport - Departure",
+          times: [
+            "05:00",
+            "06:00",
+            "07:00",
+            "08:00",
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00",
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00",
+            "18:00",
+            "19:00",
+            "20:00",
+          ],
+        },
+      ],
+    },
+    COURTYARD: {
+      shuttle: [
+        {
+          date: "2025-02-05T00:00:00Z",
+          title: "Airport to Hotel Courtyard - Arrival",
+          times: [
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00",
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00",
+            "18:00",
+            "19:00",
+            "20:00",
+          ],
+        },
+        {
+          date: "2025-02-05T00:00:00Z",
+          title: "Hotel Courtyard to BNDCC 2 - GR DPA",
+          times: ["15:20", "15:35"],
+        },
+        {
+          date: "2025-02-05T00:00:00Z",
+          title: "BNDCC 2 to Hotel Courtyard - GR DPA Return",
+          times: ["17:30", "17:45"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Hotel Courtyard to BNDCC 2 - DPA Event",
+          times: ["07:35", "07:40", "07:50"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "BNDCC 2 to Hotel Courtyard - DPA Event Return",
+          times: ["11:45", "11:55", "12:00"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Hotel Courtyard to BNDCC 2 - Service Manager Dinner",
+          times: ["17:20"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "BNDCC 2 to Hotel Courtyard - Service Manager Dinner Return",
+          times: ["20:30"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Hotel Courtyard to Pirates Cruise - Star Award Dinner",
+          times: ["15:30"],
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Pirates Cruise to Hotel Courtyard - Star Award Dinner Return",
+          times: ["19:15"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Courtyard to BNDCC 1 - Toyota Convention",
+          times: ["08:05", "08:20"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Courtyard - Toyota Convention Return",
+          times: ["11:30", "11:45"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Courtyard to BNDCC 1 - Gala Dinner",
+          times: ["18:10", "18:25"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Courtyard - Gala Dinner Return",
+          times: ["21:00", "21:15"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Courtyard to Airport - Departure",
+          times: [
+            "05:00",
+            "07:00",
+            "09:00",
+            "11:00",
+            "13:00",
+            "15:00",
+            "17:00",
+            "19:00",
+          ],
+        },
+      ],
+    },
+    MOVENPICK: {
+      shuttle: [
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "Airport to Hotel Movenpick - Arrival",
+          times: [
+            "09:00",
+            "09:30",
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+          ],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Movenpick to BNDCC 1 - Toyota Convention",
+          times: ["08:00"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Movenpick - Toyota Convention Return",
+          times: ["11:30"],
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Movenpick to Airport - Departure",
+          times: [
+            "05:00",
+            "05:30",
+            "06:00",
+            "06:30",
+            "07:00",
+            "07:30",
+            "08:00",
+            "08:30",
+            "09:00",
+            "09:30",
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30",
+            "18:00",
+            "18:30",
+          ],
+        },
+      ],
+    },
+  };
+  useEffect(() => {
+    const hotelName = data?.accommodation?.hotel_name;
+
+    if (hotelName) {
+      const normalize = (str) => str.toLowerCase().replace(/ö/g, "o"); // Add more replacements if needed
+
+      const matchedKey = Object.keys(newStaticData).find((key) =>
+        normalize(hotelName).includes(normalize(key))
+      );
+
+      setShuttleData(matchedKey ? newStaticData[matchedKey] : []);
+    }
+  }, [data?.accommodation?.hotel_name]);
 
   const handleScroll = (direction) => {
     const container = tabButtonsRef.current;
@@ -62,27 +486,7 @@ const ProgramDetail = ({ data, loading, error }) => {
     )}`;
   };
 
-  const staticData = {
-    shuttle: [
-      {
-        date: "2023-10-05T00:00:00Z",
-        title: "Airport to Hotel Mulia",
-        times: ["08:00", "12:00", "16:00"],
-      },
-      {
-        date: "2023-10-06T00:00:00Z",
-        title: "Hotel Mulia to City Center",
-        times: ["09:00", "13:00", "17:00"],
-      },
-      {
-        date: "2023-10-07T00:00:00Z",
-        title: "City Center to Airport",
-        times: ["10:00", "14:00", "18:00"],
-      },
-    ],
-  };
-
-  const shouldHideButtons = staticData.shuttle.length <= 3;
+  const shouldHideButtons = shuttleData?.shuttle?.length <= 3;
 
   return (
     <div>
@@ -254,7 +658,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                 </button>
               )}
               <div className="tab-buttons" ref={tabButtonsRef}>
-                {staticData.shuttle.map((tab, index) => {
+                {shuttleData?.shuttle?.map((tab, index) => {
                   const day = moment(tab.date).format("ddd"); // Get the day (e.g., Thu)
                   const restOfDate = moment(tab.date).format("DD MMM"); // Get the rest of the date
 
@@ -276,23 +680,25 @@ const ProgramDetail = ({ data, loading, error }) => {
             <Gap height="1rem" />
             <p className="body-01">
               {" "}
-              {staticData.shuttle[activeTab]?.title || ""}{" "}
+              {shuttleData?.shuttle?.[activeTab]?.title || ""}{" "}
             </p>
             <p className="body-01">
-              {staticData.shuttle[activeTab]?.times?.length || "0"} Shuttle
+              {shuttleData?.shuttle?.[activeTab]?.times?.length || "0"} Shuttle
               {t("accommodation.available")}
             </p>
             <Gap height="1rem" />
             <ScheduleWrapper>
-              {staticData.shuttle[activeTab]?.times?.length > 0 ? (
-                staticData.shuttle[activeTab].times.map((valtime, index) => {
-                  const formattedTimes = valtime;
-                  return (
-                    <div key={index} className="item-schedule">
-                      {formattedTimes}
-                    </div>
-                  );
-                })
+              {shuttleData?.shuttle?.[activeTab]?.times?.length > 0 ? (
+                shuttleData?.shuttle?.[activeTab]?.times?.map(
+                  (valtime, index) => {
+                    const formattedTimes = valtime;
+                    return (
+                      <div key={index} className="item-schedule">
+                        {formattedTimes}
+                      </div>
+                    );
+                  }
+                )
               ) : (
                 <div className="no-schedule">
                   {t("accommodation.noShuttle")}
