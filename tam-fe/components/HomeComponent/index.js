@@ -249,32 +249,6 @@ const HomeComponent = () => {
         section3.style.opacity = (rect4.top - 86.5) / 433.5;
         section4.style.opacity = (rect5.top - 86.5) / 433.5;
       }
-      // if (rect2 && rect2.top < 420) {
-      // } else {
-      //   section1.style.opacity = (rect2.top - 86.5) / 333.5;
-      //   // section1.style.opacity = '1';
-      // }
-
-      // Fade section 2 when section 3 reaches around 100px
-      // if (rect3 && rect3.top <= 200) {
-      //   section2.style.opacity = '0';
-      // } else {
-      //   section2.style.opacity = '1';
-      // }
-
-      // // Fade section 3 when section 4 reaches around 100px
-      // if (rect4 && rect4.top <= 200) {
-      //   section3.style.opacity = '0';
-      // } else {
-      //   section3.style.opacity = '1';
-      // }
-
-      // // Fade section 4 when section 5 reaches around 200px
-      // if (rect5 && rect5.top <= 200) {
-      //   section4.style.opacity = '0';
-      // } else {
-      //   section4.style.opacity = '1';
-      // }
 
       // Section 5 never fades
       section5.style.opacity = '1';
