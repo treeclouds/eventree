@@ -241,7 +241,7 @@ const ProgramDetail = (data) => {
                   <strong>Scanned Data:</strong> {qrData}
                 </div>
               )} */}
-              {QRLoading ??
+              {QRLoading &&
                 <img src={"/icons/roll-loading.svg"} alt="roll-loading" style={{position: "absolute"}} />
               }
             </div>

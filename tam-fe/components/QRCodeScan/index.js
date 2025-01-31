@@ -23,6 +23,7 @@ const QRScanner = ({ accessPass, titleProgram, openQR, onClose }) => {
   const [error, setError] = useState(null);
   const { t } = i18n;
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
+  const [QRLoading, setQRLoading] = useState(false);
   const handleError = (err) => {
     console.error("Error scanning QR code: ", err);
   };
@@ -56,6 +57,7 @@ const QRScanner = ({ accessPass, titleProgram, openQR, onClose }) => {
     }
     onClose();
     setSuccessCheckin(true);
+    setQRLoading(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
     setQrMessage(`Successfully Scanned: ${data.text}`);
@@ -65,8 +67,8 @@ const QRScanner = ({ accessPass, titleProgram, openQR, onClose }) => {
       // Second delay before reload
       setTimeout(() => {
         window.location.reload();
-      }, 10000); // 1 second delay before reload
-    }, 10000); // 1 second delay before starting the reload process
+      }, 2000); // 1 second delay before reload
+    }, 2000); // 1 second delay before starting the reload process
   };
 
   const handleInputCodeManually = async () => {
@@ -160,6 +162,10 @@ const QRScanner = ({ accessPass, titleProgram, openQR, onClose }) => {
               <div className="overlay-buttons">
                 <CameraswitchIcon onClick={toggleCamera} />
               </div>
+
+              {QRLoading &&
+                <img src={"/icons/roll-loading.svg"} alt="roll-loading" style={{ position: "absolute" }} />
+              }
             </div>
           ) : (
             <div style={{ padding: "1rem" }}>
