@@ -39,6 +39,7 @@ const ProgramDetail = (data) => {
   const [value, setValue] = useState("");
   const [successCheckin, setSuccessCheckin] = useState(false);
   const [error, setError] = useState(null);
+  const [QRLoading, setQRLoading] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
   const { t } = i18n;
@@ -72,6 +73,7 @@ const ProgramDetail = (data) => {
 
     setActiveDrawer(null);
     setSuccessCheckin(true);
+    setQRLoading(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
     setQrMessage("");
@@ -81,8 +83,8 @@ const ProgramDetail = (data) => {
       // Second delay before reload
       setTimeout(() => {
         window.location.reload();
-      }, 1000); // 1 second delay before reload
-    }, 1000); // 1 second delay before starting the reload process
+      }, 2000); // 2 second delay before reload
+    }, 2000); // 2 second delay before starting the reload process
   };
 
   const handleInputCodeManually = async () => {
@@ -239,6 +241,9 @@ const ProgramDetail = (data) => {
                   <strong>Scanned Data:</strong> {qrData}
                 </div>
               )} */}
+              {QRLoading &&
+                <img src={"/icons/roll-loading.svg"} alt="roll-loading" style={{position: "absolute"}} />
+              }
             </div>
           ) : (
             <div style={{ padding: "1rem" }}>
