@@ -21,6 +21,9 @@ const ProgramDetail = ({ data, loading, error }) => {
   const { t } = i18n;
   const [scrollPosition, setScrollPosition] = useState(0);
   const tabButtonsRef = useRef(null);
+  // Default coordinates for Mulia Resort Nusa Dua Bali
+  const defaultPosition = { lat: -8.803554693667097, lng: 115.18891661525103 };
+  const [mapCenter, setMapCenter] = useState(defaultPosition);
 
   const [shuttleData, setShuttleData] = useState([]);
 
@@ -444,6 +447,11 @@ const ProgramDetail = ({ data, loading, error }) => {
 
       setShuttleData(matchedKey ? newStaticData[matchedKey] : []);
     }
+
+    setMapCenter({
+      lat: data?.accommodation?.latitude,
+      lng: data?.accommodation?.longitude,
+    });
   }, [data?.accommodation?.hotel_name]);
 
   const handleScroll = (direction) => {
@@ -466,10 +474,6 @@ const ProgramDetail = ({ data, loading, error }) => {
     });
     setScrollPosition(newScrollPosition);
   };
-
-  // Default coordinates for Mulia Resort Nusa Dua Bali
-  const defaultPosition = { lat: -8.803554693667097, lng: 115.18891661525103 };
-  const [mapCenter, setMapCenter] = useState(defaultPosition);
 
   const toggleDrawer = (drawerId) => {
     setActiveDrawer((prevDrawer) =>
