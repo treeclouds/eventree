@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { ButtonOutlined, Gap, HeaderBack } from "..";
 import {
   TabSection,
@@ -8,6 +8,7 @@ import {
   ScheduleWrapper,
   InstructionsWrapper,
   MapWrapper,
+  TabSectionWithNavigation,
 } from "./element";
 import i18n from "i18next";
 import { IMAGE_URL_BASE } from "@/services/api";
@@ -18,6 +19,29 @@ const ProgramDetail = ({ data, loading, error }) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [activeTab, setActiveTab] = useState(0);
   const { t } = i18n;
+  const [scrollPosition, setScrollPosition] = useState(0);
+  const tabButtonsRef = useRef(null);
+
+  const handleScroll = (direction) => {
+    const container = tabButtonsRef.current;
+    const tabWidth = container.offsetWidth / 3; // Width of one tab
+    let newScrollPosition = scrollPosition;
+
+    if (direction === "left" && scrollPosition > 0) {
+      newScrollPosition -= tabWidth;
+    } else if (
+      direction === "right" &&
+      scrollPosition < container.scrollWidth - container.offsetWidth
+    ) {
+      newScrollPosition += tabWidth;
+    }
+
+    container.scrollTo({
+      left: newScrollPosition,
+      behavior: "smooth",
+    });
+    setScrollPosition(newScrollPosition);
+  };
 
   // Default coordinates for Mulia Resort Nusa Dua Bali
   const defaultPosition = { lat: -8.803554693667097, lng: 115.18891661525103 };
@@ -38,12 +62,27 @@ const ProgramDetail = ({ data, loading, error }) => {
     )}`;
   };
 
-  const tabs = [
-    { id: 1, time: "10:00", day: "Tue" },
-    { id: 2, time: "10:00", day: "Wed" },
-    { id: 3, time: "10:00", day: "Fri" },
-    { id: 4, time: "10:00", day: "Sat" },
-  ];
+  const staticData = {
+    shuttle: [
+      {
+        date: "2023-10-05T00:00:00Z",
+        title: "Airport to Hotel Mulia",
+        times: ["08:00", "12:00", "16:00"],
+      },
+      {
+        date: "2023-10-06T00:00:00Z",
+        title: "Hotel Mulia to City Center",
+        times: ["09:00", "13:00", "17:00"],
+      },
+      {
+        date: "2023-10-07T00:00:00Z",
+        title: "City Center to Airport",
+        times: ["10:00", "14:00", "18:00"],
+      },
+    ],
+  };
+
+  const shouldHideButtons = staticData.shuttle.length <= 3;
 
   return (
     <div>
@@ -188,11 +227,36 @@ const ProgramDetail = ({ data, loading, error }) => {
             <Gap height="1rem" />
             <p className="heading-01"> {t("accommodation.shuttleInfo")}</p>
 
-            <TabSection>
-              <div className="tab-buttons">
-                {data?.shuttle?.map((tab, index) => {
+            <TabSectionWithNavigation>
+              {/* Left Button (Hidden if 3 or fewer items) */}
+              {!shouldHideButtons && (
+                <button
+                  className="nav-button left"
+                  onClick={() => handleScroll("left")}
+                  disabled={scrollPosition === 0}
+                >
+                  &lt;
+                </button>
+              )}
+
+              {/* Right Button (Hidden if 3 or fewer items) */}
+              {!shouldHideButtons && (
+                <button
+                  className="nav-button right"
+                  onClick={() => handleScroll("right")}
+                  disabled={
+                    scrollPosition >=
+                    tabButtonsRef.current?.scrollWidth -
+                      tabButtonsRef.current?.offsetWidth
+                  }
+                >
+                  &gt;
+                </button>
+              )}
+              <div className="tab-buttons" ref={tabButtonsRef}>
+                {staticData.shuttle.map((tab, index) => {
                   const day = moment(tab.date).format("ddd"); // Get the day (e.g., Thu)
-                  const restOfDate = moment(tab.date).format("DD MMM YY"); // Get the rest of the date
+                  const restOfDate = moment(tab.date).format("DD MMM"); // Get the rest of the date
 
                   return (
                     <div
@@ -208,18 +272,21 @@ const ProgramDetail = ({ data, loading, error }) => {
                   );
                 })}
               </div>
-            </TabSection>
-
+            </TabSectionWithNavigation>
             <Gap height="1rem" />
             <p className="body-01">
-              {data?.shuttle?.[activeTab]?.times?.length || "0"} Shuttle
+              {" "}
+              {staticData.shuttle[activeTab]?.title || ""}{" "}
+            </p>
+            <p className="body-01">
+              {staticData.shuttle[activeTab]?.times?.length || "0"} Shuttle
               {t("accommodation.available")}
             </p>
             <Gap height="1rem" />
             <ScheduleWrapper>
-              {data?.shuttle?.[activeTab]?.times?.length > 0 ? (
-                data.shuttle[activeTab].times.map((valtime, index) => {
-                  const formattedTimes = valtime.slice(0, -3);
+              {staticData.shuttle[activeTab]?.times?.length > 0 ? (
+                staticData.shuttle[activeTab].times.map((valtime, index) => {
+                  const formattedTimes = valtime;
                   return (
                     <div key={index} className="item-schedule">
                       {formattedTimes}
