@@ -225,13 +225,39 @@ export const TabSection = styled.div`
   .tab-buttons {
     display: flex;
     flex-direction: row;
+    overflow-x: hidden; /* Hide horizontal scrollbar */
+    scroll-behavior: smooth; /* Enable smooth scrolling */
+    width: 100%;
   }
   .tab-div {
-    width: 100%;
+    flex: 0 0 33.33%; /* Each tab takes 1/3 of the container width */
     padding: 5%;
+    box-sizing: border-box; /* Ensure padding is included in the width */
+    text-align: center;
+    cursor: pointer;
   }
   .active {
     border-bottom: 1px solid ${colors.blue700};
     color: ${colors.blue700};
+  }
+`;
+
+export const TabSectionWithNavigation = styled(TabSection)`
+  position: relative;
+  .nav-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+    z-index: 1;
+  }
+  .nav-button.left {
+    left: 0;
+  }
+  .nav-button.right {
+    right: 0;
   }
 `;
