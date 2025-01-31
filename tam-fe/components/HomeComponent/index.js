@@ -209,22 +209,10 @@ const HomeComponent = () => {
     },
   ];
 
-  let oldScrollY = 0;
-  const [lastScrollTop, setLastScrollTop] = useState(0);
-  const [scrollDirection, setScrollDirection] = useState('up');
-
   useEffect(() => {
     let maxScroll = 0;
     const handleScroll = () => {
       if (!wrapperRef.current) return;
-      // if (wrapperRef.current.scrollTop > oldScrollY) {
-      //   setScrollDirection('down');
-      // } else {
-      //   setScrollDirection('up');
-      // }
-      // oldScrollY = wrapperRef.current.scrollTop;
-      // console.log("wawa scrollTop", wrapperRef.current.scrollTop);
-      // console.log("wawa oldScrollY", oldScrollY);
 
       const section1 = document.getElementById('section-1');
       const section2 = document.getElementById('section-2');
@@ -254,40 +242,13 @@ const HomeComponent = () => {
         wrapperRef.current.scrollTop = maxScroll;
       }
 
-      // console.log("wawa", rect2.top);
-      console.log("wawa", rect3.top, rect4.top, rect5.top);
       // Fade section 1 when section 2 reaches around 100px
-      section1.style.opacity = (rect2.top - 86.5) / 333.5;
-      section2.style.opacity = (rect3.top - 86.5) / 433.5;
-      section3.style.opacity = (rect4.top - 86.5) / 433.5;
-      section4.style.opacity = (rect5.top - 86.5) / 433.5;
-      // if (rect2 && rect2.top < 420) {
-      //   // console.log("wawa", "onscroll");
-      // } else {
-      //   section1.style.opacity = (rect2.top - 86.5) / 333.5;
-      //   // section1.style.opacity = '1';
-      // }
-
-      // Fade section 2 when section 3 reaches around 100px
-      // if (rect3 && rect3.top <= 200) {
-      //   section2.style.opacity = '0';
-      // } else {
-      //   section2.style.opacity = '1';
-      // }
-
-      // // Fade section 3 when section 4 reaches around 100px
-      // if (rect4 && rect4.top <= 200) {
-      //   section3.style.opacity = '0';
-      // } else {
-      //   section3.style.opacity = '1';
-      // }
-
-      // // Fade section 4 when section 5 reaches around 200px
-      // if (rect5 && rect5.top <= 200) {
-      //   section4.style.opacity = '0';
-      // } else {
-      //   section4.style.opacity = '1';
-      // }
+      if (rect2 && rect3 && rect4 && rect5) {
+        section1.style.opacity = (rect2.top - 86.5) / 333.5;
+        section2.style.opacity = (rect3.top - 86.5) / 433.5;
+        section3.style.opacity = (rect4.top - 86.5) / 433.5;
+        section4.style.opacity = (rect5.top - 86.5) / 433.5;
+      }
 
       // Section 5 never fades
       section5.style.opacity = '1';
