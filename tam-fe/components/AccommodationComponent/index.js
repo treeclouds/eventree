@@ -563,7 +563,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                   ) || "Fri, 6 Feb 2025"}
                 </p>
                 <p className="dim">
-                  {moment(data.accommodation.default_checkin).format("H:mm") ||
+                      {moment(data.accommodation.default_checkin).format("H:mm") ||
                     "15:00"}
                 </p>
               </div>
@@ -576,7 +576,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                   ) || "Mon, 9 Feb 2025"}
                 </p>
                 <p className="dim">
-                  {moment(data.accommodation.default_checkin).format("H:mm") ||
+                      {moment(data.accommodation.default_checkout).format("H:mm") ||
                     "12:00"}
                 </p>
               </div>
