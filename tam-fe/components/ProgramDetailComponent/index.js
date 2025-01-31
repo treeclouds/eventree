@@ -291,7 +291,7 @@ const ProgramDetail = (data) => {
                 <img src={"/icons/location.svg"} alt="place" />
               </div>
               <div>
-                <p>{result?.address}</p>
+                <p className="body-02 color-textSubtle">{result?.location}</p>
               </div>
             </div>
             <hr className="hr-naturalSoftest" />
