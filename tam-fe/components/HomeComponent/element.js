@@ -105,10 +105,14 @@ export const Section = styled.div`
 
   &#section-1 { z-index: 1; }
   &#section-2 { z-index: 2; }
-  &#section-3 { z-index: 3; }
+  &#section-3 { 
+    z-index: 3; 
+
+    .slick-arrow { opacity: 0; }
+  }
   &#section-4 { z-index: 4; }
   &#section-5 { z-index: 5; }
-  &#section-6 { z-index: 0; }
+  &#section-6 { z-index: 0; margin-bottom: 20rem; }
 `;
 
 export const ShowMoreButton = styled.div`

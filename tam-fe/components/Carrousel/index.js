@@ -12,6 +12,10 @@ const CarouselWrapper = styled.div`
   .slick-track {
     display: flex;
   }
+
+  .slick-list {
+    padding-left: 5%;
+  }
 `;
 
 const Carousel = ({ children, marginRight = 0 }) => {
