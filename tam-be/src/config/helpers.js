@@ -75,6 +75,7 @@ module.exports = {
             e[16],    // company name
             e[19],    // company branch
             e[20],    // position
+            e[51] == 'Yes' ? true : false, // Is eligible spouse
             e[4]      // tdc_id
         ];
 
@@ -87,7 +88,7 @@ module.exports = {
                     meal_preferences, category, gender, 
                     company_name, company_branch, position, 
                     type, is_eligible_spouse, login, tdc_id
-                ) VALUES($1, $2, $3, $4, '', null, $5, $6, $7, $8, $9, 'MAIN', true, false, $10)
+                ) VALUES($1, $2, $3, $4, '', null, $5, $6, $7, $8, $9, 'MAIN', $10, false, $11)
                 RETURNING id
             `, userData);
             userId = result.rows[0].id;
@@ -103,6 +104,7 @@ module.exports = {
                 e[16],    // company name
                 e[19],    // company branch
                 e[20],    // position
+                e[51] == 'Yes' ? true : false, // Is eligible spouse
             ];
             await connect.query(`
                 UPDATE tbl_users 
@@ -114,8 +116,9 @@ module.exports = {
                     gender = $5, 
                     company_name = $6, 
                     company_branch = $7, 
-                    position = $8
-                WHERE id = $9
+                    position = $8,
+                    is_eligible_spouse = $9
+                WHERE id = $10
             `, [...updateUser, userId]);
         }
 
