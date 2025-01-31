@@ -291,7 +291,7 @@ const ProgramDetail = (data) => {
                 <img src={"/icons/location.svg"} alt="place" />
               </div>
               <div>
-                <p>{result?.address}</p>
+                <p className="body-02 color-textSubtle">{result?.location}</p>
               </div>
             </div>
             <hr className="hr-naturalSoftest" />
@@ -304,8 +304,7 @@ const ProgramDetail = (data) => {
                   {moment(result?.date).format("ddd, D MMM YYYY")}
                 </p>
                 <p className="body-02 color-textSubtle">
-                  {formatTime(result?.start_time)} -
-                  {formatTime(result?.end_time)} WITA
+                  {formatTime(result?.start_time)} - {formatTime(result?.end_time)} WITA
                 </p>
               </div>
             </div>
