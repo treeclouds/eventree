@@ -238,6 +238,7 @@ router.post('/update/:id', async (req, res, next) => {
                 INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
                 VALUES($1, $2, $3, $4, $5, $6, $7)    
             `, [
+<<<<<<< HEAD
                 id,
                 souvenir_id,
                 sanitizedSouvenirDate,
@@ -248,23 +249,36 @@ router.post('/update/:id', async (req, res, next) => {
             ]);
         } else {
             await dbConnection.query(`
+=======
+                    id,
+                    souvenir_id,
+                    sanitizedSouvenirDate,
+                    sanitizedSouvenirStartTime,
+                    sanitizedSouvenirEndTime,
+                    souvenir_location,
+                    false
+                ]);
+            } else {
+                await connect.query(`
+>>>>>>> origin/lutfi-dev
                 UPDATE tbl_user_souvenir SET souvenir_id = $1, date = $2, start_time = $3, end_time = $4, location = $5    
                 WHERE user_id = $6
             `, [
-                souvenir_id,
-                sanitizedSouvenirDate,
-                sanitizedSouvenirStartTime,
-                sanitizedSouvenirEndTime,
-                souvenir_location,
-                id
-            ]);
+                    souvenir_id,
+                    sanitizedSouvenirDate,
+                    sanitizedSouvenirStartTime,
+                    sanitizedSouvenirEndTime,
+                    souvenir_location,
+                    id
+                ]);
 
+            }
+
+            res.status(200).json({
+                success: true,
+                message: 'User updated successfully'
+            });
         }
-
-        res.status(200).json({
-            success: true,
-            message: 'User updated successfully'
-        });
     } catch (error) {
         console.error(error);
         res.status(500).json({
