@@ -448,11 +448,13 @@ const ProgramDetail = ({ data, loading, error }) => {
       setShuttleData(matchedKey ? newStaticData[matchedKey] : []);
     }
 
-    setMapCenter({
-      lat: data?.accommodation?.latitude,
-      lng: data?.accommodation?.longitude,
-    });
-  }, [data?.accommodation?.hotel_name]);
+    const lat = parseFloat(data?.accommodation?.latitude);
+    const lng = parseFloat(data?.accommodation?.longitude);
+
+    if (!isNaN(lat) && !isNaN(lng)) {
+      setMapCenter({ lat, lng });
+    }
+  }, [data?.accommodation?.hotel_name, data?.accommodation?.latitude, data?.accommodation?.longitude]);
 
   const handleScroll = (direction) => {
     const container = tabButtonsRef.current;
