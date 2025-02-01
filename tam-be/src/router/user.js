@@ -13,6 +13,7 @@ const { generateImportRequest } = require('../config/helpers');
 const { sendMail } = require('../config/mailgun_helpers');
 const { connect } = require('http2');
 const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms } = require('../config/helpers');
+const userController = require('../resources/user/user.controller.js'); // Assuming this is where the getLoggedInUsersByType function is defined
 
 router.post('/import-user', async (req, res, next) => {
     const connect = await pool.connect();
@@ -149,6 +150,13 @@ router.post('/update/:id', async (req, res, next) => {
             detail_position, user_type, accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, is_eligible_spouse,
             souvenir_id, souvenir_date, souvenir_start_time, souvenir_end_time, souvenir_location } = req.body;
 
+        // Convert empty date strings to null
+        const sanitizedCheckIn = check_in || null;
+        const sanitizedCheckOut = check_out || null;
+        const sanitizedSouvenirDate = souvenir_date || null;
+        const sanitizedSouvenirStartTime = souvenir_start_time || null;
+        const sanitizedSouvenirEndTime = souvenir_end_time || null;
+
         await connect.query(`
             UPDATE tbl_users SET
                 fullname = $1,
@@ -198,8 +206,8 @@ router.post('/update/:id', async (req, res, next) => {
                     room_type,
                     room_preferences,
                     room_remark,
-                    check_in,
-                    check_out,
+                    sanitizedCheckIn,
+                    sanitizedCheckOut,
                     id
                 ]);
             } else {
@@ -212,8 +220,8 @@ router.post('/update/:id', async (req, res, next) => {
                     room_type,
                     room_preferences,
                     room_remark,
-                    check_in,
-                    check_out,
+                    sanitizedCheckIn,
+                    sanitizedCheckOut,
                     id,
                     checkAccommodation.rows[0].id
                 ]);
@@ -231,9 +239,9 @@ router.post('/update/:id', async (req, res, next) => {
             `, [
                 id,
                 souvenir_id,
-                souvenir_date,
-                souvenir_start_time,
-                souvenir_end_time,
+                sanitizedSouvenirDate,
+                sanitizedSouvenirStartTime,
+                sanitizedSouvenirEndTime,
                 souvenir_location,
                 false
             ]);
@@ -243,24 +251,24 @@ router.post('/update/:id', async (req, res, next) => {
                 WHERE user_id = $6
             `, [
                 souvenir_id,
-                souvenir_date,
-                souvenir_start_time,
-                souvenir_end_time,
+                sanitizedSouvenirDate,
+                sanitizedSouvenirStartTime,
+                sanitizedSouvenirEndTime,
                 souvenir_location,
                 id
             ]);
         }
 
-        return res.status(200).send({
+        res.status(200).json({
             success: true,
-            message: "Success",
+            message: 'User updated successfully'
         });
-    } catch (e) {
-        console.log(e);
-        return res.status(500).send({
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
             success: false,
-            message: "Server failure!",
-            err: e,
+            message: 'Failed to update user',
+            error: error.message
         });
     } finally {
         connect.release();
@@ -443,8 +451,10 @@ router.post('/invite-bulk', async (req, res, next) => {
                 await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
             }
         } else {
+            console.log("sending to all not logged in users");
             const users = await connect.query(`
                     SELECT * FROM tbl_users  WHERE type = $1 
+                    AND login = false
                 `, ['MAIN']);
 
             users.rows.forEach((e) => {
@@ -456,7 +466,7 @@ router.post('/invite-bulk', async (req, res, next) => {
         }
         return res.status(200).send({
             status: true,
-            message: "Invitation has been sent successfully!",
+            message: "Invitation to user that haven't login has been sent successfully!",
         });
     } catch (e) {
         console.log(e);
@@ -477,7 +487,7 @@ router.get('/export', async (req, res) => {
             SELECT u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender, 
                 u.company_name, u.company_branch, u."position", u."type", 
                 u.is_eligible_spouse, u.tdc_id,
-                a.room_no, a.room_type, a.room_preferences, a.room_remark, a.check_in, a.check_out
+                a.room_no, a.room_type, a.room_preferences, a.room_remark, a.check_in, a.check_out, u.login as has_login, u.last_login
             FROM tbl_users u
             LEFT JOIN tbl_user_accommodation a ON u.id = a.user_id
             WHERE u."type" = 'MAIN' OR u."type" = 'SPOUSE'
@@ -509,5 +519,7 @@ router.get('/export', async (req, res) => {
         await connect.release();
     }
 });
+
+router.get('/logged-in-count', userController.getLoggedInUsersByType);
 
 module.exports = router;

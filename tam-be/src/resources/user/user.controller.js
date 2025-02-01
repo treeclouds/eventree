@@ -348,4 +348,30 @@ module.exports = {
             connect.release();
         }
     },
+    getLoggedInUsersByType: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const data = await connect.query(`
+                SELECT 
+                    SUM(CASE WHEN "type" = 'MAIN' THEN 1 ELSE 0 END) AS MAIN,
+                    SUM(CASE WHEN "type" = 'SPOUSE' THEN 1 ELSE 0 END) AS SPOUSE
+                FROM tbl_users
+                WHERE login = True
+            `);
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                result: data.rows[0],
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: 'Failed to get logged in users count',
+            });
+        } finally {
+            connect.release();
+        }
+    },
 }

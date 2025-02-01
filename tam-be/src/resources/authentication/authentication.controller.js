@@ -110,8 +110,11 @@ module.exports = {
             const decode = jwt.verify(token, process.env.SECRET_KEY, { ignoreExpiration: true });
             if (decode) {
                 await connect.query(`
-                UPDATE tbl_users SET login = $1 WHERE id = $2
-            `, [true, decode.id]);
+                UPDATE tbl_users 
+                SET login = $1, 
+                    last_login = NOW() 
+                WHERE id = $2
+                `, [true, decode.id]);
                 console.log('https://app.toyotadealerconvention.com/login/magic/' + token);
                 return res.redirect('https://app.toyotadealerconvention.com/login/magic/' + token);
             } else {
