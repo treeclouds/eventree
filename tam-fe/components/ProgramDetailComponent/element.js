@@ -10,6 +10,7 @@ export const HeaderWrapper = styled.div`
   background: ${({ backgroundimage }) =>
     `linear-gradient(180deg, rgba(0, 0, 0, 0.0) 0%, rgba(0, 0, 0, 0.8) 68.44%), 
     url(${backgroundimage}) lightgray 50% / cover no-repeat`};
+  background-position: top;
 
   height: 250px; /* Adjust as needed */
   color: ${colors.white};
