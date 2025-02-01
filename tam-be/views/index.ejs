@@ -1,4 +1,3 @@
-
 <%-include("./partials/header.ejs",{ title: "Dashboard" })-%>
 
 <div>
@@ -23,7 +22,7 @@
               class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
             >
               <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
               >
                <%= data.not_check_in_total %>
               </span>
@@ -44,7 +43,7 @@
               class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
             >
               <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
               >
 
                 <%= data.souvenir_unclaimed_total %>
@@ -59,18 +58,13 @@
               Login
             </h3>
             <span
-              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
-              >0</span
-            >
+              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"><%= data.loggedin_user %></span>
             <p
-              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
-            >
-              <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
-              >
-                12.5%
+              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400">
+              <span class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400">
+              <%= data.not_loggedin_user %>
               </span>
-              Total User
+              Not Logged In
             </p>
           </div>
         </div>
@@ -87,7 +81,7 @@
               class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
             >
               <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
               >
                 <%= data.spouse_not_confirmed_total %>
               </span>
@@ -108,13 +102,55 @@
               class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
             >
               <span
-                class="flex items-center mr-1.5 text-sm text-green-500 dark:text-green-400"
+                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
               >
               
                 <%= data.meal_preferences_empty_total %>
               </span>
               Total Empty Meal Preferences
             </p>
+          </div>
+        </div>
+        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+          <div class="w-full">
+            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
+              Meal Preferences
+            </h3>
+            <div class="flex justify-between mt-2">
+              <div>
+                <span class="text-base font-normal text-gray-500 dark:text-gray-400">Vegan:</span>
+                <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white ml-2">
+                  <%= data.meal_preferences_types?.vegan || 0 %>
+                </span>
+              </div>
+              <div>
+                <span class="text-base font-normal text-gray-500 dark:text-gray-400">Non-Vegan:</span>
+                <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white ml-2">
+                  <%= data.meal_preferences_types?.non_vegan || 0 %>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+          <div class="w-full">
+            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
+              Logged In Users by Type
+            </h3>
+            <div class="flex justify-between mt-2">
+              <div>
+                <span class="text-base font-normal text-gray-500 dark:text-gray-400">Main:</span>
+                <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white ml-2">
+                  <%= data.logged_in_types?.main || 0 %>
+                </span>
+              </div>
+              <div>
+                <span class="text-base font-normal text-gray-500 dark:text-gray-400">Spouse:</span>
+                <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white ml-2">
+                  <%= data.logged_in_types?.spouse || 0 %>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
        </div>

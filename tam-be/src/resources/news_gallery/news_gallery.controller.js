@@ -5,18 +5,29 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+            const { lang } = req.query;
+            let lang_query = ``;
+            if (lang == 'id') {
+                lang_query = `
+                    tbl_news_gallery.title_id AS title,
+                `;
+            } else {
+                lang_query = `
+                tbl_news_gallery.title_en AS title,
+            `;
+            }
             const data = await connect.query(`
                 SELECT 
                     tbl_news_gallery.id AS id,
-                    tbl_news_gallery.title_en AS title,
-                    ARRAY_AGG(tbl_news_gallery_image.image) AS images
+                    ${lang_query}
+                    COALESCE(ARRAY_AGG(tbl_news_gallery_image.image) FILTER (WHERE tbl_news_gallery_image.image IS NOT NULL), ARRAY[]::text[]) AS images
                 FROM 
                     tbl_user_program
                 INNER JOIN
                     tbl_news_gallery
                 ON
                     tbl_news_gallery.program_id=tbl_user_program.program_id
-                INNER JOIN 
+                LEFT JOIN 
                     tbl_news_gallery_image
                 ON
                     tbl_news_gallery_image.ng_id=tbl_news_gallery.id
@@ -37,42 +48,76 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     detail: async (req, res, next) => {
         const connect = await pool.connect();
         try {
             const { id } = req.params;
-            const detail = await connect.query(`
-                SELECT 
+            const { lang, page = 1 } = req.query; // Default to page 1 if not provided
+            const limit = 10;
+            const offset = (page - 1) * limit;
+
+            let lang_query = ``;
+            if (lang === 'id') {
+                lang_query = `
+                    tbl_news_gallery.title_id AS title,
+                    tbl_news_gallery.description_id AS description,
+                `;
+            } else {
+                lang_query = `
                     tbl_news_gallery.title_en AS title,
                     tbl_news_gallery.description_en AS description,
-                    COUNT(tbl_news_gallery_image.id) AS total_image,  
-                    ARRAY_AGG(tbl_news_gallery_image.image) AS images
+                `;
+            }
+
+            const detail = await connect.query(`
+                SELECT 
+                    ${lang_query}
+                    COUNT(tbl_news_gallery_image.id) AS total_image,
+                    ARRAY(
+                        SELECT image
+                        FROM tbl_news_gallery_image
+                        WHERE tbl_news_gallery_image.ng_id = tbl_news_gallery.id
+                        LIMIT $2 OFFSET $3
+                    ) AS images
                 FROM 
                     tbl_news_gallery
-                INNER JOIN 
-                    tbl_news_gallery_image
-                ON
-                    tbl_news_gallery_image.ng_id=tbl_news_gallery.id
-                WHERE tbl_news_gallery.id = $1    
+                LEFT JOIN tbl_news_gallery_image
+                    ON tbl_news_gallery_image.ng_id = tbl_news_gallery.id
+                WHERE tbl_news_gallery.id = $1
                 GROUP BY tbl_news_gallery.id
+            `, [id, limit, offset]);
+
+            const totalImagesQuery = await connect.query(`
+                SELECT COUNT(*) AS total_images
+                FROM tbl_news_gallery_image
+                WHERE ng_id = $1
             `, [id]);
+
+            const totalImages = parseInt(totalImagesQuery.rows[0].total_images, 10);
+            const totalPages = Math.ceil(totalImages / limit);
 
             return res.status(200).send({
                 status: true,
                 message: "SUCCESS",
-                result: detail.rows[0] ?? null
+                result: detail.rows[0] ?? null,
+                pagination: {
+                    currentPage: parseInt(page, 10),
+                    totalPages,
+                    totalImages,
+                },
             });
         } catch (e) {
-            console.log(e);
+            console.error(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
+
 };

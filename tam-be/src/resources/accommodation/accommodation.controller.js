@@ -5,6 +5,50 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+            const { lang } = req.query;
+            let information = ``;
+
+            const user = await connect.query(`
+                SELECT * FROM tbl_users WHERE id = $1    
+            `, [id]);
+
+            let where_query = ``;
+
+            if (user.rows[0].type == 'PANITIA') {
+
+            } else {
+                where_query = `WHERE user_id::TEXT = '${id}'`;
+            }
+
+            if (lang == 'id') {
+                information = `tbl_accommodation_information.title_id AS accommodation_information,`;
+            } else {
+                information = `tbl_accommodation_information.title_en AS accommodation_information,`;
+            }
+
+
+            if (user.rows[0].type == 'PANITIA') {
+                const accommodation = await connect.query(`
+                    SELECT 
+                        tbl_accommodation.id AS id,
+                        tbl_accommodation.hotel_name AS hotel_name,
+                        tbl_accommodation.image AS accommodation_image,
+                        tbl_accommodation.address AS accommodation_address
+                    FROM 
+                        tbl_accommodation
+                `,);
+
+                return res.status(200).send({
+                    status: true,
+                    message: 'SUCCESS',
+                    result: {
+                        thumbnail: accommodation.rowCount > 0 ? accommodation.rows[0].image : 'IMG_0004.jpeg',
+                        data: accommodation.rows,
+                        rows: accommodation.rowCount,
+                    }
+                });
+            }
+
 
             const accommodation = await connect.query(`
                 SELECT 
@@ -17,6 +61,7 @@ module.exports = {
                     tbl_user_accommodation.room_preferences AS room_preferences,
                     tbl_user_accommodation.room_remark AS room_remark,
                     COALESCE(tbl_user_accommodation.check_in,tbl_accommodation.check_in) AS checkin,
+                    ${information}
                     COALESCE(tbl_user_accommodation.check_out,tbl_accommodation.check_out) AS checkout
                 FROM 
                     tbl_user_accommodation
@@ -24,8 +69,12 @@ module.exports = {
                     tbl_accommodation
                 ON
                     tbl_accommodation.id=tbl_user_accommodation.accommodation_id
-                WHERE user_id::TEXT = $1    
-            `, [id]);
+                LEFT JOIN
+                    tbl_accommodation_information
+                ON 
+                    tbl_accommodation_information.accommodation_id=tbl_accommodation.id
+                ${where_query}
+            `,);
 
             return res.status(200).send({
                 status: true,
@@ -43,7 +92,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     detail: async (req, res, next) => {
@@ -51,30 +100,76 @@ module.exports = {
         try {
             const { id } = req.user;
             const { id_accommodation } = req.params;
+            const { lang } = req.query;
+            let information = ``;
+            let instruction_query = ``;
+            let accommodation = null;
 
-            const accommodation = await connect.query(`
-                SELECT 
-                    tbl_accommodation.hotel_name AS hotel_name,
-                    tbl_accommodation.image AS image,
-                    tbl_accommodation.address AS address,
-                    tbl_accommodation.latitude AS latitude,
-                    tbl_accommodation.longitude AS longitude,
-                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in) AS default_checkin,
-                    COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_out) AS default_checkout
-                FROM  
-                    tbl_accommodation 
-                LEFT JOIN
-                    tbl_user_accommodation
-                ON
-                    tbl_user_accommodation.accommodation_id=tbl_accommodation.id
-                WHERE tbl_accommodation.id = $1    
-                AND tbl_user_accommodation.user_id = $2
-            `, [id_accommodation, id]);
+            const user = await connect.query(`
+                SELECT * FROM tbl_users WHERE id = $1    
+            `, [id]);
+
+
+            if (lang == 'id') {
+                instruction_query = `   tbl_accommodation_instruction.title_id AS title,
+                    tbl_accommodation_instruction.description_id AS description`;
+                information = `tbl_accommodation_information.title_id AS accommodation_information,`;
+            } else {
+                information = `tbl_accommodation_information.title_en AS accommodation_information,`;
+                instruction_query = `   tbl_accommodation_instruction.title_en AS title,
+                    tbl_accommodation_instruction.description_en AS description`;
+            }
+
+            if (user.rows[0].type == 'PANITIA') {
+                accommodation = await connect.query(`
+                    SELECT 
+                        tbl_accommodation.hotel_name AS hotel_name,
+                        tbl_accommodation.image AS image,
+                        tbl_accommodation.address AS address,
+                        tbl_accommodation.latitude AS latitude,
+                        tbl_accommodation.longitude AS longitude,
+                        ${information}
+                         tbl_accommodation.check_in  AS default_checkin,
+                         tbl_accommodation.check_out AS default_checkout
+                    FROM  
+                        tbl_accommodation 
+                    LEFT JOIN
+                        tbl_accommodation_information
+                    ON 
+                        tbl_accommodation_information.accommodation_id=tbl_accommodation.id
+                    WHERE tbl_accommodation.id = $1    
+                `, [id_accommodation]);
+            } else {
+                accommodation = await connect.query(`
+                    SELECT 
+                        tbl_accommodation.hotel_name AS hotel_name,
+                        tbl_accommodation.image AS image,
+                        tbl_accommodation.address AS address,
+                        tbl_accommodation.latitude AS latitude,
+                        tbl_accommodation.longitude AS longitude,
+                        ${information}
+                        COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in) AS default_checkin,
+                        COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_out) AS default_checkout
+                    FROM  
+                        tbl_accommodation 
+                    LEFT JOIN
+                        tbl_user_accommodation
+                    ON
+                        tbl_user_accommodation.accommodation_id=tbl_accommodation.id
+                     LEFT JOIN
+                        tbl_accommodation_information
+                    ON 
+                        tbl_accommodation_information.accommodation_id=tbl_accommodation.id
+                    WHERE tbl_accommodation.id = $1    
+                    AND tbl_user_accommodation.user_id = $2
+                `, [id_accommodation, id]);
+            }
+
+
 
             const accommodationInstruction = await connect.query(`
                 SELECT 
-                    tbl_accommodation_instruction.title_en AS title,
-                    tbl_accommodation_instruction.description_en AS description
+                    ${instruction_query}
                 FROM 
                     tbl_accommodation_instruction 
                 WHERE 
@@ -93,9 +188,6 @@ module.exports = {
                     date ASC
             `, [id_accommodation]);
 
-            const userAccommodation = await connect.query(`
-                SELECT * FROM tbl_user_accommodation WHERE user_id = $1    
-            `, [id]);
 
             return res.status(200).send({
                 status: true,
@@ -103,7 +195,7 @@ module.exports = {
                 data: {
                     accommodation: accommodation.rows[0] ?? null,
                     instruction: accommodationInstruction.rows,
-                    shuttle: accommodationShuttle.rows
+                    shuttle: accommodationShuttle.rows,
                 }
             });
 
@@ -114,7 +206,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
 };

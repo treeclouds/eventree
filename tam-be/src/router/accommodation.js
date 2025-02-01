@@ -11,15 +11,19 @@ router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         let fileExName = null;
-        const { name, address, latitude, longitude, check_in, check_out, notes, shuttle } = req.body;
+        const { name, address, latitude, longitude, check_in, check_out, notes, shuttle, information_id, information_en } = req.body;
         if (req.files) {
             const { images } = req.files;
+            console.log(images.name);
             var filename = getRandFileName();
+
             var extension = await path.extname(images.name);
             fileExName = basePath + filename + extension;
 
             uploadFile(images, fileExName);
         }
+
+        await connect.query(`BEGIN`);
 
         const insert = await connect.query(`
             INSERT INTO tbl_accommodation(hotel_name, image, address, latitude, longitude, check_in, check_out)
@@ -60,6 +64,15 @@ router.post('/create', async (req, res, next) => {
             }
         }
 
+        if (information_en && information_id) {
+            await connect.query(`
+                INSERT INTO tbl_accommodation_information(accommodation_id, title_id, title_en)
+                VALUES($1, $2, $3)
+            `, [insert.rows[0].id, information_id, information_en]);
+        }
+
+
+        await connect.query(`COMMIT`);
         return res.status(200).send({
             status: true,
             message: 'Accommodation created successfully!'
@@ -79,7 +92,7 @@ router.post('/delete/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-
+        await connect.query(`BEGIN`);
         await connect.query(`
             DELETE FROM tbl_accommodation WHERE id::TEXT = $1    
         `, [id]);
@@ -87,6 +100,19 @@ router.post('/delete/:id', async (req, res, next) => {
         await connect.query(`
             DELETE FROM tbl_user_accommodation WHERE accommodation_id::TEXT = $1    
         `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_accommodation_information WHERE accommodation_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_accommodation_shuttle WHERE accommodation_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_accommodation_instruction WHERE accommodation_id = $1    
+        `, [IDBCursorWithValue]);
+        await connect.query(`COMMIT`);
 
         req.flash('success', 'Accommodation deleted successfully!');
         res.redirect('/accommodation');
@@ -100,7 +126,7 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     const { id } = req.params;
     try {
-        const { name, address, latitude, longitude, check_in, check_out, notes, shuttle } = req.body;
+        const { name, address, latitude, longitude, check_in, check_out, notes, shuttle, information_en, information_id } = req.body;
         let fileExName = null;
         if (req.files) {
             const { images } = req.files;
@@ -110,6 +136,8 @@ router.post('/update/:id', async (req, res, next) => {
 
             uploadFile(images, fileExName);
         }
+
+        await connect.query(`BEGIN`);
 
         await connect.query(`
             UPDATE tbl_accommodation SET hotel_name = $1, address = $2, latitude = $3, longitude = $4, check_in = $5, check_out = $6
@@ -123,9 +151,7 @@ router.post('/update/:id', async (req, res, next) => {
                 `, [fileExName, id]);
         }
 
-        await connect.query(`
-            DELETE FROM tbl_accommodation_instruction WHERE accommodation_id = $1    
-        `, [id]);
+
 
         await connect.query(`
             DELETE FROM tbl_accommodation_shuttle WHERE accommodation_id = $1    
@@ -147,6 +173,9 @@ router.post('/update/:id', async (req, res, next) => {
         }
 
         if (notes) {
+            await connect.query(`
+                DELETE FROM tbl_accommodation_instruction WHERE accommodation_id = $1    
+            `, [id]);
             var notes_parse = JSON.parse(notes);
             for (let i = 0; i < notes_parse.length; i++) {
                 const e = notes_parse[i];
@@ -162,6 +191,28 @@ router.post('/update/:id', async (req, res, next) => {
                 ]);
             }
         }
+        const checkInformation = await connect.query(`
+            SELECT * FROM tbl_accommodation_information WHERE accommodation_id =  $1 
+        `, [
+            id
+        ]);
+
+        if (checkInformation.rowCount == 0) {
+            await connect.query(`
+                INSERT INTO tbl_accommodation_information(accommodation_id, title_id, title_en)
+                VALUES($1, $2, $3)    
+            `, [
+                id,
+                information_id,
+                information_en
+            ]);
+        } else {
+            await connect.query(`
+                UPDATE tbl_accommodation_information SET title_id = $1, title_en = $2 WHERE id = $3
+            `, [information_id, information_en, checkInformation.rows[0].id]);
+        }
+
+        await connect.query(`COMMIT`);
 
         // req.flash('success', 'Accommodation updated successfully!');
         // return res.redirect('/accommodation');

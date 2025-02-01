@@ -8,15 +8,15 @@ const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 const { generateQr } = require('../config/generate_qr');
 
-// router.post('/upload-file', async (req, res) => {
-//     const { image } = req.files;
-//     uploadFile(image, image.name);
+router.post('/upload-file', async (req, res) => {
+    const { image } = req.files;
+    uploadFile(image, image.name);
 
-//     return res.status(200).send({
-//         status: true,
-//         message: 'SUCCESS'
-//     });
-// });
+    return res.status(200).send({
+        status: true,
+        message: 'SUCCESS'
+    });
+});
 
 // router.post('/generate-qr', async (req, res, next) => {
 //     try {
@@ -76,7 +76,29 @@ router.get('/', dashboardMiddleware, async (req, res) => {
             SELECT COUNT(tbl_users.id) AS total FROM tbl_users WHERE meal_preferences IS NULL    
         `);
 
-        console.log(unconfirmedSpouse.rows);
+        const loggedinUser = await connect.query(`
+                SELECT COUNT(id) AS total FROM tbl_users WHERE login = $1    
+            `, [true]);
+
+        const notLoggedinUser = await connect.query(`
+                      SELECT COUNT(id) AS total FROM tbl_users WHERE login = $1    
+                `, [false]);
+
+        const loggedInByType = await connect.query(`
+            SELECT 
+                SUM(CASE WHEN "type" = 'MAIN' THEN 1 ELSE 0 END) AS MAIN,
+                SUM(CASE WHEN "type" = 'SPOUSE' THEN 1 ELSE 0 END) AS SPOUSE
+            FROM tbl_users
+            WHERE login = $1
+        `, [true]);
+
+        const mealPreferencesByType = await connect.query(`
+            SELECT 
+                SUM(CASE WHEN "meal_preferences" = 'VEGAN' THEN 1 ELSE 0 END) AS vegan,
+                SUM(CASE WHEN "meal_preferences" = 'NON-VEGAN' THEN 1 ELSE 0 END) AS non_vegan
+            FROM tbl_users
+        `);
+
         res.render('index', {
             user: req.user, data: {
                 check_in_total: userProgram.rows[0].total_user_program,
@@ -86,7 +108,11 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 souvenir_redemption_total: souvenirRedemption.rows[0].total_claimed_souvenir,
                 souvenir_unclaimed_total: souvenirAvailable.rows[0].total_unclaimed_souvenir,
                 spouse_total: spouse.rows[0].total,
-                spouse_not_confirmed_total: unconfirmedSpouse.rows[0].total
+                spouse_not_confirmed_total: unconfirmedSpouse.rows[0].total,
+                loggedin_user: loggedinUser.rows[0].total ?? 0,
+                not_loggedin_user: notLoggedinUser.rows[0].total ?? 0,
+                logged_in_types: loggedInByType.rows[0],
+                meal_preferences_types: mealPreferencesByType.rows[0]
             }
         });
     } catch (e) {
@@ -160,7 +186,7 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_souvenir     
         `);
 
-        res.render('master-users/forms', { user: req.user, listUser: users.rows, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0], data: user.rows[0], parentUser: userParent.rows, userSouvenir: userSouvenir.rows[0] ?? null, souvenir: souvenirList.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('master-users/forms', { user: req.user, listUser: users.rows, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0] ?? null, data: user.rows[0], parentUser: userParent.rows, userSouvenir: userSouvenir.rows[0] ?? null, souvenir: souvenirList.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         req.flash('failure', e);
         console.log(e);
@@ -194,7 +220,7 @@ router.get('/users/add', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_souvenir    
         `);
 
-        res.render('master-users/forms', { user: req.user, listUser: null, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, userSouvenir: null, souvenir: souvenirList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('master-users/forms', { user: req.user, listUser: null, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, userSouvenir: null, souvenir: souvenirList.rows, userData: null, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
         req.flash('failure', e);
@@ -333,12 +359,17 @@ router.get('/program/editData/:id', async (req, res) => {
         const dressCode = await connect.query(`
             SELECT * FROM tbl_program_dress_code WHERE program_id = $1`, [id]);
 
+        const programInfo = await connect.query(`
+                SELECT * FROM tbl_program_information WHERE program_id = $1    
+            `, [id]);
+
         return res.render('program/forms', {
             user: req.user,
             program: program.rows[0] ?? null,
             rules: rules.rows,
             rundown: rundown.rows,
             dressCode: dressCode.rows[0] ?? null,
+            info: programInfo.rows[0] ?? null,
             is_edit: 1
         });
     } catch (e) {
@@ -350,7 +381,7 @@ router.get('/program/editData/:id', async (req, res) => {
 });
 
 router.get('/program/add', dashboardMiddleware, (req, res) => {
-    res.render('program/forms', { user: req.user, is_edit: 0, program: null, });
+    res.render('program/forms', { user: req.user, is_edit: 0, program: null, info: null, dressCode: null, });
 });
 
 router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
@@ -420,7 +451,6 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
                 ORDER BY tbl_survey.created_at DESC
             `, [`%${query.search}%`]);
 
-
             return res.json({ data: params.rows });
         } else if (query.page >= 1) {
             params = await connect.query(`
@@ -471,7 +501,7 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
     } catch (e) {
         res.redirect('/');
     } finally {
-        await connect.release();
+        connect.release();
     }
 });
 
@@ -490,9 +520,43 @@ router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
             WHERE 
                 tbl_survey.id IS NULL
         `);
-        res.render('survey/forms', { user: req.user, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, programs: programs.rows });
+        res.render('survey/forms', { user: req.user, data: null, id: null, question: [], successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, programs: programs.rows });
     } catch (e) {
         res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
+router.get('/survey/edit/:id', dashboardMiddleware, async (req, res, next) => {
+    const { id } = req.params;
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT * FROM tbl_survey WHERE id = $1    
+        `, [id]);
+
+        const programs = await connect.query(`
+            SELECT 
+                tbl_programs.* 
+            FROM 
+                tbl_programs 
+            LEFT JOIN
+                tbl_survey
+            ON
+                tbl_survey.program_id=tbl_programs.id
+            WHERE 
+                tbl_survey.id = $1
+        `, [id]);
+
+        const question = await connect.query(`
+            SELECT * FROM tbl_survey_question WHERE survey_id = $1    
+        `, [id]);
+
+        return res.render('survey/forms', { user: req.user, data: data.rows[0] ?? null, id: id, programs: programs.rows, question: question.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, });
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/survey/edit/' + id);
     } finally {
         await connect.release();
     }
@@ -660,7 +724,7 @@ router.get('/accommodation/add', async (req, res) => {
         const data = await connect.query(`
             SELECT * FROM tbl_accommodation ORDER BY created_at DESC    
         `);
-        return res.render('accommodation/forms', { user: req.user, data: null, id: null, successMessage: req.flash('success')[0], data: data.rows, });
+        return res.render('accommodation/forms', { user: req.user, data: null, info: null, id: null, successMessage: req.flash('success')[0] ?? null, data: data.rows, });
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/');
@@ -677,7 +741,11 @@ router.get('/accommodation/edit/:id', async (req, res, next) => {
             SELECT * FROM tbl_accommodation WHERE id = $1    
         `, [id]);
 
-        return res.render('accommodation/forms', { data: accommodation.rows[0] ?? null, id: id, user: req.user });
+        const accommodationInfo = await connect.query(`
+            SELECT * FROM tbl_accommodation_information WHERE accommodation_id = $1    
+        `, [id]);
+
+        return res.render('accommodation/forms', { data: accommodation.rows[0] ?? null, info: accommodationInfo.rows[0] ?? null, id: id, user: req.user });
     } catch (e) {
         console.log(e);
         req.flash('failure', e.error);
@@ -705,7 +773,7 @@ router.get('/souvenir', async (req, res, next) => {
 
 router.get('/souvenir/add', async (req, res, next) => {
     try {
-        return res.render('souvenir/forms', { user: req.user, souvenir: null, id: null });
+        return res.render('souvenir/forms', { user: req.user, souvenir: JSON.stringify([]), id: null });
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/');
@@ -720,9 +788,166 @@ router.get('/souvenir/edit/:id', async (req, res, next) => {
             SELECT * FROM tbl_souvenir WHERE id = $1    
         `, [id]);
 
-        return res.render('souvenir/forms', { user: req.user, souvenir: souvenir.rows[0] ?? null, id: id });
+        return res.render('souvenir/forms', { user: req.user, souvenir: JSON.stringify(souvenir.rows[0]) ?? JSON.stringify([]), id: id });
     } catch (e) {
         console.log(e);
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        await connect.release();
+    }
+});
+
+router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT
+                tbl_user_program.id AS id,
+                TO_CHAR( tbl_user_program.checkin_date, 'Dy, DD Mon YYYY HH:mm') AS date,
+                tbl_users.fullname AS user_fullname,
+                tbl_programs.title_en AS program_name,
+                tbl_user_program.venue_gate AS gate,
+                tbl_user_program.venue_seat AS seat
+            FROM 
+                tbl_user_program
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id = tbl_user_program.user_id
+            LEFT JOIN
+                tbl_programs
+            ON
+                tbl_programs.id = tbl_user_program.program_id
+            WHERE 
+                tbl_user_program.checkin_date IS NOT NULL
+        `);
+        return res.render('report/checkin', { user: req.user, data: data.rows, successMessage: req.flash('success')[0] ?? null, });
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        connect.release();
+    }
+});
+
+router.get('/report/subsurvey', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const reportSurvey = await connect.query(`
+            SELECT 
+                tbl_user_survey.id AS id,
+                tbl_users.fullname AS fullname,
+                tbl_user_survey.status AS survey_status,
+                tbl_programs.title_en AS program_name,
+                tbl_survey.is_required AS mandatory,
+                tbl_survey_answer.created_at AS answer_at
+            FROM 
+                tbl_user_survey
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id=tbl_user_survey.user_id
+            LEFT JOIN 
+                tbl_survey
+            ON
+                tbl_survey.id=tbl_user_survey.survey_id
+            LEFT JOIN
+                tbl_programs
+            ON
+                tbl_survey.program_id=tbl_programs.id
+            LEFT JOIN
+                tbl_survey_answer
+            ON
+                tbl_survey_answer.survey_id=tbl_survey.id
+            WHERE 
+                tbl_user_survey.status = 'COMPLETED'
+            AND
+                tbl_survey_answer.user_id=tbl_users.id
+        `);
+
+        return res.render('report/survey', { user: req.user, data: reportSurvey.rows, });
+    } catch (e) {
+        console.log(e);
+        return res.redirect('/');
+    } finally {
+        connect.release();
+    }
+});
+
+router.get('/checkin/cancel/:id', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+
+        await connect.query(`
+            UPDATE tbl_user_program SET checkin_date = $1 WHERE id = $2    
+        `, [null, id]);
+
+        req.flash('success', 'Checkin canceled successfully!');
+        return res.redirect('/report/checkin');
+    } catch (e) {
+        console.log(e);
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        connect.release();
+    }
+});
+
+router.get('/report/svnr-redemption', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT 
+                tbl_users.fullname AS user_fullname,
+                tbl_souvenir.name AS souvenir_name,
+                tbl_user_souvenir.location AS souvenir_location,
+               TO_CHAR(tbl_user_souvenir.date, 'Dy, DD Mon YYYY HH:mm') AS souvenir_date
+            FROM 
+                tbl_user_souvenir 
+            LEFT JOIN 
+                tbl_users
+            ON
+                tbl_users.id=tbl_user_souvenir.user_id
+            LEFT JOIN
+                tbl_souvenir
+            ON 
+                tbl_souvenir.id=tbl_user_souvenir.souvenir_id
+            WHERE 
+                tbl_user_souvenir.claimed IS NOT NULL   
+     
+        `);
+        return res.render('report/souvenir-redemption', { user: req.user, data: data.rows });
+    } catch (e) {
+        req.flash('failure', e.error);
+        return res.redirect('/');
+    } finally {
+        connect.release();
+    }
+});
+
+router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const data = await connect.query(`
+            SELECT 
+                tbl_users.fullname AS main_fullname, 
+                s_user.fullname AS spouse_fullname
+            FROM 
+                tbl_users  
+            LEFT JOIN
+                tbl_users s_user
+            ON
+                 s_user.parent_user=tbl_users.id::TEXT
+            WHERE
+                 tbl_users.type = $1
+            AND 
+                s_user.fullname IS NOT NULL
+        `, ['MAIN']);
+        return res.render('report/confirm-spouse', { user: req.user, data: data.rows });
+    } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/');
     } finally {
