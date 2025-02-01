@@ -172,10 +172,16 @@ const HomeComponent = () => {
   const getAccommodationCard = (accommodationData) => {
     if (!accommodationData) return null;
 
-    const formattedCheckin = moment(accommodationData.checkin).format("D");
-    const formattedCheckout = moment(accommodationData.checkout).format(
-      "D MMM"
-    );
+    let formattedCheckin, formattedCheckout;
+    
+    if (accommodationData.checkin && accommodationData.checkout) {
+      formattedCheckin = moment(accommodationData.checkin).format("D");
+      formattedCheckout = moment(accommodationData.checkout).format("D MMM");
+    } else {
+      // Default to 6-8 Feb when no dates are provided
+      formattedCheckin = "6";
+      formattedCheckout = "8 Feb";
+    }
 
     return {
       info: `${formattedCheckin} - ${formattedCheckout}`,
