@@ -13,11 +13,7 @@
 
         <div class="w-full max-w-full p-4 bg-white rounded-lg  shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
     
-        <% if (is_edit == 1) { %>
-        <form class="mx-auto" method="POST" onsubmit="updateProgram(event)" enctype="multipart/form-data" id="program-forms">
-        <% } else {%>
-        <form class="mx-auto" method="POST" onsubmit="submitPrograms(event)" enctype="multipart/form-data" id="program-forms">
-        <% } %>
+        <form class="mx-auto" method="POST"  <%= is_edit == 1 ? 'onsubmit=updateProgram(event)' : 'onsubmit=submitPrograms(event)' %> enctype="multipart/form-data" id="program-forms">
             <!-- TITLE -->
             <div class="mb-5">
                 <label for="title_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title ID<p class="text-red-500">*</p></label>
@@ -269,7 +265,7 @@
         </div> 
     </div>
   </div>
-</main>
+  </main>
 </div>
 
 <script>

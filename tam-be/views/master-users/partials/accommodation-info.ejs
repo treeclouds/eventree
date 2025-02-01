@@ -1,0 +1,92 @@
+<h1 class="font-bold text-xl sm:text-2xl mb-5">Accommodation</h1>
+                <div class="mb-5">
+                    <label for="accommodation_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel</label>
+                    <select name="accommodation_id" id="accommodation_id" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                        <option value="" selected>Choose user Hotel</option>
+                        <% accommodation.forEach(element => { %>
+                            <% if(is_edit == 1 && userAccommodation) { %>
+                                <option value="<%= element.id %>" <%= userAccommodation.accommodation_id === element.id ? "selected" : "" %> >   <%= element.hotel_name ?? '-' %></option>
+                            <% } else { %>
+                                <option value="<%= element.id %>"> <%= element.hotel_name ?? '-' %></option>
+                            <% } %>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="mb-5">
+                    <label for="room_no" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel Room No</label>
+                    <% if(is_edit == 1 && userAccommodation) { %>
+                        <input type="text" name="room_no" id="room_no"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userAccommodation.room_no %>" required>
+                    <% } else { %>
+                        <input type="text" name="room_no" id="room_no"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } %>
+                </div>
+
+                <div class="mb-5">
+                        <label for="room_type" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel Room Type </label>
+                        <% if(is_edit == 1 && userAccommodation) { %>
+                        <select name="room_type" id="room_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <option value="" <%= userAccommodation.room_type === "" ? "selected" : "" %>  >Choose room type</option>
+                            <option value="KING" <%= userAccommodation.room_type === "KING" ?"selected" : "" %> >King</option>
+                            <option value="TWIN" <%= userAccommodation.room_type === "TWIN" ? "selected" : "" %> >Twin</option>
+                        </select>
+                        <% } else { %>
+                            <select name="room_type" id="room_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                                <option value="" selected >Choose room type</option>
+                                <option value="KING">King</option>
+                                <option value="TWIN">Twin</option>
+                            </select>
+                        <% } %>
+                </div>
+
+                <div class="mb-5">
+                    <label for="room_preferences" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel Room Preferences</label>
+                    <% if(is_edit == 1 && userAccommodation) { %>
+                        <input type="text" value="<%= userAccommodation.room_preferences  %>" name="room_preferences" id="room_preferences"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } else { %>
+                        <input type="text" name="room_preferences" id="room_preferences"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } %>
+
+                </div>
+
+                <div class="mb-5">
+                    <label for="room_remark" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Hotel Room Remark</label>
+                    <% if(is_edit == 1 && userAccommodation) { %>
+                        <input type="text" value="<%= userAccommodation.room_remark %>" name="room_remark" id="room_remark"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } else { %>
+                        <input type="text" name="room_remark" id="room_remark"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } %>
+                </div>
+
+                <div class="mb-5 flex">
+                    <div class="w-2/3 mr-5">
+                        <label for="start-time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check-In</label>
+                       <div class="relative">
+                       
+                        <input type="datetime-local" id="check_in" name="check_in" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
+                        value="<%= is_edit == 1 && userAccommodation ? 
+                        (() => {
+                            const date = new Date(userAccommodation.check_in);
+                            const pad = (num) => String(num).padStart(2, '0');
+                            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+                        })() 
+                        : '' 
+                    %>" />
+                       </div>
+                    </div>
+                    <div class="w-2/3 ml-5">
+                        <label for="end-time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check-Out</label>
+                        <div class="relative">
+                           
+                            <input type="datetime-local" id="check_out" name="check_out" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
+                            value="<%= is_edit == 1 && userAccommodation ? 
+                                (() => {
+                                    const date = new Date(userAccommodation.check_out);
+                                    const pad = (num) => String(num).padStart(2, '0');
+                                    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+                                })() 
+                                : '' 
+                            %>"  />
+                        </div>
+                    </div>
+                </div>

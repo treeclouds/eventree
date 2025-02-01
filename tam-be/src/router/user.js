@@ -138,7 +138,7 @@ router.post('/import-user', async (req, res, next) => {
         // Always release the database connection
         await connect.release();
     }
-}); 
+});
 
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
@@ -220,35 +220,37 @@ router.post('/update/:id', async (req, res, next) => {
             }
         }
 
-        const checkSouvenir = await connect.query(`
+        if (souvenir_date && souvenir_start_time) {
+            const checkSouvenir = await connect.query(`
             SELECT * FROM tbl_user_souvenir WHERE user_id = $1    
         `, [id]);
 
-        if (checkSouvenir.rowCount == 0) {
-            await connect.query(`
+            if (checkSouvenir.rowCount == 0) {
+                await connect.query(`
                 INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
                 VALUES($1, $2, $3, $4, $5, $6, $7)    
             `, [
-                id,
-                souvenir_id,
-                souvenir_date,
-                souvenir_start_time,
-                souvenir_end_time,
-                souvenir_location,
-                false
-            ]);
-        } else {
-            await connect.query(`
+                    id,
+                    souvenir_id,
+                    souvenir_date,
+                    souvenir_start_time,
+                    souvenir_end_time,
+                    souvenir_location,
+                    false
+                ]);
+            } else {
+                await connect.query(`
                 UPDATE tbl_user_souvenir SET souvenir_id = $1, date = $2, start_time = $3, end_time = $4, location = $5    
                 WHERE user_id = $6
             `, [
-                souvenir_id,
-                souvenir_date,
-                souvenir_start_time,
-                souvenir_end_time,
-                souvenir_location,
-                id
-            ]);
+                    souvenir_id,
+                    souvenir_date,
+                    souvenir_start_time,
+                    souvenir_end_time,
+                    souvenir_location,
+                    id
+                ]);
+            }
         }
 
         return res.status(200).send({
@@ -484,21 +486,21 @@ router.get('/export', async (req, res) => {
             ORDER BY u.id ASC
         `;
         const result = await connect.query(query);
-        
+
         // Create workbook and worksheet
         const workbook = xlsx.utils.book_new();
         const worksheet = xlsx.utils.json_to_sheet(result.rows);
-        
+
         // Add worksheet to workbook
         xlsx.utils.book_append_sheet(workbook, worksheet, 'Users');
-        
+
         // Generate Excel file
         const excelBuffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-        
+
         // Set response headers
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         res.setHeader('Content-Disposition', 'attachment; filename=users.xlsx');
-        
+
         // Send the file
         res.send(excelBuffer);
     } catch (error) {

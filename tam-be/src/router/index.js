@@ -169,7 +169,7 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_souvenir     
         `);
 
-        res.render('master-users/forms', { user: req.user, listUser: users.rows, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0], data: user.rows[0], parentUser: userParent.rows, userSouvenir: userSouvenir.rows[0] ?? null, souvenir: souvenirList.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('master-users/forms', { user: req.user, listUser: users.rows, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0] ?? null, data: user.rows[0], parentUser: userParent.rows, userSouvenir: userSouvenir.rows[0] ?? null, souvenir: souvenirList.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         req.flash('failure', e);
         console.log(e);
@@ -203,7 +203,7 @@ router.get('/users/add', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_souvenir    
         `);
 
-        res.render('master-users/forms', { user: req.user, listUser: null, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, userSouvenir: null, souvenir: souvenirList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('master-users/forms', { user: req.user, listUser: null, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, userSouvenir: null, souvenir: souvenirList.rows, userData: null, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
         req.flash('failure', e);

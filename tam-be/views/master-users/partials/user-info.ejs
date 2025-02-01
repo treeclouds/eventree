@@ -1,0 +1,142 @@
+<div class="mb-5">
+    <label for="user_type" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">User Type <p class="text-red-500">*</p></label>
+    <% if(is_edit == 1) { %>
+        <select name="user_type" id="user_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
+            <option <%= userData.type === "MAIN" ? "selected" : "" %> value="MAIN">Main User</option>
+            <option <%= userData.type === "SPOUSE" ? "selected" : "" %> value="SPOUSE">Spouse User</option>
+            <option <%= userData.type === "PANITIA" ? "selected" : "" %> value="PANITIA">Panitia</option>
+        </select>
+    <% } else { %>
+        <select name="user_type" id="user_type" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" required>
+            <option value="" selected disabled>Choose user type</option>
+            <option value="MAIN">Main User</option>
+            <option value="SPOUSE">Spouse User</option>
+            <option value="PANITIA">Panitia</option>
+        </select>
+    <% } %>
+</div>
+
+<div class="flex items-center ps-4 border border-gray-200 rounded dark:border-gray-700">
+    <% if(is_edit == 1) { %>
+        <input id="is_eligible_spouse" type="checkbox" value="true" name="is_eligible_spouse" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" <%= userData.is_eligible_spouse  ? "checked" : "" %>>
+    <% } else { %>
+            <input id="is_eligible_spouse" type="checkbox" value="true" name="is_eligible_spouse" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" checked>
+    <% } %>
+    <label for="is_eligible_spouse" class="w-full py-4 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Is eligible for spouse</label>
+</div>
+
+
+<div class="mb-5" id="parent_user">
+   
+</div>
+
+<div class="mb-5">
+    <label for="fullname" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Fullname<p class="text-red-500">*</p></label>
+
+    <% if(is_edit == 1) { %>
+        <input type="text" name="fullname" id="fullname" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.fullname %>" required>
+        <input type="hidden" name="id_user" id="id_user" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.id %>" required>
+    <% } else { %>
+        <input type="text" name="fullname" id="fullname"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+    <% } %>
+</div>
+<div class="mb-5">
+    <label for="title" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Email<p class="text-red-500">*</p></label>
+    <% if(is_edit == 1) { %>
+        <input type="email" name="email" id="email"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.email %>" >
+    <% } else { %>
+        <input type="email" name="email" id="email"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+    <% } %>
+</div>
+
+<div class="mb-5">
+    <label for="phone" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Phone<p class="text-red-500">*</p></label>
+    <% if(is_edit == 1) { %>
+        <input type="number" name="phone" id="phone"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.phone %>" >
+    <% } else { %>
+        <input type="number" name="phone" id="phone"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+    <% } %>
+</div>
+<% if(is_edit != 1) { %>
+<div class="mb-5">
+    <label for="password" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Password<p class="text-red-500">*</p></label>
+        <input type="text" name="password" id="password"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+</div>
+<% } %>
+
+<div class="mb-5">
+    <label for="meal_prefereneces" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Meal Preferences</label>
+    <% if(is_edit == 1) { %>
+        <select name="meal_prefereneces" id="meal_prefereneces"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+            <option <%= userData.meal_prefereneces === "" ? "selected" : "" %>  >Choose meal preferences</option>
+            <option <%= userData.meal_prefereneces === "VEGAN" ? "selected" : "" %> value="VEGAN">Vegan</option>
+            <option <%= userData.meal_prefereneces === "NON-VEGAN" ? "selected" : "" %> value="NON-VEGAN">Non-Vegan</option>
+        </select>
+    <% } else { %>
+        <select name="meal_prefereneces" id="meal_prefereneces"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+            <option value="" selected>Choose meal preferences</option>
+            <option value="VEGAN">Vegan</option>
+            <option value="NON-VEGAN">Non-Vegan</option>
+        </select>
+    <% } %>
+</div>
+
+<div class="mb-5">
+    <label for="category" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Category<p class="text-red-500">*</p></label>
+    <% if(is_edit == 1) { %>
+        <select name="category" id="category"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+            <option <%= userData.category === "Regular" ? "selected" : "" %> value="Regular">Regular</option>
+            <option <%= userData.category === "VIP" ? "selected" : "" %> value="VIP">VIP</option>
+        </select>
+    <% } else { %>
+        <select name="category" id="category"  class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+            <option value="" selected disabled>Choose user category</option>
+            <option value="Regular">Regular</option>
+            <option value="VIP">VIP</option>
+        </select>
+    <% } %>
+</div>
+
+<div class="mb-5">
+    <label for="gender" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Gender<p class="text-red-500">*</p></label>
+    <% if(is_edit == 1) { %>
+        <select name="gender" id="gender" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+            <option <%= userData.gender === "Mr." ? "selected" : "" %> value="Mr.">Mr.</option>
+            <option <%= userData.gender === "Ms." ? "selected" : "" %> value="Ms.">Ms.</option>
+        </select>
+    <% } else { %>
+        <select name="gender" id="gender" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+            <option value="" selected disabled>Choose user gender</option>
+            <option value="Mr.">Mr.</option>
+            <option value="Ms.">Ms.</option>
+        </select>
+    <% } %>
+</div>
+
+<div class="mb-5">
+    <label for="company" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Company Name<p class="text-red-500">*</p></label>
+    <% if(is_edit == 1) { %>
+        <input type="text" name="company" id="company"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.company_name %>" required>
+    <% } else { %>
+        <input type="text" name="company" id="company"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+    <% } %>
+</div>
+
+<div class="mb-5">
+    <label for="company_branch" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Company Branch<p class="text-red-500">*</p></label>
+
+    <% if(is_edit == 1) { %>
+        <input type="text" name="company_branch" id="company_branch"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.company_branch %>" required>
+    <% } else { %>
+        <input type="text" name="company_branch" id="company_branch"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+    <% } %>
+</div>
+
+<div class="mb-5">
+    <label for="detail_position" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Detail Position<p class="text-red-500">*</p></label>
+    <% if(is_edit == 1) { %>
+        <input type="text" name="detail_position" id="detail_position"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userData.position %>" required>
+    <% } else { %>
+        <input type="text" name="detail_position" id="detail_position"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+    <% } %>
+</div>

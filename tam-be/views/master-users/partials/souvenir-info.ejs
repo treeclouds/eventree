@@ -1,0 +1,62 @@
+<h1 class="font-bold text-xl sm:text-2xl mb-5">Souvenir</h1>
+
+                <div class="mb-5">
+                    <label for="souvenir_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Souvenir</label>
+                    <select name="souvenir_id" id="souvenir_id" class="min-w-60 w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                        <option value="" selected disabled>Choose souvenir</option>
+                        <% souvenir.forEach(element => { %>
+                            <% if(is_edit == 1 && userSouvenir) { %>
+                                <option value="<%= element.id %>" <%= userSouvenir.souvenir_id === element.id ? "selected" : "" %> >   <%= element.name ?? '-' %></option>
+                            <% } else { %>
+                                <option value="<%= element.id %>"> <%= element.name ?? '-' %></option>
+                            <% } %>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="mb-5">
+                    <div class="">
+                        <label for="souvenir_date" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date</label>
+                        <input type="date" id="souvenir_date" name="souvenir_date" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" 
+                        value="<%= is_edit == 1 && userSouvenir ?new Date(userSouvenir.date).toLocaleDateString('en-CA'):  '' %>" />
+                    </div>
+                </div>
+
+                <div class="mb-5 flex">
+                    <div class="w-2/3 mr-5">
+                        <label for="souvenir_start_time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Start Time</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                                <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <input type="time" id="souvenir_start_time" name="souvenir_start_time" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
+                            value="<%= is_edit == 1 && userSouvenir ? userSouvenir.start_time: '' 
+                        %>" />
+                        </div>
+                    </div>
+                    <div class="w-2/3 ml-5">
+                        <label for="souvenir_end_time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">End Time</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                                <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <input type="time" id="souvenir_end_time" name="souvenir_end_time" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
+                            value="<%= is_edit == 1 && userSouvenir ? userSouvenir.end_time : '' %>"  />
+                        </div>
+                    </div>
+                    
+                </div>
+
+                <div class="mb-5">
+                    <label for="souvenir_location" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Claim Location</label>
+
+                    <% if(is_edit == 1 && userSouvenir) { %>
+                        <input type="text" name="souvenir_location" id="souvenir_location" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value="<%= userSouvenir.location %>" >
+                    <% } else { %>
+                        <input type="text" name="souvenir_location" id="souvenir_location"  class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" >
+                    <% } %>
+                </div>
