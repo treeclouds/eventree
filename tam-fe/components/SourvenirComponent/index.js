@@ -125,7 +125,7 @@ const Souvenir = () => {
                 <p className="body-01 color-default semibold">
                   {item.program_name || "Gala Dinner"}
                 </p>
-                <p className="dim body-02">{"Required for souvenir"}</p>
+                <p className="dim body-02">{item.is_mandatory && "Required for souvenir"}</p>
               </div>
             )}
             {item.status !== "PENDING" && (
