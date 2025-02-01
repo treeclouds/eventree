@@ -84,6 +84,21 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                       SELECT COUNT(id) AS total FROM tbl_users WHERE login = $1    
                 `, [false]);
 
+        const loggedInByType = await connect.query(`
+            SELECT 
+                SUM(CASE WHEN "type" = 'MAIN' THEN 1 ELSE 0 END) AS MAIN,
+                SUM(CASE WHEN "type" = 'SPOUSE' THEN 1 ELSE 0 END) AS SPOUSE
+            FROM tbl_users
+            WHERE login = $1
+        `, [true]);
+
+        const mealPreferencesByType = await connect.query(`
+            SELECT 
+                SUM(CASE WHEN "meal_preferences" = 'VEGAN' THEN 1 ELSE 0 END) AS vegan,
+                SUM(CASE WHEN "meal_preferences" = 'NON-VEGAN' THEN 1 ELSE 0 END) AS non_vegan
+            FROM tbl_users
+        `);
+
         res.render('index', {
             user: req.user, data: {
                 check_in_total: userProgram.rows[0].total_user_program,
@@ -95,7 +110,9 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 spouse_total: spouse.rows[0].total,
                 spouse_not_confirmed_total: unconfirmedSpouse.rows[0].total,
                 loggedin_user: loggedinUser.rows[0].total ?? 0,
-                not_loggedin_user: notLoggedinUser.rows[0].total ?? 0
+                not_loggedin_user: notLoggedinUser.rows[0].total ?? 0,
+                logged_in_types: loggedInByType.rows[0],
+                meal_preferences_types: mealPreferencesByType.rows[0]
             }
         });
     } catch (e) {
@@ -433,7 +450,6 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
                 GROUP BY tbl_survey.id
                 ORDER BY tbl_survey.created_at DESC
             `, [`%${query.search}%`]);
-
 
             return res.json({ data: params.rows });
         } else if (query.page >= 1) {

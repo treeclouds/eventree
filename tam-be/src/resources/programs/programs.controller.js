@@ -338,8 +338,9 @@ LIMIT $2 OFFSET $3;
         }
     },
     checkinProgram: async (req, res) => {
-        const connect = await pool.connect();
+        let connect;
         try {
+            connect = await pool.connect();
             await connect.query('BEGIN');
 
             const { qr_result } = req.params;
@@ -354,7 +355,7 @@ LIMIT $2 OFFSET $3;
 
             if (checkResult.rowCount === 0) {
                 await connect.query('ROLLBACK');
-                return res.status(403).send({
+                return res.status(403).json({
                     status: false,
                     message: "Access pass not registered!"
                 });
@@ -371,7 +372,7 @@ LIMIT $2 OFFSET $3;
 
             if (userPrograms.rowCount === 0) {
                 await connect.query('ROLLBACK');
-                return res.status(403).send({
+                return res.status(403).json({
                     status: false,
                     message: "You're not a participant of this program!"
                 });
@@ -401,37 +402,24 @@ LIMIT $2 OFFSET $3;
 
             await connect.query('COMMIT');
 
-            return res.status(200).send({
+            return res.status(200).json({
                 status: true,
                 message: 'SUCCESS'
             });
 
         } catch (error) {
-            await connect.query('ROLLBACK');
-
-            // Log the error with more context
-            console.error('Checkin Error:', {
-                error: error.message,
-                code: error.code,
-                detail: error.detail,
-                user: req.user?.id,
-                qr: req.params?.qr_result
-            });
-
-            // If it's a deadlock, return a specific message
-            if (error.code === '40P01') {
-                return res.status(409).send({
-                    status: false,
-                    message: 'Please try again in a moment'
-                });
+            if (connect) {
+                await connect.query('ROLLBACK');
             }
-
-            return res.status(500).send({
+            console.error('Error in checkinProgram:', error);
+            return res.status(500).json({
                 status: false,
-                message: 'Server failure!'
+                message: "An error occurred while processing your request"
             });
         } finally {
-            connect.release();
+            if (connect) {
+                connect.release();
+            }
         }
     },
     checkinUpnextProgram: async (req, res) => {
