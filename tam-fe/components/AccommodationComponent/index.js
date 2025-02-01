@@ -32,7 +32,7 @@ const ProgramDetail = ({ data, loading, error }) => {
       shuttle: [
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Airport to Hotel Mulia - Arrival",
+          title: "Airport to Hotel Mulia",
           times: [
             "09:00",
             "09:45",
@@ -54,67 +54,67 @@ const ProgramDetail = ({ data, loading, error }) => {
         },
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Hotel Mulia to Ulam - Informal Dinner",
+          title: "Hotel Mulia to Ulam",
           times: ["17:20", "17:35"],
         },
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Ulam to Hotel Mulia - Return",
+          title: "Ulam to Hotel Mulia",
           times: ["20:00", "20:15"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 2 - DPA Event",
+          title: "Hotel Mulia to BNDCC 2",
           times: ["07:15", "07:45"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Mulia - DPA Event Return",
+          title: "BNDCC 2 to Hotel Mulia",
           times: ["11:45", "12:15"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 2 - Service Manager Dinner",
+          title: "Hotel Mulia to BNDCC 2",
           times: ["16:45", "17:15"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Mulia - Service Manager Dinner Return",
+          title: "BNDCC 2 to Hotel Mulia",
           times: ["20:30", "21:00"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 1 - Rangga Event",
+          title: "Hotel Mulia to BNDCC 1",
           times: ["07:45"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Mulia - Rangga Event Return",
+          title: "BNDCC 1 to Hotel Mulia",
           times: ["11:30"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 1 - Toyota Convention",
+          title: "Hotel Mulia to BNDCC 1",
           times: ["08:15"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Mulia - Toyota Convention Return",
+          title: "BNDCC 1 to Hotel Mulia",
           times: ["11:30"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 1 - Gala Dinner",
+          title: "Hotel Mulia to BNDCC 1",
           times: ["18:20"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Mulia - Gala Dinner Return",
+          title: "BNDCC 1 to Hotel Mulia",
           times: ["21:00"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to Airport - Departure",
+          title: "Hotel Mulia to Airport",
           times: [
             "05:00",
             "06:00",
@@ -140,52 +140,52 @@ const ProgramDetail = ({ data, loading, error }) => {
       shuttle: [
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Airport to Hotel Sofitel - Arrival",
+          title: "Airport to Hotel Sofitel",
           times: ["09:00", "13:00", "17:00", "21:00"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Sofitel to BNDCC 2 - DPA Event",
+          title: "Hotel Sofitel to BNDCC 2",
           times: ["07:40", "07:50"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Sofitel - DPA Event Return",
+          title: "BNDCC 2 to Hotel Sofitel",
           times: ["11:45", "11:55"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Sofitel to BNDCC 2 - Service Manager Dinner",
+          title: "Hotel Sofitel to BNDCC 2",
           times: ["17:05", "17:20"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Sofitel - Service Manager Dinner Return",
+          title: "BNDCC 2 to Hotel Sofitel",
           times: ["20:30", "20:45"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Sofitel to BNDCC 1 - Toyota Convention",
+          title: "Hotel Sofitel to BNDCC 1",
           times: ["08:15", "08:25"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Sofitel - Toyota Convention Return",
+          title: "BNDCC 1 to Hotel Sofitel",
           times: ["11:30", "11:40"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Sofitel to Hotel Mulia - Spouse Program",
+          title: "Sofitel to Hotel Mulia",
           times: ["08:05", "08:30"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to Sofitel - Spouse Program Return",
+          title: "Hotel Mulia to Sofitel",
           times: ["12:00", "12:25"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Sofitel to Airport - Departure",
+          title: "Hotel Sofitel to Airport",
           times: [
             "05:00",
             "06:00",
@@ -211,42 +211,42 @@ const ProgramDetail = ({ data, loading, error }) => {
       shuttle: [
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Airport to Hotel Conrad - Arrival",
+          title: "Airport to Hotel Conrad",
           times: ["09:00", "12:00", "15:00", "18:00"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Conrad to BNDCC 1 - Toyota Convention",
+          title: "Hotel Conrad to BNDCC 1",
           times: ["08:05", "08:20"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Conrad - Toyota Convention Return",
+          title: "BNDCC 1 to Hotel Conrad",
           times: ["11:30", "11:45"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Conrad to Hotel Mulia - Spouse Program",
+          title: "Conrad to Hotel Mulia",
           times: ["08:05", "08:30"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to Conrad - Spouse Program Return",
+          title: "Hotel Mulia to Conrad",
           times: ["12:00", "12:35"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Conrad to BNDCC 1 - Gala Dinner",
+          title: "Hotel Conrad to BNDCC 1",
           times: ["18:10", "18:25"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Conrad - Gala Dinner Return",
+          title: "BNDCC 1 to Hotel Conrad",
           times: ["21:00", "21:15"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Conrad to Airport - Departure",
+          title: "Hotel Conrad to Airport",
           times: [
             "05:00",
             "06:00",
@@ -272,7 +272,7 @@ const ProgramDetail = ({ data, loading, error }) => {
       shuttle: [
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Airport to Hotel Courtyard - Arrival",
+          title: "Airport to Hotel Courtyard",
           times: [
             "09:00",
             "10:00",
@@ -290,67 +290,67 @@ const ProgramDetail = ({ data, loading, error }) => {
         },
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 2 - GR DPA",
+          title: "Hotel Courtyard to BNDCC 2",
           times: ["15:20", "15:35"],
         },
         {
           date: "2025-02-05T00:00:00Z",
-          title: "BNDCC 2 to Hotel Courtyard - GR DPA Return",
+          title: "BNDCC 2 to Hotel Courtyard",
           times: ["17:30", "17:45"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 2 - DPA Event",
+          title: "Hotel Courtyard to BNDCC 2",
           times: ["07:35", "07:40", "07:50"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Courtyard - DPA Event Return",
+          title: "BNDCC 2 to Hotel Courtyard",
           times: ["11:45", "11:55", "12:00"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 2 - Service Manager Dinner",
+          title: "Hotel Courtyard to BNDCC 2",
           times: ["17:20"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Courtyard - Service Manager Dinner Return",
+          title: "BNDCC 2 to Hotel Courtyard",
           times: ["20:30"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Courtyard to Pirates Cruise - Star Award Dinner",
+          title: "Hotel Courtyard to Pirates Cruise",
           times: ["15:30"],
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Pirates Cruise to Hotel Courtyard - Star Award Dinner Return",
+          title: "Pirates Cruise to Hotel Courtyard",
           times: ["19:15"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 1 - Toyota Convention",
+          title: "Hotel Courtyard to BNDCC 1",
           times: ["08:05", "08:20"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Courtyard - Toyota Convention Return",
+          title: "BNDCC 1 to Hotel Courtyard",
           times: ["11:30", "11:45"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 1 - Gala Dinner",
+          title: "Hotel Courtyard to BNDCC 1",
           times: ["18:10", "18:25"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Courtyard - Gala Dinner Return",
+          title: "BNDCC 1 to Hotel Courtyard",
           times: ["21:00", "21:15"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Courtyard to Airport - Departure",
+          title: "Hotel Courtyard to Airport",
           times: [
             "05:00",
             "07:00",
@@ -368,7 +368,7 @@ const ProgramDetail = ({ data, loading, error }) => {
       shuttle: [
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Airport to Hotel Movenpick - Arrival",
+          title: "Airport to Hotel Movenpick",
           times: [
             "09:00",
             "09:30",
@@ -390,17 +390,17 @@ const ProgramDetail = ({ data, loading, error }) => {
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Movenpick to BNDCC 1 - Toyota Convention",
+          title: "Hotel Movenpick to BNDCC 1",
           times: ["08:00"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Movenpick - Toyota Convention Return",
+          title: "BNDCC 1 to Hotel Movenpick",
           times: ["11:30"],
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Movenpick to Airport - Departure",
+          title: "Hotel Movenpick to Airport",
           times: [
             "05:00",
             "05:30",
@@ -698,9 +698,11 @@ const ProgramDetail = ({ data, loading, error }) => {
                 <div key={scheduleIndex}>
                   {" "}
                   {/* Use div instead of fragment for better performance */}
-                  <p className="body-01"> {schedule.title || ""} </p>
+                  <p className="body-01 dim">Destination:</p>
+                  <p className="body-01 bold"> From {schedule.title || ""} </p>
+                  <br></br>
                   <p className="body-01">
-                    {schedule.times?.length || "0"} Shuttle{" "}
+                    {schedule.times?.length || "0"} Schedule{" "}
                     {t("accommodation.available")}
                   </p>
                   <Gap height="1rem" />
