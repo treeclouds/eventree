@@ -116,7 +116,7 @@ const Souvenir = () => {
                       />
                     </>
                   ) : (
-                    t("souvenir.require")
+                    item.is_mandatory && t("souvenir.require")
                   )}
                 </p>
               </div>
