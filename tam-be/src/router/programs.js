@@ -230,22 +230,24 @@ router.post('/create', async (req, res, next) => {
         }
 
         // var rundown_parse = JSON.parse(rundown);
-        for (let i = 0; i < activity_id.length; i++) {
-            const aID = activity_id[i];
-            const aEN = activity_en[i];
-            const aT = rundown_time[i];
-            console.log(aID);
-            console.log(aEN);
-            console.log(aT);
-            await connect.query(`
-                INSERT INTO tbl_program_rundown (program_id, start_time, activity_id, activity_en)    
-                VALUES($1, $2, $3, $4)
-            `, [
-                insertProgram.rows[0].id,
-                aT,
-                aID,
-                aEN
-            ]);
+        if (activity_id) {
+            for (let i = 0; i < activity_id.length; i++) {
+                const aID = activity_id[i];
+                const aEN = activity_en[i];
+                const aT = rundown_time[i];
+                console.log(aID);
+                console.log(aEN);
+                console.log(aT);
+                await connect.query(`
+                    INSERT INTO tbl_program_rundown (program_id, start_time, activity_id, activity_en)    
+                    VALUES($1, $2, $3, $4)
+                `, [
+                    insertProgram.rows[0].id,
+                    aT,
+                    aID,
+                    aEN
+                ]);
+            }
         }
 
         await connect.query('COMMIT');
