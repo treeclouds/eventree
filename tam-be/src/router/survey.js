@@ -124,7 +124,7 @@ router.post('/delete-survey/:id', async (req, res, next) => {
         const { id } = req.params;
 
         await connect.query(`
-            DELETE FROM tbl_survey WHERE id::TEXT = $1    
+            DELETE FROM tbl_survey WHERE id = $1    
         `, [id]);
 
         await connect.query(`
