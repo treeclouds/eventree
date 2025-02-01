@@ -6,6 +6,7 @@ export const Wrapper = styled.div`
   overflow-y: auto;
   scroll-behavior: smooth;
   overflow-x: hidden;
+  scroll-snap-type: y mandatory;
 `;
 
 export const PaddingHomeWrapper = styled.div`
@@ -92,15 +93,9 @@ export const Section = styled.div`
   flex-direction: column;
   justify-content: flex-start;
   margin-bottom: 2rem;
-  position: ${props => props.$isFooter ? 'static' : 'sticky'};
-  top: 0;
-  transition: all 0.3s ease-out;
-  opacity: 1;
-  visibility: visible;
 
-  &.fade-out {
-    opacity: 0;
-    visibility: hidden;
+  &#section-1, &#section-2, &#section-3, &#section-4, &#section-5 {
+    scroll-snap-align: start;
   }
 
   &#section-1 { z-index: 1; }
