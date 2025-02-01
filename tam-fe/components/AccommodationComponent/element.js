@@ -1,6 +1,7 @@
 import { colors } from "@/utils/colors";
 import styled from "styled-components";
 import { Drawer } from "@mui/material";
+
 export const HeaderWrapper = styled.div`
   display: grid;
   padding: 5%;
@@ -204,15 +205,16 @@ export const ScheduleWrapper = styled.div`
   padding: 5%;
   border-radius: 16px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  row-gap: 1rem;
-  column-gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 1rem;
+  justify-content: start;
   .item-schedule {
     text-align: center;
     background-color: ${colors.naturalSoftest};
     border: 1px solid ${colors.outlineBold};
-    padding: 10%;
+    padding: 15%;
     border-radius: 15px;
+    width: fit-content;
   }
   overflow-y: auto;
 `;
