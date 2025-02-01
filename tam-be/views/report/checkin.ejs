@@ -1,0 +1,101 @@
+<%-include("../partials/header.ejs",{ title: "Check In Report" })-%>
+
+<div>
+    <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
+    <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+    <style>
+      .dataTables_length select {
+          width: 60px;
+          height: auto;
+      }
+     </style>
+    <%-include("../partials/dashboard/sidebar.ejs")-%>
+    <main>
+        <div class="p-4 sm:ml-64">
+            <div class="p-4 mt-14 ">
+                <div class="flex justify-between pb-5">
+                    <h1 class="font-bold text-xl sm:text-2xl">Check-In Report</h1>
+                </div>
+                <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
+              
+                    <label for="table-search" class="sr-only">Search</label>
+                </div>
+                <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
+                   
+                    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                            <tr>
+                                <th scope="col" class="p-4">
+                                    No
+                                </th>
+                                <th scope="col" class="px-6 py-3">
+                                    Program
+                                </th>
+                                <th scope="col" class="px-6 py-3">
+                                    User
+                                </th>
+                                <th scope="col" class="px-6 py-3">
+                                    Check In Date
+                                </th>
+                                <th scope="col" class="px-6 py-3">
+                                    Seat/Gate
+                                </th>
+                                <th scope="col" class="px-6 py-3">
+                                    Action
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% data.forEach((item, index) => { %>
+                                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 py-5">
+                                    <td class="px-6 py-4">
+                                        <%= index+1 %>.
+                                    </td>
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                        <div>
+                                          <%= item.program_name  %>
+                                        </div>
+                                    </th>
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                        <div>
+                                          <%= item.user_fullname  %>
+                                        </div>
+                                    </th>
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                        <div>
+                                          <%= item.date  %>
+                                        </div>
+                                    </th>
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                          <%= item.gate  %>/   <%= item.seat  %>
+                                    </th>
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                        <div>
+                                            <a href="/checkin/cancel/<%= item.id %>"  type="button" class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900">Cancel Checkin</a>
+                                        </div>
+                                    </th>
+                                </tr>
+                               
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<% if (successMessage) { %>
+    <script>
+     Swal.fire({
+       toast: true,
+       timerProgressBar: true,
+       title: 'Success',
+       text: '<%= successMessage %>',
+       icon: 'success',
+       position: "top-end",
+       showConfirmButton: false,
+       timer: 3000,
+     });
+   </script>
+<% } %>

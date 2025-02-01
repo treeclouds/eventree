@@ -17,27 +17,37 @@ module.exports = {
                 status: true,
                 message: "SUCCESS",
                 count: survey.rows[0].total,
-                thumbnail: 'souvenir.png',
+                thumbnail: 'souvenir.jpeg',
             });
         } catch (e) {
-            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     getList: async (req, res, next) => {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
+            const { lang } = req.query;
+            let lang_query = ``;
+            if (lang == 'id') {
+                lang_query = `
+                    tbl_programs.title_id AS program_name,
+                `;
+            } else {
+                lang_query = `
+                tbl_programs.title_en AS program_name,
+            `;
+            }
             let query = ` SELECT 
                     tbl_user_survey.survey_id AS id,
                     tbl_user_survey.status AS status,
                     tbl_survey.is_required AS is_mandatory,
-                    tbl_programs.title_en AS program_name,
+                    ${lang_query}
                     tbl_programs.image AS program_image
                 FROM 
                     tbl_user_survey 
@@ -64,26 +74,48 @@ module.exports = {
                 }
             });
         } catch (e) {
-            console.log(e)
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     getDetail: async (req, res, next) => {
         const connect = await pool.connect();
         try {
             const { id } = req.params;
+            const { lang } = req.query;
+            let lang_query = ``;
+            let question_query = ``;
+
+            if (lang == 'id') {
+                question_query = `
+                    question_id AS question,  
+                    option_question_id AS options,
+                `;
+                lang_query = `
+                    tbl_programs.title_id AS program_name,
+                    tbl_survey.finish_message_title_id AS finish_message_title,
+                    tbl_survey.finish_message_description_id AS finish_message_description,
+                `;
+            } else {
+                question_query = `
+                question_en AS question,  
+                option_question_en AS options,
+            `;
+                lang_query = `
+                    tbl_programs.title_en AS program_name,
+                    tbl_survey.finish_message_title_en AS finish_message_title,
+                    tbl_survey.finish_message_description_en AS finish_message_description,
+                `;
+            }
 
             const survey = await connect.query(`
                 SELECT 
-                    tbl_programs.title_en AS program_name,
+                    ${lang_query}
                     tbl_programs.image AS program_image,
-                    tbl_survey.finish_message_title_en AS finish_message_title,
-                    tbl_survey.finish_message_description_en AS finish_message_description,
                     tbl_survey.is_required AS is_mandatory
                 FROM 
                     tbl_survey 
@@ -101,8 +133,7 @@ module.exports = {
             const surveyQuestion = await connect.query(`
                 SELECT
                     id,
-                    question_en AS question,  
-                    option_question_en AS options,
+                    ${question_query}
                     type
                 FROM
                     tbl_survey_question
@@ -116,17 +147,18 @@ module.exports = {
                 data: {
                     survey: survey.rows[0] ?? null,
                     question: surveyQuestion.rows,
-                    status: userSurvey.rows[0].status
+                    status: userSurvey.rowCount > 0 ? userSurvey.rows[0].status : false
                 }
             });
 
         } catch (e) {
+            console.log(e);
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     submitAnswer: async (req, res, next) => {
@@ -134,14 +166,15 @@ module.exports = {
         try {
             const { id } = req.params;
             const { answer } = req.body;
-
+            console.log(answer);
             for (let i = 0; i < answer.length; i++) {
                 const e = answer[i];
+                console.log(e);
                 const checkQuestion = await connect.query(`
                     SELECT * FROM tbl_survey_question WHERE id = $1    
                 `, [e.id]);
 
-                if (checkQuestion.rowCount == 0) {
+                if (checkQuestion.rowCount > 0) {
                     await connect.query(`
                         INSERT INTO tbl_survey_answer(survey_id, question_id, user_id, answer)
                         VALUES($1, $2, $3, $4)    
@@ -169,7 +202,7 @@ module.exports = {
                 message: "Server failure!",
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
     getSurveyProgress: async (req, res, next) => {
@@ -183,7 +216,7 @@ module.exports = {
 
             const mandatorySurvey = await connect.query(`
                 SELECT 
-                    COUNT(tbl_survey.id) AS total_survey 
+                    COUNT(*) as total_survey
                 FROM 
                     tbl_user_survey
                 LEFT JOIN
@@ -194,7 +227,6 @@ module.exports = {
                     tbl_user_survey.user_id = $1     
                 AND
                     tbl_survey.is_required = $2
-                GROUP BY tbl_user_survey.id
             `, [id, true]);
 
             const completedSurvey = await connect.query(`
@@ -217,7 +249,7 @@ module.exports = {
                 result: {
                     total_mandatory: total_mandatory,
                     total_completed: total_completed,
-                    status_completed: total_mandatory == total_completed ? true : false,
+                    status_completed: total_mandatory <= total_completed ? true : false,
                     souvenir_claimed: userSouvenir.rows[0] ? userSouvenir.rows[0].claimed : false,
                 }
             });
@@ -227,7 +259,7 @@ module.exports = {
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            connect.release();
         }
     },
 }

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toyota Dealer Convention 2025 Invitation</title>
+</head>
+<body style="font-family: 'M PLUS 2', sans-serif, Helvetica, sans-serif; margin: 0; padding: 0; background-color: #f5f5f5; color-scheme: light dark; color: #333;">
+    <div style="max-width: 375px; margin: 0 auto; background-color: white; border: 1px solid #ddd; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);">
+        <div style="text-align: center; padding-top: 50px; background-color: #ffff;">
+            <img src="https://api.toyotadealerconvention.com/media?key=logo.png" alt="Toyota Dealer Convention Logo" style="width: 150px;">
+            <div style="color: #333; font-size: 24px; margin: 20px 0 10px;"></div>
+            <div style="color: #666; font-size: 15px; margin-top: 30px; margin-bottom: 20px;"></div>
+        </div>
+        <div style="text-align: center; padding: 80px; background-image: url('https://api.toyotadealerconvention.com/media?key=mail-bg.png');">
+            <div style="color: #333; font-size: 24px; margin: 20px 0 10px;"></div>
+            <div style="color: #666; font-size: 15px; margin-top: 30px; margin-bottom: 20px;"></div>
+        </div>
+        <div style="padding: 20px; text-align: left;">
+            <div style="margin-bottom: 20px;">
+                <p><strong>Dear</strong> <span style="color: #e74c3c; font-weight: bold;"><%= main_fullname %>,</span></p>
+                <p>Since your spouse doesn't have an email, we've sent the login link to you so you can share it with him/her.</p>
+            </div>
+            <hr>
+            <div style="margin-top: 20px;">
+                <!-- <p><span style="color: #e74c3c; font-weight: bold;">[Custom Message from Toyota, if any]</span></p> -->
+                <p>To confirm your spouse's participation, please have them log in using the link below and complete the process:</p>
+                <p>
+                    <a href="<%= token %>" style="word-break: break-word; overflow-wrap: break-word;">
+                        <%= token %>
+                    </a>
+                </p>
+            </div>
+            <button onclick="copy" style="display: inline-block; padding: 10px 20px; font-size: 16px; font-weight: bold; color: #003399; background-color: transparent; border: 2px solid #003399; border-radius: 100px; text-decoration: none; cursor: pointer; transition: all 0.3s ease; margin-top: 20px;">
+                <img src="../copy.png" style="vertical-align: middle; margin-right: 5px;">Copy Link
+            </button>
+            <div style="margin-top: 30px;">
+                <p>Please note, this link will serve as your login and can be used later as well.</p>
+            </div>
+            <div style="margin-top: 25px;">
+                <p>We can't wait to see you there!</p>
+            </div>
+            <div style="margin-top: 15px;">
+                <!-- <p style="color: #e74c3c; font-weight: bold;">[Tagline Toyota]</p> -->
+            </div>
+        </div>
+        <div style="text-align: center; padding: 20px; border-top: 1px solid #ddd;">
+            <span>Need help?</span> <br>
+            <img style="margin-top: 5px;width: 16px;height: 16px;" src="https://api.toyotadealerconvention.com/media?key=phone-call.png" />
+            <a href="#" style="color: #136FD8;">Contact Us</a>
+        </div>
+    </div>
+</body>
+</html>
+
+<script>
+    function copy() {
+
+
+
+   // Copy the text inside the text field
+  navigator.clipboard.writeText(<%= token %>);
+
+}
+</script>
