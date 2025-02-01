@@ -16,7 +16,7 @@ const { processMainUser, processSpouse, processSpouseProgram, processAccommodati
 const userController = require('../resources/user/user.controller.js'); // Assuming this is where the getLoggedInUsersByType function is defined
 
 router.post('/import-user', async (req, res, next) => {
-    const connect = await pool.connect();
+    const dbConnection = await pool.connect();
     try {
         // Check if file is uploaded
         if (!req.files) {
@@ -48,7 +48,7 @@ router.post('/import-user', async (req, res, next) => {
             const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
 
             // Find spouse program
-            const spProgD = await connect.query(
+            const spProgD = await dbConnection.query(
                 'SELECT * FROM tbl_programs WHERE access_pass = $1',
                 [data[2][13]]
             );
@@ -90,12 +90,12 @@ router.post('/import-user', async (req, res, next) => {
         const passBcrypted = await bcrypt.hash('P4ssw0rd', 10);
 
         // Begin database transaction
-        await connect.query('BEGIN');
+        await dbConnection.query('BEGIN');
 
         // Prepare program IDs map
         const programQueries = await Promise.all(
             listProgram.map(program =>
-                connect.query('SELECT id FROM tbl_programs WHERE access_pass = $1', [program])
+                dbConnection.query('SELECT id FROM tbl_programs WHERE access_pass = $1', [program])
             )
         );
         const programMap = new Map(
@@ -112,37 +112,37 @@ router.post('/import-user', async (req, res, next) => {
                 if (!e[5]) return; // Skip invalid entries
 
                 // Process main user
-                const mainUser = await processMainUser(connect, e, passBcrypted);
+                const mainUser = await processMainUser(dbConnection, e, passBcrypted);
                 if (!mainUser) return;
 
                 // Process related data concurrently
                 await Promise.all([
-                    processSpouse(connect, e, mainUser, passBcrypted, spouseProgram),
-                    processAccommodation(connect, e, mainUser),
-                    processSouvenir(connect, e, mainUser),
-                    processPrograms(connect, mainUser, e, programMap)
+                    processSpouse(dbConnection, e, mainUser, passBcrypted, spouseProgram),
+                    processAccommodation(dbConnection, e, mainUser),
+                    processSouvenir(dbConnection, e, mainUser),
+                    processPrograms(dbConnection, mainUser, e, programMap)
                 ]);
             }));
         }
 
         // Commit transaction and redirect
-        await connect.query('COMMIT');
+        await dbConnection.query('COMMIT');
         req.flash('success', 'Import user success!');
         return res.redirect('/users');
     } catch (error) {
         // Rollback transaction on error
-        await connect.query('ROLLBACK');
+        await dbConnection.query('ROLLBACK');
         console.error('Import error:', error);
         req.flash('failure', error.message);
         return res.redirect('/users');
     } finally {
         // Always release the database connection
-        await connect.release();
+        await dbConnection.release();
     }
 });
 
 router.post('/update/:id', async (req, res, next) => {
-    const connect = await pool.connect();
+    const dbConnection = await pool.connect();
     const { id } = req.params;
     try {
 
@@ -157,7 +157,7 @@ router.post('/update/:id', async (req, res, next) => {
         const sanitizedSouvenirStartTime = souvenir_start_time || null;
         const sanitizedSouvenirEndTime = souvenir_end_time || null;
 
-        await connect.query(`
+        await dbConnection.query(`
             UPDATE tbl_users SET
                 fullname = $1,
                 email = $2,
@@ -190,14 +190,14 @@ router.post('/update/:id', async (req, res, next) => {
             id
         ]);
 
-        const checkAccommodation = await connect.query(`
+        const checkAccommodation = await dbConnection.query(`
             SELECT * FROM tbl_user_accommodation WHERE user_id::TEXT = $1    
         `, [id]);
 
         if (accommodation_id) {
             console.log(checkAccommodation.rows);
             if (checkAccommodation.rowCount == 0) {
-                await connect.query(`
+                await dbConnection.query(`
                     INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out, user_id)
                     VALUES($1, $2, $3, $4, $5, $6, $7, $8)
                 `, [
@@ -212,7 +212,7 @@ router.post('/update/:id', async (req, res, next) => {
                 ]);
             } else {
                 console.log(check_in);
-                await connect.query(`
+                await dbConnection.query(`
                     UPDATE tbl_user_accommodation SET accommodation_id = $1, room_no = $2, room_type = $3, room_preferences = $4, room_remark = $5, check_in = $6, check_out = $7, user_id = $8 WHERE id = $9
                 `, [
                     accommodation_id,
@@ -229,15 +229,27 @@ router.post('/update/:id', async (req, res, next) => {
         }
 
         if (souvenir_date && souvenir_start_time) {
-            const checkSouvenir = await connect.query(`
+            const checkSouvenir = await dbConnection.query(`
             SELECT * FROM tbl_user_souvenir WHERE user_id = $1    
         `, [id]);
 
             if (checkSouvenir.rowCount == 0) {
-                await connect.query(`
+                await dbConnection.query(`
                 INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
                 VALUES($1, $2, $3, $4, $5, $6, $7)    
             `, [
+<<<<<<< HEAD
+                id,
+                souvenir_id,
+                sanitizedSouvenirDate,
+                sanitizedSouvenirStartTime,
+                sanitizedSouvenirEndTime,
+                souvenir_location,
+                false
+            ]);
+        } else {
+            await dbConnection.query(`
+=======
                     id,
                     souvenir_id,
                     sanitizedSouvenirDate,
@@ -248,6 +260,7 @@ router.post('/update/:id', async (req, res, next) => {
                 ]);
             } else {
                 await connect.query(`
+>>>>>>> origin/lutfi-dev
                 UPDATE tbl_user_souvenir SET souvenir_id = $1, date = $2, start_time = $3, end_time = $4, location = $5    
                 WHERE user_id = $6
             `, [
@@ -274,17 +287,17 @@ router.post('/update/:id', async (req, res, next) => {
             error: error.message
         });
     } finally {
-        connect.release();
+        dbConnection.release();
     }
 });
 
 router.post('/create', async (req, res, next) => {
-    const connect = await pool.connect();
+    const dbConnection = await pool.connect();
     try {
         const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation, room_no, room_type, room_preferences,
             room_remark, check_in, check_out, is_eligible_spouse, souvenir_id, souvenir_date, souvenir_start_time, souvenir_end_time, souvenir_location } = req.body;
         var passBcrypted = await bcrypt.hash(password, 10);
-        const insertUser = await connect.query(`
+        const insertUser = await dbConnection.query(`
                INSERT INTO tbl_users(
                     fullname,
                     email,
@@ -320,7 +333,7 @@ router.post('/create', async (req, res, next) => {
         ]);
 
         if (accommodation) {
-            await connect.query(`
+            await dbConnection.query(`
                 INSERT INTO tbl_user_accommodation(accommodation_id, room_no, room_type, room_preferences, room_remark, check_in, check_out,user_id)
                 VALUES($1, $2, $3, $4, $5, $6, $7, $8)
             `, [
@@ -336,7 +349,7 @@ router.post('/create', async (req, res, next) => {
         }
 
         if (souvenir_id) {
-            await connect.query(`
+            await dbConnection.query(`
                 INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
                 VALUES($1, $2, $3, $4, $5, $6, $7)    
             `, [
@@ -365,15 +378,15 @@ router.post('/create', async (req, res, next) => {
         //     message: 'Server failure!',
         // });
     } finally {
-        await connect.release();
+        await dbConnection.release();
     }
 });
 
 router.get('/invite-user/:id_user', async (req, res, next) => {
-    const connect = await pool.connect();
+    const dbConnection = await pool.connect();
     try {
         const { id_user } = req.params;
-        const user = await connect.query(`
+        const user = await dbConnection.query(`
             SELECT 
                 tbl_users.*
             FROM 
@@ -398,23 +411,23 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
 });
 
 router.post('/delete-user/:id', async (req, res, next) => {
-    const connect = await pool.connect();
+    const dbConnection = await pool.connect();
     try {
         const { id } = req.params;
 
-        await connect.query(`
+        await dbConnection.query(`
             DELETE FROM tbl_users WHERE id::TEXT = $1    
         `, [id]);
 
-        await connect.query(`
+        await dbConnection.query(`
             DELETE FROM tbl_user_survey WHERE user_id = $1    
         `, [id]);
 
-        await connect.query(`
+        await dbConnection.query(`
             DELETE FROM tbl_user_program WHERE user_id = $1    
         `, [id]);
 
-        await connect.query(`
+        await dbConnection.query(`
             DELETE FROM tbl_user_accommodation WHERE user_id = $1    
         `, [id]);
 
@@ -429,7 +442,7 @@ router.post('/delete-user/:id', async (req, res, next) => {
 
 router.post('/invite-bulk', async (req, res, next) => {
     const { list } = req.body;
-    const connect = await pool.connect();
+    const dbConnection = await pool.connect();
     try {
         // var listC = Array.isArray(list) ? list : [list]
         let listId = [];
@@ -443,7 +456,7 @@ router.post('/invite-bulk', async (req, res, next) => {
             for (let i = 0; i < listParse.length; i++) {
                 const e = listParse[i];
                 console.log(e);
-                const user = await connect.query(`
+                const user = await dbConnection.query(`
                         SELECT * FROM tbl_users WHERE id = $1 AND type = $2
                     `, [e, 'MAIN']);
                 console.log(user.rows);
@@ -455,7 +468,7 @@ router.post('/invite-bulk', async (req, res, next) => {
             }
         } else {
             console.log("sending to all not logged in users");
-            const users = await connect.query(`
+            const users = await dbConnection.query(`
                     SELECT * FROM tbl_users  WHERE type = $1 
                     AND login = false
                 `, ['MAIN']);
@@ -478,13 +491,13 @@ router.post('/invite-bulk', async (req, res, next) => {
             message: 'Server failure!',
         });
     } finally {
-        connect.release();
+        dbConnection.release();
     }
 });
 
 // Export users to Excel
 router.get('/export', async (req, res) => {
-    const connect = await pool.connect();
+    const dbConnection = await pool.connect();
     try {
         const query = `
             SELECT u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender, 
@@ -496,7 +509,7 @@ router.get('/export', async (req, res) => {
             WHERE u."type" = 'MAIN' OR u."type" = 'SPOUSE'
             ORDER BY u.id ASC
         `;
-        const result = await connect.query(query);
+        const result = await dbConnection.query(query);
 
         // Create workbook and worksheet
         const workbook = xlsx.utils.book_new();
@@ -519,7 +532,7 @@ router.get('/export', async (req, res) => {
         req.flash('failure', 'Failed to export users');
         res.redirect('/users');
     } finally {
-        await connect.release();
+        await dbConnection.release();
     }
 });
 
