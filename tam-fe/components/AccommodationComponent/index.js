@@ -103,13 +103,13 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Mulia to Sofitel",
-          times: ["11:30-12:00"],
+          times: ["11:30 - 12:00"],
           shuttleAvailable: 9
         },
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Mulia to Conrad",
-          times: ["11:30-12:05"],
+          times: ["11:30 - 12:05"],
           shuttleAvailable: 10
         },
         {
@@ -141,61 +141,61 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel Sofitel to BNDCC 2",
-          times: ["07:40", "07:50"],
+          times: ["07:40 - 07:50"],
           shuttleAvailable: 1
         },
         {
           date: "2025-02-06T00:00:00Z",
           title: "BNDCC 2 to Hotel Sofitel",
-          times: ["11:45", "12:15"],
+          times: ["11:45 - 12:15"],
           shuttleAvailable: 1
         },
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel Sofitel to BNDCC 2",
-          times: ["17:05", "17:20"],
+          times: ["17:05 - 17:20"],
           shuttleAvailable: 2
         },
         {
           date: "2025-02-06T00:00:00Z",
           title: "BNDCC 2 to Hotel Sofitel",
-          times: ["20:10", "20:40"],
+          times: ["20:10 - 20:40"],
           shuttleAvailable: 2
         },
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Sofitel to BNDCC 1",
-          times: ["08:15", "08:25"],
+          times: ["08:15 - 08:25"],
           shuttleAvailable: 4
         },
         {
           date: "2025-02-07T00:00:00Z",
           title: "BNDCC 1 to Hotel Sofitel",
-          times: ["11:30", "12:00"],
+          times: ["11:30 - 12:00"],
           shuttleAvailable: 4
         },
         {
           date: "2025-02-07T00:00:00Z",
           title: "Sofitel to Hotel Mulia",
-          times: ["08:05", "08:30"],
+          times: ["08:05 - 08:30"],
           shuttleAvailable: 9
         },
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Mulia to Sofitel",
-          times: ["11:30", "12:00"],
+          times: ["11:30 - 12:00"],
           shuttleAvailable: 9
         },
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Sofitel to BNDCC 1",
-          times: ["18:15", "18:25"],
+          times: ["18:15 - 18:25"],
           shuttleAvailable: 6
         },
         {
           date: "2025-02-07T00:00:00Z",
           title: "BNDCC 1 to Hotel Sofitel",
-          times: ["21:00", "21:30"],
+          times: ["21:00 - 21:30"],
           shuttleAvailable: 6
         },
         {

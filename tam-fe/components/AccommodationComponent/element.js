@@ -204,17 +204,18 @@ export const ScheduleWrapper = styled.div`
   background-color: ${colors.white};
   padding: 5%;
   border-radius: 16px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-  gap: 1rem;
-  justify-content: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  justify-content: flex-start;
   .item-schedule {
     text-align: center;
     background-color: ${colors.naturalSoftest};
     border: 1px solid ${colors.outlineBold};
-    padding: 15%;
-    border-radius: 15px;
-    width: fit-content;
+    padding: 0.8rem 1.2rem;
+    border-radius: 12px;
+    white-space: nowrap;
+    flex: 0 0 auto;
   }
   overflow-y: auto;
 `;
