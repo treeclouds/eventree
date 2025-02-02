@@ -130,7 +130,7 @@ module.exports = {
                         tbl_accommodation.longitude AS longitude,
                         ${information}
                         COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in) AS default_checkin,
-                        COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_out) AS default_checkout
+                        COALESCE(tbl_user_accommodation.check_out, tbl_accommodation.check_out) AS default_checkout
                     FROM  
                         tbl_accommodation 
                     LEFT JOIN
@@ -149,7 +149,7 @@ module.exports = {
                         tbl_accommodation.longitude AS longitude,
                         ${information}
                         COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_in) AS default_checkin,
-                        COALESCE(tbl_user_accommodation.check_in, tbl_accommodation.check_out) AS default_checkout
+                        COALESCE(tbl_user_accommodation.check_out, tbl_accommodation.check_out) AS default_checkout
                     FROM  
                         tbl_accommodation 
                     LEFT JOIN

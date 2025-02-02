@@ -247,7 +247,7 @@ router.post('/update/:id', async (req, res, next) => {
                     false
                 ]);
             } else {
-                await connect.query(`
+                await dbConnection.query(`
                 UPDATE tbl_user_souvenir SET souvenir_id = $1, date = $2, start_time = $3, end_time = $4, location = $5    
                 WHERE user_id = $6
             `, [
@@ -495,9 +495,9 @@ router.post('/invite-all-spouse', async (req, res, next) => {
             console.log('sending invitation for ' + user.email);
 
             await sendMail(
-                [user.email], 
-                `${user.fullname} Toyota Dealer Convention 2025 Invitation`, 
-                user.fullname, 
+                [user.email],
+                `${user.fullname} Toyota Dealer Convention 2025 Invitation`,
+                user.fullname,
                 `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
             );
         }
