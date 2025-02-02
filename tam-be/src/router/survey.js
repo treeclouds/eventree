@@ -5,11 +5,11 @@ const pool = require('../config/connect');
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
-        const { program_id, finished_message_id, finished_message_en, finished_description_id, finished_description_en, question, is_required } = req.body;
+        const { program_id, finished_message_id, finished_message_en, finished_description_id, finished_description_en, question, is_required, survey_code } = req.body;
 
         const insertQuestion = await connect.query(`
-            INSERT INTO tbl_survey(program_id, finish_message_title_id, finish_message_title_en, finish_message_description_id, finish_message_description_en, is_required)
-            VALUES($1, $2, $3, $4, $5, $6)   
+            INSERT INTO tbl_survey(program_id, finish_message_title_id, finish_message_title_en, finish_message_description_id, finish_message_description_en, is_required, code)
+            VALUES($1, $2, $3, $4, $5, $6, $7)   
             RETURNING id 
         `, [
             program_id,
@@ -18,6 +18,7 @@ router.post('/create', async (req, res, next) => {
             finished_description_id,
             finished_description_en,
             is_required ?? false,
+            survey_code
         ]);
 
         var rules_parse = JSON.parse(question);
@@ -71,16 +72,18 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     const { id } = req.params;
     try {
-        const { program_id, finished_message_id, finished_message_en, finished_description_id, finished_description_en, question, is_required } = req.body;
+        const { program_id, finished_message_id, finished_message_en, finished_description_id, finished_description_en, question, is_required, survey_code } = req.body;
+
         await connect.query(`
             UPDATE tbl_survey SET 
             finish_message_title_id = $1,
             finish_message_title_en = $2,
             finish_message_description_id = $3,
             finish_message_description_en = $4,
-            is_required = $5
-            WHERE id = $6 
-        `, [finished_message_id, finished_message_en, finished_description_id, finished_description_en, is_required, id]);
+            is_required = $5,
+            code = $6
+            WHERE id = $7 
+        `, [finished_message_id, finished_message_en, finished_description_id, finished_description_en, is_required, survey_code, id]);
 
         await connect.query(`
             DELETE FROM tbl_survey_question WHERE survey_id = $1    

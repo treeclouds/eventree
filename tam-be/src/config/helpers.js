@@ -375,14 +375,20 @@ module.exports = {
                         const surveyCheck = await connect.query(`
                         SELECT * FROM tbl_survey WHERE program_id = $1    
                     `, [programId]);
-                        console.log([surveyCheck.rows[0].id, mainUser, 'PENDING']);
+
                         if (surveyCheck.rowCount > 0) {
+                            var mandatory = false;
+                            if (surveyCheck.rows[0].code && e[64].includes(surveyCheck.rows[0].code)) {
+                                mandatory = true;
+                            }
                             await connect.query(`
-                            INSERT INTO tbl_user_survey(survey_id, user_id, status)
-                            VALUES($1, $2, $3)
-                            ON CONFLICT (survey_id, user_id) DO NOTHING 
+                            INSERT INTO tbl_user_survey(survey_id, user_id, status, is_required)
+                            VALUES($1, $2, $3, $4)
+                            ON CONFLICT (survey_id, user_id) 
+                            DO UPDATE SET 
+                            is_required = EXCLUDED.is_required
                             RETURNING id
-                        `, [surveyCheck.rows[0].id, mainUser, 'PENDING']);
+                        `, [surveyCheck.rows[0].id, mainUser, 'PENDING', mandatory]);
                         }
                         console.log(`Program insertion/check result:`, result.rows);
                         return result;
