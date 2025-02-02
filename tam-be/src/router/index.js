@@ -176,6 +176,7 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
                 spouse.parent_user::TEXT=tbl_users.id::TEXT
             WHERE 
                 spouse.id IS NULL
+                OR spouse.id <> '${id}'
         `);
 
         const userSouvenir = await connect.query(`
