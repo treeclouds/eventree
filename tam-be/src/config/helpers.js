@@ -162,7 +162,7 @@ module.exports = {
             await connect.query(`
                 UPDATE tbl_users 
                 SET 
-                    fullname = COALESCE($4, fullname)
+                    fullname = COALESCE($4, fullname),
                     email = COALESCE($1, email), 
                     phone = COALESCE($2, phone)
                 WHERE id = $3
@@ -346,10 +346,10 @@ module.exports = {
                     'SELECT id FROM tbl_user_program WHERE user_id = $1 AND program_id = $2',
                     [mainUser, programId]
                 )
-                    .then(existingProgram => {
+                    .then(async (existingProgram) => {
                         if (existingProgram.rowCount === 0) {
 
-                            return connect.query(`
+                            await connect.query(`
                         INSERT INTO tbl_user_program(
                             user_id, 
                             program_id, 
@@ -360,6 +360,14 @@ module.exports = {
                         VALUES($1, $2, $3, $4, null)
                         RETURNING id
                     `, [mainUser, programId, gate, seat]);
+                        } else {
+                            await connect.query(`
+                                UPDATE tbl_user_program SET 
+                                venue_gate = $1,
+                                venue_seat = $2
+                                WHERE 
+                                    id = $3
+                            `, [gate, seat, existingProgram.rows[0].id]);
                         }
                         return existingProgram;
                     })
@@ -367,13 +375,20 @@ module.exports = {
                         const surveyCheck = await connect.query(`
                         SELECT * FROM tbl_survey WHERE program_id = $1    
                     `, [programId]);
+
                         if (surveyCheck.rowCount > 0) {
+                            var mandatory = false;
+                            if (surveyCheck.rows[0].code && e[64].includes(surveyCheck.rows[0].code)) {
+                                mandatory = true;
+                            }
                             await connect.query(`
-                            INSERT INTO tbl_user_survey(survey_id, user_id, status)
-                            VALUES($1, $2, $3)
-                            ON CONFLICT (survey_id, user_id) DO NOTHING 
+                            INSERT INTO tbl_user_survey(survey_id, user_id, status, is_required)
+                            VALUES($1, $2, $3, $4)
+                            ON CONFLICT (survey_id, user_id) 
+                            DO UPDATE SET 
+                            is_required = EXCLUDED.is_required
                             RETURNING id
-                        `, [surveyCheck.rows[0].id, mainUser, 'PENDING']);
+                        `, [surveyCheck.rows[0].id, mainUser, 'PENDING', mandatory]);
                         }
                         console.log(`Program insertion/check result:`, result.rows);
                         return result;
@@ -381,6 +396,20 @@ module.exports = {
                     .catch(error => {
                         console.error(`Error processing program:`, error);
                         throw error;
+                    });
+            } else {
+                return connect.query(
+                    'SELECT id FROM tbl_user_program WHERE user_id = $1 AND program_id = $2',
+                    [mainUser, programId]
+                )
+                    .then(async (existingProgram) => {
+                        if (existingProgram.rowCount > 0) {
+                            await connect.query(`
+                                DELETE FROM tbl_user_program WHERE id = $1    
+                            `, [existingProgram.rows[0].id]);
+                        }
+
+                        return existingProgram;
                     });
             }
 

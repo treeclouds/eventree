@@ -247,7 +247,7 @@ router.post('/update/:id', async (req, res, next) => {
                     false
                 ]);
             } else {
-                await connect.query(`
+                await dbConnection.query(`
                 UPDATE tbl_user_souvenir SET souvenir_id = $1, date = $2, start_time = $3, end_time = $4, location = $5    
                 WHERE user_id = $6
             `, [
@@ -470,6 +470,41 @@ router.post('/invite-bulk', async (req, res, next) => {
         return res.status(200).send({
             status: true,
             message: "Invitation to user that haven't login has been sent successfully!",
+        });
+    } catch (e) {
+        console.log(e);
+        return res.status(500).send({
+            status: false,
+            message: 'Server failure!',
+        });
+    } finally {
+        dbConnection.release();
+    }
+});
+
+router.post('/invite-all-spouse', async (req, res, next) => {
+    const dbConnection = await pool.connect();
+    try {
+        const users = await dbConnection.query(`
+            SELECT * FROM tbl_users 
+            WHERE type = $1 AND login = false
+        `, ['SPOUSE']);
+
+        for (const user of users.rows) {
+            const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+            console.log('sending invitation for ' + user.email);
+
+            await sendMail(
+                [user.email],
+                `${user.fullname} Toyota Dealer Convention 2025 Invitation`,
+                user.fullname,
+                `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+            );
+        }
+
+        return res.status(200).send({
+            status: true,
+            message: "Invitation sent successfully to all spouses who haven't logged in!",
         });
     } catch (e) {
         console.log(e);
