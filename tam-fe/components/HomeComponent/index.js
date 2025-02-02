@@ -209,6 +209,39 @@ const HomeComponent = () => {
     },
   ];
 
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!wrapperRef.current) return;
+
+      const scrollTop = wrapperRef.current.scrollTop; // Scrolled distance in the container
+      const scrollHeight = wrapperRef.current.scrollHeight; // Total scrollable height of the container
+      const clientHeight = wrapperRef.current.clientHeight; // Visible height of the container
+      const scrollPercentage =
+        (scrollTop / (scrollHeight - clientHeight)) * 100; // Calculate percentage scrolled
+
+      // Update button text based on scroll percentage
+      if (scrollPercentage >= 98) {
+        setButtonText("Back to top");
+      } else {
+        setButtonText("See more");
+      }
+    };
+
+    const wrapperElement = wrapperRef.current;
+
+    // Attach scroll event listener to the Wrapper div
+    if (wrapperElement) {
+      wrapperElement.addEventListener("scroll", handleScroll);
+    }
+
+    // Clean up event listener on component unmount
+    return () => {
+      if (wrapperElement) {
+        wrapperElement.removeEventListener("scroll", handleScroll);
+      }
+    };
+  }, []);
+
   const handleClick = () => {
     // If button text is "Back to top," scroll back to top
     if (buttonText === "Back to top") {
@@ -239,6 +272,7 @@ const HomeComponent = () => {
     // Scroll to the next section
     const nextIndex = currentSectionIndex + 1;
     if (nextIndex < sections.length) {
+      console.log(nextIndex, sections.length);
       sections[nextIndex].scrollIntoView({ behavior: "smooth" });
       setButtonText(
         nextIndex === sections.length - 1
