@@ -316,12 +316,18 @@ const ProgramDetail = (data) => {
                 <img src="/icons/info-blue.svg" alt="icon" />
                 <div>
                   <p className="body-02 color-brandPrimaryBold text-start">
-                    {t("programdetail.checkin-guide")}
+                    {result?.title === "Service Manager Dinner" 
+                      ? "Check-in by scanning the QR code or Input the program code"
+                      : t("programdetail.checkin-guide")}
                   </p>
-                  <br></br>
-                  <p className="body-02 color-brandPrimaryBold text-start bold">
-                    {t("programdetail.checkin-guide2")}
-                  </p>
+                  {result?.title !== "Service Manager Dinner" && (
+                    <>
+                      <br></br>
+                      <p className="body-02 color-brandPrimaryBold text-start bold">
+                        {t("programdetail.checkin-guide2")}
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
             ) : !result?.venue_gate && !result?.venue_seat ? (

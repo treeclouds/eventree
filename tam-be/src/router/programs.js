@@ -18,224 +18,106 @@ const { generateQr } = require('../config/generate_qr');
 const crypto = require('crypto');
 const fs = require('fs');
 const { publicFolderPath } = require('../../config');
+const { updateMainProgram, upsertProgramInformation, handleQRCodeUpdate, upsertProgramDressCode, normalizeArrayInput, handleFileUploads, updateProgramRules, updateProgramRundown } = require('../config/program_helpers')
 
 
-router.post('/update/:id', async (req, res, next) => {
-    const connect = await pool.connect();
+router.post('/update/:id', async (req, res) => {
+    let connect;
     try {
+        connect = await pool.connect();
+        await connect.query('BEGIN');
+
         const { id } = req.params;
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, program_id, rundown, dress_code_rules } = req.body;
-        let programPublic = 'program/';
-        let settingPublic = 'setting_layout/';
-        let dresscodePublic = 'dress_code/';
-        let programImage = null;
-        let settingImage = null;
-        let dressCodeImage = null;
-
-        await connect.query(`BEGIN`);
-
-        if (req.files) {
-            const { program, setting, dress_code_image } = req.files;
-            if (program) {
-
-                var randName = getRandFileName();
-                var extension = path.extname(program.name);
-                programImage = programPublic + randName + extension;
-                uploadFile(program, programImage);
-            }
-            if (setting) {
-                var randName = getRandFileName();
-                var extension = path.extname(setting.name);
-                settingImage = settingPublic + randName + extension;
-                uploadFile(setting, settingImage);
-            }
-            if (dress_code_image) {
-                var randName = getRandFileName();
-                var extension = path.extname(dress_code_image.name);
-                dressCodeImage = dresscodePublic + randName + extension;
-                uploadFile(dress_code_image, dressCodeImage);
-            }
-        }
-
-        const checkProgram = await connect.query(`
-            SELECT * FROM tbl_programs WHERE id = $1    
-        `, [id]);
-
-        const updateProgram = await connect.query(`
-            UPDATE tbl_programs SET 
-            title_id = $1,
-            title_en = $2,
-            description_id = $3,
-            description_en = $4,
-            address = $5,
-            venue = $6,
-            latitude = $7,
-            longitude = $8,
-            date = $9,
-            start_time = $10,
-            end_time = $11
-            WHERE id::TEXT = $12
-        `, [
-            title_id,
-            title_en,
-            description_id,
-            description_en,
-            address,
-            venue,
-            latitude,
-            longitude,
-            date,
-            start_time,
-            end_time,
-            id
-        ]);
+        const {
+            title_id, title_en, description_id, description_en,
+            address, venue, latitude, longitude, date,
+            start_time, end_time, dress_code_description_id,
+            dress_code_description_en, rules, program_id,
+            information_id, information_en, dc_rules_id,
+            dc_rules_en, program_rules_id, program_rules_en
+        } = req.body;
 
 
-
-        if (checkProgram.rows[0].qr_data) {
-            var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
-
-            setTimeout((async () => {
-                const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
-                const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
-                console.log(data);
-                console.log(fileBuffer);
-                var file = {
-                    data: fileBuffer,
-                    mimetype: 'image/png',
-                };
-                uploadFile(file, generatedQR.key);
-                await connect.query(`
-                    UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
-                `, [generatedQR.key, id]);
-                fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
-            }), 3000);
-        }
+        const activity_id = normalizeArrayInput(req.body['activity_id[]']);
+        const activity_en = normalizeArrayInput(req.body['activity_en[]']);
+        const rundown_time = normalizeArrayInput(req.body['rundown_time']);
 
 
-        if (programImage) {
-            await connect.query(`
-                update tbl_programs SET image = $1 WHERE id::TEXT = $2    
-            `, [programImage, id]);
-        }
+        const uploadedFiles = await handleFileUploads(req.files);
 
-        if (settingImage) {
-            await connect.query(`
-                update tbl_programs SET setting_layout = $1 WHERE id::TEXT = $2    
-            `, [settingImage, id]);
-        }
 
-        if (dressCodeImage) {
-            await connect.query(`
-                UPDATE tbl_program_dress_code SET image = $1 WHERE program_id = $2    
-            `, [dressCodeImage, id]);
-        }
+        const program_rules = {
+            id: program_rules_id.split(',').map(item => item.trim()),
+            en: program_rules_en.split(',').map(item => item.trim())
+        };
 
-        await connect.query(`
-            DELETE FROM tbl_program_rules WHERE program_id = $1  
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_rundown WHERE program_id = $1  
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_dress_code_rules WHERE program_id = $1    
-        `, [id]);
-
-        const programDressCode = await connect.query(`
-            SELECT * FROM tbl_program_dress_code WHERE program_id = $1    
-        `, [id]);
-
-        if (programDressCode.rowCount == 0) {
-            await connect.query(`
-                INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
-                VALUES($1, $2, $3, $4)    
-            `, [id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
-        } else {
-            await connect.query(`
-                    UPDATE tbl_program_dress_code SET title_id = $1, title_en = $2
-                    WHERE id = $3
-                `, [dress_code_description_id, dress_code_description_en, programDressCode.rows[0].id]);
-
-            if (dressCodeImage) {
-                await connect.query(`
-                        UPDATE tbl_program_dress_code SET image = $1
-                        WHERE id = $2
-                    `, [dressCodeImage, programDressCode.rows[0].id]);
-            }
-        }
-
-        let rules_parse = null;
-
-        if (rules.length > 0) {
-            rules_parse = JSON.parse(rules);
-        }
-
-        let rundown_parse = null;
-
-        if (rundown.length > 0) {
-            rundown_parse = JSON.parse(rundown);
-        }
-
-        let dress_code_parse = null;
-
-        if (dress_code_rules.length > 0) {
-            dress_code_parse = JSON.parse(dress_code_rules);
-        }
-
-        if (rules_parse) {
-            for (let i = 0; i < rules_parse.length; i++) {
-                const e = rules_parse[i];
-                console.log(e.en);
-                const rulesEN = e.en;
-                const rulesID = e.id;
-                await connect.query(`
-                    INSERT INTO tbl_program_rules(program_id, title_id, title_en)
-                    VALUES($1, $2, $3)    
-                `, [program_id, rulesID, rulesEN]);
-            }
-        }
-
-        if (rundown_parse) {
-            for (let i = 0; i < rundown_parse.length; i++) {
-                const e = rundown_parse[i];
-
-                const activityID = e.activity_id;
-                const activityEN = e.activity_en;
-                const startTime = e.time;
-                await connect.query(`
-                    INSERT INTO tbl_program_rundown(program_id, activity_id, activity_en, start_time)
-                    VALUES($1, $2, $3, $4)    
-                `, [program_id, activityID, activityEN, startTime]);
-            }
-        }
-
-        if (dress_code_parse) {
-            for (let i = 0; i < dress_code_parse.length; i++) {
-                const e = dress_code_parse[i];
-                const rules_id = e.rules_id;
-                const rules_en = e.rules_en;
-                await connect.query(`
-                    INSERT INTO tbl_program_dress_code_rules(program_id, title_id, title_en)
-                    VALUES($1, $2, $3)
-                `, [id, rules_id, rules_en]);
-            }
-        }
-        await connect.query(`COMMIT`);
-
-        return res.status(200).send({
-            status: true,
-            message: "Program updated successfully!",
+        await updateMainProgram(connect, {
+            id, title_id, title_en, description_id, description_en,
+            address, venue, latitude, longitude, date,
+            start_time, end_time, program_rules,
+            image: uploadedFiles.programImage,
+            setting_layout: uploadedFiles.settingImage
         });
-    } catch (e) {
-        console.log(e);
-        return res.status(500).send({
+
+
+        await upsertProgramInformation(connect, {
+            program_id: id,
+            information_id,
+            information_en
+        });
+
+
+        await handleQRCodeUpdate(connect, id);
+
+
+        const dc_rules = {
+            id: dc_rules_id.split(',').map(item => item.trim()),
+            en: dc_rules_en.split(',').map(item => item.trim())
+        };
+        console.log(uploadedFiles);
+        await upsertProgramDressCode(connect, {
+            program_id: id,
+            title_id: dress_code_description_id,
+            title_en: dress_code_description_en,
+            image: uploadedFiles.dress_code_imageImage,
+            rules: dc_rules
+        });
+
+
+        await updateProgramRules(connect, {
+            program_id: id,
+            rules: JSON.parse(rules || '[]')
+        });
+
+
+        if (activity_id.length > 0) {
+            await updateProgramRundown(connect, {
+                program_id: id,
+                activities: activity_id.map((aID, index) => ({
+                    activity_id: aID,
+                    activity_en: activity_en[index],
+                    start_time: rundown_time[index]
+                }))
+            });
+        }
+
+        await connect.query('COMMIT');
+
+        return res.status(200).json({
+            status: true,
+            message: "Program updated successfully!"
+        });
+
+    } catch (error) {
+        if (connect) await connect.query('ROLLBACK');
+        console.error('Program update error:', error);
+
+        return res.status(500).json({
             status: false,
-            message: "Server failure!",
+            message: "Server error occurred while updating the program"
         });
     } finally {
-        await connect.release();
+        if (connect) await connect.release();
     }
 });
 
@@ -246,12 +128,13 @@ router.post('/create', async (req, res, next) => {
         var programPublic = 'program/';
         var settingPublic = 'setting_layout/';
         var dresscodePublic = 'dress_code/';
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules } = req.body;
-
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_id, program_rules_en } = req.body;
+        const activity_id = req.body['activity_id[]'];
+        const activity_en = req.body['activity_en[]'];
+        const rundown_time = req.body['rundown_time'];
         let programImage = null;
         let settingImage = null;
         let dressCodeImage = null;
-
         if (req.files) {
             const { program, setting, dress_code_image } = req.files;
 
@@ -277,10 +160,11 @@ router.post('/create', async (req, res, next) => {
 
         const uniquePass = uuidv4().substring(0, 5).toUpperCase();
         const accessPass = crypto.createHash('sha256').update(uniquePass).digest('hex').substring(0, 5).toUpperCase();
-
+        const program_rules_id_arr = program_rules_id.split(", ").map(item => item.trim());
+        const program_rules_en_arr = program_rules_en.split(", ").map(item => item.trim());
         const insertProgram = await connect.query(`
-            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass)
-            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14)  
+            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass,rules_id, rules_en)
+            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14, $15, $16)  
             RETURNING id
         `, [
             title_id,
@@ -296,8 +180,17 @@ router.post('/create', async (req, res, next) => {
             end_time,
             settingImage,
             programImage,
-            accessPass
+            accessPass,
+            program_rules_id_arr,
+            program_rules_en_arr
         ]);
+
+        if (information_id && information_en) {
+            await connect.query(`
+                INSERT INTO tbl_program_information(program_id, title_id, title_en)
+                VALUES($1, $2, $3)
+            `, [insertProgram.rows[0].id, title_id, title_en]);
+        }
 
         var generatedQR = await generateQr(accessPass, insertProgram.rows[0].id);
 
@@ -305,21 +198,24 @@ router.post('/create', async (req, res, next) => {
             UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
         `, [generatedQR.key, insertProgram.rows[0].id]);
 
-        var dress_code_rules_parse = JSON.parse(dress_code_rules);
-        for (let i = 0; i < dress_code_rules_parse.length; i++) {
-            const e = dress_code_rules_parse[i];
-            await connect.query(`
-                INSERT INTO tbl_program_dress_code_rules(title_id, title_en, program_id)
-                VALUES($1, $2, $3)    
-            `, [e.rules_id, e.rules_en, insertProgram.rows[0].id]);
-        }
+        // var dress_code_rules_parse = JSON.parse(dress_code_rules);
+        // for (let i = 0; i < dress_code_rules_parse.length; i++) {
+        //     const e = dress_code_rules_parse[i];
+        //     await connect.query(`
+        //         INSERT INTO tbl_program_dress_code_rules(title_id, title_en, program_id)
+        //         VALUES($1, $2, $3)    
+        //     `, [e.rules_id, e.rules_en, insertProgram.rows[0].id]);
+        // }
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
+            const dc_rules_id_arr = dc_rules_id.split(", ").map(item => item.trim());
+            const dc_rules_en_arr = dc_rules_en.split(", ").map(item => item.trim());
             await connect.query(`
-            INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image)
-            VALUES($1, $2, $3, $4)    
-        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage]);
+            INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image, rules_id, rules_en)
+            VALUES($1, $2, $3, $4, $5, $6)    
+        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage, dc_rules_id_arr, dc_rules_en_arr]);
         }
+
         var rules_parse = JSON.parse(rules);
         for (let i = 0; i < rules_parse.length; i++) {
             const e = rules_parse[i];
@@ -333,18 +229,25 @@ router.post('/create', async (req, res, next) => {
             ]);
         }
 
-        var rundown_parse = JSON.parse(rundown);
-        for (let i = 0; i < rundown_parse.length; i++) {
-            const e = rundown_parse[i];
-            await connect.query(`
-                INSERT INTO tbl_program_rundown (program_id, start_time, activity_id, activity_en)    
-                VALUES($1, $2, $3, $4)
-            `, [
-                insertProgram.rows[0].id,
-                e.time,
-                e.activity_id,
-                e.activity_en
-            ]);
+        // var rundown_parse = JSON.parse(rundown);
+        if (activity_id) {
+            for (let i = 0; i < activity_id.length; i++) {
+                const aID = activity_id[i];
+                const aEN = activity_en[i];
+                const aT = rundown_time[i];
+                console.log(aID);
+                console.log(aEN);
+                console.log(aT);
+                await connect.query(`
+                    INSERT INTO tbl_program_rundown (program_id, start_time, activity_id, activity_en)    
+                    VALUES($1, $2, $3, $4)
+                `, [
+                    insertProgram.rows[0].id,
+                    aT,
+                    aID,
+                    aEN
+                ]);
+            }
         }
 
         await connect.query('COMMIT');
@@ -481,6 +384,8 @@ router.post('/import-participant/:id', async (req, res, next) => {
         return res.redirect('/program/detail/' + id);
     } catch (e) {
         next(e);
+    } finally {
+        connect.release();
     }
 });
 
@@ -533,6 +438,8 @@ router.get('/invite-all/:id', async (req, res, next) => {
         req.flash('failure', e);
         console.log(e);
         return res.redirect('/program/detail/' + id);
+    } finally {
+        connect.release();
     }
 });
 
@@ -593,7 +500,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
         req.flash('failure', e);
         return res.redirect('/program/detail/' + id_program);
     } finally {
-        await connect.release();
+        connect.release();
     }
 });
 
@@ -610,6 +517,8 @@ router.post('/delete-participant/:id/:id_program', async (req, res, next) => {
     } catch (e) {
         req.flash('failure', e);
         return res.redirect('/program/detail/' + id_program);
+    } finally {
+        connect.release();
     }
 });
 
@@ -625,11 +534,38 @@ router.post('/delete-program/:id', async (req, res, next) => {
             DELETE FROM tbl_user_program WHERE program_id = $1    
         `, [id]);
 
+        await connect.query(`
+            DELETE FROM tbl_survey WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_rundown WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_rules WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_dress_code_rules WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_program_dress_code WHERE program_id = $1    
+        `, [id]);
+
+        await connect.query(`
+            UPDATE FROM tbl_program_information WHERE program_id = $1
+        `);
+
         req.flash('success', 'Program has been deleted!');
         return res.redirect('/program');
     } catch (e) {
+        console.log(e);
         req.flash('failure', e);
         return res.redirect('/program');
+    } finally {
+        connect.release();
     }
 });
 
@@ -680,7 +616,7 @@ router.post('/add-participant/:id', async (req, res, next) => {
         req.flash('failure', e);
         return res.redirect('/program/detail/' + id);
     } finally {
-        await connect.release();
+        connect.release();
     }
 });
 
@@ -717,7 +653,7 @@ router.post('/re-generate/:id', async (req, res, next) => {
         req.flash('failure', e.error);
         return res.redirect('/program/detail/', +id);
     } finally {
-        await connect.release();
+        connect.release();
     }
 });
 

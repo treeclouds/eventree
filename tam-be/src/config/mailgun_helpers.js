@@ -2,7 +2,7 @@ const Mailgun = require('mailgun.js');
 const formData = require('form-data');
 
 module.exports = {
-    sendMail: async (to, subject, text, html) => {
+    sendMail: async (to, subject, name, token) => {
         const mailgun = new Mailgun(formData);
 
         const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
@@ -11,8 +11,8 @@ module.exports = {
             from: "No Reply <brad@mg.toyotadealerconvention.com>",
             to: to,
             subject: subject,
-            text: text,
-            html: html,
+            template: "participant",
+            'h:X-Mailgun-Variables': { fullname: name, token: token }
         })
             .then(msg => console.log(msg))
             .catch((err) => {
@@ -21,4 +21,43 @@ module.exports = {
 
         return mg;
     },
+    sendSpouseMail: async (to, subject, name, main_name, token) => {
+        const mailgun = new Mailgun(formData);
+        const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
+        console.log(name);
+        console.log(main_name);
+        mg.messages.create('mg.toyotadealerconvention.com', {
+            from: "No Reply <brad@mg.toyotadealerconvention.com>",
+            to: to,
+            subject: subject,
+            template: "spouse",
+            'h:X-Mailgun-Variables': { fullname: name, main_fullname: main_name, token: token }
+        })
+            .then(msg => console.log(msg))
+            .catch((err) => {
+                console.log('ini');
+                console.error(err);
+            });
+
+        return mg;
+    },
+    sendSpouseWithoutMail: async (to, subject, main_name, token) => {
+        const mailgun = new Mailgun(formData);
+        const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
+
+        mg.messages.create('mg.toyotadealerconvention.com', {
+            from: "No Reply <brad@mg.toyotadealerconvention.com>",
+            to: to,
+            subject: subject,
+            template: "spouse_without_mail",
+            'h:X-Mailgun-Variables': { main_name: main_name, token: token }
+        })
+            .then(msg => console.log(msg))
+            .catch((err) => {
+                console.log('ini');
+                console.error(err);
+            });
+
+        return mg;
+    }
 }

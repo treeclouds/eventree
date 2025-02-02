@@ -32,409 +32,410 @@ const ProgramDetail = ({ data, loading, error }) => {
       shuttle: [
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Airport to Hotel Mulia - Arrival",
+          title: "Airport to Hotel Mulia",
           times: [
-            "09:00",
-            "09:45",
-            "10:30",
-            "11:15",
-            "12:00",
-            "12:45",
-            "13:30",
-            "14:15",
-            "15:00",
-            "15:45",
-            "16:30",
-            "17:15",
-            "18:00",
-            "18:45",
-            "19:30",
-            "20:15",
+            "09:00", "09:45", "10:30", "11:15", "12:00", "12:45",
+            "13:30", "14:15", "15:00", "15:45", "16:30", "17:15",
+            "18:00", "18:45", "19:30", "20:15"
           ],
+          shuttleAvailable: 16
         },
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Hotel Mulia to Ulam - Informal Dinner",
-          times: ["17:20", "17:35"],
+          title: "Hotel Mulia to Ulam",
+          times: ["17:20 - 17:35"],
+          shuttleAvailable: 4
         },
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Ulam to Hotel Mulia - Return",
-          times: ["20:00", "20:15"],
+          title: "Ulam to Hotel Mulia",
+          times: ["20:00 - 20:30"],
+          shuttleAvailable: 4
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 2 - DPA Event",
-          times: ["07:15", "07:45"],
+          title: "Hotel Mulia to BNDCC 2",
+          times: ["07:20 - 07:45"],
+          shuttleAvailable: 10
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Mulia - DPA Event Return",
-          times: ["11:45", "12:15"],
+          title: "BNDCC 2 to Hotel Mulia",
+          times: ["11:45 - 12:15"],
+          shuttleAvailable: 10
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 2 - Service Manager Dinner",
-          times: ["16:45", "17:15"],
+          title: "Hotel Mulia to BNDCC 2",
+          times: ["16:45 - 17:15"],
+          shuttleAvailable: 10
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Mulia - Service Manager Dinner Return",
-          times: ["20:30", "21:00"],
+          title: "BNDCC 2 to Hotel Mulia",
+          times: ["20:10 - 20:40"],
+          shuttleAvailable: 10
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 1 - Rangga Event",
-          times: ["07:45"],
+          title: "Hotel Mulia to BNDCC 1",
+          times: ["07:40 - 08:15"],
+          shuttleAvailable: 7
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Mulia - Rangga Event Return",
-          times: ["11:30"],
+          title: "BNDCC 1 to Hotel Mulia",
+          times: ["11:30 - 12:00"],
+          shuttleAvailable: 7
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 1 - Toyota Convention",
-          times: ["08:15"],
+          title: "Hotel Mulia to BNDCC 1",
+          times: ["18:10"],
+          shuttleAvailable: 13
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Mulia - Toyota Convention Return",
-          times: ["11:30"],
+          title: "BNDCC 1 to Hotel Mulia",
+          times: ["21:00 - 21:30"],
+          shuttleAvailable: 13
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to BNDCC 1 - Gala Dinner",
-          times: ["18:20"],
+          title: "Hotel Sofitel to Mulia",
+          times: ["08:05 - 08:30"],
+          shuttleAvailable: 18
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Mulia - Gala Dinner Return",
-          times: ["21:00"],
+          title: "Hotel Mulia to Sofitel",
+          times: ["11:30 - 12:00"],
+          shuttleAvailable: 18
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to Airport - Departure",
+          title: "Hotel Conrad to Mulia",
+          times: ["07:50 - 08:25"],
+          shuttleAvailable: 20
+        },
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "Hotel Mulia to Conrad",
+          times: ["11:30 - 12:00"],
+          shuttleAvailable: 20
+        },
+        {
+          date: "2025-02-08T00:00:00Z",
+          title: "Hotel Mulia to Airport",
           times: [
-            "05:00",
-            "06:00",
-            "07:00",
-            "08:00",
-            "09:00",
-            "10:00",
-            "11:00",
-            "12:00",
-            "13:00",
-            "14:00",
-            "15:00",
-            "16:00",
-            "17:00",
-            "18:00",
-            "19:00",
-            "20:00",
+            "05:00", "06:00", "07:00", "08:00", "09:00", "10:00",
+            "11:00", "12:00", "13:00", "14:00", "15:00", "16:00",
+            "17:00", "18:00", "19:00", "20:00"
           ],
-        },
-      ],
+          shuttleAvailable: 16
+        }
+      ]
     },
     SOFITEL: {
       shuttle: [
         {
           date: "2025-02-05T00:00:00Z",
-          title: "Airport to Hotel Sofitel - Arrival",
+          title: "Airport to Hotel Sofitel",
           times: ["09:00", "13:00", "17:00", "21:00"],
+          shuttleAvailable: 4
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Sofitel to BNDCC 2 - DPA Event",
-          times: ["07:40", "07:50"],
+          title: "Airport to Hotel Sofitel",
+          times: ["09:00", "09:45", "10:30", "11:15", "12:00", "12:45", "13:30", "14:15", "15:00", "15:45", "16:30", "17:15", "18:00", "18:45", "19:30", "20:15"],
+          shuttleAvailable: 16
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Sofitel - DPA Event Return",
-          times: ["11:45", "11:55"],
+          title: "Hotel Sofitel to BNDCC 2",
+          times: ["07:40 - 07:50"],
+          shuttleAvailable: 2
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "Hotel Sofitel to BNDCC 2 - Service Manager Dinner",
-          times: ["17:05", "17:20"],
+          title: "BNDCC 2 to Hotel Sofitel",
+          times: ["11:45 - 12:15"],
+          shuttleAvailable: 2
         },
         {
           date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Sofitel - Service Manager Dinner Return",
-          times: ["20:30", "20:45"],
+          title: "Hotel Sofitel to BNDCC 2",
+          times: ["17:05 - 17:20"],
+          shuttleAvailable: 4
+        },
+        {
+          date: "2025-02-06T00:00:00Z",
+          title: "BNDCC 2 to Hotel Sofitel",
+          times: ["20:10 - 20:40"],
+          shuttleAvailable: 4
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Sofitel to BNDCC 1 - Toyota Convention",
-          times: ["08:15", "08:25"],
+          title: "Hotel Sofitel to BNDCC 1",
+          times: ["08:15 - 08:25"],
+          shuttleAvailable: 8
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Sofitel - Toyota Convention Return",
-          times: ["11:30", "11:40"],
+          title: "BNDCC 1 to Hotel Sofitel",
+          times: ["11:30 - 12:00"],
+          shuttleAvailable: 8
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Sofitel to Hotel Mulia - Spouse Program",
-          times: ["08:05", "08:30"],
+          title: "Sofitel to Hotel Mulia",
+          times: ["08:05 - 08:30"],
+          shuttleAvailable: 18
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to Sofitel - Spouse Program Return",
-          times: ["12:00", "12:25"],
+          title: "Hotel Mulia to Sofitel",
+          times: ["11:30 - 12:00"],
+          shuttleAvailable: 18
         },
         {
           date: "2025-02-07T00:00:00Z",
-          title: "Hotel Sofitel to Airport - Departure",
-          times: [
-            "05:00",
-            "06:00",
-            "07:00",
-            "08:00",
-            "09:00",
-            "10:00",
-            "11:00",
-            "12:00",
-            "13:00",
-            "14:00",
-            "15:00",
-            "16:00",
-            "17:00",
-            "18:00",
-            "19:00",
-            "20:00",
-          ],
+          title: "Hotel Sofitel to BNDCC 1",
+          times: ["18:15 - 18:25"],
+          shuttleAvailable: 12
         },
-      ],
+        {
+          date: "2025-02-07T00:00:00Z",
+          title: "BNDCC 1 to Hotel Sofitel",
+          times: ["21:00 - 21:30"],
+          shuttleAvailable: 12
+        },
+        {
+          date: "2025-02-08T00:00:00Z",
+          title: "Hotel Sofitel to Airport",
+          times: ["05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"],
+          shuttleAvailable: 16
+        },
+      ]
     },
     CONRAD: {
-      shuttle: [
-        {
-          date: "2025-02-06T00:00:00Z",
-          title: "Airport to Hotel Conrad - Arrival",
-          times: ["09:00", "12:00", "15:00", "18:00"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Hotel Conrad to BNDCC 1 - Toyota Convention",
-          times: ["08:05", "08:20"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Conrad - Toyota Convention Return",
-          times: ["11:30", "11:45"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Conrad to Hotel Mulia - Spouse Program",
-          times: ["08:05", "08:30"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Hotel Mulia to Conrad - Spouse Program Return",
-          times: ["12:00", "12:35"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Hotel Conrad to BNDCC 1 - Gala Dinner",
-          times: ["18:10", "18:25"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Conrad - Gala Dinner Return",
-          times: ["21:00", "21:15"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Hotel Conrad to Airport - Departure",
-          times: [
-            "05:00",
-            "06:00",
-            "07:00",
-            "08:00",
-            "09:00",
-            "10:00",
-            "11:00",
-            "12:00",
-            "13:00",
-            "14:00",
-            "15:00",
-            "16:00",
-            "17:00",
-            "18:00",
-            "19:00",
-            "20:00",
-          ],
-        },
-      ],
-    },
-    COURTYARD: {
-      shuttle: [
-        {
-          date: "2025-02-05T00:00:00Z",
-          title: "Airport to Hotel Courtyard - Arrival",
-          times: [
-            "09:00",
-            "10:00",
-            "11:00",
-            "12:00",
-            "13:00",
-            "14:00",
-            "15:00",
-            "16:00",
-            "17:00",
-            "18:00",
-            "19:00",
-            "20:00",
-          ],
-        },
-        {
-          date: "2025-02-05T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 2 - GR DPA",
-          times: ["15:20", "15:35"],
-        },
-        {
-          date: "2025-02-05T00:00:00Z",
-          title: "BNDCC 2 to Hotel Courtyard - GR DPA Return",
-          times: ["17:30", "17:45"],
-        },
-        {
-          date: "2025-02-06T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 2 - DPA Event",
-          times: ["07:35", "07:40", "07:50"],
-        },
-        {
-          date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Courtyard - DPA Event Return",
-          times: ["11:45", "11:55", "12:00"],
-        },
-        {
-          date: "2025-02-06T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 2 - Service Manager Dinner",
-          times: ["17:20"],
-        },
-        {
-          date: "2025-02-06T00:00:00Z",
-          title: "BNDCC 2 to Hotel Courtyard - Service Manager Dinner Return",
-          times: ["20:30"],
-        },
-        {
-          date: "2025-02-06T00:00:00Z",
-          title: "Hotel Courtyard to Pirates Cruise - Star Award Dinner",
-          times: ["15:30"],
-        },
-        {
-          date: "2025-02-06T00:00:00Z",
-          title: "Pirates Cruise to Hotel Courtyard - Star Award Dinner Return",
-          times: ["19:15"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 1 - Toyota Convention",
-          times: ["08:05", "08:20"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Courtyard - Toyota Convention Return",
-          times: ["11:30", "11:45"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Hotel Courtyard to BNDCC 1 - Gala Dinner",
-          times: ["18:10", "18:25"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Courtyard - Gala Dinner Return",
-          times: ["21:00", "21:15"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Hotel Courtyard to Airport - Departure",
-          times: [
-            "05:00",
-            "07:00",
-            "09:00",
-            "11:00",
-            "13:00",
-            "15:00",
-            "17:00",
-            "19:00",
-          ],
-        },
-      ],
-    },
-    MOVENPICK: {
-      shuttle: [
-        {
-          date: "2025-02-06T00:00:00Z",
-          title: "Airport to Hotel Movenpick - Arrival",
-          times: [
-            "09:00",
-            "09:30",
-            "10:00",
-            "10:30",
-            "11:00",
-            "11:30",
-            "12:00",
-            "12:30",
-            "13:00",
-            "13:30",
-            "14:00",
-            "14:30",
-            "15:00",
-            "15:30",
-            "16:00",
-            "16:30",
-          ],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Hotel Movenpick to BNDCC 1 - Toyota Convention",
-          times: ["08:00"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "BNDCC 1 to Hotel Movenpick - Toyota Convention Return",
-          times: ["11:30"],
-        },
-        {
-          date: "2025-02-07T00:00:00Z",
-          title: "Hotel Movenpick to Airport - Departure",
-          times: [
-            "05:00",
-            "05:30",
-            "06:00",
-            "06:30",
-            "07:00",
-            "07:30",
-            "08:00",
-            "08:30",
-            "09:00",
-            "09:30",
-            "10:00",
-            "10:30",
-            "11:00",
-            "11:30",
-            "12:00",
-            "12:30",
-            "13:00",
-            "13:30",
-            "14:00",
-            "14:30",
-            "15:00",
-            "15:30",
-            "16:00",
-            "16:30",
-            "17:00",
-            "17:30",
-            "18:00",
-            "18:30",
-          ],
-        },
-      ],
-    },
+    "shuttle": [
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "Airport to Hotel Conrad",
+        "times": [
+          "09:00", "09:45", "10:30", "11:15", "12:00", "12:45",
+          "13:30", "14:15", "15:00", "15:45", "16:30", "17:15",
+          "18:00", "18:45", "19:30", "20:15"
+        ],
+        "shuttleAvailable": 16
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "Hotel Conrad to BNDCC 1",
+        "times": ["08:05 - 08:20"],
+        "shuttleAvailable": 14
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "BNDCC 1 to Hotel Conrad",
+        "times": ["11:30 - 12:00"],
+        "shuttleAvailable": 14
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "Conrad to Hotel Mulia",
+        "times": ["07:50 - 08:25"],
+        "shuttleAvailable": 20
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "Hotel Mulia to Conrad",
+        "times": ["11:30 - 12:00"],
+        "shuttleAvailable": 20
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "Hotel Conrad to BNDCC 1",
+        "times": ["18:05 - 18:20"],
+        "shuttleAvailable": 18
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "BNDCC 1 to Hotel Conrad",
+        "times": ["21:00 - 21:30"],
+        "shuttleAvailable": 18
+      },
+      {
+        "date": "2025-02-08T00:00:00Z",
+        "title": "Hotel Conrad to Airport",
+        "times": [
+          "05:00", "06:00", "07:00", "08:00", "09:00", "10:00",
+          "11:00", "12:00", "13:00", "14:00", "15:00", "16:00",
+          "17:00", "18:00", "19:00", "20:00"
+        ],
+        "shuttleAvailable": 16
+      }
+    ]
+  },
+  COURTYARD: {
+    "shuttle": [
+      {
+        "date": "2025-02-05T00:00:00Z",
+        "title": "Airport to Hotel Courtyard",
+        "times": [
+          "09:00", "10:00", "11:00", "12:00", "13:00", "14:00",
+          "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"
+        ],
+        "shuttleAvailable": 12
+      },
+      {
+        "date": "2025-02-05T00:00:00Z",
+        "title": "Hotel Courtyard to BNDCC 2",
+        "times": ["15:20 - 15:35"],
+        "shuttleAvailable": 6
+      },
+      {
+        "date": "2025-02-05T00:00:00Z",
+        "title": "BNDCC 2 to Hotel Courtyard",
+        "times": ["17:30 - 18:00"],
+        "shuttleAvailable": 6
+      },
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "Airport to Hotel Courtyard",
+        "times": ["09:00", "12:00", "15:00", "18:00"],
+        "shuttleAvailable": 4
+      },
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "Hotel Courtyard to BNDCC 2",
+        "times": ["07:35 - 07:50"],
+        "shuttleAvailable": 6
+      },
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "BNDCC 2 to Hotel Courtyard",
+        "times": ["11:45 - 12:15"],
+        "shuttleAvailable": 6
+      },
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "Hotel Courtyard to BNDCC 2",
+        "times": ["17:20"],
+        "shuttleAvailable": 1
+      },
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "BNDCC 2 to Hotel Courtyard",
+        "times": ["20:10"],
+        "shuttleAvailable": 1
+      },
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "Hotel Courtyard to Pirates Cruise",
+        "times": ["15:15"],
+        "shuttleAvailable": 4
+      },
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "Pirates Cruise to Hotel Courtyard",
+        "times": ["19:15"],
+        "shuttleAvailable": 4
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "Hotel Courtyard to Airport",
+        "times": ["05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"],
+        "shuttleAvailable": 12
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "Hotel Courtyard to BNDCC 1",
+        "times": ["07:50 - 08:20"],
+        "shuttleAvailable": 4
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "BNDCC 1 to Hotel Courtyard",
+        "times": ["11:30 - 12:00"],
+        "shuttleAvailable": 4
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "Hotel Courtyard to BNDCC 1",
+        "times": ["18:05 - 18:20"],
+        "shuttleAvailable": 4
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "BNDCC 1 to Hotel Courtyard",
+        "times": ["21:00 - 21:30"],
+        "shuttleAvailable": 4
+      },
+      {
+        "date": "2025-02-08T00:00:00Z",
+        "title": "Hotel Courtyard to Airport",
+        "times": [
+          "05:00", "07:00", "09:00", "11:00", "13:00",
+          "15:00", "17:00", "19:00"
+        ],
+        "shuttleAvailable": 8
+      }
+    ]
+  },
+  MOVENPICK: {
+    "shuttle": [
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "Airport to Hotel MovenPick",
+        "times": [
+          "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+          "12:00", "12:30", "13:00", "13:30", "14:00", "14:30",
+          "15:00", "15:30", "16:00", "16:30"
+        ],
+        "shuttleAvailable": 16
+      },
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "Hotel MovenPick to BNDCC 2",
+        "times": ["17:00"],
+        "shuttleAvailable": 13
+      },
+      {
+        "date": "2025-02-06T00:00:00Z",
+        "title": "BNDCC 2 to Hotel MovenPick",
+        "times": ["20:10 - 20:40"],
+        "shuttleAvailable": 13
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "Hotel MovenPick to BNDCC 1",
+        "times": ["08:00"],
+        "shuttleAvailable": 13
+      },
+      {
+        "date": "2025-02-07T00:00:00Z",
+        "title": "BNDCC 1 to Hotel MovenPick",
+        "times": ["11:30 - 12:00"],
+        "shuttleAvailable": 13
+      },
+      {
+        "date": "2025-02-08T00:00:00Z",
+        "title": "Hotel MovenPick to Airport",
+        "times": [
+          "05:00", "05:30", "06:00", "06:30", "07:00", "07:30",
+          "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",
+          "11:00", "11:30", "12:00", "12:30", "13:00", "13:30",
+          "14:00", "14:30", "15:00", "15:30", "16:00", "16:30",
+          "17:00", "17:30", "18:00", "18:30"
+        ],
+        "shuttleAvailable": 28
+      }
+    ]
+  }
   };
+
   useEffect(() => {
     const hotelName = data?.accommodation?.hotel_name;
 
@@ -698,9 +699,11 @@ const ProgramDetail = ({ data, loading, error }) => {
                 <div key={scheduleIndex}>
                   {" "}
                   {/* Use div instead of fragment for better performance */}
-                  <p className="body-01"> {schedule.title || ""} </p>
+                  <p className="body-01 dim">Destination:</p>
+                  <p className="body-01 bold"> From {schedule.title || ""} </p>
+                  <br></br>
                   <p className="body-01">
-                    {schedule.times?.length || "0"} Shuttle{" "}
+                    {schedule.shuttleAvailable} Schedule{" "}
                     {t("accommodation.available")}
                   </p>
                   <Gap height="1rem" />

@@ -106,14 +106,14 @@
     "notes": "Notes & Instructions",
     "hotel-address": "Hotel Address",
     "shuttle-info": "Shuttle Information",
-    "shuttle-avail": "Shuttle available",
+    "shuttle-avail": "Schedule available",
     "loading": "Loading accommodation details...",
     "checkin": "Check In",
     "checkout": "Check Out",
     "available": "Available",
     "getDirection": "Get Directions",
     "shuttleInfo": "Shuttle Information",
-    "noShuttle": "No Shuttle Available",
+    "noShuttle": "No Schedule Available",
     "contactAdmin": "Please contact admin for more information",
     "errorLoading": "Error loading accommodation details:"
   },
@@ -129,7 +129,7 @@
     "counter": "Souvenir Counter No.",
     "show": "Show this page at the souvenir counter to claim your souvenir",
     "surveysubmitted": "Survey submitted",
-    "require": "Require for souvenir"
+    "require": "Required for Souvenir"
   },
   "faq": {
     "question": "Have a question?",

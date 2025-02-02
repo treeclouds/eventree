@@ -1,4 +1,3 @@
-
 <%-include("../partials/header.ejs",{ title: "Program" })-%>
 
 <div>
@@ -14,11 +13,7 @@
 
         <div class="w-full max-w-full p-4 bg-white rounded-lg  shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
     
-        <% if (is_edit == 1) { %>
-        <form class="mx-auto" method="POST" onsubmit="updateProgram(event)" enctype="multipart/form-data" id="program-forms">
-        <% } else {%>
-        <form class="mx-auto" method="POST" onsubmit="submitPrograms(event)" enctype="multipart/form-data" id="program-forms">
-        <% } %>
+        <form class="mx-auto" method="POST"  <%= is_edit == 1 ? 'onsubmit=updateProgram(event)' : 'onsubmit=submitPrograms(event)' %> enctype="multipart/form-data" id="program-forms">
             <!-- TITLE -->
             <div class="mb-5">
                 <label for="title_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title ID<p class="text-red-500">*</p></label>
@@ -82,9 +77,9 @@
                 </svg>
             </div>
             <% if (is_edit == 1) { %>
-                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date" value="<%= new Date(program.date).toLocaleDateString('en-CA') %>">
+                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date" value="<%= new Date(program.date).toLocaleDateString('en-CA') %>" required>
             <% } else { %>
-                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date">         
+                <input id="datepicker" name="date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select program date" required>         
             <% } %>
           </div>
     </div>
@@ -144,8 +139,30 @@
     </div>
     
     <div id="accordion-collapse" data-accordion="collapse" class="pb-5">
+        <h2 id="accordion-collapse-heading-info">
+            <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 rounded-t-xl focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-info" aria-expanded="true" aria-controls="accordion-collapse-body-info">
+              <span>Information</span>
+              <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
+              </svg>
+            </button>
+          </h2>
+          <div id="accordion-collapse-body-info" class="hidden" aria-labelledby="accordion-collapse-heading-info">
+            <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700 dark:bg-gray-900">
+            
+              <div class="mb-5">
+                <label for="information_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Information ID</label>
+                <textarea id="information_id" rows="4" name="information_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with information in Bahasa"><%= info ? info.title_id : '' %></textarea>
+              </div>
+              <div class="mb-5">
+                <label for="information_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Information EN</label>
+                <textarea id="information_en" rows="4" name="information_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with information in English"><%= info ? info.title_en : ''%></textarea>
+              </div>
+            
+            </div>
+          </div>
     <h2 id="accordion-collapse-heading-1">
-      <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 rounded-t-xl focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-1" aria-expanded="true" aria-controls="accordion-collapse-body-1">
+      <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-1" aria-expanded="true" aria-controls="accordion-collapse-body-1">
         <span>Dress Code</span>
         <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
           <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
@@ -178,38 +195,19 @@
             <label for="dress_code_description_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
 
             <% if (is_edit == 1 && dressCode) { %>
-                <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"><%= dressCode.title_en %></textarea>
+                <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code rules in English"><%= dressCode.title_en %></textarea>
             <% } else { %>
-                <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"></textarea>
+                <textarea id="dress_code_description_en" rows="4" name="dress_code_description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code rules in English"></textarea>
             <% } %>
         </div>
         <div class="mb-5">
-            <div class="flex justify-between">
-                <label for="dress_code_rules" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Dress Code Rules</label>
-                <button onclick="addDressCodeRules()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
-            </div>
-            <input type="text" name="dress_code_rules_id" id="dress_code_rules_id" class="block w-full mb-5 p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with rules dress code ID">
-            <input type="text" name="dress_code_rules_en" id="dress_code_rules_en" class="block w-full  p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with rules dress code EN">
+            <label for="dc_rules_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">DC Rules ID</label>
+            <textarea id="dc_rules_id" rows="4" name="dc_rules_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code rules in Bahasa"><%=dressCode ? dressCode.rules_id : '' %></textarea>
+
         </div>
-        <div class="relative overflow-x-auto">
-            <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                    <tr>
-                        <th scope="col" class="px-6 py-3">
-                            Description ID
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Description EN
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Action
-                        </th>
-                    </tr>
-                </thead>
-                <tbody id="dress-code-rules-tbody">
-                
-                </tbody>
-            </table>
+        <div class="mb-5">
+            <label for="dc_rules_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">DC Rules EN</label>
+            <textarea id="dc_rules_en" rows="4" name="dc_rules_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"><%=dressCode ? dressCode.rules_en : '' %></textarea>
         </div>
       </div>
     </div>
@@ -223,37 +221,17 @@
     </h2>
     <div id="accordion-collapse-body-2" class="hidden" aria-labelledby="accordion-collapse-heading-2">
       <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700">
-        <div class="mb-5 w-fit">
-            <div class="flex justify-between">
-                <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
-                <button onclick="addRules()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
+        <div class="mb-5 w-full">
+            <div class="mb-5">
+                <label for="program_rules_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
+                <textarea id="program_rules_id" rows="4" name="program_rules_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program rules in Bahasa"><%=program ? program.rules_id : '' %></textarea>
+    
             </div>
-            <input type="text" name="rules_description_id[]" id="rules_description_id" class="block w-full mb-5 p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with rules description in Bahasa">
-            <input type="text" name="rules_description_en[]" id="rules_description_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with rules description in English">
+            <div class="mb-5">
+                <label for="program_rules_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
+                <textarea id="program_rules_en" rows="4" name="program_rules_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program rules in English"><%=program ? program.rules_en : '' %></textarea>
+            </div>
         </div>
-
-
-        <div class="relative overflow-x-auto">
-            <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                    <tr>
-                        <th scope="col" class="px-6 py-3">
-                            Description ID
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Description EN
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Action
-                        </th>
-                    </tr>
-                </thead>
-                <tbody id="rules-tbody">
-                
-                </tbody>
-            </table>
-        </div>
-
       </div>
     </div>
     <h2 id="accordion-collapse-heading-3">
@@ -267,45 +245,15 @@
     <div id="accordion-collapse-body-3" class="hidden" aria-labelledby="accordion-collapse-heading-3">
       <div class="p-5 border border-t-0 border-gray-200 dark:border-gray-700">
         <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700">
-            <div class="mb-5 w-fit">
+            <div class="mb-5 w-full">
                 <div class="flex justify-between">
                     <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Activity</label>
                     <button onclick="addRundown()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
                 </div>
-                <div class="relative">
-                    <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
-                        <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-                            <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
-                        </svg>
-                    </div>
-                    <input type="time" id="rundown_time" name="rundown_time" class="mb-5 bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" value="00:00" required />
-                </div>
-                <input type="text" name="activity_id[]" id="activity_id" class="mb-5 block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in Bahasa">
-                <input type="text" name="activity_en[]" id="activity_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in English">
+                <div class="rundown-form">
+
             </div>
-            <div class="relative overflow-x-auto">
-                <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                    <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                        <tr>
-                            <th scope="col" class="px-6 py-3">
-                                Time 
-                            </th>
-                            <th scope="col" class="px-6 py-3">
-                                Activity ID
-                            </th>
-                            <th scope="col" class="px-6 py-3">
-                                Activity EN
-                            </th>
-                            <th scope="col" class="px-6 py-3">
-                                Action
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody id="rundown-tbody">
-                    
-                    </tbody>
-                </table>
-            </div>
+
             </div>
       </div>
     </div>
@@ -317,7 +265,7 @@
         </div> 
     </div>
   </div>
-</main>
+  </main>
 </div>
 
 <script>
@@ -333,7 +281,6 @@
 
     async function getDressCodeRules() {
         const id = document.getElementById('program_id');
-        const tbody = document.getElementById('dress-code-rules-tbody');
         const response = await fetch(`/getDresscodeRules/${id.value}`);
 
         if (!response.ok) {
@@ -347,17 +294,7 @@
             const e = result[i];
             var titleId = e.title_id;
             var titleEn = e.title_en;
-            tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${titleId}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${titleEn}
-                </th>
-                <td class="px-6 py-4">
-                    <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                </td>
-            </tr>`;
+            console.log('here');
             dress_code_rules_data.push({
                 rules_id: titleId,
                 rules_en: titleEn,
@@ -378,23 +315,10 @@
         for (let i = 0; i < result.length; i++) {
             const element = result[i];
             
-            const tbody = document.getElementById('rules-tbody');
-            tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${element.title_id}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${element.title_en}
-                </th>
-                <td class="px-6 py-4">
-                    <button type="button" onclick="removeDressCodeRules(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                </td>
-            </tr>`;
             rules_description_data.push({
                 en: element.title_en,
                 id: element.title_id
             });
-            index++;
         }
         
     }
@@ -415,23 +339,27 @@
                 activity_en: element.activity_en
             });
 
-            const tbody = document.getElementById('rundown-tbody');
+            const rundownForm = $('.rundown-form');
 
-            tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
-                    <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${element.start_time}
-                    </td>
-                    <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${element.activity_id}
-                    </td>
-                    <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${element.activity_en}
-                    </td>
-                    <td class="px-6 py-4">
+            rundownForm.append(`
+            <div class="w-full flex my-5"> 
+                    <div class="w-full mr-5">
+                        <input type="text" name="activity_id[]" id="activity_id" value="${element.activity_id}" class="mb-5 block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in Bahasa">
+                        <input type="text" name="activity_en[]" id="activity_en" value="${element.activity_en}" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in English">    
+                    </div>
+                       <div class="w-2/3 ml-5">
                         <button type="button" onclick="removeRundownRow(this,${rundownIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                    </td>
-                </tr>`;
-
+                        <div class="relative">
+                            <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                                <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                                <input type="time" id="rundown_time" value="${element.start_time.slice(0, 5)}" name="rundown_time" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" value="00:00" required />
+                        </div>
+                    </div>
+            </div>`);
+                rundownIndex++;
         }
        
     }
@@ -448,208 +376,357 @@
     function addDressCodeRules() {
       var dressCodeRulesId = $('#dress_code_rules_id').val();
       var dressCodeRulesEn = $('#dress_code_rules_en').val();
-      const tbody = document.getElementById('dress-code-rules-tbody');
       dress_code_rules_data.push({
         rules_id: dressCodeRulesId,
         rules_en: dressCodeRulesEn,
       });
-      tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${dressCodeRulesId}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${dressCodeRulesEn}
-                </th>
-                <td class="px-6 py-4">
-                    <button type="button" onclick="removeDressCodeRules(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                </td>
-            </tr>`;
-            $('#dress_code_rules_id').val('');
-            $('#dress_code_rules_en').val('');
-            dressCodeIndex++;
+      $('#dress_code_rules_id').val('');
+      $('#dress_code_rules_en').val('');
+      dressCodeIndex++;
     }
 
     function removeDressCodeRules(button, index) {
         const row = button.parentElement.parentElement;
-        delete dress_code_rules_data[index];
-        dress_code_rules_data.splice(index, 1);
+        
+        // Remove the item and clean up the array
+        dress_code_rules_data = dress_code_rules_data.filter((_, i) => i !== index);
+        
+        // Remove the row from DOM
         row.remove();
-        dressCodeIndex--;
+        
+        // Update all remaining row indices
+        const tbody = document.getElementById('dress-code-rules-tbody');
+        const rows = tbody.getElementsByTagName('tr');
+        for (let i = 0; i < rows.length; i++) {
+            const removeButton = rows[i].querySelector('button');
+            removeButton.setAttribute('onclick', `removeDressCodeRules(this,${i})`);
+        }
+        
+        dressCodeIndex = dress_code_rules_data.length;
+        
+        console.log('Removed dress code rule at index:', index);
+        console.log('Current dress code rules:', dress_code_rules_data);
+    }
+
+    function removeRundownRow(button, index) {
+        const row = button.closest('.w-full.flex.my-5');
+        
+        // Remove the item and clean up the array
+        rundown_description_data = rundown_description_data.filter((_, i) => i !== index);
+        
+        // Remove the row from DOM
+        row.remove();
+        
+        // Update all remaining row indices
+        const rundownForm = document.querySelector('.rundown-form');
+        const rows = rundownForm.querySelectorAll('.w-full.flex.my-5');
+        for (let i = 0; i < rows.length; i++) {
+            const removeButton = rows[i].querySelector('button');
+            removeButton.setAttribute('onclick', `removeRundownRow(this,${i})`);
+        }
+        
+        rundownIndex = rundown_description_data.length;
+        
+        console.log('Removed rundown at index:', index);
+        console.log('Current rundown data:', rundown_description_data);
+    }
+
+    function removeRulesRow(button, index) {
+        const row = button.parentElement.parentElement;
+        
+        // Remove the item and clean up the array
+        rules_description_data = rules_description_data.filter((_, i) => i !== index);
+        
+        // Remove the row from DOM
+        row.remove();
+        
+        // Update all remaining row indices
+        const tbody = document.getElementById('rules-tbody');
+        const rows = tbody.getElementsByTagName('tr');
+        for (let i = 0; i < rows.length; i++) {
+            const removeButton = rows[i].querySelector('button');
+            removeButton.setAttribute('onclick', `removeRulesRow(this,${i})`);
+        }
+        
+        index = rules_description_data.length;
+        
+        console.log('Removed rule at index:', index);
+        console.log('Current rules:', rules_description_data);
     }
 
     function addRules() {
         const rules_description_id = document.getElementById('rules_description_id').value;
         const rules_description_en = document.getElementById('rules_description_en').value;
-        const tbody = document.getElementById('rules-tbody');
-        tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${rules_description_id}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${rules_description_en}
-                </th>
-                <td class="px-6 py-4">
-                    <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                </td>
-            </tr>`;
-            rules_description_data.push({
-                en: rules_description_en,
-                id: rules_description_id
+
+        // Validate inputs
+        if (!rules_description_id || !rules_description_en) {
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Error',
+                text: 'Both rules descriptions are required',
+                icon: 'error',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
             });
-            index++;
-            document.getElementById('rules_description_id').value = '';
-            document.getElementById('rules_description_en').value = '';
+            return;
+        }
+
+        const rule = {
+            en: rules_description_en.trim(),
+            id: rules_description_id.trim()
+        };
+
+        rules_description_data.push(rule);
+        console.log('Added rule:', rule);
+        console.log('Current rules:', rules_description_data);
+        
+        index++;
+        document.getElementById('rules_description_id').value = '';
+        document.getElementById('rules_description_en').value = '';
+
+        // Show success message
+        Swal.fire({
+            toast: true,
+            timerProgressBar: true,
+            title: 'Success',
+            text: 'Rule added successfully',
+            icon: 'success',
+            position: "top-end",
+            showConfirmButton: false,
+            timer: 2000,
+        });
     };
 
     function addRundown() {
-        console.log('test');
-        const rundown_time = document.getElementById('rundown_time').value;
-        const activity_en = document.getElementById('activity_en').value;
         const activity_id = document.getElementById('activity_id').value;
-        const tbody = document.getElementById('rundown-tbody');
+        const activity_en = document.getElementById('activity_en').value;
+        const rundown_time = document.getElementById('rundown_time').value;
 
-        tbody.innerHTML+=`<tr class="bg-white dark:bg-gray-800">
-                <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${rundown_time}
-                </td>
-                <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${activity_id}
-                </td>
-                 <td scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${activity_en}
-                </td>
-                <td class="px-6 py-4">
-                    <button type="button" onclick="removeRundownRow(this,${rundownIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                </td>
-            </tr>`;
-
-            rundown_description_data.push({
-                time: rundown_time,
-                activity_id: activity_id,
-                activity_en: activity_en
+        // Validate inputs
+        if (!activity_id || !activity_en || !rundown_time) {
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Error',
+                text: 'All rundown fields are required',
+                icon: 'error',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
             });
+            return;
+        }
 
-            document.getElementById('rundown_time').value = '00:00';
-            document.getElementById('activity_en').value = '';
-            document.getElementById('activity_id').value = '';
-            rundownIndex++;
-    }
+        const tbody = document.getElementById('rundown-tbody');
+        const rundownForm = $('.rundown-form');
 
-    function removeRundownRow(button, index) {
-        const row = button.parentElement.parentElement;
-        delete rundown_description_data[index];
-        rundown_description_data.splice(index, 1);
-        row.remove();
-        rundownIndex--;
-    }
+        const rundownItem = {
+            activity_id: activity_id.trim(),
+            activity_en: activity_en.trim(),
+            time: rundown_time
+        };
 
-    function removeRow(button,index) {
-        const row = button.parentElement.parentElement;
-        delete rules_description_data[index];
-        rules_description_data.splice(index,1);
-        console.log(rules_description_data);
-        row.remove();
-        index--;
+        rundownForm.append(`
+            <div class="w-full flex my-5"> 
+                    <div class="w-full mr-5">
+                        <input type="text" name="activity_id[]" value="${rundownItem.activity_id}" class="mb-5 block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in Bahasa">
+                        <input type="text" name="activity_en[]" value="${rundownItem.activity_en}" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with bahasa description in English">    
+                    </div>
+                       <div class="w-2/3 ml-5">
+                        <button type="button" onclick="removeRundownRow(this,${rundownIndex})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                                <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                                <input type="time" id="rundown_time" value="${rundownItem.time}" name="rundown_time" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" value="00:00" required />
+                        </div>
+                    </div>
+            </div>`);
+                rundownIndex++;
+        
+        // Clear inputs
+        document.getElementById('activity_id').value = '';
+        document.getElementById('activity_en').value = '';
+        document.getElementById('rundown_time').value = '00:00';
+
+        // Show success message
+        Swal.fire({
+            toast: true,
+            timerProgressBar: true,
+            title: 'Success',
+            text: 'Rundown item added successfully',
+            icon: 'success',
+            position: "top-end",
+            showConfirmButton: false,
+            timer: 2000,
+        });
     }
 
     async function submitPrograms(event) {
         event.preventDefault();
+        try {
+            const form = document.getElementById('program-forms');
+            const is_edit = document.getElementById('is_edit');
+            const formData = new FormData(form);
 
-        const form = document.getElementById('program-forms');
-        const is_edit = document.getElementById('is_edit');
+            // Validate required fields
+            const title_id = formData.get('title_id');
+            const title_en = formData.get('title_en');
+            const date = formData.get('date');
+            
+            if (!title_id || !title_en || !date) {
+                throw new Error('Title and date are required fields');
+            }
 
-        // Create FormData object from the form
-        const formData = new FormData(form);
+            // Validate and append rules data
+            if (rules_description_data && rules_description_data.length > 0) {
+                formData.append('rules', JSON.stringify(rules_description_data));
+            } else {
+                formData.append('rules', JSON.stringify([]));
+            }
 
-        formData.append('rules',JSON.stringify(rules_description_data));
-        formData.append('rundown', JSON.stringify(rundown_description_data));
-        formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
-        
-        if(id.value == 0) {
+            // Get all rundown data from form
+            const activity_ids = formData.getAll('activity_id[]');
+            const activity_ens = formData.getAll('activity_en[]');
+            const rundown_times = formData.getAll('rundown_time[]');
+
+            // Create rundown array from form data
+            const rundown = activity_ids.map((id, index) => ({
+                activity_id: id,
+                activity_en: activity_ens[index],
+                time: rundown_times[index]
+            }));
+
+            formData.append('rundown', JSON.stringify(rundown));
+
+            // Validate and append dress code rules
+            if (dress_code_rules_data && dress_code_rules_data.length > 0) {
+                formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
+            } else {
+                formData.append('dress_code_rules', JSON.stringify([]));
+            }
+
             const response = await fetch('/programs-dash/create', {
                 method: 'POST',
-                body: formData, 
-            }) .then((data) => {
+                body: formData
+            });
 
-            Swal.fire({
-                toast: true,
-                timerProgressBar: true,
-                title: 'Success',
-                text: data.message,
-                icon: 'success',
-                position: "top-end",
-                showConfirmButton: false,
-                timer: 3000,
-                }).then((e) => {
-                    window.location.href = '/program';
-                });
-            }).catch((error) => {
+            const responseData = await response.json();
+            
+            if (responseData.status) {
                 Swal.fire({
                     toast: true,
                     timerProgressBar: true,
-                    title: 'Failure',
-                    text:  error.message,
-                    icon: 'error',
+                    title: 'Success',
+                    text: responseData.message,
+                    icon: 'success',
                     position: "top-end",
                     showConfirmButton: false,
                     timer: 3000,
+                }).then(() => {
+                    window.location.href = '/program';
                 });
-            });   
+            } else {
+                throw new Error(responseData.message || 'Failed to save program');
+            }
+        } catch (error) {
+            console.error('Error saving program:', error);
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Error',
+                text: error.message || 'Failed to save program',
+                icon: 'error',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            });
         }
     }
 
     async function updateProgram(event) {
         event.preventDefault();
-        const form = document.getElementById('program-forms');
-        const formData = new FormData(form);
+        try {
+            const form = document.getElementById('program-forms');
+            const formData = new FormData(form);
 
-        formData.append('rules',JSON.stringify(rules_description_data));
-        formData.append('rundown',JSON.stringify(rundown_description_data));
-        formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
+            // Validate required fields
+            const title_id = formData.get('title_id');
+            const title_en = formData.get('title_en');
+            const date = formData.get('date');
+            
+            if (!title_id || !title_en || !date) {
+                throw new Error('Title and date are required fields');
+            }
+
+            // Validate and append rules data
+            if (rules_description_data && rules_description_data.length > 0) {
+                formData.append('rules', JSON.stringify(rules_description_data));
+            } else {
+                formData.append('rules', JSON.stringify([]));
+            }
+
+            // Get all rundown data from form
+            const activity_ids = formData.getAll('activity_id[]');
+            const activity_ens = formData.getAll('activity_en[]');
+            const rundown_times = formData.getAll('rundown_time[]');
+
+            // Create rundown array from form data
+            const rundown = activity_ids.map((id, index) => ({
+                activity_id: id,
+                activity_en: activity_ens[index],
+                time: rundown_times[index]
+            }));
+
+            formData.append('rundown', JSON.stringify(rundown));
+
+            // Validate and append dress code rules
+            if (dress_code_rules_data && dress_code_rules_data.length > 0) {
+                formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
+            } else {
+                formData.append('dress_code_rules', JSON.stringify([]));
+            }
+
             const response = await fetch('/programs-dash/update/<%= program ? program.id : 0%>', {
                 method: 'POST',
-                body: formData, 
-            })
-             .then((data) => {
-                console.log(data);
-                if(data.status) {
-                    Swal.fire({
-                        toast: true,
-                        timerProgressBar: true,
-                        title: 'Success',
-                        text: data.message,
-                        icon: 'success',
-                        position: "top-end",
-                        showConfirmButton: false,
-                        timer: 2000,
-                    }).then((e) => {
-                        window.location.href = '/program';
-                    });
-                } else {
-                    Swal.fire({
-                    toast: true,
-                    timerProgressBar: true,
-                    title: 'Failure',
-                    text:  data.message,
-                    icon: 'error',
-                    position: "top-end",
-                    showConfirmButton: false,
-                    timer: 3000,
-                });
-                }
-            }).catch((error) => {
+                body: formData
+            });
+
+            const responseData = await response.json();
+            
+            if (responseData.status) {
                 Swal.fire({
                     toast: true,
                     timerProgressBar: true,
-                    title: 'Failure',
-                    text:  error.message,
-                    icon: 'error',
+                    title: 'Success',
+                    text: responseData.message,
+                    icon: 'success',
                     position: "top-end",
                     showConfirmButton: false,
-                    timer: 3000,
+                    timer: 2000,
+                }).then(() => {
+                    window.location.href = '/program';
                 });
-            }); 
-
+            } else {
+                throw new Error(responseData.message || 'Failed to update program');
+            }
+        } catch (error) {
+            console.error('Error updating program:', error);
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Error',
+                text: error.message || 'Failed to update program',
+                icon: 'error',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            });
+        }
     }
 </script>
 
