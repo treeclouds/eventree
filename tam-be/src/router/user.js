@@ -482,6 +482,41 @@ router.post('/invite-bulk', async (req, res, next) => {
     }
 });
 
+router.post('/invite-all-spouse', async (req, res, next) => {
+    const dbConnection = await pool.connect();
+    try {
+        const users = await dbConnection.query(`
+            SELECT * FROM tbl_users 
+            WHERE type = $1 AND login = false
+        `, ['SPOUSE']);
+
+        for (const user of users.rows) {
+            const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+            console.log('sending invitation for ' + user.email);
+
+            await sendMail(
+                [user.email], 
+                `${user.fullname} Toyota Dealer Convention 2025 Invitation`, 
+                user.fullname, 
+                `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+            );
+        }
+
+        return res.status(200).send({
+            status: true,
+            message: "Invitation sent successfully to all spouses who haven't logged in!",
+        });
+    } catch (e) {
+        console.log(e);
+        return res.status(500).send({
+            status: false,
+            message: 'Server failure!',
+        });
+    } finally {
+        dbConnection.release();
+    }
+});
+
 // Export users to Excel
 router.get('/export', async (req, res) => {
     const dbConnection = await pool.connect();
