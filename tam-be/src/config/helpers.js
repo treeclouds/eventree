@@ -284,7 +284,11 @@ module.exports = {
 
         // Insert or update souvenir
         const result = await connect.query(`
-            WITH inserted_souvenir AS (
+            WITH deleted AS (
+                DELETE FROM tbl_user_souvenir
+                WHERE user_id = $2
+                RETURNING *
+            ), inserted_souvenir AS (
                 INSERT INTO tbl_souvenir(name, image, total_claim)
                 VALUES($1, null, 0)
                 ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
@@ -296,11 +300,6 @@ module.exports = {
             )
             SELECT $2, id, $3, $4, null, $5, false
             FROM inserted_souvenir
-            ON CONFLICT (user_id, souvenir_id) DO UPDATE 
-            SET 
-                date = EXCLUDED.date,
-                start_time = EXCLUDED.start_time,
-                location = EXCLUDED.location
         `, [
             e[souvenirIndex],
             userId,
