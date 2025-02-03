@@ -163,13 +163,16 @@ const QRScanner = ({ accessPass, titleProgram, openQR, onClose }) => {
                 <CameraswitchIcon onClick={toggleCamera} />
               </div>
 
-              {QRLoading &&
-                <img src={"/icons/roll-loading.svg"} alt="roll-loading" style={{ position: "absolute" }} />
-              }
+              {QRLoading && (
+                <img
+                  src={"/icons/roll-loading.svg"}
+                  alt="roll-loading"
+                  style={{ position: "absolute" }}
+                />
+              )}
             </div>
           ) : (
             <div style={{ padding: "1rem" }}>
-              {accessPass}
               <TextField
                 fullWidth
                 label="Program's Code"
