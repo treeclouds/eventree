@@ -436,6 +436,15 @@ const ProgramDetail = ({ data, loading, error }) => {
   }
   };
 
+  const mapContainerRef = useRef(null);
+
+  useEffect(() => {
+    // Force a resize event to ensure map renders correctly
+    if (mapContainerRef.current) {
+      window.dispatchEvent(new Event('resize'));
+    }
+  }, []);
+
   useEffect(() => {
     const hotelName = data?.accommodation?.hotel_name;
 
@@ -608,6 +617,7 @@ const ProgramDetail = ({ data, loading, error }) => {
             <Gap height="1rem" />
             <MapWrapper>
               <div
+                ref={mapContainerRef}
                 className="map-section"
                 style={{ width: "100%", height: "100%" }}
               >
