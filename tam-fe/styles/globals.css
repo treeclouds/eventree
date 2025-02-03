@@ -90,19 +90,22 @@ a {
   font-size: .75rem; /* 12px */
   line-height: 1rem; /* 16px */
 }
-.semibold{
-  font-weight: 500;
-}
-.bold{
-  font-weight: 600;
 
-}
 .heading-01{
   font-family: "M PLUS 2"; /* Simplified font family */
   font-size: 1.5rem; /* 24px converted to rem (assuming the root font size is 16px) */
   font-style: normal;
   font-weight: 400; /* Simplified to match var(--weight-Regular, 400) */
   line-height: 145.833%; /* Kept as percentage for consistency */
+}
+.semibold{
+  font-weight: 400 !important;
+}
+.bold{
+  font-weight: 600 !important;
+}
+.reg-text{
+  font-weight: 300 !important;
 }
 .dim{
   color: #707070;
@@ -468,6 +471,8 @@ a {
 .color-alert { color: #D42E1C; }
 .color-textSubtle { color: #3D3D3D; }
 .color-outlineBold { color: #A3A3A3; }
+.color-white { color: #ffffff; }
+.color-disabled { color: #BFBFBF; }
 
 .w-100 { width: 100%; }
 
@@ -497,3 +502,6 @@ a {
 
 .border-color-outlineSoft { border-color: #DBDBDB; }
 .hr-naturalSoftest { border: none; border-bottom: 1px solid #F5F5F5; }
+.home-padding{
+  padding: 0 5%;
+}

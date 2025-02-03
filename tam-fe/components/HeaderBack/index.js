@@ -21,7 +21,7 @@ const Header = ({
   const iconArrow =
     type === "dark" ? "/icons/arrow-left-dark.svg" : "/icons/arrow-left.svg";
   const iconHelp =
-    type === "dark" ? "/icons/help-circle-dark.svg" : "/icons/help-circle.svg";
+    type === "dark" ? "/icons/help-circle-dark.svg" : "/icons/help-circle-white.svg";
 
   return (
     <HeaderContainer>

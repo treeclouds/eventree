@@ -20,7 +20,7 @@ import { useRouter } from "next/router";
 import Button from "@/components/Button";
 import WarningSpouse from "../WarningSpouse";
 import Cookies from "universal-cookie";
-import { inviteSpouse } from "@/services/api";
+import { fetchUserProfile, inviteSpouse } from "@/services/api";
 
 const SpouseComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -36,16 +36,38 @@ const SpouseComponent = () => {
   const cookie = new Cookies();
 
   const result = JSON.parse(localStorage.getItem("user"));
-  const spouseData = result.spouse;
-  console.log(spouseData);
-  useEffect(() => {
-    // Redirect to "/mealplan" if spouseData is not available
+  const spouseData = result.spouse; //ga ku hapus karena terpakai buat display
 
-    if (spouseData?.is_eligible_spouse === false) {
-      router.push("/mealplan");
-    } else {
-      setLoading(false);
-    }
+  useEffect(() => {
+    const handleUserRedirect = async () => {
+      try {
+        // Fetch user profile
+        const userData = await fetchUserProfile();
+
+        // Only update localStorage if we get valid user data
+        if (userData && userData.user && !userData.error) {
+          localStorage.setItem("user", JSON.stringify(userData));
+          console.log("user", userData);
+        }
+        
+        // Only proceed with redirection if we have valid user data
+        if (userData?.user) {
+          const { meal_preferences, is_eligible_spouse } = userData.user;
+          if (meal_preferences !== null) {
+            router.push("/home");
+          } else if (is_eligible_spouse) {
+            setLoading(false);
+          } else if (!is_eligible_spouse && meal_preferences === null) {
+            router.push("/mealplan");
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
+        // Optional: Handle errors appropriately, such as redirecting to an error page or login
+      }
+    };
+
+    handleUserRedirect();
   }, [spouseData, router]);
 
   const displayValue = (value) => value || "NA";
@@ -220,6 +242,7 @@ const SpouseComponent = () => {
               name="fname"
               placeholder="Place full name here"
               value={spouseData?.fullname}
+              readOnly
             />
           </InputLayout>
           <Gap height="1.5rem" />
@@ -231,6 +254,7 @@ const SpouseComponent = () => {
               name="email"
               placeholder="Place email here"
               value={spouseData?.email}
+              readOnly
             />
           </InputLayout>
           <Gap height="1.5rem" />
@@ -242,6 +266,7 @@ const SpouseComponent = () => {
               name="phone"
               value={spouseData?.phone}
               placeholder="place phone number here"
+              readOnly
             />
           </InputLayout>
           <Gap height="1.5rem" />
@@ -336,7 +361,7 @@ const SpouseComponent = () => {
 
       {attendMessage && (
         <WarningSpouse
-          spouseEmail={spouseData?.email || "-"}
+          spouseEmail={spouseData?.email}
           handleCancel={handleWarningClose}
           attend={selectedAttend == "attend" ? true : false}
         />

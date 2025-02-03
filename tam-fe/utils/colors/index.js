@@ -15,4 +15,5 @@ export const colors = {
   outlineBold: "#a3a3a3",
   alert: "#D42E1C",
   textSubtle: "#3D3D3D",
+  disabled: "#BFBFBF",
 };

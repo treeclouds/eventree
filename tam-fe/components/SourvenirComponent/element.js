@@ -127,7 +127,7 @@ export const ButtonWrapper = styled.div`
 export const StyledDrawer = styled(Drawer)`
   .MuiDrawer-paper {
     border-radius: 20px 20px 0 0; /* Apply border radius to the top corners */
-    height: 55%;
+    height: max-content;
     width: 100%; /* Full width */
     position: fixed;
     bottom: 0;

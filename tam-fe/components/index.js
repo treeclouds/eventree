@@ -22,8 +22,10 @@ import Footer from "./Footer";
 import StandByComponent from "./StandByComponent";
 import WarningStandby from "./WarningStandby";
 import WarningLogout from "./WarningLogOut";
+import CardTitleAccomodation from "./CardTitleAccomodation";
 
 export {
+  CardTitleAccomodation,
   WarningLogout,
   WarningStandby,
   StandByComponent,

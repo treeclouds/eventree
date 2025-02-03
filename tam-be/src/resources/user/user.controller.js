@@ -374,4 +374,71 @@ module.exports = {
             connect.release();
         }
     },
+    exportUsersToExcel: async (req, res, next) => {
+        const connect = await pool.connect();
+        const XLSX = require('xlsx');
+        
+        try {
+            // Get users data
+            const data = await connect.query(`
+                SELECT id, tdc_id, fullname, email 
+                FROM tbl_users 
+                WHERE deleted_at IS NULL
+                ORDER BY fullname ASC
+            `);
+
+            const users = data.rows;
+
+            // Create workbook and worksheet
+            const workbook = XLSX.utils.book_new();
+            
+            // Transform data to include magic login URL
+            const excelData = users.map(user => {
+                // Generate JWT token
+                const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+                
+                return {
+                    tdc_id: user.tdc_id || '',
+                    fullname: user.fullname || '',
+                    email: user.email || '',
+                    magic_login_url: `https://app.toyotadealerconvention.com/login/magic/${token}`
+                };
+            });
+
+            // Convert to worksheet
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+
+            // Set column widths
+            const colWidths = [
+                { wch: 15 },  // tdc_id
+                { wch: 30 },  // fullname
+                { wch: 30 },  // email
+                { wch: 70 }   // magic_login_url
+            ];
+            worksheet['!cols'] = colWidths;
+
+            // Add worksheet to workbook
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Users');
+
+            // Generate buffer
+            const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+            // Set headers for file download
+            res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            res.setHeader('Content-Disposition', 'attachment; filename=users_magic_login.xlsx');
+            
+            // Send the file
+            return res.send(buffer);
+
+        } catch (e) {
+            console.error('Error exporting users to Excel:', e);
+            return res.status(500).send({
+                status: false,
+                message: 'Failed to export users to Excel',
+                error: e.message
+            });
+        } finally {
+            connect.release();
+        }
+    },
 }
