@@ -485,12 +485,10 @@ const ProgramDetail = ({ data, loading, error }) => {
   };
 
   const handleGetDirections = () => {
-    const address =
-      data?.accommodation?.address ||
-      "Kawasan Sawangan, Jl. Raya Nusa Dua Selatan Jl. Nusa Dua, Benoa, Kec. Kuta Sel., Kabupaten Badung, Bali 80362";
-    window.location.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-      address
-    )}`;
+    const latitude = data?.accommodation?.latitude || -8.794242; // Example latitude
+    const longitude = data?.accommodation?.longitude || 115.216393; // Example longitude
+
+    window.location.href = `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
   };
 
   const uniqueDates = [
@@ -570,8 +568,9 @@ const ProgramDetail = ({ data, loading, error }) => {
                   ) || "Fri, 6 Feb 2025"}
                 </p>
                 <p className="dim">
-                      {moment(data.accommodation.default_checkin).format("H:mm") ||
-                    "15:00"}
+                  {moment(data.accommodation.default_checkin).format("H:mm") ||
+                    "15:00"}{" "}
+                  WITA
                 </p>
               </div>
 
@@ -583,8 +582,9 @@ const ProgramDetail = ({ data, loading, error }) => {
                   ) || "Mon, 9 Feb 2025"}
                 </p>
                 <p className="dim">
-                      {moment(data.accommodation.default_checkout).format("H:mm") ||
-                    "12:00"}
+                  {moment(data.accommodation.default_checkout).format("H:mm") ||
+                    "12:00"}{" "}
+                  WITA
                 </p>
               </div>
             </LocationWrapper>
