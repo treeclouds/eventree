@@ -218,7 +218,7 @@ const Souvenir = () => {
           </div>
           <div>
             {progress?.total_completed >= progress?.total_mandatory ? (
-              <>{t("souvenir.canclaim")}</>
+              <>{progress?.souvenir_eligible ? t("souvenir.canclaim") : "Thank you"}</>
             ) : (
               <>
                 <strong>
@@ -261,11 +261,13 @@ const Souvenir = () => {
               "pendingSurvey"
             )}
       </Wrapper>
-      <ButtonWrapper>
-        <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
-          {t("souvenir.claim")}
-        </Button>
-      </ButtonWrapper>
+      {progress?.souvenir_eligible && (
+        <ButtonWrapper>
+          <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
+            {t("souvenir.claim")}
+          </Button>
+        </ButtonWrapper>
+      )}
     </>
   );
 };
