@@ -178,3 +178,20 @@ export const Avatar = styled.div`
   color: ${colors.white};
   background-color: ${colors.grey1};
 `;
+
+export const ThankYouWrapper = styled.div`
+
+  position: fixed;
+  width: 100%;
+  bottom: 0;
+  z-index: 989; /* Ensures the button stays on top of content */
+  text-align: center; /* Center the button if needed */
+  padding: 5%;
+`
+
+export const ThankYouInfo =styled(InfoSignWrapper)`
+
+  background-color: ${colors.brandPrimaryBold};
+  color: #fff;
+  align-items:center;
+`

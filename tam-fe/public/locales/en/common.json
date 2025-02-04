@@ -129,7 +129,8 @@
     "counter": "Souvenir Counter No.",
     "show": "Show this page at the souvenir counter to claim your souvenir",
     "surveysubmitted": "Survey submitted",
-    "require": "Required for Souvenir"
+    "require": "Required for Souvenir",
+    "thankyou":"Thank you for submitting the survey"
   },
   "faq": {
     "question": "Have a question?",
