@@ -255,7 +255,7 @@ const ProgramDetail = (data) => {
                 onChange={(e) => setValue(e.target.value)}
                 error={error} // Controls the red outline
                 helperText={
-                  error ? errorMessage : "This is 6-digits numberical code"
+                  error ? errorMessage : "This is 5-digits code"
                 } // Displays helper or error text
                 focused
               />
