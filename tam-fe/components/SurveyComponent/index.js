@@ -25,6 +25,7 @@ const Survey = () => {
   const [currentIndex, setCurrentIndex] = useState(0); // Keep track of the current question index
   const [answers, setAnswers] = useState([]); // Store all answers
   const [cancelMessage, setCancelMessage] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
 
   useEffect(() => {
     const getDetail = async () => {
@@ -55,7 +56,11 @@ const Survey = () => {
   };
   const handleNext = () => {
     if (currentIndex < surveyData.length - 1) {
-      setCurrentIndex(currentIndex + 1);
+      setIsExiting(true);
+      setTimeout(() => {
+        setCurrentIndex(currentIndex + 1);
+        setIsExiting(false);
+      }, 300); // Match this with animation duration
     }
   };
 
@@ -119,7 +124,7 @@ const Survey = () => {
         </TitleWrapper>
 
         <Gap height="1rem" />
-        <QuestionWrapper>
+        <QuestionWrapper isExiting={isExiting}>
           <div>
             <p className="heading-03">{surveyData?.[currentIndex]?.question}</p>
             <Gap height="1rem" />
@@ -128,7 +133,7 @@ const Survey = () => {
             {surveyData?.[currentIndex]?.type === "free_text" ? (
               <textarea
                 className="body-01"
-                value={answers[currentIndex].answer}
+                value={answers[currentIndex]?.value || ""}
                 onChange={(e) =>
                   handleInputChange(currentIndex, e.target.value)
                 }

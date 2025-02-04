@@ -1,12 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import Slider from "react-slick";
 import styled from "styled-components";
 
 const CarouselWrapper = styled.div`
-  /* Ensure that slick-slide has enough width */
   .slick-slide {
     transition: transform 0.5s ease;
-    margin: 0 8px 0 0; /* Horizontal gap between slides */
+    margin: 0 10px 0 0; /* Horizontal gap between slides */
   }
 
   /* Adjust slick-track for flex layout */
@@ -14,12 +13,14 @@ const CarouselWrapper = styled.div`
     display: flex;
   }
 
-  .slick-slide {
-    transform: translateX(-20px); /* Move the slides */
+  .slick-list {
+    padding-left: 5%;
   }
 `;
 
-const Carousel = ({ children, marginRight=0 }) => {
+const Carousel = ({ children, marginRight = 0 }) => {
+  const [activeSlide, setActiveSlide] = useState(0);
+
   const settings = {
     dots: false,
     infinite: false,
@@ -27,9 +28,9 @@ const Carousel = ({ children, marginRight=0 }) => {
     swipeToSlide: true,
     slidesToShow: 1, // Show one main slide at a time
     slidesToScroll: 1,
-    centerMode: true, // Enables the centered slide effect
+    centerMode: false, // Enables the centered slide effect
     focusOnSelect: true, // Allows clicking to select a slide
-    centerPadding: "20px", // Control the amount of space on either side of the centered slide
+    variableWidth: true,
   };
 
   return (

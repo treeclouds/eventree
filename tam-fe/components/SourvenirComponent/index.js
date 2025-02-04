@@ -8,10 +8,13 @@ import {
   ButtonWrapper,
   StyledDrawer,
   Avatar,
+  ThankYouWrapper,
+  ThankYouInfo,
 } from "./element";
 import { Gap, HeaderBack } from "..";
 import { useRouter } from "next/router";
 import Button from "../Button";
+import NeedHelp from "../NeedHelp";
 import Image from "next/image";
 import {
   claimSouvenir,
@@ -116,7 +119,7 @@ const Souvenir = () => {
                       />
                     </>
                   ) : (
-                    t("souvenir.require")
+                    item.is_mandatory && t("souvenir.require")
                   )}
                 </p>
               </div>
@@ -125,7 +128,7 @@ const Souvenir = () => {
                 <p className="body-01 color-default semibold">
                   {item.program_name || "Gala Dinner"}
                 </p>
-                <p className="dim body-02">{"Required for souvenir"}</p>
+                <p className="dim body-02">{item.is_mandatory && "Required for souvenir"}</p>
               </div>
             )}
             {item.status !== "PENDING" && (
@@ -205,10 +208,18 @@ const Souvenir = () => {
           </div>
         </div>
       </StyledDrawer>
+      <NeedHelp
+        anchor="bottom"
+        drawerName="drawer2"
+        activeDrawer={activeDrawer}
+        setActiveDrawer={setActiveDrawer}
+      />
       <Wrapper>
-        <HeaderBack title="Souvenir" type="dark" goto="home" />
+        <HeaderBack title="Souvenir" type="dark" goto="home" toggleDrawer={() => toggleDrawer("drawer2")}/>
         <Gap height="1rem" />
-        <h2 className="title-main">{t("souvenir.fill-survey")}</h2>
+        <h2 className="title-main">
+          {progress?.souvenir_eligible ? t("souvenir.fill-survey") : "Submit the Survey"}
+        </h2>
         <Gap height="2rem" />
         <InfoSignWrapper>
           <div>
@@ -216,14 +227,14 @@ const Souvenir = () => {
           </div>
           <div>
             {progress?.total_completed >= progress?.total_mandatory ? (
-              <>{t("souvenir.canclaim")}</>
+              <>{progress?.souvenir_eligible ? t("souvenir.canclaim") : "Thank you"}</>
             ) : (
               <>
                 <strong>
                   {progress?.total_completed}/{progress?.total_mandatory}{" "}
                   {t("souvenir.req-survey")}{" "}
                 </strong>
-                {t("souvenir.req-survey-info")}
+                {progress?.souvenir_eligible ? t("souvenir.req-survey-info") : "submitted"}
               </>
             )}
           </div>
@@ -259,11 +270,27 @@ const Souvenir = () => {
               "pendingSurvey"
             )}
       </Wrapper>
-      <ButtonWrapper>
-        <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
-          {t("souvenir.claim")}
-        </Button>
-      </ButtonWrapper>
+      {progress?.souvenir_eligible ? (
+        <ButtonWrapper>
+          <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
+            {t("souvenir.claim")}
+          </Button>
+        </ButtonWrapper>
+      ):
+      <ThankYouWrapper>
+
+<ThankYouInfo>
+<div>
+          <img src={"/icons/check.svg"} alt="info" />
+        </div>
+        <div>{t("souvenir.thankyou")}</div>
+      
+</ThankYouInfo>
+ 
+    
+      </ThankYouWrapper>
+    
+      }
     </>
   );
 };

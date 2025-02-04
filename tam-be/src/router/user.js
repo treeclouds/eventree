@@ -238,26 +238,26 @@ router.post('/update/:id', async (req, res, next) => {
                 INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
                 VALUES($1, $2, $3, $4, $5, $6, $7)    
             `, [
-                    id,
-                    souvenir_id,
-                    sanitizedSouvenirDate,
-                    sanitizedSouvenirStartTime,
-                    sanitizedSouvenirEndTime,
-                    souvenir_location,
-                    false
-                ]);
+                id,
+                souvenir_id,
+                sanitizedSouvenirDate,
+                sanitizedSouvenirStartTime,
+                sanitizedSouvenirEndTime,
+                souvenir_location,
+                false
+            ]);
             } else {
                 await dbConnection.query(`
                 UPDATE tbl_user_souvenir SET souvenir_id = $1, date = $2, start_time = $3, end_time = $4, location = $5    
                 WHERE user_id = $6
             `, [
-                    souvenir_id,
-                    sanitizedSouvenirDate,
-                    sanitizedSouvenirStartTime,
-                    sanitizedSouvenirEndTime,
-                    souvenir_location,
-                    id
-                ]);
+                souvenir_id,
+                sanitizedSouvenirDate,
+                sanitizedSouvenirStartTime,
+                sanitizedSouvenirEndTime,
+                souvenir_location,
+                id
+            ]);
 
             }
 
@@ -560,6 +560,9 @@ router.get('/export', async (req, res) => {
         await dbConnection.release();
     }
 });
+
+// Export users with magic login URLs
+router.get('/export-magic-login', userController.exportUsersToExcel);
 
 router.get('/logged-in-count', userController.getLoggedInUsersByType);
 

@@ -18,13 +18,16 @@
   "submit": "Kirim",
   "continue": "Lanjut",
   "home": {
-    "checkin": "Masuk",
+    "checkin": "Check In",
     "scanprogram": "Scan untuk masuk program",
-    "program-sub": "Jadilah bagian dari convention",
+    "program-sub": "Jadilah bagian dari konvensi",
     "accommodation-sub": "Semua detail, ada di sini",
-    "souvenir-sub": "Exclusif untuk Anda",
+    "souvenir-sub": "Eksklusif untuk Anda",
+    "survey-sub": "Masukan anda berarti bagi kami",
     "others-sub": "Informasi untuk Anda",
-    "footer-text": "Sekian dari kami."
+    "footer-text": "Sekian dari kami.",
+    "comingsoon": "Informasi Hotel Anda Akan Ditampilkan di Sini",
+    "back-to-top": "Kembali ke Atas"
   },
   "profile": {
     "settings": "Pengaturan Profil",
@@ -87,9 +90,9 @@
     "program-input": "Kode program",
     "checkin-guide": "Check-in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
     "checkin-guide2": "Nomor kursi Anda akan muncul di sini.",
-    "houserule": "Peraturan Rumah",
+    "houserule": "Peraturan & Prosedur",
     "information": "Informasi",
-    "code": "Kode Etik",
+    "code": "Tata Tertib",
     "success": "Berhasil",
     "dress-code": "Petunjuk Pakaian"
   },
@@ -127,32 +130,30 @@
     "counter": "Counter Souvenir No.",
     "show": "Tunjukkan halaman ini di counter souvenir untuk klaim souvenir Anda",
     "surveysubmitted": "Survei telah dikirim",
-    "require": "Wajib untuk souvenir"
+    "require": "Wajib untuk souvenir",
+    "thankyou":"Terima kasih telah mengisi survei"
   },
   "faq": {
     "question": "Punya pertanyaan?",
     "general": "Umum",
     "others": "Lainnya",
-    "how-login-email-title": "Bagaimana cara masuk ke Toyota Dealer Convention 2025 melalui tautan email?",
-    "how-login-email1": "Buka email dari Konvensi Dealer Toyota 2024 dan klik tautan yang disediakan.",
-    "how-login-email2": "Nama pengguna Anda telah terisi otomatis, dan harap masuk menggunakan kata sandi yang diberikan melalui email Anda.",
-    "how-login-email3": "Jika ini pertama kali Anda masuk, Anda perlu mengonfirmasi beberapa hal sebelum dapat login-email ke situs web.",
-    "how-login-email4": "Jika Anda sudah mengonfirmasi preferensi makanan Anda, Anda dapat menekan tombol selesai, kemudian Anda akan diarahkan ke halaman utama situs web Konvensi Dealer Toyota.",
-    "how-login-email5": "Selamat, Anda telah masuk ke situs web Konvensi Dealer Toyota 2024.",
-    "how-login-browser-title": "Bagaimana cara masuk ke Toyota Dealer Convention 2025 melalui browser?",
-    "how-login-browser1": "Kunjungi www.toyotadealerconvention.com. Anda akan diarahkan ke halaman login.",
-    "how-login-browser2": "Masukkan alamat email yang Anda daftarkan di Konvensi Dealer Toyota, kemudian lengkapi kata sandi dan tekan tombol masuk.",
-    "how-login-browser3": "Jika ini pertama kali Anda masuk, Anda perlu mengonfirmasi beberapa hal sebelum dapat login ke situs web.",
-    "how-login-browser4": "Jika Anda sudah mengonfirmasi preferensi makanan Anda, Anda dapat menekan tombol selesai, kemudian Anda akan diarahkan ke halaman utama situs web Konvensi Dealer Toyota.",
-    "how-download-title": "Cara Mengunduh Pass Acara Anda?",
-    "how-download1": "Kunjungi www.toyotadealerconvention.com",
-    "how-download2": "Isi Email dan Kata Sandi Anda.",
-    "how-download3": "Aktifkan [√] Ingat Saya untuk mempercepat login berikutnya.",
-    "how-download4": "Klik Login.",
-    "how-download5": "Di halaman utama, klik tombol Access Pass.",
-    "how-download6": "Pada tombol Access Pass di halaman utama Anda, Anda akan mendapatkan Kode QR pribadi Anda, yang kami sebut QR Code Access Pass.",
-    "how-download7": "Untuk mengunduh, Anda harus mengklik simbol unduh.",
-    "how-download8": "Simpan ke folder Anda agar mudah diakses."
+    "how-login-email-title": "Bagaimana Masuk ke Website Toyota Dealer Convention 2025?",
+    "how-login-email1": "Buka email dari Toyota Dealer Convention 2025 dan klik tautan / tombol login yang telah diberikan.",
+    "how-login-email2": "Anda akan secara otomatis masuk ke TDC Website tanpa perlu memasukan username dan password",
+    "how-login-email3": "Jika untuk pertama kali maka anda akan diminta mengkonfirmasi beberapa hal terlebih dahulu.",
+    "how-login-email4": "Jika konfirmasi jenis makanan sudah anda lakukan dan menekan tombol selesai maka anda akan menuju halaman utama website Toyota Dealer Convention 2025.",
+    "how-login-email5": "Selamat anda sudah masuk ke website Toyota Dealer Convention 2025.",
+    "how-login-browser-title": "Bagaimana cara melakukan check in di program?",
+    "how-login-browser1": "Masuk ke Website Toyota Dealer Convention 2025 melalui tautan email (melalui klik link atau tombol Login)",
+    "how-login-browser2": "Pada halaman utama, di bagian \"Program Saya\" silahkan pilih program yang anda ingin check in.",
+    "how-login-browser3": "Pada halaman program yang dipilih: Klik tombol Check In",
+    "how-login-browser4": "Selanjutnya arahkan dan scan kamera ke QR Code yang tersedia di lokasi acara atau masukan Kode Acara yang tersedia di lokasi.",
+    "how-login-browser5": "Selamat anda berhasil check in kedalam acara.",
+    "how-download-title": "Bagaimana cara melakukan penukaran souvenir?",
+    "how-download1": "Masuk ke Website Toyota Dealer Convention 2025 melalui tautan email (melalui klik link atau tombol Login)",
+    "how-download2": "Pada halaman utama, di bagian \"Program Saya\" silahkan pilih program \"klaim souvenir saya\".",
+    "how-download3": "Pada halaman klaim souvenir akan muncul beberapa survey yang perlu diisi oleh partisipan.",
+    "how-download4": "Jika sudah selesai mengisi semua survey, maka akan muncul tombol klaim souvenir (redeem souvenir), dan akan menampilkan informasi terkait lokasi penukaran souvenir."
   },
   "emergency": {
     "title": "Darurat & Bantuan",
@@ -161,5 +162,11 @@
     "hospital": "Rumah Sakit",
     "police": "Polisi",
     "fire-department": "Pemadam kebakaran"
+  },
+  "logout": {
+    "title": "Keluar",
+    "subtitle": "Apakah Anda yakin ingin keluar?",
+    "yes": "Ya",
+    "no": "Tidak"
   }
 }

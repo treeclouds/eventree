@@ -2,28 +2,32 @@ import { colors } from "@/utils/colors";
 import styled from "styled-components";
 
 export const Wrapper = styled.div`
-  padding: 0 5%;
-  height: 100vh; /* Full viewport height */
-
-  overflow-y: auto; /* Enable vertical scrolling */
-  scroll-snap-type: y mandatory; /* Add scroll snapping */
+  height: 100vh;
+  overflow-y: auto;
   scroll-behavior: smooth;
   overflow-x: hidden;
+  scroll-snap-type: y mandatory;
 `;
+
+export const PaddingHomeWrapper = styled.div`
+  padding: 0 5%;
+`;
+
 export const Profile = styled.div`
   display: grid;
 `;
 
 export const CardProfile = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr max-content;
 
+  height: 200px;
   border-radius: 15px 15px 50px 15px; /* Custom border-radius for corners */
-  background-image: url("/images/background.svg"); /* Use the image from public/images */
+  background-image: url("/images/background.png"); /* Use the image from public/images */
   background-size: cover; /* Ensures the image covers the div */
   background-position: center; /* Centers the image */
   background-repeat: no-repeat; /* Prevents the image from repeating */
-  padding: 5%;
+  padding: 1rem;
 
   .left-card {
     display: flex;
@@ -85,11 +89,25 @@ export const ContentWrapper = styled.div`
 `;
 
 export const Section = styled.div`
-  scroll-snap-align: start; /* Each section will snap to the start */
   display: flex;
   flex-direction: column;
-  justify-content: flex-start; /* Ensure content is aligned at the top */
-  margin-bottom: 2rem; /* Add space between sections for smooth transition */
+  justify-content: flex-start;
+  margin-bottom: 2rem;
+
+  &#section-1, &#section-2, &#section-3, &#section-4, &#section-5 {
+    scroll-snap-align: start;
+  }
+
+  &#section-1 { z-index: 1; }
+  &#section-2 { z-index: 2; }
+  &#section-3 { 
+    z-index: 3; 
+
+    .slick-arrow { opacity: 0; }
+  }
+  &#section-4 { z-index: 4; }
+  &#section-5 { z-index: 5; }
+  &#section-6 { z-index: 0; margin-bottom: 20rem; }
 `;
 
 export const ShowMoreButton = styled.div`

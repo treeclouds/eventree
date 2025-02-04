@@ -7,7 +7,8 @@ export const Container = styled.div`
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8e8e8 0%, #e8eaf8 100%);
+  background-size: cover;
+  background-image: url("/images/loading-bg.png"); /* Use the image from public/images */
   padding: 20px;
 `;
 

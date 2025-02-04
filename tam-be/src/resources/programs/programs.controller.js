@@ -242,8 +242,14 @@ module.exports = {
         TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
         CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
         tbl_user_program.*,
-        ROW_NUMBER() OVER (PARTITION BY (tbl_programs.date > NOW()) ORDER BY tbl_programs.date ASC) AS rn_up_next, -- Rank for upcoming
-        ROW_NUMBER() OVER (PARTITION BY (tbl_programs.date <= NOW()) ORDER BY tbl_programs.date DESC) AS rn_finished -- Rank for finished
+        ROW_NUMBER() OVER (
+            PARTITION BY (tbl_programs.date > NOW()) 
+            ORDER BY tbl_programs.date ASC, tbl_programs.start_time ASC
+        ) AS rn_up_next, -- Rank for upcoming, ordered by date AND time
+        ROW_NUMBER() OVER (
+            PARTITION BY (tbl_programs.date <= NOW()) 
+            ORDER BY tbl_programs.date DESC, tbl_programs.start_time DESC
+        ) AS rn_finished -- Rank for finished
     FROM 
         tbl_user_program 
     LEFT JOIN

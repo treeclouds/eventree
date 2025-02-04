@@ -1,6 +1,7 @@
 import { colors } from "@/utils/colors";
 import styled from "styled-components";
 import { Drawer } from "@mui/material";
+
 export const HeaderWrapper = styled.div`
   display: grid;
   padding: 5%;
@@ -39,10 +40,13 @@ export const ContentWrapper = styled.div`
   padding: 5%;
 
   .img-section {
+    height: 300px;
+
     img {
+      height: 300px;
       width: 100%;
       border-radius: 14px;
-      object-fit: contain;
+      object-fit: fill;
     }
   }
 
@@ -200,16 +204,18 @@ export const ScheduleWrapper = styled.div`
   background-color: ${colors.white};
   padding: 5%;
   border-radius: 16px;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  row-gap: 1rem;
-  column-gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  justify-content: flex-start;
   .item-schedule {
     text-align: center;
     background-color: ${colors.naturalSoftest};
     border: 1px solid ${colors.outlineBold};
-    padding: 10%;
-    border-radius: 15px;
+    padding: 0.8rem 1.2rem;
+    border-radius: 12px;
+    white-space: nowrap;
+    flex: 0 0 auto;
   }
   overflow-y: auto;
 `;
@@ -222,13 +228,39 @@ export const TabSection = styled.div`
   .tab-buttons {
     display: flex;
     flex-direction: row;
+    overflow-x: hidden; /* Hide horizontal scrollbar */
+    scroll-behavior: smooth; /* Enable smooth scrolling */
+    width: 100%;
   }
   .tab-div {
-    width: 100%;
+    flex: 0 0 33.33%; /* Each tab takes 1/3 of the container width */
     padding: 5%;
+    box-sizing: border-box; /* Ensure padding is included in the width */
+    text-align: center;
+    cursor: pointer;
   }
   .active {
     border-bottom: 1px solid ${colors.blue700};
     color: ${colors.blue700};
+  }
+`;
+
+export const TabSectionWithNavigation = styled(TabSection)`
+  position: relative;
+  .nav-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+    z-index: 1;
+  }
+  .nav-button.left {
+    left: 0;
+  }
+  .nav-button.right {
+    right: 0;
   }
 `;

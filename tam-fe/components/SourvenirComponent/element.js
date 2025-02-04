@@ -127,7 +127,7 @@ export const ButtonWrapper = styled.div`
 export const StyledDrawer = styled(Drawer)`
   .MuiDrawer-paper {
     border-radius: 20px 20px 0 0; /* Apply border radius to the top corners */
-    height: 55%;
+    height: max-content;
     width: 100%; /* Full width */
     position: fixed;
     bottom: 0;
@@ -178,3 +178,20 @@ export const Avatar = styled.div`
   color: ${colors.white};
   background-color: ${colors.grey1};
 `;
+
+export const ThankYouWrapper = styled.div`
+
+  position: fixed;
+  width: 100%;
+  bottom: 0;
+  z-index: 989; /* Ensures the button stays on top of content */
+  text-align: center; /* Center the button if needed */
+  padding: 5%;
+`
+
+export const ThankYouInfo =styled(InfoSignWrapper)`
+
+  background-color: ${colors.brandPrimaryBold};
+  color: #fff;
+  align-items:center;
+`

@@ -133,7 +133,11 @@ const NeedHelpComponent = () => {
 
             <PaperCard
               className="item-2 p-3"
-              onClick={() => toggleDrawer("drawer2")}
+              onClick={
+                profileData?.user?.is_eligible_spouse
+                  ? () => toggleDrawer("drawer2")
+                  : undefined
+              }
             >
               <div className="d-flex justify-content-between mb-3">
                 <img src="/icons/heel.svg" alt="heel" />
@@ -272,6 +276,7 @@ const NeedHelpComponent = () => {
               <input
                 type="text"
                 id="fname"
+                readOnly
                 name="fname"
                 placeholder={displayValue(profileData?.spouse?.fullname)}
               />
@@ -282,6 +287,7 @@ const NeedHelpComponent = () => {
               <input
                 type="text"
                 id="fname"
+                readOnly
                 name="email"
                 placeholder={displayValue(profileData?.spouse?.email)}
               />
@@ -293,6 +299,7 @@ const NeedHelpComponent = () => {
                 type="text"
                 id="fname"
                 name="phone"
+                readOnly
                 placeholder={displayValue(profileData?.spouse?.phone)}
               />
             </InputLayout>

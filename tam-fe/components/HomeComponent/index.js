@@ -6,22 +6,27 @@ import {
   ContentWrapper,
   Section,
   ShowMoreButton,
-  EndScrollMessage
+  EndScrollMessage,
 } from "./element";
 import Gap from "../Gap";
 import { useTranslation } from "next-i18next";
 import Card from "../Card";
 import Carousel from "../Carrousel";
-import { CardTitleDate } from "..";
+import { CardTitleAccomodation, CardTitleDate } from "..";
 import Image from "next/image";
 import {
   fetchMyProgramList,
   fetchAccommodation,
   IMAGE_URL_BASE,
   fetchSurveyAvailable,
+  fetchMyProgramDetail,
+  fetchUserProfile,
+  fetchProgress,
 } from "@/services/api";
 import { useRouter } from "next/router";
 import moment from "moment";
+import QRScanner from "../QRCodeScan";
+import Slider from "react-slick";
 
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
@@ -30,7 +35,7 @@ const HomeComponent = () => {
   const [myProgramData, setMyProgramData] = useState(null);
   const [accommodationData, setAccommodationData] = useState(null);
   const [souvenir, setSouvenir] = useState(null);
-
+  const [souvenirEligible, setSouvenirEligible] = useState(false)
   const [error, setError] = useState(null);
   const [latestIDProgram, setLatestIdProgram] = useState("");
   const router = useRouter();
@@ -45,8 +50,44 @@ const HomeComponent = () => {
         : nearest
     ).program_id;
   };
-
+  const [accesPass, setAccessPass] = useState("");
   const [welcomeText, setWelcomeText] = useState("");
+
+  const [allowAccess, setAllowAccess] = useState(false);
+
+  useEffect(() => {
+    const userPanitia = user.user.type === "PANITIA";
+
+    if (userPanitia) {
+      setAllowAccess(true);
+    } else {
+      const currentDate = new Date();
+      const accessDate = new Date("2025-02-01T00:00:00.000Z");
+
+      setAllowAccess(currentDate >= accessDate);
+    }
+  }, [user]);
+
+  //overwrite previous userData
+  useEffect(() => {
+    const handleUserRedirect = async () => {
+      try {
+        // Fetch user profile
+        const userData = await fetchUserProfile();
+
+        // Only update localStorage if we get valid user data
+        if (userData && userData.user && !userData.error) {
+          localStorage.setItem("user", JSON.stringify(userData));
+        }
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
+        // Don't modify localStorage on error to preserve existing valid user data
+      }
+    };
+
+    handleUserRedirect();
+  }, []);
+
   useEffect(() => {
     const getMyProgramList = async () => {
       try {
@@ -63,6 +104,7 @@ const HomeComponent = () => {
           );
 
           const nearestProgramDate = moment(nearestProgram.date);
+          setAccessPass(result?.[0]);
 
           if (nearestProgramDate.isSame(today, "day")) {
             setWelcomeText(
@@ -91,12 +133,29 @@ const HomeComponent = () => {
     getMyProgramList();
   }, []);
 
+
+  useEffect(() => {
+
+    const checkProgress = async () => {
+      try {
+        const result = await fetchProgress();
+        if (result) {
+          setSouvenirEligible(result.souvenir_eligible);
+        } 
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+    checkProgress();
+    
+  }, []);
+
   useEffect(() => {
     const getAccommodationData = async () => {
       try {
         const result = await fetchAccommodation();
         if (result?.data?.length > 0) {
-          setAccommodationData(result.data[0]);
+          setAccommodationData(result.data);
         }
       } catch (error) {
         console.error("Error fetching accommodation:", error);
@@ -128,11 +187,22 @@ const HomeComponent = () => {
     getSurveyAvailable();
   }, []);
 
-  const getAccommodationCard = () => {
+  const getAccommodationCard = (accommodationData) => {
     if (!accommodationData) return null;
 
+    let formattedCheckin, formattedCheckout;
+    
+    if (accommodationData.checkin && accommodationData.checkout) {
+      formattedCheckin = moment(accommodationData.checkin).format("D");
+      formattedCheckout = moment(accommodationData.checkout).format("D MMM");
+    } else {
+      // Default to 6-8 Feb when no dates are provided
+      formattedCheckin = "6";
+      formattedCheckout = "8 Feb";
+    }
+
     return {
-      info: `6 - 9 Feb`,
+      info: `${formattedCheckin} - ${formattedCheckout}`,
       title: accommodationData.hotel_name,
       subTitle: accommodationData.accommodation_address,
       background: accommodationData.accommodation_image
@@ -143,8 +213,6 @@ const HomeComponent = () => {
       }`,
     };
   };
-
-  const accommodationCard = getAccommodationCard();
 
   const otherDummy = [
     {
@@ -161,9 +229,10 @@ const HomeComponent = () => {
       subTitle: "",
       type: "other",
       background: "/images/faq.png",
-      link: "/faq",
+      link: "/faq/general",
     },
   ];
+
   useEffect(() => {
     const handleScroll = () => {
       if (!wrapperRef.current) return;
@@ -175,7 +244,7 @@ const HomeComponent = () => {
         (scrollTop / (scrollHeight - clientHeight)) * 100; // Calculate percentage scrolled
 
       // Update button text based on scroll percentage
-      if (scrollPercentage >= 62) {
+      if (scrollPercentage >= 98) {
         setButtonText("Back to top");
       } else {
         setButtonText("See more");
@@ -198,74 +267,92 @@ const HomeComponent = () => {
   }, []);
 
   const handleClick = () => {
+    // If button text is "Back to top," scroll back to top
+    if (buttonText === "Back to top") {
+      wrapperRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+      setButtonText("See more");
+      return;
+    }
+
     const sections = [
       document.getElementById("section-1"),
       document.getElementById("section-2"),
       document.getElementById("section-3"),
       document.getElementById("section-4"),
       document.getElementById("section-5"),
-      document.getElementById("section-6"),
     ];
-
-    // If button text is "Back to top," scroll back to Section 1
-    if (buttonText === "Back to top") {
-      sections[0].scrollIntoView({ behavior: "smooth" });
-      setButtonText("See more");
-      return; // Exit the function to avoid further logic
-    }
 
     // Find the current section based on scroll position
     let currentSectionIndex = -1;
     for (let i = 0; i < sections.length; i++) {
       if (
         sections[i] &&
-        sections[i].getBoundingClientRect().top <= window.innerHeight / 2
+        sections[i].getBoundingClientRect().top <= 200
       ) {
         currentSectionIndex = i;
       }
     }
 
     // Scroll to the next section
-    if (currentSectionIndex >= 0 && currentSectionIndex < sections.length - 1) {
-      sections[currentSectionIndex + 1].scrollIntoView({ behavior: "smooth" });
+    const nextIndex = currentSectionIndex + 1;
+    if (nextIndex < sections.length) {
+      console.log(nextIndex, sections.length);
+      sections[nextIndex].scrollIntoView({ behavior: "smooth" });
       setButtonText(
-        currentSectionIndex + 1 === sections.length - 1
+        nextIndex === sections.length - 1
           ? "Back to top"
           : "See more"
       );
     }
   };
 
-  const goToLatestProgram = () => {
-    router.push(`/programdetail/${latestIDProgram}`);
+  const [openQR, setOpenQR] = useState(false);
+  const openQRScanner = () => {
+    setOpenQR(true);
+    // router.push(`/programdetail/${latestIDProgram}`);
+  };
+  const closeQrScanner = () => {
+    setOpenQR(false);
+  };
+
+  const settings = {
+    dots: false,
+    infinite: false,
+    speed: 500,
+    swipeToSlide: true,
+    slidesToShow: 1, // Show one main slide at a time
+    slidesToScroll: 1,
+    centerMode: false, // Enables the centered slide effect
+    focusOnSelect: true, // Allows clicking to select a slide
   };
 
   return (
     <Wrapper ref={wrapperRef}>
-      <Section id="section-1">
+      <Section id="section-1" className="home-padding">
         <Profile>
           <p className="title-main" style={{ whiteSpace: "pre-line" }}>
             {welcomeText}
           </p>
         </Profile>
-        <Gap height="1.3rem" />
+        <Gap height="2rem" />
         <CardProfile>
           <div className="left-card">
             <div>
-              <p className="body-01 color-textSubtle semibold">
+              <p className="body-01 color-white semibold">
                 {user?.user?.gender}
                 {user?.user?.fullname}
               </p>
-              <p className="sub-title dim">
+              <p className="metadata-01 color-disabled">
                 {user?.user?.company_branch}, {user?.user?.company_name}
               </p>
             </div>
             <div>
-              <p className="status color-textSubtle">{t("home.checkin")}</p>
-              <p className="sub-title subtle">{t("home.scanprogram")}</p>
+              <p className="heading-01 color-white">{t("home.checkin")}</p>
+              <Gap height="2px" />
+              <p className="metadata-01 color-white">{t("home.scanprogram")}</p>
             </div>
           </div>
-          <div className="right-card" onClick={goToLatestProgram}>
+          <div className="right-card" onClick={openQRScanner}>
             <Image
               src={"/icons/logo-scan.svg"}
               alt="logo-scan.svg"
@@ -301,7 +388,7 @@ const HomeComponent = () => {
       {/* Section 1 */}
       <Section id="section-2">
         <Gap height="1.3rem" />
-        <ContentWrapper>
+        <ContentWrapper className="home-padding">
           <p className="body-02 title">Program</p>
           <p className="body-02">{t("home.program-sub")}</p>
         </ContentWrapper>
@@ -339,53 +426,74 @@ const HomeComponent = () => {
               return millisA - millisB;
             })
             .map((val, index) => (
-              <Card data={val} key={"program_" + index} />
+              <Card
+                allowAccess={allowAccess}
+                data={val}
+                key={"program_" + index}
+                maxWidth="265px"
+              />
             ))}
         </Carousel>
       </Section>
+      <QRScanner
+        accessPass={accesPass.access_pass || ""}
+        titleProgram={accesPass.program_name || ""}
+        openQR={openQR}
+        onClose={closeQrScanner}
+      />
 
       {/* Section 2 */}
       {accommodationData && (
-        <Section id="section-3">
+        <Section id="section-3" className="home-padding">
           <Gap height="1.3rem" />
           <ContentWrapper>
             <p className="body-02 title">{t("accommodation.accommodation")}</p>
             <p className="body-02">{t("home.accommodation-sub")}</p>
           </ContentWrapper>
           <Gap height="1rem" />
-          <CardTitleDate data={accommodationCard} />
+          <Slider {...settings}>
+            {accommodationData?.map((val, index) => (
+              <CardTitleAccomodation
+                allowAccess={allowAccess}
+                data={getAccommodationCard(val)}
+                key={"accommodationData_" + index}
+              />
+            ))}
+          </Slider>
         </Section>
       )}
 
       {/* Section 3 */}
-      <Section id="section-4">
+      <Section id="section-4" className="home-padding">
         <Gap height="1.3rem" />
         <ContentWrapper>
-          <p className="body-02 title">Souvenir</p>
-          <p className="body-02">{t("home.souvenir-sub")}</p>
+          <p className="body-02 title">{souvenirEligible ? "Souvenir": "Survey"}</p>
+          <p className="body-02">{souvenirEligible? t("home.souvenir-sub"):t("home.survey-sub")}  </p>
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <CardTitleDate data={souvenir} />
+        <CardTitleDate 
+        souvenirEligible={souvenirEligible}
+        data={souvenir} />
       </Section>
 
-      {/* Section 4 */}
       <Section id="section-5">
         <Gap height="1.3rem" />
-        <ContentWrapper>
+        <ContentWrapper className="home-padding">
           <p className="body-02 title">{t("others")}</p>
           <p className="body-02">{t("home.others-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
           {otherDummy.map((val, index) => {
-            return <CardTitleDate data={val} key={"other_" + index} />;
+            return (
+              <CardTitleDate data={val} key={"other_" + index} width="265px" />
+            );
           })}
         </Carousel>
       </Section>
 
-      {/* Section 5 */}
-      <Section id="section-6">
+      <Section id="section-6" $isFooter>
         <Gap height="1.3rem" />
         <ContentWrapper>
           <EndScrollMessage>{t("home.footer-text")}</EndScrollMessage>
