@@ -39,6 +39,7 @@ const ProgramDetail = (data) => {
   const [value, setValue] = useState("");
   const [successCheckin, setSuccessCheckin] = useState(false);
   const [error, setError] = useState(null);
+  const [QRLoading, setQRLoading] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
   const { t } = i18n;
@@ -72,6 +73,7 @@ const ProgramDetail = (data) => {
 
     setActiveDrawer(null);
     setSuccessCheckin(true);
+    setQRLoading(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
     setQrMessage("");
@@ -81,8 +83,8 @@ const ProgramDetail = (data) => {
       // Second delay before reload
       setTimeout(() => {
         window.location.reload();
-      }, 1000); // 1 second delay before reload
-    }, 1000); // 1 second delay before starting the reload process
+      }, 2000); // 2 second delay before reload
+    }, 2000); // 2 second delay before starting the reload process
   };
 
   const handleInputCodeManually = async () => {
@@ -173,14 +175,14 @@ const ProgramDetail = (data) => {
       >
         <div
           style={{
-            padding: "20px",
             margin: "0 auto",
             textAlign: "center",
             width: "100%",
+            height: "100%",
           }}
         >
-          <p className="body-01">Check-in</p>
-          <Gap height="2rem" />
+          <p className="body-01 pt-3">Check-in</p>
+          <Gap height="1.5rem" />
           <div className="tab-buttons">
             {tabs.map((tab, index) => (
               <div
@@ -194,7 +196,6 @@ const ProgramDetail = (data) => {
               </div>
             ))}
           </div>
-          <Gap height="2rem" />
           {qrMessage ? (
             <>
               <p className="body-02 color-alert text-start semi-bold">
@@ -240,11 +241,12 @@ const ProgramDetail = (data) => {
                   <strong>Scanned Data:</strong> {qrData}
                 </div>
               )} */}
+              {QRLoading &&
+                <img src={"/icons/roll-loading.svg"} alt="roll-loading" style={{position: "absolute"}} />
+              }
             </div>
           ) : (
-            <div>
-              <Gap height="1rem" />
-
+            <div style={{ padding: "1rem" }}>
               <TextField
                 fullWidth
                 label="Program's Code"
@@ -289,7 +291,7 @@ const ProgramDetail = (data) => {
                 <img src={"/icons/location.svg"} alt="place" />
               </div>
               <div>
-                <p>{result?.address}</p>
+                <p className="body-02 color-textSubtle">{result?.location}</p>
               </div>
             </div>
             <hr className="hr-naturalSoftest" />
@@ -302,15 +304,35 @@ const ProgramDetail = (data) => {
                   {moment(result?.date).format("ddd, D MMM YYYY")}
                 </p>
                 <p className="body-02 color-textSubtle">
-                  {formatTime(result?.start_time)} -
-                  {formatTime(result?.end_time)}
+                  {formatTime(result?.start_time)} - {formatTime(result?.end_time)} WITA
                 </p>
               </div>
             </div>
           </LocationWrapper>
           <Gap height="1rem" />
           <WarningWrapper>
-            {result?.checkin_date ? (
+            {!result?.checkin_date ? (
+              <div className="warning-info">
+                <img src="/icons/info-blue.svg" alt="icon" />
+                <div>
+                  <p className="body-02 color-brandPrimaryBold text-start">
+                    {result?.title === "Service Manager Dinner" 
+                      ? "Check-in by scanning the QR code or Input the program code"
+                      : t("programdetail.checkin-guide")}
+                  </p>
+                  {result?.title !== "Service Manager Dinner" && (
+                    <>
+                      <br></br>
+                      <p className="body-02 color-brandPrimaryBold text-start bold">
+                        {t("programdetail.checkin-guide2")}
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+            ) : !result?.venue_gate && !result?.venue_seat ? (
+              <p className="heading-01 title">Checked-In</p>
+            ) : (
               <>
                 <p className="body-01 sub-title">
                   {result?.venue_gate || "-"}{" "}
@@ -319,36 +341,27 @@ const ProgramDetail = (data) => {
                   {t("seat")}: {result?.venue_seat || "-"}
                 </p>
               </>
-            ) : (
-              <div className="warning-info">
-                <img src="/icons/info-blue.svg" alt="icon" />
-                <div>
-                  <p className="body-02 color-brandPrimaryBold text-start">
-                    {t("programdetail.checkin-guide")}
-                  </p>
-                  <br></br>
-                  <p className="body-02 color-brandPrimaryBold text-start bold">
-                    {t("programdetail.checkin-guide2")}
-                  </p>
-                </div>
-              </div>
             )}
           </WarningWrapper>
           <Gap height="1rem" />
-          <SeatingLayoutWrapper>
-            <img
-              src={`${IMAGE_URL_BASE}${result?.setting_layout}`}
-              alt="seating"
-            />
-            <p className="heading-01 px-3 pt-3" style={{ fontWeight: "300" }}>{t("programdetail.seat-layout")}</p>
-            <div
-              className="px-3 pb-3"
-              style={{ marginTop: "1rem" }}
-              onClick={() => toggleDrawer("drawer2")}
-            >
-              <ButtonOutlined>{t("programdetail.see-detail")}</ButtonOutlined>
-            </div>
-          </SeatingLayoutWrapper>
+          {result?.title !== "Star Award Dinner" && (
+            <SeatingLayoutWrapper>
+              <img
+                src={`${IMAGE_URL_BASE}${result?.setting_layout}`}
+                alt="seating"
+              />
+              <p className="heading-01 px-3 pt-3" style={{ fontWeight: "300" }}>
+                {t("programdetail.seat-layout")}
+              </p>
+              <div
+                className="px-3 pb-3"
+                style={{ marginTop: "1rem" }}
+                onClick={() => toggleDrawer("drawer2")}
+              >
+                <ButtonOutlined>{t("programdetail.see-detail")}</ButtonOutlined>
+              </div>
+            </SeatingLayoutWrapper>
+          )}
           <Gap height="1rem" />
           <DressCodeWrapper>
             <img
@@ -356,7 +369,9 @@ const ProgramDetail = (data) => {
               alt="seating"
             />
             <div className="dress-code-section">
-              <p className="heading-01" style={{ fontWeight: "300" }}>{t("programdetail.dress-code")}</p>
+              <p className="heading-01" style={{ fontWeight: "300" }}>
+                {t("programdetail.dress-code")}
+              </p>
               <div className="body-02 listing">
                 <ul>
                   {dressCode?.dress_rules?.map((val, index) => {
@@ -440,7 +455,7 @@ const ProgramDetail = (data) => {
           />
         </SuccessCheckinWrapper>
       )}
-      
+
       <ButtonWrapper>
         <Button
           disabled={

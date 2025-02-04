@@ -9,6 +9,9 @@ const nextConfig = {
     defaultLocale: "en", // Default language
     localeDetection: false, // Turn off automatic language detection
   },
+  images: {
+    domains: ["d2sohzqkgkge3s.cloudfront.net"], // Add the allowed domain here
+  },
 };
 
 export default nextConfig;

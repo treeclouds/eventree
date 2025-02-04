@@ -1,10 +1,54 @@
 import { colors } from "@/utils/colors";
-import styled from "styled-components";
+import styled, { css, keyframes } from "styled-components";
+
+const slideInFromLeft = keyframes`
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+`;
+
+const slideInFromRight = keyframes`
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+`;
+
+const slideOutToLeft = keyframes`
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+`;
+
+const slideOutToRight = keyframes`
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+`;
 
 export const Wrapper = styled.div`
   display: flex;
-  flex-direction: column; /* Ensures content stacks vertically */
-  min-height: 90dvh; /* Makes the wrapper fill the full viewport height */
+  flex-direction: column;
+  min-height: 90dvh;
   padding: 5%;
 
   .cancel-section {
@@ -37,6 +81,22 @@ export const QuestionWrapper = styled.div`
   border-radius: 14px;
   background-color: ${colors.white};
   padding: 5%;
+  overflow: hidden;
+  position: relative;
+
+  > div {
+    width: 100%;
+    ${props => {
+      if (props.isExiting) {
+        return css`
+          animation: ${slideOutToLeft} 0.3s ease-out forwards;
+        `;
+      }
+      return css`
+          animation: ${slideInFromRight} 0.3s ease-out forwards;
+      `;
+    }}
+  }
 
   p {
     color: ${colors.brandPrimaryBold};
@@ -45,13 +105,13 @@ export const QuestionWrapper = styled.div`
 
 export const ButtonWrapper = styled.div`
   position: fixed;
-  width: 100%;
   bottom: 0;
-  z-index: 989; /* Ensures the button stays on top of content */
-  background-color: #fff; /* Matches the app's background */
-  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow above the button */
-  text-align: center; /* Center the button if needed */
-  padding: 5%;
+  left: 0;
+  right: 0;
+  padding: 1rem;
+  background: white;
+  box-shadow: 0px -4px 10px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
 `;
 
 export const RadioSection = styled.label`
@@ -60,14 +120,13 @@ export const RadioSection = styled.label`
   align-items: center;
   padding: 5%;
   border-bottom: 1px solid ${colors.naturalSoftest};
-
   cursor: pointer;
 
   .body-01 {
     color: ${(props) =>
       props.isSelected
         ? `${colors.brandPrimaryBold}`
-        : `${colors.grayDark}`}; /* Dynamically change color */
+        : `${colors.grayDark}`};
     transition: color 0.2s ease-in-out;
   }
 
@@ -75,7 +134,7 @@ export const RadioSection = styled.label`
     accent-color: ${(props) =>
       props.isSelected
         ? `${colors.brandPrimaryBold}`
-        : `${colors.grayDark}`}; /* Dynamically change radio button color */
+        : `${colors.grayDark}`};
     width: 20px;
     height: 20px;
     margin-left: 10px;

@@ -24,7 +24,9 @@
     "accommodation-sub": "All the details, right here",
     "souvenir-sub": "Exclusively yours",
     "others-sub": "For your information",
-    "footer-text": "That's all from us"
+    "footer-text": "That's all from us",
+    "comingsoon": "Your Hotel Information Will Be Shown Here",
+    "back-to-top": "Back to top"
   },
   "profile": {
     "settings": "Profile settings",
@@ -87,9 +89,9 @@
     "program-input": "Program’s code",
     "checkin-guide": "Check-in by scanning the QR code or Input the program code to get your seat number.",
     "checkin-guide2": "Your Seat Number will be shown here.",
-    "houserule": "House Rules",
+    "houserule": "Rules & Procedures",
     "information": "Information",
-    "code": "Code of conduct",
+    "code": "Rules & Procedures",
     "success": "Successful",
     "dress-code": "Dress Code"
   },
@@ -104,19 +106,19 @@
     "notes": "Notes & Instructions",
     "hotel-address": "Hotel Address",
     "shuttle-info": "Shuttle Information",
-    "shuttle-avail": "Shuttle available",
+    "shuttle-avail": "Schedule available",
     "loading": "Loading accommodation details...",
     "checkin": "Check In",
     "checkout": "Check Out",
     "available": "Available",
     "getDirection": "Get Directions",
     "shuttleInfo": "Shuttle Information",
-    "noShuttle": "No Shuttle Available",
+    "noShuttle": "No Schedule Available",
     "contactAdmin": "Please contact admin for more information",
     "errorLoading": "Error loading accommodation details:"
   },
   "souvenir": {
-    "fill-survey": "Fill the survey and get the souvenir",
+    "fill-survey": "Submit the survey and get the souvenir",
     "req-survey": "required survey",
     "req-survey-info": "submitted to claim souvenir",
     "avail-survey": "Available survey",
@@ -127,32 +129,29 @@
     "counter": "Souvenir Counter No.",
     "show": "Show this page at the souvenir counter to claim your souvenir",
     "surveysubmitted": "Survey submitted",
-    "require": "Require for souvenir"
+    "require": "Required for Souvenir"
   },
   "faq": {
     "question": "Have a question?",
     "general": "General",
     "others": "Others",
-    "how-login-email-title": "How to login on Toyota Dealer Convention 2025 from email link?",
-    "how-login-email1": "Open the email from the Toyota Dealer Convention 2025 and click on the link provided.",
-    "how-login-email2": "Your username has been automatically filled in, and please log in using the password provided via your email.",
-    "how-login-email3": "If this is your first time, you will need to confirm several things before you can log in to the website.",
-    "how-login-email4": "If you have already confirmed your meal preference, you can press the finish button. Then, you will go to the main page of the Toyota Dealer Convention website.",
+    "how-login-email-title": "How to login on Toyota Dealer Convention 2025?",
+    "how-login-email1": "Open the email from the Toyota Dealer Convention 2025 and click on the link / login button provided.",
+    "how-login-email2": "You will automatically enter the TDC Website without needing to enter a username and password.",
+    "how-login-email3": "If this is your first time, you will be need to confirm several things before you can login to the website .",
+    "how-login-email4": "If you already confirmed your meal preference you can pressed the finish button, then you will go to the main page of the Toyota Dealer Cnvention 2025 website.",
     "how-login-email5": "Congratulations, you have entered the Toyota Dealer Convention 2025 website!",
-    "how-login-browser-title": "How to login on Toyota Dealer Convention 2025 from browser?",
-    "how-login-browser1": "Go to www.toyotadealerconvention.com. You will be directed to the login page.",
-    "how-login-browser2": "Please enter the email address you registered at the Toyota Dealer Convention, complete the password, and press the enter button.",
-    "how-login-browser3": "If this is your first time, you will need to confirm several things before you can log in to the website.",
-    "how-login-browser4": "If you have already confirmed your meal preference, you can press the finish button. Then, you will go to the main page of the Toyota Dealer Convention website.",
-    "how-download-title": "How to download your event pass?",
-    "how-download1": "Go to www.toyotadealerconvention.com",
-    "how-download2": "Fill in your Email and Password",
-    "how-download3": "Enable [√] Remember Me to make your next login faster",
-    "how-download4": "Click Login",
-    "how-download5": "On the homepage, click the Access Pass button",
-    "how-download6": "On your Access Pass button on your homepage, you will have your personalized QR Code, which we call a QR Code Access Pass",
-    "how-download7": "To download, click the download symbol",
-    "how-download8": "Save it to your folder so it’s easy to access"
+    "how-login-browser-title": "How to check in program?",
+    "how-login-browser1": "Login to Toyota Dealer Convention 2025 Website via email link (via clicking the link or Login button).",
+    "how-login-browser2": "On the homepage, in the My Programs section, choose the program you want to check in.",
+    "how-login-browser3": "On the selected program page: Click the Check In button.",
+    "how-login-browser4": "Point and scan the camera at the QR Code available at the event location or enter the Event Code available at the location.",
+    "how-login-browser5": "Congratulations, you have successfully checked in to the event.",
+    "how-download-title": "How to claim your souvenir?",
+    "how-download1": "Login to Toyota Dealer Convention 2025 Website via email link (via clicking the link or Login button)",
+    "how-download2": "On the homepage, in the My Programs section, choose the program \"Claim your Souvenir\"",
+    "how-download3": "On the souvenir claim page several surveys will appear that participants need to fill out",
+    "how-download4": "If you have finished filling in all the surveys, a claim souvenir button will appear and will display information regarding the location for exchanging souvenirs"
   },
   "emergency": {
     "title": "Emergency & Assistance",
@@ -161,5 +160,11 @@
     "hospital": "Hospital & Authorities",
     "police": "Police",
     "fire-department": "Fire department"
+  },
+  "logout": {
+    "title": "Log out",
+    "subtitle": "Are you sure you want to log out?",
+    "yes": "Yes",
+    "no": "No"
   }
 }
