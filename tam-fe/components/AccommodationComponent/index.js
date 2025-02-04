@@ -14,6 +14,7 @@ import i18n from "i18next";
 import { IMAGE_URL_BASE } from "@/services/api";
 import { APIProvider, Map, Marker } from "@vis.gl/react-google-maps";
 import moment from "moment";
+import NeedHelp from "../NeedHelp";
 
 const ProgramDetail = ({ data, loading, error }) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -715,9 +716,16 @@ const ProgramDetail = ({ data, loading, error }) => {
         </div>
       </StyledDrawer>
 
+      <NeedHelp
+        anchor="bottom"
+        drawerName="drawer2"
+        activeDrawer={activeDrawer}
+        setActiveDrawer={setActiveDrawer}
+      />
+
       <ContentWrapper>
         <HeaderBack
-          toggleDrawer={() => toggleDrawer("drawer1")}
+          toggleDrawer={() => toggleDrawer("drawer2")}
           title="Accommodation"
           type="dark"
         />
