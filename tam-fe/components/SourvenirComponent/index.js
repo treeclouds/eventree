@@ -215,7 +215,9 @@ const Souvenir = () => {
       <Wrapper>
         <HeaderBack title="Souvenir" type="dark" goto="home" toggleDrawer={() => toggleDrawer("drawer2")}/>
         <Gap height="1rem" />
-        <h2 className="title-main">{t("souvenir.fill-survey")}</h2>
+        <h2 className="title-main">
+          {progress?.souvenir_eligible ? t("souvenir.fill-survey") : "Submit the Survey"}
+        </h2>
         <Gap height="2rem" />
         <InfoSignWrapper>
           <div>
@@ -223,14 +225,14 @@ const Souvenir = () => {
           </div>
           <div>
             {progress?.total_completed >= progress?.total_mandatory ? (
-              <>{t("souvenir.canclaim")}</>
+              <>{progress?.souvenir_eligible ? t("souvenir.canclaim") : "Thank you"}</>
             ) : (
               <>
                 <strong>
                   {progress?.total_completed}/{progress?.total_mandatory}{" "}
                   {t("souvenir.req-survey")}{" "}
                 </strong>
-                {t("souvenir.req-survey-info")}
+                {progress?.souvenir_eligible ? t("souvenir.req-survey-info") : "submitted"}
               </>
             )}
           </div>
@@ -266,11 +268,13 @@ const Souvenir = () => {
               "pendingSurvey"
             )}
       </Wrapper>
-      <ButtonWrapper>
-        <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
-          {t("souvenir.claim")}
-        </Button>
-      </ButtonWrapper>
+      {progress?.souvenir_eligible && (
+        <ButtonWrapper>
+          <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
+            {t("souvenir.claim")}
+          </Button>
+        </ButtonWrapper>
+      )}
     </>
   );
 };

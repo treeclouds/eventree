@@ -226,7 +226,7 @@ module.exports = {
                 WHERE 
                     tbl_user_survey.user_id = $1     
                 AND
-                    tbl_survey.is_required = $2
+                    tbl_user_survey.is_required = $2
             `, [id, true]);
 
             const completedSurvey = await connect.query(`
@@ -251,6 +251,7 @@ module.exports = {
                     total_completed: total_completed,
                     status_completed: total_mandatory <= total_completed ? true : false,
                     souvenir_claimed: userSouvenir.rows[0] ? userSouvenir.rows[0].claimed : false,
+                    souvenir_eligible: userSouvenir.rows[0] != null,
                 }
             });
         } catch (e) {

@@ -174,8 +174,6 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
                 tbl_users spouse
             ON
                 spouse.parent_user::TEXT=tbl_users.id::TEXT
-            WHERE 
-                spouse.id IS NULL
         `);
 
         const userSouvenir = await connect.query(`
@@ -424,59 +422,8 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         let params;
-        const query = req.query;
-        const page = parseInt(query.page) || 1;
-        const limit = 5;
-        const offset = (page - 1) * limit;
-        if (query.search != null) {
-            params = await connect.query(`
-                SELECT
-                    tbl_programs.title_id AS program_title_id,
-                    tbl_programs.title_en AS program_title_en,
-                    tbl_survey.*,
-                    COUNT(tbl_survey_question.id) AS total_question
-                FROM
-                    tbl_survey
-                LEFT JOIN
-                    tbl_survey_question
-                ON
-                    tbl_survey_question.survey_id=tbl_survey.id
-                LEFT JOIN
-                    tbl_programs
-                ON
-                    tbl_programs.id=tbl_survey.program_id
-                WHERE
-                    tbl_survey.thank_message ILIKE '%' || $1 || '%'
-                GROUP BY tbl_survey.id
-                ORDER BY tbl_survey.created_at DESC
-            `, [`%${query.search}%`]);
 
-            return res.json({ data: params.rows });
-        } else if (query.page >= 1) {
-            params = await connect.query(`
-                SELECT
-                    tbl_programs.title_id AS program_title_id,
-                    tbl_programs.title_en AS program_title_en,
-                    tbl_survey.*,
-                    COUNT(tbl_survey_question.id) AS total_question
-                FROM
-                    tbl_survey
-                LEFT JOIN
-                    tbl_survey_question
-                ON
-                    tbl_survey_question.survey_id=tbl_survey.id
-                LEFT JOIN
-                    tbl_programs
-                ON
-                    tbl_programs.id=tbl_survey.program_id
-                GROUP BY tbl_survey.id
-                ORDER BY tbl_survey.created_at DESC
-                LIMIT $1 OFFSET $2
-            `, [limit, offset]);
-
-            return res.json({ data: params.rows });
-        } else {
-            params = await connect.query(`
+        params = await connect.query(`
                 SELECT 
                     tbl_programs.title_id AS program_title_id,
                     tbl_programs.title_en AS program_title_en,
@@ -493,11 +440,10 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
                 ON
                     tbl_programs.id=tbl_survey.program_id
                 GROUP BY tbl_survey.id, tbl_programs.id
-                LIMIT $1 OFFSET $2
-            `, [limit, offset]);
+            `,);
 
-            res.render('survey/index', { user: req.user, survey: params.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
-        }
+        res.render('survey/index', { user: req.user, survey: params.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+
     } catch (e) {
         res.redirect('/');
     } finally {
