@@ -12,6 +12,7 @@ import {
 import { Gap, HeaderBack } from "..";
 import { useRouter } from "next/router";
 import Button from "../Button";
+import NeedHelp from "../NeedHelp";
 import Image from "next/image";
 import {
   claimSouvenir,
@@ -205,8 +206,14 @@ const Souvenir = () => {
           </div>
         </div>
       </StyledDrawer>
+      <NeedHelp
+        anchor="bottom"
+        drawerName="drawer2"
+        activeDrawer={activeDrawer}
+        setActiveDrawer={setActiveDrawer}
+      />
       <Wrapper>
-        <HeaderBack title="Souvenir" type="dark" goto="home" />
+        <HeaderBack title="Souvenir" type="dark" goto="home" toggleDrawer={() => toggleDrawer("drawer2")}/>
         <Gap height="1rem" />
         <h2 className="title-main">{t("souvenir.fill-survey")}</h2>
         <Gap height="2rem" />
