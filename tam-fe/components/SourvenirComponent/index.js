@@ -284,6 +284,7 @@ const Souvenir = () => {
           <img src={"/icons/check.svg"} alt="info" />
         </div>
         <div>{t("souvenir.thankyou")}</div>
+      
 </ThankYouInfo>
  
     

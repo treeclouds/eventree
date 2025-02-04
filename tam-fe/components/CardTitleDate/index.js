@@ -3,7 +3,7 @@ import { WrapperCard } from "./element";
 import Gap from "../Gap";
 import { useRouter } from "next/router";
 
-const Card = ({ data, key, width="unset" }) => {
+const Card = ({ souvenirEligible,data, key, width="unset" }) => {
   const router = useRouter();
   const handleClick = () => {
     router.push(data?.link);
@@ -27,7 +27,12 @@ const Card = ({ data, key, width="unset" }) => {
           {data?.link === "/souvenir" ? "Complete the Survey" : ""}
         </p>
         <p className="heading-01 semibold pt-3">
-          {data?.title ? data?.title : "Claim Your Souvenir"}
+        
+
+          {data?.title 
+  ? data?.title 
+  : (souvenirEligible ? "Claim Your Souvenir" : "Fill the Survey")}
+
         </p>
       </div>
     </WrapperCard>
