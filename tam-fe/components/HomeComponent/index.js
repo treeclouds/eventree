@@ -21,6 +21,7 @@ import {
   fetchSurveyAvailable,
   fetchMyProgramDetail,
   fetchUserProfile,
+  fetchProgress,
 } from "@/services/api";
 import { useRouter } from "next/router";
 import moment from "moment";
@@ -34,7 +35,7 @@ const HomeComponent = () => {
   const [myProgramData, setMyProgramData] = useState(null);
   const [accommodationData, setAccommodationData] = useState(null);
   const [souvenir, setSouvenir] = useState(null);
-
+  const [souvenirEligible, setSouvenirEligible] = useState(false)
   const [error, setError] = useState(null);
   const [latestIDProgram, setLatestIdProgram] = useState("");
   const router = useRouter();
@@ -130,6 +131,23 @@ const HomeComponent = () => {
     };
 
     getMyProgramList();
+  }, []);
+
+
+  useEffect(() => {
+
+    const checkProgress = async () => {
+      try {
+        const result = await fetchProgress();
+        if (result) {
+          setSouvenirEligible(result.souvenir_eligible);
+        } 
+      } catch (error) {
+        console.error("Error fetching accommodation:", error);
+      }
+    };
+    checkProgress();
+    
   }, []);
 
   useEffect(() => {
@@ -449,12 +467,14 @@ const HomeComponent = () => {
       <Section id="section-4" className="home-padding">
         <Gap height="1.3rem" />
         <ContentWrapper>
-          <p className="body-02 title">Souvenir</p>
-          <p className="body-02">{t("home.souvenir-sub")}</p>
+          <p className="body-02 title">{souvenirEligible ? "Souvenir": "Survey"}</p>
+          <p className="body-02">{souvenirEligible? t("home.souvenir-sub"):t("home.survey-sub")}  </p>
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <CardTitleDate data={souvenir} />
+        <CardTitleDate 
+        souvenirEligible={souvenirEligible}
+        data={souvenir} />
       </Section>
 
       <Section id="section-5">

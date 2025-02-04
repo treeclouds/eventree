@@ -528,7 +528,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel MovenPick to BNDCC 2",
-          times: ["17:00"],
+          times: ["16:45"],
           shuttleAvailable: 13,
         },
         {

@@ -119,6 +119,8 @@ router.post('/delete/:id', async (req, res, next) => {
     } catch (e) {
         req.flash('failure', e.error);
         res.redirect('/accommodation');
+    } finally {
+        connect.release();
     }
 });
 

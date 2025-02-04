@@ -8,6 +8,8 @@ import {
   ButtonWrapper,
   StyledDrawer,
   Avatar,
+  ThankYouWrapper,
+  ThankYouInfo,
 } from "./element";
 import { Gap, HeaderBack } from "..";
 import { useRouter } from "next/router";
@@ -268,13 +270,27 @@ const Souvenir = () => {
               "pendingSurvey"
             )}
       </Wrapper>
-      {progress?.souvenir_eligible && (
+      {progress?.souvenir_eligible ? (
         <ButtonWrapper>
           <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
             {t("souvenir.claim")}
           </Button>
         </ButtonWrapper>
-      )}
+      ):
+      <ThankYouWrapper>
+
+<ThankYouInfo>
+<div>
+          <img src={"/icons/check.svg"} alt="info" />
+        </div>
+        <div>{t("souvenir.thankyou")}</div>
+      
+</ThankYouInfo>
+ 
+    
+      </ThankYouWrapper>
+    
+      }
     </>
   );
 };

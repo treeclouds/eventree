@@ -23,6 +23,7 @@
     "program-sub": "Jadilah bagian dari konvensi",
     "accommodation-sub": "Semua detail, ada di sini",
     "souvenir-sub": "Eksklusif untuk Anda",
+    "survey-sub": "Masukan anda berarti bagi kami",
     "others-sub": "Informasi untuk Anda",
     "footer-text": "Sekian dari kami.",
     "comingsoon": "Informasi Hotel Anda Akan Ditampilkan di Sini",
@@ -129,7 +130,8 @@
     "counter": "Counter Souvenir No.",
     "show": "Tunjukkan halaman ini di counter souvenir untuk klaim souvenir Anda",
     "surveysubmitted": "Survei telah dikirim",
-    "require": "Wajib untuk souvenir"
+    "require": "Wajib untuk souvenir",
+    "thankyou":"Terima kasih telah mengisi survei"
   },
   "faq": {
     "question": "Punya pertanyaan?",
