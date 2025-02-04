@@ -352,7 +352,7 @@ LIMIT $2 OFFSET $3;
             const { qr_result } = req.params;
             const { id } = req.user;
 
-            // 1. First check if program exists with this access pass
+
             const checkResult = await connect.query(`
                 SELECT id FROM tbl_programs 
                 WHERE access_pass = $1
@@ -369,7 +369,6 @@ LIMIT $2 OFFSET $3;
 
             const programId = checkResult.rows[0].id;
 
-            // 2. Check user program participation with row lock
             const userPrograms = await connect.query(`
                 SELECT id FROM tbl_user_program 
                 WHERE user_id = $1 AND program_id = $2
@@ -384,19 +383,27 @@ LIMIT $2 OFFSET $3;
                 });
             }
 
-            // 3. Update check-in status
             await connect.query(`
                 UPDATE tbl_user_program 
                 SET checkin_date = NOW() 
                 WHERE program_id = $1 AND user_id = $2
             `, [programId, id]);
 
-            // 4. Handle survey status update if needed
             const checkUserSurvey = await connect.query(`
-                SELECT id FROM tbl_user_survey 
-                WHERE user_id = $1 
+                SELECT 
+                    tbl_user_survey.id 
+                FROM
+                    tbl_user_survey 
+                LEFT JOIN
+                    tbl_survey
+                ON
+                    tbl_survey.id = tbl_user_survey.survey_id
+                WHERE 
+                    tbl_user_survey.user_id = $1 
+                AND 
+                    tbl_survey.program_id = $2
                 FOR UPDATE
-            `, [id]);
+            `, [id, programId]);
 
             if (checkUserSurvey.rowCount > 0) {
                 await connect.query(`
