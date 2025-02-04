@@ -9,17 +9,17 @@ router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const imagePath = 'news_gallery/';
-        const { title_id, title_en, description_id, description_en, program_id } = req.body;
+        const { title_id, title_en, description_id, description_en, program_id, category } = req.body;
         let imageUpload = [];
 
         // Start transaction
         await connect.query('BEGIN');
 
         const insert = await connect.query(`
-            INSERT INTO tbl_news_gallery (title_id, title_en, description_id, description_en, program_id) 
-            VALUES($1, $2, $3, $4, $5)   
+            INSERT INTO tbl_news_gallery (title_id, title_en, description_id, description_en, program_id, category) 
+            VALUES($1, $2, $3, $4, $5, $6)   
             RETURNING id
-        `, [title_id, title_en, description_id, description_en, program_id]);
+        `, [title_id, title_en, description_id, description_en, program_id, category]);
 
         const galleryId = insert.rows[0].id;
         if (req.files) {
@@ -32,17 +32,15 @@ router.post('/create', async (req, res, next) => {
         const totalFiles = upload.length;
         let completedFiles = 0;
 
-        // Process files sequentially to avoid overwhelming S3
         for (const file of upload) {
             try {
                 const randName = getRandFileName();
                 const extension = path.extname(file.name);
                 const imageName = imagePath + randName + extension;
 
-                // Upload to S3
                 await uploadFile(file, imageName);
 
-                // Insert image record
+
                 await connect.query(`
                     INSERT INTO tbl_news_gallery_image(image, ng_id)
                     VALUES($1, $2)    
@@ -112,7 +110,7 @@ router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const imagePath = 'news_gallery/';
-        const { program_id, title_id, title_en, description_en, description_id, deleted_images } = req.body;
+        const { program_id, title_id, title_en, description_en, description_id, deleted_images, category } = req.body;
         const { id } = req.params;
         let upload = [];
         if (req.files) {
@@ -123,11 +121,12 @@ router.post('/update/:id', async (req, res, next) => {
                 upload = [images];
             }
         }
+        console.log(program_id);
 
         await connect.query(`
-            UPDATE tbl_news_gallery SET title_id = $1, title_en = $2, description_id = $3, description_en = $4, program_id = $5
+            UPDATE tbl_news_gallery SET title_id = $1, title_en = $2, description_id = $3, description_en = $4, program_id = $5, category = $7
             WHERE id = $6   
-        `, [title_id, title_en, description_id, description_en, program_id, id]);
+        `, [title_id, title_en, description_id, description_en, program_id, id, category]);
         console.log(deleted_images);
         var deleted_parse = JSON.parse(deleted_images);
 
