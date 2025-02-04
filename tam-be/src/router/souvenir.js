@@ -74,4 +74,25 @@ router.post('/update/:id', async (req, res, next) => {
     }
 });
 
+router.post('/delete/:id', async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { id } = req.params;
+
+        await connect.query(`
+            DELETE FROM tbl_souvenir WHERE id = $1    
+        `, [id]);
+
+        await connect.query(`
+            DELETE FROM tbl_user_souvenir WHERE souvenir_id = $1    
+        `, [id]);
+
+        req.flash('success', 'Souvenir deleted successfully!');
+        res.redirect('/souvenir');
+    } catch (e) {
+        req.flash('failure', e.error);
+        res.redirect('/souvenir');
+    }
+});
+
 module.exports = router
