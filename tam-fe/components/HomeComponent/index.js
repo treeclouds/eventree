@@ -139,7 +139,6 @@ const HomeComponent = () => {
     const checkProgress = async () => {
       try {
         const result = await fetchProgress();
-        console.log(result);
         if (result) {
           setSouvenirEligible(result.souvenir_eligible);
         } 
