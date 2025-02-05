@@ -9,64 +9,70 @@ router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const imagePath = 'news_gallery/';
-        const { title_id, title_en, description_id, description_en, program_id, category } = req.body;
-        let imageUpload = [];
+        const { title_id, title_en, description_id, description_en, program_id } = req.body;
+        let categories = req.body.categories;
 
-        // Start transaction
+
+        if (!Array.isArray(categories)) {
+            categories = [categories];
+        }
+
         await connect.query('BEGIN');
 
         const insert = await connect.query(`
-            INSERT INTO tbl_news_gallery (title_id, title_en, description_id, description_en, program_id, category) 
-            VALUES($1, $2, $3, $4, $5, $6)   
+            INSERT INTO tbl_news_gallery (title_id, title_en, description_id, description_en, program_id) 
+            VALUES($1, $2, $3, $4, $5)   
             RETURNING id
-        `, [title_id, title_en, description_id, description_en, program_id, category]);
+        `, [title_id, title_en, description_id, description_en, program_id]);
 
-        const galleryId = insert.rows[0].id;
-        if (req.files) {
-            const { images } = req.files;
-            imageUpload = images;
-        }
 
-        // Normalize images to array
-        const upload = Array.isArray(imageUpload) ? imageUpload : [imageUpload];
-        const totalFiles = upload.length;
-        let completedFiles = 0;
+        for (let i = 0; i < categories.length; i++) {
+            const category = categories[i];
+            let imageFiles = req.files['images' + i];
 
-        for (const file of upload) {
-            try {
+            if (!Array.isArray(imageFiles)) {
+                imageFiles = [imageFiles];
+            }
+
+            const categoryInsert = await connect.query(`
+                INSERT INTO tbl_news_gallery_category (ng_id, name)
+                VALUES ($1, $2)    
+                RETURNING id
+            `, [insert.rows[0].id, category]);
+
+            let completedFiles = 0;
+            const totalFiles = imageFiles.length;
+
+            for (const file of imageFiles) {
                 const randName = getRandFileName();
                 const extension = path.extname(file.name);
                 const imageName = imagePath + randName + extension;
 
                 await uploadFile(file, imageName);
 
-
                 await connect.query(`
-                    INSERT INTO tbl_news_gallery_image(image, ng_id)
-                    VALUES($1, $2)    
-                `, [imageName, galleryId]);
+                    INSERT INTO tbl_news_gallery_image(image, ng_id, category_id, category)
+                    VALUES($1, $2, $3, $4)    
+                `, [imageName, insert.rows[0].id, categoryInsert.rows[0].id, category]);
 
                 completedFiles++;
 
-                // Send progress update
                 res.write(JSON.stringify({
                     type: 'progress',
                     progress: Math.round((completedFiles / totalFiles) * 100),
                     file: file.name
                 }) + '\n');
-            } catch (error) {
-                throw new Error(`Failed to upload ${file.name}: ${error.message}`);
             }
         }
 
         await connect.query('COMMIT');
 
-        // Send completion message
+
         res.write(JSON.stringify({
             type: 'complete',
             status: true,
             message: "Upload completed successfully!",
-            galleryId
+            galleryId: insert.rows[0].id
         }));
         res.end();
 
@@ -80,9 +86,10 @@ router.post('/create', async (req, res, next) => {
         }));
         res.end();
     } finally {
-        await connect.release();
+        connect.release();
     }
 });
+
 router.post('/delete/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
