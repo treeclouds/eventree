@@ -5,8 +5,9 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.user;
-            const { lang } = req.query;
+            const { lang, category } = req.query;
             let lang_query = ``;
+            let category_query = ``;
             if (lang == 'id') {
                 lang_query = `
                     tbl_news_gallery.title_id AS title,
@@ -15,6 +16,9 @@ module.exports = {
                 lang_query = `
                 tbl_news_gallery.title_en AS title,
             `;
+            }
+            if (category) {
+                category_query = `AND tbl_news_gallery.category = '${category}'`;
             }
             const data = await connect.query(`
                 SELECT 
@@ -32,7 +36,8 @@ module.exports = {
                 ON
                     tbl_news_gallery_image.ng_id=tbl_news_gallery.id
                 WHERE 
-                    tbl_user_program.user_id = $1    
+                    tbl_user_program.user_id = $1   
+                ${category_query}
                 GROUP BY tbl_user_program.id, tbl_news_gallery.id
             `, [id]);
 
@@ -55,11 +60,12 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.params;
-            const { lang, page = 1 } = req.query; // Default to page 1 if not provided
+            const { lang, page = 1, category } = req.query; // Default to page 1 if not provided
             const limit = 10;
             const offset = (page - 1) * limit;
 
             let lang_query = ``;
+            let category_query = ``;
             if (lang === 'id') {
                 lang_query = `
                     tbl_news_gallery.title_id AS title,
@@ -70,6 +76,10 @@ module.exports = {
                     tbl_news_gallery.title_en AS title,
                     tbl_news_gallery.description_en AS description,
                 `;
+            }
+
+            if (category) {
+                category_query = `AND tbl_news_gallery.category = '${category}'`;
             }
 
             const detail = await connect.query(`
@@ -87,6 +97,7 @@ module.exports = {
                 LEFT JOIN tbl_news_gallery_image
                     ON tbl_news_gallery_image.ng_id = tbl_news_gallery.id
                 WHERE tbl_news_gallery.id = $1
+                ${category_query}
                 GROUP BY tbl_news_gallery.id
             `, [id, limit, offset]);
 

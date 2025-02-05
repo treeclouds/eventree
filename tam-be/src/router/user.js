@@ -261,11 +261,13 @@ router.post('/update/:id', async (req, res, next) => {
 
             }
 
-            res.status(200).json({
-                success: true,
-                message: 'User updated successfully'
-            });
+
         }
+
+        return res.status(200).json({
+            success: true,
+            message: 'User updated successfully'
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({
@@ -530,6 +532,7 @@ router.get('/export', async (req, res) => {
             LEFT JOIN tbl_user_accommodation a ON u.id = a.user_id
             WHERE u."type" = 'MAIN' OR u."type" = 'SPOUSE'
             ORDER BY u.id ASC
+            GROUP BY u.id
         `;
         const result = await dbConnection.query(query);
 
@@ -545,7 +548,7 @@ router.get('/export', async (req, res) => {
 
         // Set response headers
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        res.setHeader('Content-Disposition', 'attachment; filename=users.xlsx');
+        res.setHeader('Content-Disposition', 'attachment; filename=users.pus');
 
         // Send the file
         res.send(excelBuffer);

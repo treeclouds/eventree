@@ -381,7 +381,7 @@ module.exports = {
         try {
             // Get users data
             const data = await connect.query(`
-                SELECT id, tdc_id, fullname, email 
+                SELECT id, tdc_id, fullname, email, company_branch
                 FROM tbl_users 
                 WHERE deleted_at IS NULL
                 ORDER BY fullname ASC
@@ -401,7 +401,8 @@ module.exports = {
                     tdc_id: user.tdc_id || '',
                     fullname: user.fullname || '',
                     email: user.email || '',
-                    magic_login_url: `https://app.toyotadealerconvention.com/login/magic/${token}`
+                    company_branch: user.company_branch || '',
+                    magic_login_url: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
                 };
             });
 
