@@ -81,6 +81,15 @@ module.exports = {
                 category_query = `AND category = '${category}'`;
             }
 
+            const categoriesList = await connect.query(`
+                SELECT
+                    name
+                FROM 
+                    tbl_news_gallery_category 
+                WHERE     
+                    ng_id = $1
+            `, [id]);
+
             const detail = await connect.query(`
                 SELECT 
                     ${lang_query}
@@ -113,6 +122,7 @@ module.exports = {
                 status: true,
                 message: "SUCCESS",
                 result: detail.rows[0] ?? null,
+                category: categoriesList,
                 pagination: {
                     currentPage: parseInt(page, 10),
                     totalPages,
