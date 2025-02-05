@@ -238,26 +238,26 @@ router.post('/update/:id', async (req, res, next) => {
                 INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
                 VALUES($1, $2, $3, $4, $5, $6, $7)    
             `, [
-                id,
-                souvenir_id,
-                sanitizedSouvenirDate,
-                sanitizedSouvenirStartTime,
-                sanitizedSouvenirEndTime,
-                souvenir_location,
-                false
-            ]);
+                    id,
+                    souvenir_id,
+                    sanitizedSouvenirDate,
+                    sanitizedSouvenirStartTime,
+                    sanitizedSouvenirEndTime,
+                    souvenir_location,
+                    false
+                ]);
             } else {
                 await dbConnection.query(`
                 UPDATE tbl_user_souvenir SET souvenir_id = $1, date = $2, start_time = $3, end_time = $4, location = $5    
                 WHERE user_id = $6
             `, [
-                souvenir_id,
-                sanitizedSouvenirDate,
-                sanitizedSouvenirStartTime,
-                sanitizedSouvenirEndTime,
-                souvenir_location,
-                id
-            ]);
+                    souvenir_id,
+                    sanitizedSouvenirDate,
+                    sanitizedSouvenirStartTime,
+                    sanitizedSouvenirEndTime,
+                    souvenir_location,
+                    id
+                ]);
 
             }
 
@@ -531,8 +531,8 @@ router.get('/export', async (req, res) => {
             FROM tbl_users u
             LEFT JOIN tbl_user_accommodation a ON u.id = a.user_id
             WHERE u."type" = 'MAIN' OR u."type" = 'SPOUSE'
-            ORDER BY u.id ASC
             GROUP BY u.id
+            ORDER BY u.id ASC
         `;
         const result = await dbConnection.query(query);
 
