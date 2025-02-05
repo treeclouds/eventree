@@ -250,28 +250,33 @@ module.exports = {
 
         const accommodationId = accommodationResult.rows[0].id;
 
-        // Upsert user accommodation
-        await connect.query(`
-            INSERT INTO tbl_user_accommodation(
-                accommodation_id, room_no, room_type, 
-                room_remark, check_in, check_out, user_id
-            ) VALUES ($1, $2, $3, $4, $5::date, $6::date, $7)
-            ON CONFLICT (accommodation_id, user_id) DO UPDATE 
-            SET 
-                room_no = EXCLUDED.room_no,
-                room_type = EXCLUDED.room_type,
-                room_remark = EXCLUDED.room_remark,
-                check_in = EXCLUDED.check_in,
-                check_out = EXCLUDED.check_out
-        `, [
-            accommodationId,
-            e[38],
-            e[39],
-            e[42],
-            checkIn,
-            checkOut,
-            userId
-        ]);
+        const checkAccommodationUser = await connect.query(`
+                SELECT * FROM tbl_user_accommodation WHERE user_id = $1    
+            `, [userId]);
+
+        if (checkAccommodationUser.rowCount == 0) {
+            await connect.query(`
+                    INSERT INTO tbl_user_accommodation(
+                        accommodation_id, room_no, room_type, 
+                        room_remark, check_in, check_out, user_id
+                    ) VALUES ($1, $2, $3, $4, $5::date, $6::date, $7)
+                    ON CONFLICT (accommodation_id, user_id) DO UPDATE 
+                    SET 
+                        room_no = EXCLUDED.room_no,
+                        room_type = EXCLUDED.room_type,
+                        room_remark = EXCLUDED.room_remark,
+                        check_in = EXCLUDED.check_in,
+                        check_out = EXCLUDED.check_out
+                `, [
+                accommodationId,
+                e[38],
+                e[39],
+                e[42],
+                checkIn,
+                checkOut,
+                userId
+            ]);
+        }
     },
 
     processSouvenir: async (connect, e, userId, type = 'main') => {

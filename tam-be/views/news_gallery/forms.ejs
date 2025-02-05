@@ -26,10 +26,6 @@
                     </select>
             </div>
             <div class="mb-5">
-                <label for="category" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Category<p class="text-red-500">*</p></label>
-                <input type="text" value="<%= news_gallery ? news_gallery.category : '' %>" name="category" id="category" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
-            </div>
-            <div class="mb-5">
                 <label for="title_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title ID<p class="text-red-500">*</p></label>
                 <input type="text" value="<%= news_gallery ? news_gallery.title_id : '' %>" name="title_id" id="title_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
             </div>
@@ -39,26 +35,21 @@
             </div>
             <div class="mb-5">
                 <label for="description_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
-                <textarea id="description_id" rows="4" name="description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in Bahasa"><%= news_gallery ? news_gallery.description_id : '' %>
-                </textarea>
+                <textarea id="description_id" rows="4" name="description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in Bahasa"><%= news_gallery ? news_gallery.description_id : '' %></textarea>
             </div>
             <div class="mb-5">
                 <label for="description_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
-                <textarea id="description_en" rows="4" name="description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in English"><%= news_gallery ? news_gallery.description_en : '' %>
-                </textarea>
+                <textarea id="description_en" rows="4" name="description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in English"><%= news_gallery ? news_gallery.description_en : '' %></textarea>
             </div>
-            
-            <div class="mb-5">
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="setting-layout">Images</label>
-                <input  name="images" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" id="images" type="file" multiple>
-                <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
-            </div>
-            <% if(id) { %>
-                <button type="button" onclick="update()" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
-            <% } else { %>
-                <button type="button" onclick="create()" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
-            <% } %>
-            <div id="preview" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5"></div>
+
+            <div class="flex justify-between pb-5">
+                <h1 class="font-bold text-xl sm:text-2xl">Image</h1>
+                <button type="button" id="image-add"  class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800">Add + </button>
+            </div>  
+
+            <div class="img-content"></div>
+
+            <button type="button" <%= id ? "onclick=update()" : "onclick=create()" %> class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
         
           </form>
     
@@ -106,6 +97,28 @@
     let images = [];
     let deletedImages = [];
     let uploadProgress = '0';
+    let imagesObj  = [];
+    let id = '<%= id %>';
+    let imageExist = JSON.parse('<%- JSON.stringify(category) %>');
+    let removedExist = [];
+
+    let imgIndex = 0;
+    if(!id) {
+        imagesObj.push({
+            'category':'',
+            'images': [],
+        });
+    } else {
+        imageExist.forEach((e) => {
+            console.log(e.category);
+            imagesObj.push({
+                'id':e.id,
+                'category':e.category,
+                'images': [],
+            });
+        });
+    }
+
     const uploadPercentage = $('#uploadPercentage');
 
     const uploadModal = new Modal(document.getElementById('uploadModal'), {
@@ -113,20 +126,55 @@
         closable: false
     });
 
-    $("#images").on("change", function () {
-        const files = Array.from(this.files); 
-       if(files.length > 0) {
-        images = images.concat(files);
-        console.log("Selected images:", images);
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            previewImage(file,i);
+
+    $(document).on('change', 'input[type="file"][name="images[]"]', function (event) {
+        let formIndex = $(this).closest('[data-index]').data('index')
+        let categoryInput = $(this).closest('.mb-5').prev().find('input[name="category[]"]');
+        let category = categoryInput.val().trim();
+        console.log(formIndex);
+        if (!category) {
+            alert("Please enter a category before selecting images.");
+            return;
         }
 
-       }
+        let files = Array.from(event.target.files);
 
-        $(this).val("");
+
+        if (!imagesObj[formIndex]) {
+            imagesObj[formIndex] = { category: "", images: [] };
+        }
+
+
+        imagesObj[formIndex].category = category;
+        imagesObj[formIndex].images = files;
     });
+
+
+    function initImgObj() {
+        imagesObj.map((e,index) => {
+            if(index>0) {
+                imgIndex+=1;
+            }
+            $('.img-content').append(`
+            <div class="flex justify-between align-bottom">
+                <div class="category-form mr-5 w-full" data-index="${index}">
+                    <input type="text" name="category[]" value="${e.category}" data-index="${index}" id="category-input" placeholder="Insert image category" class="category-input block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                </div>
+                <div>
+                    <button type="button" id="delete-category-btn" data-index="${index}" data-id="${e.id ?? null}" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>    
+                </div>
+            </div>
+
+            <div class="mb-5" data-index="${index}">
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="images">Images</label>
+                <input name="images[]" class="image-input block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" type="file" multiple>
+                <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
+            </div>
+
+            <div id="preview${index}" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5"></div>
+        `);
+        });
+    }
 
     function initializeImage() {
         const imageList = <%-gallery_image ? JSON.stringify(gallery_image) : [] %>;
@@ -144,7 +192,7 @@
 
     initializeImage();
 
-    function previewImage(file,index) {
+    function previewImage(file,index,categoryIdx) {
         const reader = new FileReader();
         reader.onload = function (e) {
             const img = $("<img />", {
@@ -153,12 +201,12 @@
             alt: file.name,
             });
             var appCtn = `
-                <div class="relative inline-flex ">
+                <div class="relative inline-flex">
                     <img src="${e.target.result}" alt="${file.name}" class="h-auto max-w-full rounded-lg">
                     <button type="button" onclick="removeImage(${index})" class="absolute inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-red-500 border-2 border-white rounded-full -top-2 -end-2 dark:border-gray-900">x</button>    
                 </div>
             `;
-            $("#preview").append(appCtn);
+            $(`#preview${index}`).append(appCtn);
         };
         reader.readAsDataURL(file);
     }
@@ -176,10 +224,19 @@
         formData.append('description_id', description_id);
         formData.append('description_en', description_en);
         formData.append('program_id', program_id);
-        formData.append('category', category);
-        images.forEach((image, index) => {
-            formData.append(`images`, image);
+
+        imagesObj.forEach((item, index) => {
+            console.log(item);
+            formData.append('category_id', item.id);
+            formData.append(`categories`, item.category); // Append category
+
+            item.images.forEach((file, fileIndex) => {
+                formData.append(`images${index}`, file); 
+            });
         });
+        if(removedExist.length>0) {
+            formData.append(`removed_existing`, removedExist);
+        }
         console.log(deletedImages);
         formData.append('deleted_images', JSON.stringify(deletedImages));
         $.ajax({
@@ -210,7 +267,7 @@
                     showConfirmButton: false,
                     timer: 2000,
                     }).then((e) => {
-                        window.location.href = '/news_gallery';
+                        // window.location.href = '/news_gallery';
                     });
             
             },
@@ -262,9 +319,20 @@
         formData.append('description_id', description_id);
         formData.append('description_en', description_en);
         formData.append('program_id', program_id);
-        images.forEach((image, index) => {
-            formData.append(`images`, image);
+        formData.append('removed_existing', removedExist);
+        // images.forEach((image, index) => {
+        //     formData.append(`images`, image);
+        // });
+        // formData.append('imagesObj', imagesObj);
+
+        imagesObj.forEach((item, index) => {
+            formData.append(`categories`, item.category); // Append category
+
+            item.images.forEach((file, fileIndex) => {
+                formData.append(`images${index}`, file); 
+            });
         });
+        
         $.ajax({
             url: "/news_gallery/create",
             type: "POST",
@@ -314,5 +382,55 @@
             },
         });
     }
+
+    $(document).on('input', '#category-input', function () {
+        let index = $(this).data('index'); 
+        imagesObj[index].category = $(this).val();
+        console.log(imagesObj);
+    });
+
+
+    $('#image-add').on('click', (e) => {
+        e.preventDefault();
+        imagesObj.push({
+            'category':'',
+            'images': [],
+        });
+        imgIndex+=1;
+        $('.img-content').append(`
+            <div class="flex justify-between align-bottom">
+                <div class="category-form mr-5 w-full" data-index="${imgIndex}">
+                    <input type="text" name="category[]" data-index="${imgIndex}" id="category-input" placeholder="Insert image category" class="category-input block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                </div>
+                <div>
+                    <button type="button" id="delete-category-btn" data-index="${imgIndex}" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>    
+                </div>
+            </div>
+
+            <div class="mb-5" data-index="${imgIndex}">
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="images">Images</label>
+                <input name="images[]" class="image-input block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" type="file" multiple>
+                <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
+            </div>
+        `);
+    });
+
+    $(document).on('click', '#delete-category-btn', function () {
+        let formIndex = $(this).data('index'); 
+        let formId = $(this).data('id'); 
+        console.log("Button clicked for id:", formId);
+
+        if(formId) {
+            removedExist.push(formId);
+        }
+        console.log(removedExist);
+        $(`[data-index="${formIndex}"]`).remove();
+
+        imagesObj.splice(formIndex, 1);
+        formIndex-=1;
+        console.log(imagesObj); 
+    });
+
+    initImgObj();
 
   </script>
