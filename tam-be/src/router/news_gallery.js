@@ -189,14 +189,14 @@ router.post('/update/:id', async (req, res, next) => {
                     totalFiles = imageFiles.length;
                 }
                 totalFiles = imageFiles.length;
+                if (categoryId) {
+                    await connect.query(`
+                        DELETE FROM tbl_news_gallery_image WHERE category_id = $1    
+                    `, [categoryId]);
+                }
                 for (const file of imageFiles) {
                     try {
                         if (file) {
-                            if (categoryId) {
-                                await connect.query(`
-                                    DELETE FROM tbl_news_gallery_image WHERE category_id = $1    
-                                `, [categoryId]);
-                            }
                             const randName = getRandFileName();
                             const extension = path.extname(file.name);
                             const imageName = imagePath + randName + extension;
