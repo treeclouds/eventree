@@ -768,7 +768,26 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
             WHERE 
                 tbl_user_program.checkin_date IS NOT NULL
         `);
-        return res.render('report/checkin', { user: req.user, data: data.rows, successMessage: req.flash('success')[0] ?? null, });
+
+        const chartDataQuery = await connect.query(`
+            SELECT
+                tp.title_en,
+                SUM(CASE WHEN tup.checkin_date IS NOT NULL THEN 1 ELSE 0 END) AS checked_in,
+                SUM(case when tup.checkin_date is null then 1 else 0 end) as not_checked_in,
+                Count(tup.*) as total
+            FROM tbl_user_program tup
+            LEFT JOIN tbl_programs tp ON tp.id = tup.program_id
+            LEFT JOIN tbl_users u ON u.id = tup.user_id
+            WHERE u.type != 'PANITIA'
+            GROUP BY tp.title_en
+        `);
+
+        return res.render('report/checkin', { 
+            user: req.user, 
+            data: data.rows, 
+            chartData: chartDataQuery.rows,
+            successMessage: req.flash('success')[0] ?? null 
+        });
     } catch (e) {
         console.log(e);
         req.flash('failure', e.error);
