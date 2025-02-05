@@ -486,7 +486,7 @@
         document.getElementById('rules_description_id').value = '';
         document.getElementById('rules_description_en').value = '';
 
-        // Show success message
+
         Swal.fire({
             toast: true,
             timerProgressBar: true,
@@ -504,7 +504,7 @@
         const activity_en = document.getElementById('activity_en').value;
         const rundown_time = document.getElementById('rundown_time').value;
 
-        // Validate inputs
+
         if (!activity_id || !activity_en || !rundown_time) {
             Swal.fire({
                 toast: true,
@@ -548,12 +548,12 @@
             </div>`);
                 rundownIndex++;
         
-        // Clear inputs
+
         document.getElementById('activity_id').value = '';
         document.getElementById('activity_en').value = '';
         document.getElementById('rundown_time').value = '00:00';
 
-        // Show success message
+
         Swal.fire({
             toast: true,
             timerProgressBar: true,
@@ -589,12 +589,10 @@
                 formData.append('rules', JSON.stringify([]));
             }
 
-            // Get all rundown data from form
             const activity_ids = formData.getAll('activity_id[]');
             const activity_ens = formData.getAll('activity_en[]');
             const rundown_times = formData.getAll('rundown_time[]');
 
-            // Create rundown array from form data
             const rundown = activity_ids.map((id, index) => ({
                 activity_id: id,
                 activity_en: activity_ens[index],
@@ -603,7 +601,7 @@
 
             formData.append('rundown', JSON.stringify(rundown));
 
-            // Validate and append dress code rules
+
             if (dress_code_rules_data && dress_code_rules_data.length > 0) {
                 formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
             } else {
