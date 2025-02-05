@@ -25,6 +25,7 @@ const GalleryComponent = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [selectCategory, setSelectCategory] = useState("")
   const [categoryList, setCategoryList] = useState([])
+  const [selectImagetoZoom, setSelectImagetoZoom] = useState("")
 
   useEffect(() => {
     if (!idGallery) return; // Ensure idGallery exists before making the API call
@@ -147,7 +148,7 @@ const GalleryComponent = () => {
 
 
       <Gap height="2rem" />
-      <p className="body-02">{results?.images?.length || 0} Photos</p>
+      <p className="body-02">{results?.total_image|| 0} Photos</p>
 
    
 
@@ -164,6 +165,7 @@ const GalleryComponent = () => {
               blurDataURL={`${IMAGE_URL_BASE}${val}?w=10&q=10`} // Low-quality preview
               quality={75} // Set quality to balance performance and clarity
               unoptimized
+              onClick={()=> setSelectImagetoZoom(`${IMAGE_URL_BASE}${val}`)}
             />
           </div>
         ))}
@@ -175,33 +177,14 @@ const GalleryComponent = () => {
       <Modal open={open} onClose={handleClose}>
         <Box sx={style}>
           <div style={{ position: "relative" }}>
-            <Slider {...settings}>
-              {results?.images?.map((val, index) => {
-                const imageUrl = `${IMAGE_URL_BASE}${val}`;
-                const imageName = `image-${index}.jpg`; // Image name format, you can customize this
-                return (
                   <ImageContainer
-                    key={index}
-                    onClick={() => downloadImage(imageUrl, imageName)}
+                    onClick={() => downloadImage(selectImagetoZoom, "Event Image")}
                   >
                     <img
-                      src={`${IMAGE_URL_BASE}${val}`}
-                      alt={`Image ${index}`}
+                      src={selectImagetoZoom}
+                      alt={`Image ${currentSlide}`}
                     />
                   </ImageContainer>
-                );
-              })}
-            </Slider>
-            <div
-              style={{
-                textAlign: "center",
-                color: "white",
-                paddingTop: "1.6rem",
-              }}
-              className="body-01"
-            >
-              Photo {currentSlide + 1} of {results?.images?.length}
-            </div>
           </div>
         </Box>
       </Modal>
