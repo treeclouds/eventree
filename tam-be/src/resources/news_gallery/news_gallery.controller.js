@@ -65,6 +65,7 @@ module.exports = {
 
             let lang_query = ``;
             let category_query = ``;
+            console.log(category);
             if (lang === 'id') {
                 lang_query = `
                     tbl_news_gallery.title_id AS title,
@@ -78,7 +79,7 @@ module.exports = {
             }
 
             if (category) {
-                category_query = `AND category = '${category}'`;
+                category_query = `AND tbl_news_gallery_image.category = '${category}'`;
             }
 
             const categoriesList = await connect.query(`
@@ -98,6 +99,7 @@ module.exports = {
                         SELECT image
                         FROM tbl_news_gallery_image
                         WHERE tbl_news_gallery_image.ng_id = tbl_news_gallery.id
+                         ${category_query}
                         LIMIT $2 OFFSET $3
                     ) AS images
                 FROM 
@@ -117,12 +119,15 @@ module.exports = {
 
             const totalImages = parseInt(totalImagesQuery.rows[0].total_images, 10);
             const totalPages = Math.ceil(totalImages / limit);
-
+            let listCategory = [];
+            categoriesList.rows.forEach(element => {
+                listCategory.push(element.name);
+            });
             return res.status(200).send({
                 status: true,
                 message: "SUCCESS",
                 result: detail.rows[0] ?? null,
-                category: categoriesList,
+                category: listCategory,
                 pagination: {
                     currentPage: parseInt(page, 10),
                     totalPages,
