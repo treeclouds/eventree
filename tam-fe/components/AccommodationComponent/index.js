@@ -221,7 +221,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Sofitel to BNDCC 1",
-          times: ["08:15 - 08:25"],
+          times: ["08:00 - 08:10"],
           shuttleAvailable: 8,
         },
         {
