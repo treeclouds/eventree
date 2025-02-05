@@ -264,9 +264,7 @@ module.exports = {
                     SET 
                         room_no = EXCLUDED.room_no,
                         room_type = EXCLUDED.room_type,
-                        room_remark = EXCLUDED.room_remark,
-                        check_in = EXCLUDED.check_in,
-                        check_out = EXCLUDED.check_out
+                        room_remark = EXCLUDED.room_remark
                 `, [
                 accommodationId,
                 e[38],
@@ -320,10 +318,10 @@ module.exports = {
 
         const programData = [
             { seatIndex: null, gate: null, participant: 8 },
-            { seatIndex: 15, gate: null, participant: 9 },
+            { seatIndex: 27, gate: null, participant: 9 },
             { seatIndex: null, gate: null, participant: 10 },
-            { seatIndex: 17, gate: 16, participant: 11 },
-            { seatIndex: 19, gate: 18, participant: 12 }
+            { seatIndex: 29, gate: 28, participant: 11 },
+            { seatIndex: 31, gate: 30, participant: 12 }
         ];
 
 
@@ -382,7 +380,7 @@ module.exports = {
 
                         if (surveyCheck.rowCount > 0) {
                             var mandatory = false;
-                            if (surveyCheck.rows[0].code && e[64].includes(surveyCheck.rows[0].code)) {
+                            if (e[64] && surveyCheck.rows[0].code && e[64].includes(surveyCheck.rows[0].code)) {
                                 mandatory = true;
                             }
                             await connect.query(`

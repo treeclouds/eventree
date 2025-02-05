@@ -138,6 +138,7 @@ module.exports = {
                     ON 
                         tbl_accommodation_information.accommodation_id=tbl_accommodation.id
                     WHERE tbl_accommodation.id = $1    
+                    ORDER BY tbl_accommodation_information.created_at DESC
                 `, [id_accommodation]);
             } else {
                 accommodation = await connect.query(`
@@ -162,6 +163,7 @@ module.exports = {
                         tbl_accommodation_information.accommodation_id=tbl_accommodation.id
                     WHERE tbl_accommodation.id = $1    
                     AND tbl_user_accommodation.user_id = $2
+                    ORDER BY tbl_accommodation_information.created_at DESC
                 `, [id_accommodation, id]);
             }
 
@@ -174,6 +176,7 @@ module.exports = {
                     tbl_accommodation_instruction 
                 WHERE 
                     accommodation_id = $1    
+                ORDER BY created_at DESC
             `, [id_accommodation]);
 
             const accommodationShuttle = await connect.query(`
