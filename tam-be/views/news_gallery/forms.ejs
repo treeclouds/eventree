@@ -110,7 +110,7 @@
         });
     } else {
         imageExist.forEach((e) => {
-            console.log(e.category);
+
             imagesObj.push({
                 'id':e.id,
                 'category':e.category,
@@ -132,7 +132,7 @@
         let formIndex = $(this).closest('[data-index]').data('index')
         let categoryInput = $(this).closest('.mb-5').prev().find('input[name="category[]"]');
         let category = categoryInput.val().trim();
-        console.log(formIndex);
+
         if (!category) {
             alert("Please enter a category before selecting images.");
             return;
@@ -179,7 +179,7 @@
 
     function initializeImage() {
         const imageList = <%-gallery_image ? JSON.stringify(gallery_image) : [] %>;
-        console.log(imageList);
+
         imageList.forEach((e,index) => {
             var appCtn = `
                 <div class="relative inline-flex" id="${e.id}">
@@ -228,7 +228,7 @@
         formData.append('program_id', program_id);
 
         imagesObj.forEach((item, index) => {
-            console.log(item);
+
             formData.append('category_id', item.id ?? null);
             formData.append(`categories`, item.category ?? null); 
 
@@ -241,7 +241,7 @@
                 formData.append(`removed_existing`, e);
             });
         }
-        console.log(deletedImages);
+
         formData.append('deleted_images', JSON.stringify(deletedImages));
         $.ajax({
             url: `/news_gallery/update/<%= id %>`,
@@ -293,7 +293,7 @@
     }
 
     function removeImage(index) {
-        console.log(index);
+
         $("#preview").empty();
         images.splice(index,1);
         images.forEach((file, index) => {
@@ -303,8 +303,7 @@
 
     function removeExistingImage(id) {
         deletedImages.push(`${id}`);
-        console.log(id);
-        console.log(deletedImages);
+
         $(`#${id}`).remove();
     }
 
@@ -330,7 +329,7 @@
         // formData.append('imagesObj', imagesObj);
 
         imagesObj.forEach((item, index) => {
-            formData.append(`categories`, item.category); // Append category
+            formData.append(`categories`, item.category); 
 
             item.images.forEach((file, fileIndex) => {
                 formData.append(`images${index}`, file); 
@@ -348,8 +347,8 @@
             contentType: false,
             xhr: function() {
                 const xhr = new window.XMLHttpRequest();
-                console.log(xhr.upload);
-                xhr.upload.addEventListener("progress", function (e) {console.log(e);
+
+                xhr.upload.addEventListener("progress", function (e) {
                     if (e.lengthComputable) {
                         const percentComplete = Math.round((e.loaded / e.total) * 100);
                         uploadMessage.text(percentComplete === 100 ? 
@@ -364,16 +363,15 @@
 
                 xhr.onreadystatechange = function() {
                     if (xhr.readyState === XMLHttpRequest.LOADING) {
-                        // Incrementally process the response data as it arrives
-                        // Assuming each "data" is sent as a chunk and separated by newlines or specific delimiters
+
                         var responseText = xhr.responseText;
-                        var responses = responseText.split('\n'); // Assuming each JSON is separated by a newline
+                        var responses = responseText.split('\n'); 
 
                         responses.forEach(function(response) {
                             try {
                                 if(response &&  response.length>0) {
                                     const slice = response.slice(6);
-                                    console.log(slice);
+
                                     var jsonData = JSON.parse(slice);
                                     if(jsonData.type == 'progress') {
                                         uploadMessage.text(`Processing file on category : ${jsonData.category} with file name  : ${jsonData.fileName}`);
@@ -399,7 +397,7 @@
                                     }
                                     console.log(jsonData);
                                 }
-                                // handleProgress(jsonData); // Process the data (e.g., update UI)
+
                             } catch (e) {
                                 console.error("Error parsing JSON:", e);
                             }
@@ -498,7 +496,7 @@
     $(document).on('input', '#category-input', function () {
         let index = $(this).data('index'); 
         imagesObj[index].category = $(this).val();
-        console.log(imagesObj);
+
     });
 
 
@@ -530,17 +528,17 @@
     $(document).on('click', '#delete-category-btn', function () {
         let formIndex = $(this).data('index'); 
         let formId = $(this).data('id'); 
-        console.log("Button clicked for id:", formId);
+
 
         if(formId) {
             removedExist.push(formId);
         }
-        console.log(removedExist);
+
         $(`[data-index="${formIndex}"]`).remove();
 
         imagesObj.splice(formIndex, 1);
         formIndex-=1;
-        console.log(imagesObj); 
+
     });
 
     initImgObj();
