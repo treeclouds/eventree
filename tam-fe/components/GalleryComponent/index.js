@@ -8,8 +8,6 @@ const GalleryComponent = () => {
 
   const [gallery, setGallery] = useState(null);
 
-
-
   useEffect(() => {
     const getGallery = async () => {
       try {
@@ -37,7 +35,10 @@ const GalleryComponent = () => {
       {gallery?.map((val, index) => {
         return (
           <div key={index}>
-            <p className="heading-01 subtle">{val?.title || "Empty title"}</p>
+            <div style={{ alignItems:"center",display: "flex", justifyContent: "space-between" }}>
+              <p className="heading-01 subtle">{val?.title || "Empty title"}</p>
+              <p onClick={() => handleClick(val.id)}>See all</p>
+            </div>
             <Gap height="1rem" />
             <ImageListWrapper>
               <Carousel>
@@ -48,6 +49,8 @@ const GalleryComponent = () => {
                         src={`${IMAGE_URL_BASE}${val2}`}
                         key={index2}
                         alt="example"
+                        onClick={() => handleClick(val.id)}
+
                       />
                     );
                   })
