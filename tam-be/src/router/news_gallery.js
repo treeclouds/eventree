@@ -127,6 +127,7 @@ router.post('/update/:id', async (req, res, next) => {
         let removed_existing = req.body.removed_existing;
         const { id } = req.params;
         let upload = [];
+        console.log(removed_existing);
 
         if (!Array.isArray(categories)) {
             categories = [categories];
