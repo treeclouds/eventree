@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/router";
 import { fetchGalleryDetail, IMAGE_URL_BASE } from "@/services/api";
 import Slider from "react-slick";
+import Skeleton from "@mui/material/Skeleton";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Modal from "@mui/material/Modal";
@@ -27,6 +28,7 @@ const GalleryComponent = () => {
   const [categoryList, setCategoryList] = useState([]);
   const [selectImagetoZoom, setSelectImagetoZoom] = useState("");
   const [firstLoading, setFirstLoading] = useState(true);
+  const skeletonLoop = 8;
 
   useEffect(() => {
     if (!idGallery) return; // Ensure idGallery exists before making the API call
@@ -156,17 +158,19 @@ const GalleryComponent = () => {
 
       <Gap height="1rem" />
       {firstLoading ? (
-        <div
-          className="loading-container"
-          style={{
-            display: "flex",
-            justifyContent: "center", // Centers horizontally
-            alignItems: "center", // Centers vertically
-            height: "70vh", // Full height of the viewport or parent container
-          }}
-        >
-          <LoadingComponent type="hashloader" size={50} color="#ff5733" />
-        </div>
+        <ImageListWrapper>
+          {Array.from({ length: skeletonLoop }).map((_, index) => (
+            <div key={index}>
+              <Skeleton
+                animation="wave"
+                variant="rectangular"
+                width={"auto"}
+                height={200}
+                sx={{ borderRadius: "12px" }}
+              />
+            </div>
+          ))}
+        </ImageListWrapper>
       ) : (
         <ImageListWrapper>
           {results?.images?.map((val, index) => (
