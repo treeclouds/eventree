@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import { Card, Carousel, Gap, HeaderBack } from "..";
+import { Card, Carousel, Gap, HeaderBack, LoadingComponent } from "..";
 import {
   ImageListWrapper,
   Wrapper,
   StyledArrow,
   ImageContainer,
-  CategoryWrapper
+  CategoryWrapper,
 } from "./element";
 import { useRouter } from "next/router";
 import { fetchGalleryDetail, IMAGE_URL_BASE } from "@/services/api";
@@ -23,31 +23,37 @@ const GalleryComponent = () => {
   const [loading, setLoading] = useState(false); // For loading state
   const [hasMore, setHasMore] = useState(true); // To know if there's more data
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [selectCategory, setSelectCategory] = useState("")
-  const [categoryList, setCategoryList] = useState([])
-  const [selectImagetoZoom, setSelectImagetoZoom] = useState("")
+  const [selectCategory, setSelectCategory] = useState("");
+  const [categoryList, setCategoryList] = useState([]);
+  const [selectImagetoZoom, setSelectImagetoZoom] = useState("");
+  const [firstLoading, setFirstLoading] = useState(true);
 
   useEffect(() => {
     if (!idGallery) return; // Ensure idGallery exists before making the API call
-    setHasMore(true)
+    setHasMore(true);
     const initializeGallery = async () => {
-      const initialResult = await fetchGalleryDetail(idGallery, 1,selectCategory); // Start from page 1
+      const initialResult = await fetchGalleryDetail(
+        idGallery,
+        1,
+        selectCategory
+      ); // Start from page 1
       if (initialResult) {
+        setFirstLoading(false);
         setResults(initialResult.result);
-        setCategoryList(initialResult.category)
+        setCategoryList(initialResult.category);
         setPage(2); // Prepare for the next page
       }
     };
 
     initializeGallery();
-  }, [idGallery,selectCategory]);
+  }, [idGallery, selectCategory]);
   // Scroll event listener
   const loadMore = useCallback(async () => {
     if (!hasMore || loading) return;
 
     setLoading(true);
     try {
-      const results = await fetchGalleryDetail(idGallery, page,selectCategory);
+      const results = await fetchGalleryDetail(idGallery, page, selectCategory);
       if (results?.result?.images?.length) {
         setResults((prev) => ({
           ...prev,
@@ -126,65 +132,72 @@ const GalleryComponent = () => {
 
       <Gap height="2rem" />
       <CategoryWrapper>
-      <div
-        className={selectCategory === "" ? "active" : "item"}
-        onClick={() => setSelectCategory("")}
-      >
-        All
-      </div>
-  {categoryList?.map((val, index) => {
-    return (
-      <div
-        key={index} // You should provide a unique key for each element in a list
-        className={selectCategory === val ? "active" : "item"}
-        onClick={() => setSelectCategory(val)}
-      >
-        {val}
-      </div>
-    );
-  })}
-</CategoryWrapper>
-
-
+        <div
+          className={selectCategory === "" ? "active" : "item"}
+          onClick={() => setSelectCategory("")}
+        >
+          All
+        </div>
+        {categoryList?.map((val, index) => {
+          return (
+            <div
+              key={index} // You should provide a unique key for each element in a list
+              className={selectCategory === val ? "active" : "item"}
+              onClick={() => setSelectCategory(val)}
+            >
+              {val}
+            </div>
+          );
+        })}
+      </CategoryWrapper>
 
       <Gap height="2rem" />
-      <p className="body-02">{results?.total_image|| 0} Photos</p>
-
-   
+      <p className="body-02">{results?.total_image || 0} Photos</p>
 
       <Gap height="1rem" />
-      <ImageListWrapper>
-        {results?.images?.map((val, index) => (
-          <div onClick={handleOpen} key={index}>
-            <Image
-              src={`${IMAGE_URL_BASE}${val}`} // Optimized image URL
-              alt={`Image ${index}`}
-              width={300} // Adjust dimensions based on your layout
-              height={200} // Adjust dimensions based on your layout
-              placeholder="blur" // Optional: Blur effect while loading
-              blurDataURL={`${IMAGE_URL_BASE}${val}?w=10&q=10`} // Low-quality preview
-              quality={75} // Set quality to balance performance and clarity
-              unoptimized
-              onClick={()=> setSelectImagetoZoom(`${IMAGE_URL_BASE}${val}`)}
-            />
-          </div>
-        ))}
-        {loading && <p>Loading more...</p>}
-        {!hasMore && <p>No more data to load.</p>}
-      </ImageListWrapper>
+      {firstLoading ? (
+        <div
+          className="loading-container"
+          style={{
+            display: "flex",
+            justifyContent: "center", // Centers horizontally
+            alignItems: "center", // Centers vertically
+            height: "70vh", // Full height of the viewport or parent container
+          }}
+        >
+          <LoadingComponent type="hashloader" size={50} color="#ff5733" />
+        </div>
+      ) : (
+        <ImageListWrapper>
+          {results?.images?.map((val, index) => (
+            <div onClick={handleOpen} key={index}>
+              <Image
+                src={`${IMAGE_URL_BASE}${val}`} // Optimized image URL
+                alt={`Image ${index}`}
+                width={300} // Adjust dimensions based on your layout
+                height={200} // Adjust dimensions based on your layout
+                placeholder="blur" // Optional: Blur effect while loading
+                blurDataURL={`${IMAGE_URL_BASE}${val}?w=10&q=10`} // Low-quality preview
+                quality={75} // Set quality to balance performance and clarity
+                unoptimized
+                onClick={() => setSelectImagetoZoom(`${IMAGE_URL_BASE}${val}`)}
+              />
+            </div>
+          ))}
+          {loading && <p>Loading more...</p>}
+          {!hasMore && <p>No more data to load.</p>}
+        </ImageListWrapper>
+      )}
 
       <Gap height="5rem" />
       <Modal open={open} onClose={handleClose}>
         <Box sx={style}>
           <div style={{ position: "relative" }}>
-                  <ImageContainer
-                    onClick={() => downloadImage(selectImagetoZoom, "Event Image")}
-                  >
-                    <img
-                      src={selectImagetoZoom}
-                      alt={`Image ${currentSlide}`}
-                    />
-                  </ImageContainer>
+            <ImageContainer
+              onClick={() => downloadImage(selectImagetoZoom, "Event Image")}
+            >
+              <img src={selectImagetoZoom} alt={`Image ${currentSlide}`} />
+            </ImageContainer>
           </div>
         </Box>
       </Modal>
