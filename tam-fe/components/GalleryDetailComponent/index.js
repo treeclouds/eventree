@@ -6,6 +6,7 @@ import {
   Wrapper,
   StyledArrow,
   ImageContainer,
+  CategoryWrapper
 } from "./element";
 import { useRouter } from "next/router";
 import { fetchGalleryDetail, IMAGE_URL_BASE } from "@/services/api";
@@ -22,32 +23,36 @@ const GalleryComponent = () => {
   const [loading, setLoading] = useState(false); // For loading state
   const [hasMore, setHasMore] = useState(true); // To know if there's more data
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [selectCategory, setSelectCategory] = useState("")
+  const [categoryList, setCategoryList] = useState([])
+
   useEffect(() => {
     if (!idGallery) return; // Ensure idGallery exists before making the API call
-
+    setHasMore(true)
     const initializeGallery = async () => {
-      const initialResult = await fetchGalleryDetail(idGallery, 1); // Start from page 1
+      const initialResult = await fetchGalleryDetail(idGallery, 1,selectCategory); // Start from page 1
       if (initialResult) {
-        setResults(initialResult);
+        setResults(initialResult.result);
+        setCategoryList(initialResult.category)
         setPage(2); // Prepare for the next page
       }
     };
 
     initializeGallery();
-  }, [idGallery]);
+  }, [idGallery,selectCategory]);
   // Scroll event listener
   const loadMore = useCallback(async () => {
     if (!hasMore || loading) return;
 
     setLoading(true);
     try {
-      const result = await fetchGalleryDetail(idGallery, page);
-      if (result?.images?.length) {
+      const results = await fetchGalleryDetail(idGallery, page,selectCategory);
+      if (results?.result?.images?.length) {
         setResults((prev) => ({
           ...prev,
           images: [
             ...prev.images,
-            ...result.images.filter(
+            ...results?.result?.images?.filter(
               (image) => !prev.images.find((prevImage) => prevImage === image)
             ),
           ],
@@ -117,8 +122,34 @@ const GalleryComponent = () => {
       <HeaderBack title="News & Gallery" type="dark" disableHelp={true} />
       <Gap height="1rem" />
       <p className="heading-01 subtle">{results?.title}</p>
+
       <Gap height="2rem" />
-      <p className="body-02">{results?.total_image} Total images</p>
+      <CategoryWrapper>
+      <div
+        className={selectCategory === "" ? "active" : "item"}
+        onClick={() => setSelectCategory("")}
+      >
+        All
+      </div>
+  {categoryList?.map((val, index) => {
+    return (
+      <div
+        key={index} // You should provide a unique key for each element in a list
+        className={selectCategory === val ? "active" : "item"}
+        onClick={() => setSelectCategory(val)}
+      >
+        {val}
+      </div>
+    );
+  })}
+</CategoryWrapper>
+
+
+
+      <Gap height="2rem" />
+      <p className="body-02">{results?.images?.length || 0} Photos</p>
+
+   
 
       <Gap height="1rem" />
       <ImageListWrapper>
@@ -132,6 +163,7 @@ const GalleryComponent = () => {
               placeholder="blur" // Optional: Blur effect while loading
               blurDataURL={`${IMAGE_URL_BASE}${val}?w=10&q=10`} // Low-quality preview
               quality={75} // Set quality to balance performance and clarity
+              unoptimized
             />
           </div>
         ))}
@@ -168,7 +200,7 @@ const GalleryComponent = () => {
               }}
               className="body-01"
             >
-              Photo {currentSlide + 1} of {results?.total_image}
+              Photo {currentSlide + 1} of {results?.images?.length}
             </div>
           </div>
         </Box>
