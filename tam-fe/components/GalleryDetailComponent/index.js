@@ -140,17 +140,19 @@ const GalleryComponent = () => {
         >
           All
         </div>
-        {categoryList?.map((val, index) => {
-          return (
-            <div
-              key={index} // You should provide a unique key for each element in a list
-              className={selectCategory === val ? "active" : "item"}
-              onClick={() => setSelectCategory(val)}
-            >
-              {val}
-            </div>
-          );
-        })}
+        {categoryList
+          ?.filter((val) => val !== null) // Remove null values
+          .map((val, index) => {
+            return (
+              <div
+                key={index} // You should provide a unique key for each element in a list
+                className={selectCategory === val ? "active" : "item"}
+                onClick={() => setSelectCategory(val)}
+              >
+                {val}
+              </div>
+            );
+          })}
       </CategoryWrapper>
 
       <Gap height="2rem" />
