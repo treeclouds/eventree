@@ -11,7 +11,7 @@ import {
   ThankYouWrapper,
   ThankYouInfo,
 } from "./element";
-import { Gap, HeaderBack } from "..";
+import { Gap, HeaderBack, LoadingComponent } from "..";
 import { useRouter } from "next/router";
 import Button from "../Button";
 import NeedHelp from "../NeedHelp";
@@ -33,6 +33,7 @@ const Souvenir = () => {
   const [eligableToClaim, setEligible] = useState(false);
   const { t } = useTranslation("common");
   const [detailClaim, setDetailClaim] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const getSurveyAvailable = async () => {
@@ -40,7 +41,7 @@ const Souvenir = () => {
         const result = await fetchSurveyList();
         if (result) {
           let { pending, available } = result.data;
-
+          setLoading(false);
           setSurveyPending(pending);
           setSurveyAvailable(available);
         }
@@ -128,7 +129,9 @@ const Souvenir = () => {
                 <p className="body-01 color-default semibold">
                   {item.program_name || "Gala Dinner"}
                 </p>
-                <p className="dim body-02">{item.is_mandatory && "Required for souvenir"}</p>
+                <p className="dim body-02">
+                  {item.is_mandatory && "Required for souvenir"}
+                </p>
               </div>
             )}
             {item.status !== "PENDING" && (
@@ -173,124 +176,150 @@ const Souvenir = () => {
   };
   return (
     <>
-      <StyledDrawer
-        anchor="bottom"
-        open={activeDrawer === "drawer1"}
-        onClose={() => toggleDrawer("drawer1")}
-      >
-        <div style={{ padding: "5%" }}>
-          <p className="body-01" style={{ textAlign: "center" }}>
-            {t("souvenir.claim")}
-          </p>
-          <Gap height="2rem" />
-
-          <p className="heading-01" style={{ textAlign: "left" }}>
-            {t("souvenir.show")}
-          </p>
-          <Gap height="1rem" />
-          <div className="ticket-number">
-            <p className="body-01 bold">{t("souvenir.counter")}</p>
-            <Gap height="1rem" />
-            <p className="heading-01">{detailClaim?.counter_location || "-"}</p>
-          </div>
-          <Gap height="1rem" />
-
-          <div className="personal-info">
-            <Avatar>
-              {detailClaim?.user?.fullname?.substring(0, 2) || "NA"}
-            </Avatar>
-            <div>
-              <p className="body-01">{detailClaim?.user?.fullname}</p>
-              <p className="dim metadata">{detailClaim?.user?.email}</p>
-              <p className="dim metadata">{detailClaim?.user?.phone}</p>
-              <p className="dim metadata">{detailClaim?.user?.company}</p>
-            </div>
-          </div>
-        </div>
-      </StyledDrawer>
-      <NeedHelp
-        anchor="bottom"
-        drawerName="drawer2"
-        activeDrawer={activeDrawer}
-        setActiveDrawer={setActiveDrawer}
-      />
-      <Wrapper>
-        <HeaderBack title="Souvenir" type="dark" goto="home" toggleDrawer={() => toggleDrawer("drawer2")}/>
-        <Gap height="1rem" />
-        <h2 className="title-main">
-          {progress?.souvenir_eligible ? t("souvenir.fill-survey") : "Submit the Survey"}
-        </h2>
-        <Gap height="2rem" />
-        <InfoSignWrapper>
-          <div>
-            <img src={"/icons/info.svg"} alt="info" />
-          </div>
-          <div>
-            {progress?.total_completed >= progress?.total_mandatory ? (
-              <>{progress?.souvenir_eligible ? t("souvenir.canclaim") : "Thank you"}</>
-            ) : (
-              <>
-                <strong>
-                  {progress?.total_completed}/{progress?.total_mandatory}{" "}
-                  {t("souvenir.req-survey")}{" "}
-                </strong>
-                {progress?.souvenir_eligible ? t("souvenir.req-survey-info") : "submitted"}
-              </>
-            )}
-          </div>
-        </InfoSignWrapper>
-        <Gap height="1rem" />
-
-        <TabSection>
-          <div className="tab-buttons">
-            {tabs.map((tab, index) => (
-              <div
-                key={index}
-                className={`tab-div body-02 ${
-                  activeTab === index ? "active" : ""
-                }`}
-                onClick={() => setActiveTab(index)}
-              >
-                {tab.label}
+      {loading ? (
+    <div
+    className="loading-container"
+    style={{
+      display: "flex",
+      justifyContent: "center", // Centers horizontally
+      alignItems: "center", // Centers vertically
+      height: "100vh", // Full height of the viewport or parent container
+    }}
+  >
+    <LoadingComponent type="hashloader" size={50} color="#ff5733" />
+  </div>
+  
+      ) : (
+        <>
+          <StyledDrawer
+            anchor="bottom"
+            open={activeDrawer === "drawer1"}
+            onClose={() => toggleDrawer("drawer1")}
+          >
+            <div style={{ padding: "5%" }}>
+              <p className="body-01" style={{ textAlign: "center" }}>
+                {t("souvenir.claim")}
+              </p>
+              <Gap height="2rem" />
+              <p className="heading-01" style={{ textAlign: "left" }}>
+                {t("souvenir.show")}
+              </p>
+              <Gap height="1rem" />
+              <div className="ticket-number">
+                <p className="body-01 bold">{t("souvenir.counter")}</p>
+                <Gap height="1rem" />
+                <p className="heading-01">
+                  {detailClaim?.counter_location || "-"}
+                </p>
               </div>
-            ))}
-          </div>
-        </TabSection>
-        <Gap height="1rem" />
+              <Gap height="1rem" />
+              <div className="personal-info">
+                <Avatar>
+                  {detailClaim?.user?.fullname?.substring(0, 2) || "NA"}
+                </Avatar>
+                <div>
+                  <p className="body-01">{detailClaim?.user?.fullname}</p>
+                  <p className="dim metadata">{detailClaim?.user?.email}</p>
+                  <p className="dim metadata">{detailClaim?.user?.phone}</p>
+                  <p className="dim metadata">{detailClaim?.user?.company}</p>
+                </div>
+              </div>
+            </div>
+          </StyledDrawer>
+          <NeedHelp
+            anchor="bottom"
+            drawerName="drawer2"
+            activeDrawer={activeDrawer}
+            setActiveDrawer={setActiveDrawer}
+          />
+          <Wrapper>
+            <HeaderBack
+              title="Souvenir"
+              type="dark"
+              goto="home"
+              toggleDrawer={() => toggleDrawer("drawer2")}
+            />
+            <Gap height="1rem" />
+            <h2 className="title-main">
+              {progress?.souvenir_eligible
+                ? t("souvenir.fill-survey")
+                : "Submit the Survey"}
+            </h2>
+            <Gap height="2rem" />
+            <InfoSignWrapper>
+              <div>
+                <img src={"/icons/info.svg"} alt="info" />
+              </div>
+              <div>
+                {progress?.total_completed >= progress?.total_mandatory ? (
+                  <>
+                    {progress?.souvenir_eligible
+                      ? t("souvenir.canclaim")
+                      : "Thank you"}
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      {progress?.total_completed}/{progress?.total_mandatory}{" "}
+                      {t("souvenir.req-survey")}{" "}
+                    </strong>
+                    {progress?.souvenir_eligible
+                      ? t("souvenir.req-survey-info")
+                      : "submitted"}
+                  </>
+                )}
+              </div>
+            </InfoSignWrapper>
+            <Gap height="1rem" />
+  
+            <TabSection>
+              <div className="tab-buttons">
+                {tabs.map((tab, index) => (
+                  <div
+                    key={index}
+                    className={`tab-div body-02 ${
+                      activeTab === index ? "active" : ""
+                    }`}
+                    onClick={() => setActiveTab(index)}
+                  >
+                    {tab.label}
+                  </div>
+                ))}
+              </div>
+            </TabSection>
+            <Gap height="1rem" />
+  
+            {activeTab === 0
+              ? renderSurveyItems(
+                  activeSurveyData,
+                  ActiveSurveyWrapper,
+                  "activeSurvey"
+                )
+              : renderSurveyItems(
+                  pendingSurveyData,
+                  PendingSurveyWrapper,
+                  "pendingSurvey"
+                )}
+          </Wrapper>
+          {progress?.souvenir_eligible ? (
+  <ButtonWrapper>
+    <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
+      {t("souvenir.claim")}
+    </Button>
+  </ButtonWrapper>
+) : progress?.status_completed ? (
+  <ThankYouWrapper>
+    <ThankYouInfo>
+      <div>
+        <img src={"/icons/check.svg"} alt="info" />
+      </div>
+      <div>{t("souvenir.thankyou")}</div>
+    </ThankYouInfo>
+  </ThankYouWrapper>
+) : null}
 
-        {activeTab === 0
-          ? renderSurveyItems(
-              activeSurveyData,
-              ActiveSurveyWrapper,
-              "activeSurvey"
-            )
-          : renderSurveyItems(
-              pendingSurveyData,
-              PendingSurveyWrapper,
-              "pendingSurvey"
-            )}
-      </Wrapper>
-      {progress?.souvenir_eligible ? (
-        <ButtonWrapper>
-          <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
-            {t("souvenir.claim")}
-          </Button>
-        </ButtonWrapper>
-      ):
-      <ThankYouWrapper>
-
-<ThankYouInfo>
-<div>
-          <img src={"/icons/check.svg"} alt="info" />
-        </div>
-        <div>{t("souvenir.thankyou")}</div>
-      
-</ThankYouInfo>
- 
-    
-      </ThankYouWrapper>
-    
-      }
+        </>
+      )}
     </>
   );
 };

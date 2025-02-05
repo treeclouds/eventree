@@ -34,7 +34,7 @@ const handleUnauthorized = () => {
   }
 };
 
-const apiClient = async (endpoint, options = {}) => {
+const apiClient = async (endpoint, options = {}, pageFor="") => {
   if (typeof window === "undefined") {
     return null;
   }
@@ -91,6 +91,9 @@ const apiClient = async (endpoint, options = {}) => {
 
     // Return the response data
     const data = await response.json();
+    if (pageFor === "gallery") {
+      return data;
+    }
     return data.result !== undefined ? data.result : data;
   } catch (error) {
     console.error("API request error:", error);
@@ -233,11 +236,11 @@ export const fetchGalleryNews = async () => {
   }
 };
 
-export const fetchGalleryDetail = async (id, page = 1) => {
+export const fetchGalleryDetail = async (id, page = 1,selectCategory) => {
   try {
-    return await apiClient(`/news_gallery/detail/${id}?page=${page}`, {
+    return await apiClient(`/news_gallery/detail/${id}?page=${page}&category=${selectCategory}`, {
       method: "GET",
-    });
+    },"gallery");
   } catch (error) {
     console.error("Error fetching profile:", error);
     return null;

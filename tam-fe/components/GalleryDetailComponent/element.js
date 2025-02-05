@@ -62,6 +62,34 @@ export const ImageContainer = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain; /* Maintain aspect ratio while fitting inside the container */
+    object-fit: fill; /* Maintain aspect ratio while fitting inside the container */
   }
 `;
+
+export const CategoryWrapper =styled.div`
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+flex-wrap: wrap;
+  .item{
+    width: max-content;
+    display: flex;
+    align-items: center;
+    padding: 3% 3%;
+    border: 1px solid black;
+    border-radius: 30px;
+  }
+  .active{
+    background-color: ${colors.brandPrimaryBold};
+    color: white;
+
+    width: max-content;
+    display: flex;
+    align-items: center;
+    padding: 3% 3%;
+    border: 1px solid black;
+    border-radius: 30px; 
+  }
+
+
+`
