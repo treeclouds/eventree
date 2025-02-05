@@ -108,13 +108,12 @@ router.post('/import-user', async (req, res, next) => {
         for (let i = 0; i < listUser.length; i += BATCH_SIZE) {
             const batch = listUser.slice(i, i + BATCH_SIZE);
             await Promise.all(batch.map(async (e) => {
-                if (!e[5]) return; // Skip invalid entries
+                if (!e[5]) return;
 
-                // Process main user
                 const mainUser = await processMainUser(dbConnection, e, passBcrypted);
                 if (!mainUser) return;
 
-                // Process related data concurrently
+
                 await Promise.all([
                     processSpouse(dbConnection, e, mainUser, passBcrypted, spouseProgram),
                     processAccommodation(dbConnection, e, mainUser),
@@ -124,19 +123,17 @@ router.post('/import-user', async (req, res, next) => {
             }));
         }
 
-        // Commit transaction and redirect
+
         await dbConnection.query('COMMIT');
         req.flash('success', 'Import user success!');
         return res.redirect('/users');
     } catch (error) {
-        // Rollback transaction on error
         await dbConnection.query('ROLLBACK');
         console.error('Import error:', error);
         req.flash('failure', error.message);
         return res.redirect('/users');
     } finally {
-        // Always release the database connection
-        await dbConnection.release();
+        dbConnection.release();
     }
 });
 
