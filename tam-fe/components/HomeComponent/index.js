@@ -50,10 +50,12 @@ const HomeComponent = () => {
         : nearest
     ).program_id;
   };
+
   const [accesPass, setAccessPass] = useState("");
   const [welcomeText, setWelcomeText] = useState("");
 
   const [allowAccess, setAllowAccess] = useState(false);
+  const [redirectID,setRedirectID ] = useState('')
 
   useEffect(() => {
     const userPanitia = user.user.type === "PANITIA";
@@ -95,7 +97,7 @@ const HomeComponent = () => {
         if (result) {
           const nearestProgramId = getNearestProgramId(result);
           const today = moment(); // Get today's date using moment
-
+          setRedirectID(nearestProgramId)
           const nearestProgram = result.reduce((nearest, current) =>
             moment(current.date).isSameOrAfter(today) &&
             moment(current.date).diff(today) < moment(nearest.date).diff(today)
@@ -440,8 +442,8 @@ const HomeComponent = () => {
         titleProgram={accesPass.program_name || ""}
         openQR={openQR}
         onClose={closeQrScanner}
+        redirectID={redirectID}
       />
-
       {/* Section 2 */}
       {accommodationData && (
         <Section id="section-3" className="home-padding">

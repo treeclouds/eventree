@@ -9,12 +9,17 @@ import { StyledDrawerTab, SuccessCheckinWrapper } from "./element";
 import i18n from "i18next";
 import { debounce } from "lodash";
 import CloseIcon from "@mui/icons-material/Close";
+import { useRouter } from "next/router";
 
-const QRScanner = ({ accessPass, titleProgram, openQR, onClose }) => {
+
+
+const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => {
   const tabs = [
     { id: 1, label: "Scan QR Code" },
     { id: 2, label: "Input Code" },
   ];
+    const router = useRouter();
+  
   const [errorMessage, setErrorMessage] = useState("");
   const [activeTab, setActiveTab] = useState(0);
   const [qrMessage, setQrMessage] = useState("");
@@ -61,7 +66,7 @@ const QRScanner = ({ accessPass, titleProgram, openQR, onClose }) => {
     setError(false);
     setErrorMessage(""); // Clear any error message
     setQrMessage(`Successfully Scanned: ${data.text}`);
-
+    router.push(`/programdetail/${redirectID}`);
     // Delay before executing the next part
     setTimeout(() => {
       // Second delay before reload
@@ -99,7 +104,8 @@ const QRScanner = ({ accessPass, titleProgram, openQR, onClose }) => {
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
-    window.location.reload();
+    router.push(`/programdetail/${redirectID}`);
+
   };
 
   return (
