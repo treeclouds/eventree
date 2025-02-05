@@ -18,7 +18,7 @@ const userController = require('../resources/user/user.controller.js'); // Assum
 router.post('/import-user', async (req, res, next) => {
     const dbConnection = await pool.connect();
     try {
-        // Check if file is uploaded
+
         if (!req.files) {
             req.flash('failure', 'No file uploaded!');
             return res.redirect('/users/');
@@ -26,21 +26,20 @@ router.post('/import-user', async (req, res, next) => {
 
         const { file } = req.files;
 
-        // Validate file type
+
         if (!checkFileIsExcel(file.mimetype)) {
             req.flash('failure', 'File extension is not allowed!');
             return res.redirect('/users/');
         }
 
-        // Generate unique filename and move file
+
         const uploadPath = 'public/document/';
         const fileImport = getRandFileName() + path.extname(file.name);
         await moveFile(file, uploadPath + fileImport);
 
-        // Read Excel workbook
         const workbook = xlsx.readFile(uploadPath + fileImport);
 
-        // Extract program list from sheets
+
         let listProgram = [];
         let spouseProgram = null;
         for (const sheetName of workbook.SheetNames) {

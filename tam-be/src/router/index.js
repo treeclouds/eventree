@@ -594,7 +594,25 @@ router.get('/news_gallery/edit/:id', dashboardMiddleware, async (req, res, next)
             SELECT * FROM tbl_news_gallery_image WHERE ng_id = $1    
         `, [id]);
 
-        return res.render('news_gallery/forms', { user: req.user, program: program.rows, news_gallery: newsGallery.rows[0] ?? null, gallery_image: newsGalleryImage.rows, id: id });
+        const newsGalleryCategory = await connect.query(`
+            SELECT 
+                tbl_news_gallery_category.id as id,
+                tbl_news_gallery_category.name as category,
+                ARRAY_AGG(tbl_news_gallery_image.image) AS image_list,
+                ARRAY_AGG(tbl_news_gallery_image.id) AS image_id_list
+             FROM 
+                tbl_news_gallery_category 
+            LEFT JOIN 
+                tbl_news_gallery_image
+            ON
+                tbl_news_gallery_image.category_id=tbl_news_gallery_category.id
+            WHERE 
+                tbl_news_gallery_category.ng_id = $1  
+            GROUP BY 
+                tbl_news_gallery_category.id
+        `, [id]);
+
+        return res.render('news_gallery/forms', { user: req.user, program: program.rows, news_gallery: newsGallery.rows[0] ?? null, category: newsGalleryCategory.rows, gallery_image: newsGalleryImage.rows, id: id });
     } catch (e) {
         console.log(e);
         return res.redirect('/');
@@ -629,7 +647,7 @@ router.get('/news_gallery/add', dashboardMiddleware, async (req, res, next) => {
         const program = await connect.query(`
             SELECT * FROM tbl_programs ORDER BY created_at DESC
         `);
-        res.render('news_gallery/forms', { user: req.user, program: program.rows, news_gallery: null, gallery_image: [], id: null });
+        res.render('news_gallery/forms', { user: req.user, program: program.rows, news_gallery: null, gallery_image: [], category: [], id: null });
     } catch (e) {
         res.redirect('/');
     } finally {

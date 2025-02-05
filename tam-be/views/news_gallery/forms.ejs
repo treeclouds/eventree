@@ -35,13 +35,11 @@
             </div>
             <div class="mb-5">
                 <label for="description_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
-                <textarea id="description_id" rows="4" name="description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in Bahasa"><%= news_gallery ? news_gallery.description_id : '' %>
-                </textarea>
+                <textarea id="description_id" rows="4" name="description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in Bahasa"><%= news_gallery ? news_gallery.description_id : '' %></textarea>
             </div>
             <div class="mb-5">
                 <label for="description_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
-                <textarea id="description_en" rows="4" name="description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in English"><%= news_gallery ? news_gallery.description_en : '' %>
-                </textarea>
+                <textarea id="description_en" rows="4" name="description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program description in English"><%= news_gallery ? news_gallery.description_en : '' %></textarea>
             </div>
 
             <div class="flex justify-between pb-5">
@@ -101,12 +99,24 @@
     let uploadProgress = '0';
     let imagesObj  = [];
     let id = '<%= id %>';
+    let imageExist = JSON.parse('<%- JSON.stringify(category) %>');
+    let removedExist = [];
+
     let imgIndex = 0;
     if(!id) {
         imagesObj.push({
             'category':'',
             'images': [],
-        })
+        });
+    } else {
+        imageExist.forEach((e) => {
+            console.log(e.category);
+            imagesObj.push({
+                'id':e.id,
+                'category':e.category,
+                'images': [],
+            });
+        });
     }
 
     const uploadPercentage = $('#uploadPercentage');
@@ -137,19 +147,21 @@
 
         imagesObj[formIndex].category = category;
         imagesObj[formIndex].images = files;
-
     });
 
 
     function initImgObj() {
         imagesObj.map((e,index) => {
+            if(index>0) {
+                imgIndex+=1;
+            }
             $('.img-content').append(`
             <div class="flex justify-between align-bottom">
                 <div class="category-form mr-5 w-full" data-index="${index}">
-                    <input type="text" name="category[]" placeholder="Insert image category" class="category-input block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                    <input type="text" name="category[]" value="${e.category}" data-index="${index}" id="category-input" placeholder="Insert image category" class="category-input block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
                 </div>
                 <div>
-                    <button type="button" id="delete-category-btn" data-index="${index}" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>    
+                    <button type="button" id="delete-category-btn" data-index="${index}" data-id="${e.id ?? null}" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>    
                 </div>
             </div>
 
@@ -212,10 +224,19 @@
         formData.append('description_id', description_id);
         formData.append('description_en', description_en);
         formData.append('program_id', program_id);
-        formData.append('category', category);
-        images.forEach((image, index) => {
-            formData.append(`images`, image);
+
+        imagesObj.forEach((item, index) => {
+            console.log(item);
+            formData.append('category_id', item.id);
+            formData.append(`categories`, item.category); // Append category
+
+            item.images.forEach((file, fileIndex) => {
+                formData.append(`images${index}`, file); 
+            });
         });
+        if(removedExist.length>0) {
+            formData.append(`removed_existing`, removedExist);
+        }
         console.log(deletedImages);
         formData.append('deleted_images', JSON.stringify(deletedImages));
         $.ajax({
@@ -246,7 +267,7 @@
                     showConfirmButton: false,
                     timer: 2000,
                     }).then((e) => {
-                        window.location.href = '/news_gallery';
+                        // window.location.href = '/news_gallery';
                     });
             
             },
@@ -298,6 +319,7 @@
         formData.append('description_id', description_id);
         formData.append('description_en', description_en);
         formData.append('program_id', program_id);
+        formData.append('removed_existing', removedExist);
         // images.forEach((image, index) => {
         //     formData.append(`images`, image);
         // });
@@ -361,6 +383,13 @@
         });
     }
 
+    $(document).on('input', '#category-input', function () {
+        let index = $(this).data('index'); 
+        imagesObj[index].category = $(this).val();
+        console.log(imagesObj);
+    });
+
+
     $('#image-add').on('click', (e) => {
         e.preventDefault();
         imagesObj.push({
@@ -371,7 +400,7 @@
         $('.img-content').append(`
             <div class="flex justify-between align-bottom">
                 <div class="category-form mr-5 w-full" data-index="${imgIndex}">
-                    <input type="text" name="category[]" placeholder="Insert image category" class="category-input block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                    <input type="text" name="category[]" data-index="${imgIndex}" id="category-input" placeholder="Insert image category" class="category-input block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
                 </div>
                 <div>
                     <button type="button" id="delete-category-btn" data-index="${imgIndex}" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>    
@@ -388,8 +417,13 @@
 
     $(document).on('click', '#delete-category-btn', function () {
         let formIndex = $(this).data('index'); 
-        console.log("Button clicked for index:", formIndex);
+        let formId = $(this).data('id'); 
+        console.log("Button clicked for id:", formId);
 
+        if(formId) {
+            removedExist.push(formId);
+        }
+        console.log(removedExist);
         $(`[data-index="${formIndex}"]`).remove();
 
         imagesObj.splice(formIndex, 1);
