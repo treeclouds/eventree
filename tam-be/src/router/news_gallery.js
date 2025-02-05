@@ -28,11 +28,7 @@ router.post('/create', async (req, res, next) => {
 
         for (let i = 0; i < categories.length; i++) {
             const category = categories[i];
-            let imageFiles = req.files['images' + i];
-
-            if (!Array.isArray(imageFiles)) {
-                imageFiles = [imageFiles];
-            }
+            let imageFiles = req.files ? req.files['images' + i] : null;
 
             const categoryInsert = await connect.query(`
                 INSERT INTO tbl_news_gallery_category (ng_id, name)
@@ -40,31 +36,37 @@ router.post('/create', async (req, res, next) => {
                 RETURNING id
             `, [insert.rows[0].id, category]);
 
-            let completedFiles = 0;
-            const totalFiles = imageFiles.length;
+            // Only process images if they exist
+            if (imageFiles) {
+                // Always ensure imageFiles is an array
+                imageFiles = Array.isArray(imageFiles) ? imageFiles : [imageFiles];
 
-            for (const file of imageFiles) {
-                try {
-                    const randName = getRandFileName();
-                    const extension = path.extname(file.name);
-                    const imageName = imagePath + randName + extension;
+                let completedFiles = 0;
+                const totalFiles = imageFiles.length;
 
-                    await uploadFile(file, imageName);
+                for (const file of imageFiles) {
+                    try {
+                        const randName = getRandFileName();
+                        const extension = path.extname(file.name);
+                        const imageName = imagePath + randName + extension;
 
-                    await connect.query(`
-                    INSERT INTO tbl_news_gallery_image(image, ng_id, category_id, category)
-                    VALUES($1, $2, $3, $4)    
-                `, [imageName, insert.rows[0].id, categoryInsert.rows[0].id, category]);
+                        await uploadFile(file, imageName);
 
-                    completedFiles++;
+                        await connect.query(`
+                            INSERT INTO tbl_news_gallery_image(image, ng_id, category_id, category)
+                            VALUES($1, $2, $3, $4)    
+                        `, [imageName, insert.rows[0].id, categoryInsert.rows[0].id, category]);
 
-                    res.write(JSON.stringify({
-                        type: 'progress',
-                        progress: Math.round((completedFiles / totalFiles) * 100),
-                        file: file.name
-                    }) + '\n');
-                } catch (e) {
-                    throw new Error(`Failed to upload ${file.name}: ${e.message}`);
+                        completedFiles++;
+
+                        res.write(JSON.stringify({
+                            type: 'progress',
+                            progress: Math.round((completedFiles / totalFiles) * 100),
+                            file: file.name
+                        }) + '\n');
+                    } catch (e) {
+                        throw new Error(`Failed to upload ${file.name}: ${e.message}`);
+                    }
                 }
             }
         }
