@@ -7,7 +7,7 @@ module.exports = {
             const { id } = req.user;
             const { lang, category } = req.query;
             let lang_query = ``;
-            let category_query = ``;
+
             if (lang == 'id') {
                 lang_query = `
                     tbl_news_gallery.title_id AS title,
@@ -17,9 +17,9 @@ module.exports = {
                 tbl_news_gallery.title_en AS title,
             `;
             }
-            if (category) {
-                category_query = `AND tbl_news_gallery.category = '${category}'`;
-            }
+            // if (category) {
+            //     category_query = `AND tbl_news_gallery.category = '${category}'`;
+            // }
             const data = await connect.query(`
                 SELECT 
                     tbl_news_gallery.id AS id,
@@ -37,7 +37,6 @@ module.exports = {
                     tbl_news_gallery_image.ng_id=tbl_news_gallery.id
                 WHERE 
                     tbl_user_program.user_id = $1   
-                ${category_query}
                 GROUP BY tbl_user_program.id, tbl_news_gallery.id
             `, [id]);
 
@@ -79,7 +78,7 @@ module.exports = {
             }
 
             if (category) {
-                category_query = `AND tbl_news_gallery.category = '${category}'`;
+                category_query = `AND category = '${category}'`;
             }
 
             const detail = await connect.query(`
@@ -97,7 +96,6 @@ module.exports = {
                 LEFT JOIN tbl_news_gallery_image
                     ON tbl_news_gallery_image.ng_id = tbl_news_gallery.id
                 WHERE tbl_news_gallery.id = $1
-                ${category_query}
                 GROUP BY tbl_news_gallery.id
             `, [id, limit, offset]);
 
@@ -105,6 +103,7 @@ module.exports = {
                 SELECT COUNT(*) AS total_images
                 FROM tbl_news_gallery_image
                 WHERE ng_id = $1
+                ${category_query}
             `, [id]);
 
             const totalImages = parseInt(totalImagesQuery.rows[0].total_images, 10);
