@@ -44,24 +44,28 @@ router.post('/create', async (req, res, next) => {
             const totalFiles = imageFiles.length;
 
             for (const file of imageFiles) {
-                const randName = getRandFileName();
-                const extension = path.extname(file.name);
-                const imageName = imagePath + randName + extension;
+                try {
+                    const randName = getRandFileName();
+                    const extension = path.extname(file.name);
+                    const imageName = imagePath + randName + extension;
 
-                await uploadFile(file, imageName);
+                    await uploadFile(file, imageName);
 
-                await connect.query(`
+                    await connect.query(`
                     INSERT INTO tbl_news_gallery_image(image, ng_id, category_id, category)
                     VALUES($1, $2, $3, $4)    
                 `, [imageName, insert.rows[0].id, categoryInsert.rows[0].id, category]);
 
-                completedFiles++;
+                    completedFiles++;
 
-                res.write(JSON.stringify({
-                    type: 'progress',
-                    progress: Math.round((completedFiles / totalFiles) * 100),
-                    file: file.name
-                }) + '\n');
+                    res.write(JSON.stringify({
+                        type: 'progress',
+                        progress: Math.round((completedFiles / totalFiles) * 100),
+                        file: file.name
+                    }) + '\n');
+                } catch (e) {
+                    throw new Error(`Failed to upload ${file.name}: ${e.message}`);
+                }
             }
         }
 
