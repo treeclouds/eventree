@@ -69,7 +69,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel Mulia to BNDCC 2",
-          times: ["07:20 - 07:30"],
+          times: ["07:00 - 07:30"],
           shuttleAvailable: 10,
         },
         {
