@@ -531,7 +531,10 @@ router.get('/export', async (req, res) => {
             FROM tbl_users u
             LEFT JOIN tbl_user_accommodation a ON u.id = a.user_id
             WHERE u."type" = 'MAIN' OR u."type" = 'SPOUSE'
-            GROUP BY u.id
+            GROUP BY u.id, u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender, 
+                u.company_name, u.company_branch, u."position", u."type", 
+                u.is_eligible_spouse, u.tdc_id,
+                a.room_no, a.room_type, a.room_preferences, a.room_remark, a.check_in, a.check_out, u.login, u.last_login
             ORDER BY u.id ASC
         `;
         const result = await dbConnection.query(query);
@@ -548,7 +551,7 @@ router.get('/export', async (req, res) => {
 
         // Set response headers
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        res.setHeader('Content-Disposition', 'attachment; filename=users.pus');
+        res.setHeader('Content-Disposition', 'attachment; filename=users.xlsx');
 
         // Send the file
         res.send(excelBuffer);
