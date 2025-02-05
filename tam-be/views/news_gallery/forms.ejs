@@ -212,6 +212,7 @@
     }
 
     function update(event){
+        uploadModal.show();
         var titleID =   $('#title_id').val();
         var titleEN =   $('#title_en').val();
         var category = $('#category').val();
@@ -235,7 +236,9 @@
             });
         });
         if(removedExist.length>0) {
-            formData.append(`removed_existing`, removedExist);
+            removedExist.forEach((e) => {
+                formData.append(`removed_existing`, e);
+            });
         }
         console.log(deletedImages);
         formData.append('deleted_images', JSON.stringify(deletedImages));
