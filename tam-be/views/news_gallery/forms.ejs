@@ -227,8 +227,8 @@
 
         imagesObj.forEach((item, index) => {
             console.log(item);
-            formData.append('category_id', item.id);
-            formData.append(`categories`, item.category); // Append category
+            formData.append('category_id', item.id ?? null);
+            formData.append(`categories`, item.category ?? null); 
 
             item.images.forEach((file, fileIndex) => {
                 formData.append(`images${index}`, file); 
@@ -267,7 +267,7 @@
                     showConfirmButton: false,
                     timer: 2000,
                     }).then((e) => {
-                        // window.location.href = '/news_gallery';
+                        window.location.href = '/news_gallery';
                     });
             
             },
