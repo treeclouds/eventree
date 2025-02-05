@@ -406,7 +406,18 @@
 
                     if (xhr.readyState === XMLHttpRequest.DONE) {
                         if (xhr.status === 200) {
-                            console.log("Request complete!");
+                            Swal.fire({
+                                            toast: true,
+                                            timerProgressBar: true,
+                                            title: 'Success',
+                                            text:'Gallery successfully uploaded!',
+                                            icon: 'success',
+                                            position: "top-end",
+                                            showConfirmButton: false,
+                                            timer: 2000,
+                                            }).then((e) => {
+                                                window.location.href = '/news_gallery';
+                                        });
                         } else {
                             console.error("Request failed:", xhr.status);
                         }
