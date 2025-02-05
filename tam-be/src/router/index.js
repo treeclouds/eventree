@@ -707,6 +707,7 @@ router.get('/accommodation/edit/:id', async (req, res, next) => {
 
         const accommodationInfo = await connect.query(`
             SELECT * FROM tbl_accommodation_information WHERE accommodation_id = $1    
+            ORDER BY created_at DESC
         `, [id]);
 
         return res.render('accommodation/forms', { data: accommodation.rows[0] ?? null, info: accommodationInfo.rows[0] ?? null, id: id, user: req.user });
