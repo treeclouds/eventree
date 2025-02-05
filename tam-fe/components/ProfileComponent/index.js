@@ -130,28 +130,23 @@ const NeedHelpComponent = () => {
                 </>
               )}
             </PaperCard>
+            {profileData?.spouse && (
+  <PaperCard
+    className="item-2 p-3"
+    onClick={profileData?.user?.is_eligible_spouse ? () => toggleDrawer("drawer2") : undefined}
+  >
+    <div className="d-flex justify-content-between mb-3">
+      <img src="/icons/heel.svg" alt="heel" />
+      <img src="/icons/chevron-right.svg" alt="heel" />
+    </div>
+    <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
+    <p className="metadata-01 color-brandPrimaryBold">
+      {loading ? <Skeleton animation="wave" /> : displayValue(profileData?.spouse?.fullname)}
+    </p>
+  </PaperCard>
+)}
 
-            <PaperCard
-              className="item-2 p-3"
-              onClick={
-                profileData?.user?.is_eligible_spouse
-                  ? () => toggleDrawer("drawer2")
-                  : undefined
-              }
-            >
-              <div className="d-flex justify-content-between mb-3">
-                <img src="/icons/heel.svg" alt="heel" />
-                <img src="/icons/chevron-right.svg" alt="heel" />
-              </div>
-              <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
-              <p className="metadata-01 color-brandPrimaryBold">
-                {loading ? (
-                  <Skeleton animation="wave" />
-                ) : (
-                  displayValue(profileData?.spouse?.fullname)
-                )}
-              </p>
-            </PaperCard>
+          
             <PaperCard className="item-3 p-3">
               <div className="d-flex gap-1 mb-3">
                 <img src="/icons/meat.svg" alt="meat" />

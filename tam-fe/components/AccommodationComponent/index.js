@@ -69,7 +69,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel Mulia to BNDCC 2",
-          times: ["07:20 - 07:45"],
+          times: ["07:00 - 07:30"],
           shuttleAvailable: 10,
         },
         {
@@ -93,7 +93,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Mulia to BNDCC 1",
-          times: ["07:40 - 08:15"],
+          times: ["07:45"],
           shuttleAvailable: 7,
         },
         {
@@ -105,7 +105,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Mulia to BNDCC 1",
-          times: ["18:10"],
+          times: ["18:00"],
           shuttleAvailable: 13,
         },
         {
@@ -117,7 +117,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Sofitel to Mulia",
-          times: ["08:05 - 08:30"],
+          times: ["07:45 - 08:10"],
           shuttleAvailable: 18,
         },
         {
@@ -129,7 +129,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Conrad to Mulia",
-          times: ["07:50 - 08:25"],
+          times: ["07:45 - 08:20"],
           shuttleAvailable: 20,
         },
         {
@@ -197,7 +197,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel Sofitel to BNDCC 2",
-          times: ["07:40 - 07:50"],
+          times: ["07:00 - 07:10"],
           shuttleAvailable: 2,
         },
         {
@@ -209,7 +209,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel Sofitel to BNDCC 2",
-          times: ["17:05 - 17:20"],
+          times: ["16:45 - 17:00"],
           shuttleAvailable: 4,
         },
         {
@@ -221,7 +221,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Sofitel to BNDCC 1",
-          times: ["08:15 - 08:25"],
+          times: ["08:00 - 08:10"],
           shuttleAvailable: 8,
         },
         {
@@ -233,7 +233,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Sofitel to Hotel Mulia",
-          times: ["08:05 - 08:30"],
+          times: ["07:45 - 08:10"],
           shuttleAvailable: 18,
         },
         {
@@ -245,7 +245,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Sofitel to BNDCC 1",
-          times: ["18:15 - 18:25"],
+          times: ["18:00 - 18:10"],
           shuttleAvailable: 12,
         },
         {
@@ -307,7 +307,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Conrad to BNDCC 1",
-          times: ["08:05 - 08:20"],
+          times: ["08:00 - 08:15"],
           shuttleAvailable: 14,
         },
         {
@@ -319,7 +319,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Conrad to Hotel Mulia",
-          times: ["07:50 - 08:25"],
+          times: ["07:45 - 08:20"],
           shuttleAvailable: 20,
         },
         {
@@ -331,7 +331,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Conrad to BNDCC 1",
-          times: ["18:05 - 18:20"],
+          times: ["18:00 - 18:15"],
           shuttleAvailable: 18,
         },
         {
@@ -407,7 +407,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel Courtyard to BNDCC 2",
-          times: ["07:35 - 07:50"],
+          times: ["07:00 - 07:15"],
           shuttleAvailable: 6,
         },
         {
@@ -419,7 +419,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel Courtyard to BNDCC 2",
-          times: ["17:20"],
+          times: ["16:45"],
           shuttleAvailable: 1,
         },
         {
@@ -462,7 +462,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Courtyard to BNDCC 1",
-          times: ["07:50 - 08:20"],
+          times: ["07:45 - 08:00"],
           shuttleAvailable: 4,
         },
         {
@@ -474,7 +474,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel Courtyard to BNDCC 1",
-          times: ["18:05 - 18:20"],
+          times: ["18:00 - 18:15"],
           shuttleAvailable: 4,
         },
         {
@@ -528,7 +528,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-06T00:00:00Z",
           title: "Hotel MovenPick to BNDCC 2",
-          times: ["16:45"],
+          times: ["16:00"],
           shuttleAvailable: 13,
         },
         {
@@ -540,7 +540,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         {
           date: "2025-02-07T00:00:00Z",
           title: "Hotel MovenPick to BNDCC 1",
-          times: ["08:00"],
+          times: ["07:15"],
           shuttleAvailable: 13,
         },
         {
