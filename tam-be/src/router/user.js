@@ -18,7 +18,7 @@ const userController = require('../resources/user/user.controller.js'); // Assum
 router.post('/import-user', async (req, res, next) => {
     const dbConnection = await pool.connect();
     try {
-        // Check if file is uploaded
+
         if (!req.files) {
             req.flash('failure', 'No file uploaded!');
             return res.redirect('/users/');
@@ -26,21 +26,20 @@ router.post('/import-user', async (req, res, next) => {
 
         const { file } = req.files;
 
-        // Validate file type
+
         if (!checkFileIsExcel(file.mimetype)) {
             req.flash('failure', 'File extension is not allowed!');
             return res.redirect('/users/');
         }
 
-        // Generate unique filename and move file
+
         const uploadPath = 'public/document/';
         const fileImport = getRandFileName() + path.extname(file.name);
         await moveFile(file, uploadPath + fileImport);
 
-        // Read Excel workbook
         const workbook = xlsx.readFile(uploadPath + fileImport);
 
-        // Extract program list from sheets
+
         let listProgram = [];
         let spouseProgram = null;
         for (const sheetName of workbook.SheetNames) {
@@ -109,13 +108,12 @@ router.post('/import-user', async (req, res, next) => {
         for (let i = 0; i < listUser.length; i += BATCH_SIZE) {
             const batch = listUser.slice(i, i + BATCH_SIZE);
             await Promise.all(batch.map(async (e) => {
-                if (!e[5]) return; // Skip invalid entries
+                if (!e[5]) return;
 
-                // Process main user
                 const mainUser = await processMainUser(dbConnection, e, passBcrypted);
                 if (!mainUser) return;
 
-                // Process related data concurrently
+
                 await Promise.all([
                     processSpouse(dbConnection, e, mainUser, passBcrypted, spouseProgram),
                     processAccommodation(dbConnection, e, mainUser),
@@ -125,19 +123,17 @@ router.post('/import-user', async (req, res, next) => {
             }));
         }
 
-        // Commit transaction and redirect
+
         await dbConnection.query('COMMIT');
         req.flash('success', 'Import user success!');
         return res.redirect('/users');
     } catch (error) {
-        // Rollback transaction on error
         await dbConnection.query('ROLLBACK');
         console.error('Import error:', error);
         req.flash('failure', error.message);
         return res.redirect('/users');
     } finally {
-        // Always release the database connection
-        await dbConnection.release();
+        dbConnection.release();
     }
 });
 
@@ -238,26 +234,26 @@ router.post('/update/:id', async (req, res, next) => {
                 INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
                 VALUES($1, $2, $3, $4, $5, $6, $7)    
             `, [
-                id,
-                souvenir_id,
-                sanitizedSouvenirDate,
-                sanitizedSouvenirStartTime,
-                sanitizedSouvenirEndTime,
-                souvenir_location,
-                false
-            ]);
+                    id,
+                    souvenir_id,
+                    sanitizedSouvenirDate,
+                    sanitizedSouvenirStartTime,
+                    sanitizedSouvenirEndTime,
+                    souvenir_location,
+                    false
+                ]);
             } else {
                 await dbConnection.query(`
                 UPDATE tbl_user_souvenir SET souvenir_id = $1, date = $2, start_time = $3, end_time = $4, location = $5    
                 WHERE user_id = $6
             `, [
-                souvenir_id,
-                sanitizedSouvenirDate,
-                sanitizedSouvenirStartTime,
-                sanitizedSouvenirEndTime,
-                souvenir_location,
-                id
-            ]);
+                    souvenir_id,
+                    sanitizedSouvenirDate,
+                    sanitizedSouvenirStartTime,
+                    sanitizedSouvenirEndTime,
+                    souvenir_location,
+                    id
+                ]);
 
             }
 
@@ -531,8 +527,11 @@ router.get('/export', async (req, res) => {
             FROM tbl_users u
             LEFT JOIN tbl_user_accommodation a ON u.id = a.user_id
             WHERE u."type" = 'MAIN' OR u."type" = 'SPOUSE'
+            GROUP BY u.id, u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender, 
+                u.company_name, u.company_branch, u."position", u."type", 
+                u.is_eligible_spouse, u.tdc_id,
+                a.room_no, a.room_type, a.room_preferences, a.room_remark, a.check_in, a.check_out, u.login, u.last_login
             ORDER BY u.id ASC
-            GROUP BY u.id
         `;
         const result = await dbConnection.query(query);
 
@@ -548,7 +547,7 @@ router.get('/export', async (req, res) => {
 
         // Set response headers
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        res.setHeader('Content-Disposition', 'attachment; filename=users.pus');
+        res.setHeader('Content-Disposition', 'attachment; filename=users.xlsx');
 
         // Send the file
         res.send(excelBuffer);

@@ -250,28 +250,31 @@ module.exports = {
 
         const accommodationId = accommodationResult.rows[0].id;
 
-        // Upsert user accommodation
-        await connect.query(`
-            INSERT INTO tbl_user_accommodation(
-                accommodation_id, room_no, room_type, 
-                room_remark, check_in, check_out, user_id
-            ) VALUES ($1, $2, $3, $4, $5::date, $6::date, $7)
-            ON CONFLICT (accommodation_id, user_id) DO UPDATE 
-            SET 
-                room_no = EXCLUDED.room_no,
-                room_type = EXCLUDED.room_type,
-                room_remark = EXCLUDED.room_remark,
-                check_in = EXCLUDED.check_in,
-                check_out = EXCLUDED.check_out
-        `, [
-            accommodationId,
-            e[38],
-            e[39],
-            e[42],
-            checkIn,
-            checkOut,
-            userId
-        ]);
+        const checkAccommodationUser = await connect.query(`
+                SELECT * FROM tbl_user_accommodation WHERE user_id = $1    
+            `, [userId]);
+
+        if (checkAccommodationUser.rowCount == 0) {
+            await connect.query(`
+                    INSERT INTO tbl_user_accommodation(
+                        accommodation_id, room_no, room_type, 
+                        room_remark, check_in, check_out, user_id
+                    ) VALUES ($1, $2, $3, $4, $5::date, $6::date, $7)
+                    ON CONFLICT (accommodation_id, user_id) DO UPDATE 
+                    SET 
+                        room_no = EXCLUDED.room_no,
+                        room_type = EXCLUDED.room_type,
+                        room_remark = EXCLUDED.room_remark
+                `, [
+                accommodationId,
+                e[38],
+                e[39],
+                e[42],
+                checkIn,
+                checkOut,
+                userId
+            ]);
+        }
     },
 
     processSouvenir: async (connect, e, userId, type = 'main') => {
@@ -315,10 +318,10 @@ module.exports = {
 
         const programData = [
             { seatIndex: null, gate: null, participant: 8 },
-            { seatIndex: 15, gate: null, participant: 9 },
+            { seatIndex: 27, gate: null, participant: 9 },
             { seatIndex: null, gate: null, participant: 10 },
-            { seatIndex: 17, gate: 16, participant: 11 },
-            { seatIndex: 19, gate: 18, participant: 12 }
+            { seatIndex: 29, gate: 28, participant: 11 },
+            { seatIndex: 31, gate: 30, participant: 12 }
         ];
 
 
@@ -377,7 +380,7 @@ module.exports = {
 
                         if (surveyCheck.rowCount > 0) {
                             var mandatory = false;
-                            if (surveyCheck.rows[0].code && e[64].includes(surveyCheck.rows[0].code)) {
+                            if (e[64] && surveyCheck.rows[0].code && e[64].includes(surveyCheck.rows[0].code)) {
                                 mandatory = true;
                             }
                             await connect.query(`
