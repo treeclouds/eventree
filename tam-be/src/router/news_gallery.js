@@ -5,13 +5,16 @@ const { uploadFile } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 
-router.post('/create', async (req, res, next) => {
+router.post('/create', async (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader("Connection", "keep-alive");
+
     const connect = await pool.connect();
     try {
         const imagePath = 'news_gallery/';
         const { title_id, title_en, description_id, description_en, program_id } = req.body;
         let categories = req.body.categories;
-
 
         if (!Array.isArray(categories)) {
             categories = [categories];
@@ -25,74 +28,104 @@ router.post('/create', async (req, res, next) => {
             RETURNING id
         `, [title_id, title_en, description_id, description_en, program_id]);
 
+        const galleryId = insert.rows[0].id;
+        res.write(`data: ${JSON.stringify({ type: 'start', galleryId })}\n\n`);
 
-        for (let i = 0; i < categories.length; i++) {
-            const category = categories[i];
-            let imageFiles = req.files['images' + i];
+        let totalFiles = 0;
+        let completedSteps = 0;
 
+        const fileCounts = {};
+
+        for (let categoryIndex = 0; categoryIndex < categories.length; categoryIndex++) {
+            console.log('images' + categoryIndex);
+            let imageFiles = req.files['images' + categoryIndex];
+            console.log()
             if (!Array.isArray(imageFiles)) {
                 imageFiles = [imageFiles];
             }
+            fileCounts[categoryIndex] = imageFiles.length;
+            totalFiles += imageFiles.length;
+        }
+
+        let totalSteps = categories.length + totalFiles;
+
+        for (let categoryIndex = 0; categoryIndex < categories.length; categoryIndex++) {
+            const category = categories[categoryIndex];
+            let imageFiles = req.files['images' + categoryIndex];
 
             const categoryInsert = await connect.query(`
                 INSERT INTO tbl_news_gallery_category (ng_id, name)
                 VALUES ($1, $2)    
                 RETURNING id
-            `, [insert.rows[0].id, category]);
+            `, [galleryId, category]);
 
-            let completedFiles = 0;
-            const totalFiles = imageFiles.length;
+            const categoryId = categoryInsert.rows[0].id;
 
-            for (const file of imageFiles) {
-                try {
-                    const randName = getRandFileName();
-                    const extension = path.extname(file.name);
-                    const imageName = imagePath + randName + extension;
+            completedSteps++;
+            res.write(`data: ${JSON.stringify({
+                type: 'progress',
+                stage: 'category-insert',
+                category,
+                categoryIndex,
+                progress: Math.round((completedSteps / totalSteps) * 100)
+            })}\n\n`);
 
-                    await uploadFile(file, imageName);
+            if (!Array.isArray(imageFiles)) {
+                imageFiles = [imageFiles];
+            }
 
-                    await connect.query(`
+            for (let fileIndex = 0; fileIndex < imageFiles.length; fileIndex++) {
+                const file = imageFiles[fileIndex];
+                const randName = getRandFileName();
+                console.log(file);
+                const extension = path.extname(file.name);
+                const imageName = `${imagePath}${randName}${extension}`;
+
+                const progressCallback = (percentage) => {
+                    res.write(`data: ${JSON.stringify({
+                        type: 'upload-progress',
+                        category,
+                        categoryIndex,
+                        fileIndex,
+                        fileName: file.name,
+                        progress: percentage
+                    })}\n\n`);
+                };
+
+                await uploadFile(file, imageName, progressCallback);
+
+                await connect.query(`
                     INSERT INTO tbl_news_gallery_image(image, ng_id, category_id, category)
                     VALUES($1, $2, $3, $4)    
-                `, [imageName, insert.rows[0].id, categoryInsert.rows[0].id, category]);
+                `, [imageName, galleryId, categoryId, category]);
 
-                    completedFiles++;
-
-                    res.write(JSON.stringify({
-                        type: 'progress',
-                        progress: Math.round((completedFiles / totalFiles) * 100),
-                        file: file.name
-                    }) + '\n');
-                } catch (e) {
-                    throw new Error(`Failed to upload ${file.name}: ${e.message}`);
-                }
+                completedSteps++;
+                res.write(`data: ${JSON.stringify({
+                    type: 'progress',
+                    stage: 'file-upload',
+                    category,
+                    categoryIndex,
+                    fileIndex,
+                    fileName: file.name,
+                    progress: Math.round((completedSteps / totalSteps) * 100)
+                })}\n\n`);
             }
         }
 
         await connect.query('COMMIT');
-
-
-        res.write(JSON.stringify({
-            type: 'complete',
-            status: true,
-            message: "Upload completed successfully!",
-            galleryId: insert.rows[0].id
-        }));
+        res.write(`data: ${JSON.stringify({ type: 'complete', galleryId })}\n\n`);
         res.end();
 
     } catch (error) {
         await connect.query('ROLLBACK');
         console.error(error);
-        res.write(JSON.stringify({
-            type: 'error',
-            status: false,
-            message: error.message
-        }));
+        res.write(`data: ${JSON.stringify({ type: 'error', message: error.message })}\n\n`);
         res.end();
     } finally {
         connect.release();
     }
 });
+
 
 router.post('/delete/:id', async (req, res, next) => {
     const connect = await pool.connect();
@@ -261,6 +294,12 @@ router.post('/update/:id', async (req, res, next) => {
     } finally {
         await connect.release();
     }
+});
+
+router.get('/progress', (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-open');
 });
 
 module.exports = router;

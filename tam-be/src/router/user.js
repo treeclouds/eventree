@@ -46,14 +46,12 @@ router.post('/import-user', async (req, res, next) => {
             const sheet = workbook.Sheets[sheetName];
             const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
 
-            // Find spouse program
             const spProgD = await dbConnection.query(
                 'SELECT * FROM tbl_programs WHERE access_pass = $1',
                 [data[2][13]]
             );
             spouseProgram = spProgD.rows[0] ?? null;
 
-            // Find program list
             for (let i = 0; i < Math.min(5, data.length); i++) {
                 if (data[i] && data[i].length > 12) {
                     const tempProgram = [];
@@ -71,12 +69,10 @@ router.post('/import-user', async (req, res, next) => {
             if (listProgram.length === 5) break;
         }
 
-        // Validate program list
         if (listProgram.length !== 5) {
             throw new Error('Could not find valid program list in Excel file');
         }
 
-        // Extract user list from all sheets
         let listUser = [];
         for (const sheetName of workbook.SheetNames) {
             const sheet = workbook.Sheets[sheetName];
@@ -85,13 +81,10 @@ router.post('/import-user', async (req, res, next) => {
             listUser = listUser.concat(users);
         }
 
-        // Prepare password hash
         const passBcrypted = await bcrypt.hash('P4ssw0rd', 10);
 
-        // Begin database transaction
         await dbConnection.query('BEGIN');
 
-        // Prepare program IDs map
         const programQueries = await Promise.all(
             listProgram.map(program =>
                 dbConnection.query('SELECT id FROM tbl_programs WHERE access_pass = $1', [program])
