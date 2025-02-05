@@ -165,7 +165,8 @@ router.post('/update/:id', async (req, res, next) => {
             const cId = category_id[i];
 
             let categoryId = null;
-            if (cId && cId !== "undefined") {
+            console.log(cId);
+            if (cId && cId !== "undefined" && !cId.includes('null')) {
                 await connect.query(`
                     UPDATE tbl_news_gallery_category SET name = $1 WHERE id = $2    
                 `, [c, cId]);
@@ -191,10 +192,10 @@ router.post('/update/:id', async (req, res, next) => {
                 for (const file of imageFiles) {
                     try {
                         if (file) {
-                            if (cId) {
+                            if (categoryId) {
                                 await connect.query(`
                                     DELETE FROM tbl_news_gallery_image WHERE category_id = $1    
-                                `, [cId]);
+                                `, [categoryId]);
                             }
                             const randName = getRandFileName();
                             const extension = path.extname(file.name);
