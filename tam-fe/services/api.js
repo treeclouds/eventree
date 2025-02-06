@@ -183,7 +183,7 @@ export const getScanQRCode = async (qrCode) => {
 };
 
 export const getScanQRCodeWinVersion = async (qrCode) => {
-  return await apiClient(`/programs/check-in-upnext/${qrCode}`, {
+  return await apiClient(`/programs/check-in/${qrCode}`, {
     method: "GET",
   });
 };

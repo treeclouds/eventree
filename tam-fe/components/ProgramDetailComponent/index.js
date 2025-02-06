@@ -241,9 +241,13 @@ const ProgramDetail = (data) => {
                   <strong>Scanned Data:</strong> {qrData}
                 </div>
               )} */}
-              {QRLoading &&
-                <img src={"/icons/roll-loading.svg"} alt="roll-loading" style={{position: "absolute"}} />
-              }
+              {QRLoading && (
+                <img
+                  src={"/icons/roll-loading.svg"}
+                  alt="roll-loading"
+                  style={{ position: "absolute" }}
+                />
+              )}
             </div>
           ) : (
             <div style={{ padding: "1rem" }}>
@@ -254,9 +258,7 @@ const ProgramDetail = (data) => {
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 error={error} // Controls the red outline
-                helperText={
-                  error ? errorMessage : "This is 5-digits code"
-                } // Displays helper or error text
+                helperText={error ? errorMessage : "This is 5-digits code"} // Displays helper or error text
                 focused
               />
               <Gap height="2rem" />
@@ -266,7 +268,7 @@ const ProgramDetail = (data) => {
         </div>
       </StyledDrawerTab>
 
-      <ContentWrapper>
+      <ContentWrapper title={result?.title}>
         <HeaderWrapper
           isFinished={result?.status_text}
           backgroundimage={`${IMAGE_URL_BASE}${result?.image}`}
@@ -276,10 +278,6 @@ const ProgramDetail = (data) => {
             toggleDrawer={() => toggleDrawer("drawer1")}
           />
           <div className="title-section">
-            <div className="info-data">
-              <img src={"/icons/circle-dot.svg"} alt="circle-dot" />{" "}
-              {result?.status_text}
-            </div>
             <p className="heading-01">{result?.title}</p>
           </div>
         </HeaderWrapper>
@@ -304,45 +302,49 @@ const ProgramDetail = (data) => {
                   {moment(result?.date).format("ddd, D MMM YYYY")}
                 </p>
                 <p className="body-02 color-textSubtle">
-                  {formatTime(result?.start_time)} - {formatTime(result?.end_time)} WITA
+                  {formatTime(result?.start_time)} -{" "}
+                  {formatTime(result?.end_time)} WITA
                 </p>
               </div>
             </div>
           </LocationWrapper>
           <Gap height="1rem" />
-          <WarningWrapper>
-            {!result?.checkin_date ? (
-              <div className="warning-info">
-                <img src="/icons/info-blue.svg" alt="icon" />
-                <div>
-                  <p className="body-02 color-brandPrimaryBold text-start">
-                    {result?.title === "Service Manager Dinner" 
-                      ? "Check-in by scanning the QR code or Input the program code"
-                      : t("programdetail.checkin-guide")}
-                  </p>
-                  {result?.title !== "Service Manager Dinner" && (
-                    <>
-                      <br></br>
-                      <p className="body-02 color-brandPrimaryBold text-start bold">
-                        {t("programdetail.checkin-guide2")}
-                      </p>
-                    </>
-                  )}
+          {result?.title === "Star Award Dinner" ? null : (
+            <WarningWrapper>
+              {!result?.checkin_date ? (
+                <div className="warning-info">
+                  <img src="/icons/info-blue.svg" alt="icon" />
+                  <div>
+                    <p className="body-02 color-brandPrimaryBold text-start">
+                      {result?.title === "Service Manager Dinner"
+                        ? "Check-in by scanning the QR code or Input the program code"
+                        : t("programdetail.checkin-guide")}
+                    </p>
+                    {result?.title !== "Service Manager Dinner" && (
+                      <>
+                        <br></br>
+                        <p className="body-02 color-brandPrimaryBold text-start bold">
+                          {t("programdetail.checkin-guide2")}
+                        </p>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ) : !result?.venue_gate && !result?.venue_seat ? (
-              <p className="heading-01 title">Checked-In</p>
-            ) : (
-              <>
-                <p className="body-01 sub-title">
-                  {result?.venue_gate || "-"}{" "}
-                </p>
-                <p className="heading-01 title">
-                  {t("seat")}: {result?.venue_seat || "-"}
-                </p>
-              </>
-            )}
-          </WarningWrapper>
+              ) : !result?.venue_gate && !result?.venue_seat ? (
+                <p className="heading-01 title">Checked-In</p>
+              ) : (
+                <>
+                  <p className="body-01 sub-title">
+                    {result?.venue_gate || "-"}{" "}
+                  </p>
+                  <p className="heading-01 title">
+                    {t("seat")}: {result?.venue_seat || "-"}
+                  </p>
+                </>
+              )}
+            </WarningWrapper>
+          )}
+
           <Gap height="1rem" />
           {result?.title !== "Star Award Dinner" && (
             <SeatingLayoutWrapper>
@@ -456,17 +458,19 @@ const ProgramDetail = (data) => {
         </SuccessCheckinWrapper>
       )}
 
-      <ButtonWrapper>
-        <Button
-          disabled={
-            result?.checkin_date ||
-            result?.status_text?.toLowerCase() === "finished"
-          }
-          onClick={() => toggleDrawer("drawer4")}
-        >
-          Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}
-        </Button>
-      </ButtonWrapper>
+
+      {result?.title === "Star Award Dinner" ? null : (
+        <ButtonWrapper>
+          <Button
+            disabled={
+              result?.checkin_date || result?.status_text === "Finished"
+            }
+            onClick={() => toggleDrawer("drawer4")}
+          >
+            Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}
+          </Button>
+        </ButtonWrapper>
+      )}
     </div>
   );
 };
