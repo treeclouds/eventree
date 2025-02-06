@@ -29,6 +29,7 @@ const GalleryComponent = () => {
   const [categoryList, setCategoryList] = useState([]);
   const [selectImagetoZoom, setSelectImagetoZoom] = useState("");
   const [firstLoading, setFirstLoading] = useState(true);
+  const [totalImage, setTotalImage] = useState(0);
   const skeletonLoop = 8;
 
   useEffect(() => {
@@ -43,6 +44,7 @@ const GalleryComponent = () => {
       if (initialResult) {
         setFirstLoading(false);
         setResults(initialResult.result);
+        setTotalImage(initialResult?.pagination?.totalImages);
         setCategoryList(initialResult.category);
         setPage(2); // Prepare for the next page
       }
@@ -161,7 +163,7 @@ const GalleryComponent = () => {
       </CategoryWrapper>
 
       <Gap height="2rem" />
-      <p className="body-02">{results?.total_image || 0} Photos</p>
+      <p className="body-02">{totalImage || 0} Photos</p>
 
       <Gap height="1rem" />
       {firstLoading ? (
