@@ -195,3 +195,12 @@ export const ThankYouInfo =styled(InfoSignWrapper)`
   color: #fff;
   align-items:center;
 `
+
+export const WrapperInformationSouvenir = styled.div`
+  display: grid;
+  grid-template-columns: 50% auto;
+  align-items: center;
+
+  text-align: left;
+
+`

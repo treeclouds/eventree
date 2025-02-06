@@ -10,6 +10,7 @@ import {
   Avatar,
   ThankYouWrapper,
   ThankYouInfo,
+  WrapperInformationSouvenir,
 } from "./element";
 import { Gap, HeaderBack, LoadingComponent } from "..";
 import { useRouter } from "next/router";
@@ -35,6 +36,8 @@ const Souvenir = () => {
   const [detailClaim, setDetailClaim] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const [informationSouvenir, setInformationSouvenir] = useState(null);
+
   useEffect(() => {
     const getSurveyAvailable = async () => {
       try {
@@ -53,7 +56,6 @@ const Souvenir = () => {
     const checkProgress = async () => {
       try {
         const result = await fetchProgress();
-        console.log(result);
         if (result) {
           setEligible(result.status_completed);
           setProgress(result);
@@ -166,7 +168,22 @@ const Souvenir = () => {
     try {
       const result = await claimSouvenir();
       if (result) {
+        if (result && result.counter_location) {
+          let dataInformation = result?.counter_location.split("/n") || [];
+          // Ensure the data array has all the necessary fields
+          const formattedData = [
+            {
+              location: dataInformation[0] || "Unknown Location",
+              date: dataInformation[1] || "Unknown Date",
+              time: dataInformation[2] || "Unknown Time",
+              counter_number: dataInformation[3] || "Unknown Counter",
+            },
+          ];
+          setInformationSouvenir(formattedData);
+        }
+        console.log(result)
         setDetailClaim(result);
+
       }
     } catch (error) {
       console.error("Error claiming souvenir:", error.message);
@@ -177,18 +194,17 @@ const Souvenir = () => {
   return (
     <>
       {loading ? (
-    <div
-    className="loading-container"
-    style={{
-      display: "flex",
-      justifyContent: "center", // Centers horizontally
-      alignItems: "center", // Centers vertically
-      height: "100vh", // Full height of the viewport or parent container
-    }}
-  >
-    <LoadingComponent type="hashloader" size={50} color="#ff5733" />
-  </div>
-  
+        <div
+          className="loading-container"
+          style={{
+            display: "flex",
+            justifyContent: "center", // Centers horizontally
+            alignItems: "center", // Centers vertically
+            height: "100vh", // Full height of the viewport or parent container
+          }}
+        >
+          <LoadingComponent type="hashloader" size={50} color="#ff5733" />
+        </div>
       ) : (
         <>
           <StyledDrawer
@@ -206,11 +222,28 @@ const Souvenir = () => {
               </p>
               <Gap height="1rem" />
               <div className="ticket-number">
-                <p className="body-01 bold">{t("souvenir.counter")}</p>
+                <p className="body-01 bold">Souvenir Information</p>
                 <Gap height="1rem" />
-                <p className="heading-01">
-                  {detailClaim?.counter_location || "-"}
-                </p>
+
+                {informationSouvenir?.length ? (
+                  informationSouvenir.map((val, index) => (
+                    <WrapperInformationSouvenir key={index}>
+                      <div className="bold">Location</div>
+                      <div>{val.location}</div>
+
+                      <div className="bold">Date</div>
+                      <div>{val.date}</div>
+
+                      <div className="bold">Time</div>
+                      <div>{val.time}</div>
+
+                      <div className="bold">Counter</div>
+                      <div>{val.counter_number}</div>
+                    </WrapperInformationSouvenir>
+                  ))
+                ) : (
+                  <div>No information available</div>
+                )}
               </div>
               <Gap height="1rem" />
               <div className="personal-info">
@@ -219,8 +252,6 @@ const Souvenir = () => {
                 </Avatar>
                 <div>
                   <p className="body-01">{detailClaim?.user?.fullname}</p>
-                  <p className="dim metadata">{detailClaim?.user?.email}</p>
-                  <p className="dim metadata">{detailClaim?.user?.phone}</p>
                   <p className="dim metadata">{detailClaim?.user?.company}</p>
                 </div>
               </div>
@@ -271,7 +302,7 @@ const Souvenir = () => {
               </div>
             </InfoSignWrapper>
             <Gap height="1rem" />
-  
+
             <TabSection>
               <div className="tab-buttons">
                 {tabs.map((tab, index) => (
@@ -288,7 +319,7 @@ const Souvenir = () => {
               </div>
             </TabSection>
             <Gap height="1rem" />
-  
+
             {activeTab === 0
               ? renderSurveyItems(
                   activeSurveyData,
@@ -302,22 +333,21 @@ const Souvenir = () => {
                 )}
           </Wrapper>
           {progress?.souvenir_eligible ? (
-  <ButtonWrapper>
-    <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
-      {t("souvenir.claim")}
-    </Button>
-  </ButtonWrapper>
-) : progress?.status_completed ? (
-  <ThankYouWrapper>
-    <ThankYouInfo>
-      <div>
-        <img src={"/icons/check.svg"} alt="info" />
-      </div>
-      <div>{t("souvenir.thankyou")}</div>
-    </ThankYouInfo>
-  </ThankYouWrapper>
-) : null}
-
+            <ButtonWrapper>
+              <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
+                {t("souvenir.claim")}
+              </Button>
+            </ButtonWrapper>
+          ) : progress?.status_completed ? (
+            <ThankYouWrapper>
+              <ThankYouInfo>
+                <div>
+                  <img src={"/icons/check.svg"} alt="info" />
+                </div>
+                <div>{t("souvenir.thankyou")}</div>
+              </ThankYouInfo>
+            </ThankYouWrapper>
+          ) : null}
         </>
       )}
     </>

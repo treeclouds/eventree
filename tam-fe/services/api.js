@@ -4,6 +4,7 @@ import Cookies from "universal-cookie";
 export const IMAGE_URL_BASE =
   "https://d2sohzqkgkge3s.cloudfront.net/";
 
+
 const getStoredToken = () => {
   try {
     return localStorage.getItem("token");
