@@ -251,7 +251,7 @@ module.exports = {
                     total_completed: total_completed,
                     status_completed: total_mandatory <= total_completed ? true : false,
                     souvenir_claimed: userSouvenir.rows[0] ? userSouvenir.rows[0].claimed : false,
-                    souvenir_eligible: userSouvenir.rows[0] != null,
+                    souvenir_eligible: total_mandatory > 0 ? true : false,
                 }
             });
         } catch (e) {

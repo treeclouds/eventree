@@ -140,14 +140,13 @@
 
         let files = Array.from(event.target.files);
 
-
         if (!imagesObj[formIndex]) {
             imagesObj[formIndex] = { category: "", images: [] };
         }
 
-
+        // Append new files to existing images instead of replacing them
         imagesObj[formIndex].category = category;
-        imagesObj[formIndex].images = files;
+        imagesObj[formIndex].images = imagesObj[formIndex].images.concat(files);
     });
 
 
@@ -260,20 +259,9 @@
                 return xhr;
             },
             success: function (response) {
-                images = [];
-                Swal.fire({
-                    toast: true,
-                    timerProgressBar: true,
-                    title: 'Success',
-                    text: response.message,
-                    icon: 'success',
-                    position: "top-end",
-                    showConfirmButton: false,
-                    timer: 2000,
-                    }).then((e) => {
-                        window.location.href = '/news_gallery';
-                    });
-            
+                // Remove this line to prevent clearing the images array
+                // images = [];
+               
             },
             error: function (jqXHR, textStatus, errorThrown) {
                 Swal.fire({
@@ -427,7 +415,8 @@
                 return xhr;
             },
             success: function (response) {
-                images = [];
+                // Remove this line to prevent clearing the images array
+                // images = [];
                
             },
             error: function (jqXHR, textStatus, errorThrown) {
