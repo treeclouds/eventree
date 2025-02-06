@@ -3,25 +3,42 @@
 <div>
     <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
     <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
       .dataTables_length select {
           width: 60px;
           height: auto;
       }
+      .chart-container {
+          background: white;
+          border-radius: 8px;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+          padding: 20px;
+          margin-bottom: 20px;
+      }
      </style>
     <%-include("../partials/dashboard/sidebar.ejs")-%>
     <main>
         <div class="p-4 sm:ml-64">
-            <div class="p-4 mt-14 ">
+            <div class="p-4 mt-14">
                 <div class="flex justify-between pb-5">
                     <h1 class="font-bold text-xl sm:text-2xl">Souvenir Redemption</h1>
                 </div>
+
+                <!-- Add Chart Container Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                    <% souvenirStats.forEach((souvenir, index) => { %>
+                        <div class="chart-container">
+                            <h3 class="text-center font-semibold mb-2"><%= souvenir.name %></h3>
+                            <canvas id="souvenirChart<%= index %>"></canvas>
+                        </div>
+                    <% }); %>
+                </div>
+
                 <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
-              
                     <label for="table-search" class="sr-only">Search</label>
                 </div>
                 <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
-                   
                     <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                             <tr>
@@ -63,7 +80,6 @@
                                           <%= item.souvenir_date  %> 
                                       </th>
                                 </tr>
-                               
                             <% }) %>
                         </tbody>
                     </table>
@@ -72,3 +88,80 @@
         </div>
     </main>
 </div>
+
+<!-- Add Chart Implementation -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const souvenirStats = <%- JSON.stringify(souvenirStats) %>;
+    
+    // Create a chart for each souvenir
+    souvenirStats.forEach((souvenir, index) => {
+        const ctx = document.getElementById(`souvenirChart${index}`).getContext('2d');
+        
+        // Calculate total for this souvenir
+        const total = parseInt(souvenir.claimed) + parseInt(souvenir.not_claimed);
+        
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Claimed', 'Not Claimed'],
+                datasets: [{
+                    data: [souvenir.claimed, souvenir.not_claimed],
+                    backgroundColor: [
+                        '#4CAF50',  // Green for claimed
+                        '#FF5252'   // Red for not claimed
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            generateLabels: function(chart) {
+                                const data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    return data.labels.map((label, i) => {
+                                        const value = data.datasets[0].data[i];
+                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        return {
+                                            text: `${label} (${value} - ${percentage}%)`,
+                                            fillStyle: data.datasets[0].backgroundColor[i],
+                                            index: i
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.raw;
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+});
+</script>
+
+<% if (typeof successMessage !== 'undefined' && successMessage && successMessage.length > 0) { %>
+    <script>
+     Swal.fire({
+       toast: true,
+       timerProgressBar: true,
+       title: 'Success',
+       text: '<%= successMessage %>',
+       icon: 'success',
+     });
+    </script>
+<% } %>
