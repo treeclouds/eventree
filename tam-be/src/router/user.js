@@ -446,9 +446,15 @@ router.post('/invite-bulk', async (req, res, next) => {
             }
         } else {
             console.log("sending to all not logged in users");
+            // const users = await dbConnection.query(`
+            //         SELECT * FROM tbl_users  WHERE type = $1 
+            //     `, ['MAIN']);
+
             const users = await dbConnection.query(`
-                    SELECT * FROM tbl_users  WHERE type = $1 
-                `, ['MAIN']);
+                    SELECT distinct tu.* FROM tbl_users tu 
+left join tbl_user_program tup on tup.user_id = tu.id
+WHERE tu.type = 'MAIN' and tup.program_id = 'e9a4233d-b1fe-4cdc-bcbd-926ccc0acd35'
+                `);
 
             users.rows.forEach((e) => {
                 var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
