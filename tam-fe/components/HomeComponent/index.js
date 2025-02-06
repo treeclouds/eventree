@@ -35,7 +35,7 @@ const HomeComponent = () => {
   const [myProgramData, setMyProgramData] = useState(null);
   const [accommodationData, setAccommodationData] = useState(null);
   const [souvenir, setSouvenir] = useState(null);
-  const [souvenirEligible, setSouvenirEligible] = useState(false)
+  const [souvenirEligible, setSouvenirEligible] = useState(false);
   const [error, setError] = useState(null);
   const [latestIDProgram, setLatestIdProgram] = useState("");
   const router = useRouter();
@@ -55,7 +55,7 @@ const HomeComponent = () => {
   const [welcomeText, setWelcomeText] = useState("");
 
   const [allowAccess, setAllowAccess] = useState(false);
-  const [redirectID,setRedirectID ] = useState('')
+  const [redirectID, setRedirectID] = useState("");
 
   useEffect(() => {
     const userPanitia = user.user.type === "PANITIA";
@@ -89,6 +89,42 @@ const HomeComponent = () => {
 
     handleUserRedirect();
   }, []);
+  function parseTime(timeString) {
+    const [hours, minutes] = timeString.split(":").map(Number); // Split into hours and minutes
+    const now = new Date(); // Get the current date
+    now.setHours(hours, minutes, 0, 0); // Set the time to the specified time
+    return now;
+  }
+
+  function parseDateTime(dateString, timeString) {
+    // Remove the weekday (e.g., "Thu") and split the remaining date string (e.g., "06 Feb 2025")
+    const [day, monthName, year] = dateString.split(" ").slice(1); // ["06", "Feb", "2025"]
+
+    // Map the month name to a month number (Jan = 0, Feb = 1, ..., Dec = 11)
+    const monthMap = {
+      Jan: 0,
+      Feb: 1,
+      Mar: 2,
+      Apr: 3,
+      May: 4,
+      Jun: 5,
+      Jul: 6,
+      Aug: 7,
+      Sep: 8,
+      Oct: 9,
+      Nov: 10,
+      Dec: 11,
+    };
+    const month = monthMap[monthName];
+
+    // Parse the time (e.g., "08:00") into hours and minutes
+    const [hours, minutes] = timeString.split(":").map(Number);
+
+    // Create a Date object (Note: months are 0-based in JavaScript Date, so we subtract 1)
+    const date = new Date(year, month, day, hours, minutes);
+
+    return date;
+  }
 
   useEffect(() => {
     const getMyProgramList = async () => {
@@ -97,29 +133,47 @@ const HomeComponent = () => {
         if (result) {
           const nearestProgramId = getNearestProgramId(result);
           const today = moment(); // Get today's date using moment
-          setRedirectID(nearestProgramId)
-          const nearestProgram = result.reduce((nearest, current) =>
-            moment(current.date).isSameOrAfter(today) &&
-            moment(current.date).diff(today) < moment(nearest.date).diff(today)
-              ? current
-              : nearest
-          );
+          // Get the current time
+     
 
-          const nearestProgramDate = moment(nearestProgram.date);
-          setAccessPass(result?.[0]);
-
-          if (nearestProgramDate.isSame(today, "day")) {
-            setWelcomeText(
-              `Your next program starts at ${nearestProgram.time}`
-            ); // if the program is today
-          } else if (nearestProgramDate.isSame(today.add(1, "days"), "day")) {
-            setWelcomeText("The convention starts tomorrow"); // if the program is tomorrow
-          } else {
-            setWelcomeText(`${t("welcome-user")},\n${user?.user?.fullname}`);
-          }
+          // if (nearestProgramDate.isSame(today, "day")) {
+          //   setWelcomeText(
+          //     `${earliestProgram.program_name} starts at ${nearestProgram.time}`
+          //   ); // if the program is today
+          // } else if (nearestProgramDate.isSame(today.add(1, "days"), "day")) {
+          //   setWelcomeText("The convention starts tomorrow"); // if the program is tomorrow
+          // } else {
+          //   setWelcomeText(`${t("welcome-user")},\n${user?.user?.fullname}`);
+          // }
 
           setLatestIdProgram(nearestProgramId);
-          setMyProgramData(result);
+
+          const currentDateTime = new Date();
+          const sortedPrograms = result
+            ?.map((program) => {
+              const [start, end] = program.time.split(" - ");
+              const startDateTime = parseDateTime(program.date, start);
+              const endDateTime = parseDateTime(program.date, end);
+              return { ...program, startDateTime, endDateTime };
+            })
+            .sort((a, b) => a.startDateTime - b.startDateTime); // Sort by start date-time
+
+          // Separate ongoing and finished programs
+          const ongoingPrograms = sortedPrograms.filter(
+            (program) => currentDateTime <= program?.endDateTime
+          );
+          const finishedPrograms = sortedPrograms.filter(
+            (program) => currentDateTime > program?.endDateTime
+          );
+
+          // Combine ongoing programs first, then finished ones
+          const reorderedPrograms = [...ongoingPrograms, ...finishedPrograms];
+          setAccessPass(ongoingPrograms?.[0]);
+          setRedirectID(ongoingPrograms[0]?.program_id); //for home scanQR to redirect to program detail
+          setWelcomeText(
+            `${ongoingPrograms?.[0]?.program_name} starts at ${ongoingPrograms?.[0]?.time}`
+          ); 
+          setMyProgramData(reorderedPrograms);
           setError(null);
         } else {
           setError("Unable to fetch profile data");
@@ -135,21 +189,18 @@ const HomeComponent = () => {
     getMyProgramList();
   }, []);
 
-
   useEffect(() => {
-
     const checkProgress = async () => {
       try {
         const result = await fetchProgress();
         if (result) {
           setSouvenirEligible(result.souvenir_eligible);
-        } 
+        }
       } catch (error) {
         console.error("Error fetching accommodation:", error);
       }
     };
     checkProgress();
-    
   }, []);
 
   useEffect(() => {
@@ -193,7 +244,7 @@ const HomeComponent = () => {
     if (!accommodationData) return null;
 
     let formattedCheckin, formattedCheckout;
-    
+
     if (accommodationData.checkin && accommodationData.checkout) {
       formattedCheckin = moment(accommodationData.checkin).format("D");
       formattedCheckout = moment(accommodationData.checkout).format("D MMM");
@@ -271,7 +322,7 @@ const HomeComponent = () => {
   const handleClick = () => {
     // If button text is "Back to top," scroll back to top
     if (buttonText === "Back to top") {
-      wrapperRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+      wrapperRef.current.scrollTo({ top: 0, behavior: "smooth" });
       setButtonText("See more");
       return;
     }
@@ -287,10 +338,7 @@ const HomeComponent = () => {
     // Find the current section based on scroll position
     let currentSectionIndex = -1;
     for (let i = 0; i < sections.length; i++) {
-      if (
-        sections[i] &&
-        sections[i].getBoundingClientRect().top <= 200
-      ) {
+      if (sections[i] && sections[i].getBoundingClientRect().top <= 200) {
         currentSectionIndex = i;
       }
     }
@@ -301,9 +349,7 @@ const HomeComponent = () => {
       console.log(nextIndex, sections.length);
       sections[nextIndex].scrollIntoView({ behavior: "smooth" });
       setButtonText(
-        nextIndex === sections.length - 1
-          ? "Back to top"
-          : "See more"
+        nextIndex === sections.length - 1 ? "Back to top" : "See more"
       );
     }
   };
@@ -396,45 +442,15 @@ const HomeComponent = () => {
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
-          {myProgramData
-            ?.sort((a, b) => {
-              // Determine priority based on "Up Next" status
-              const priorityA =
-                a.status_text?.toLowerCase() === "up next" ? 0 : 1;
-              const priorityB =
-                b.status_text?.toLowerCase() === "up next" ? 0 : 1;
-
-              // If priorities are different, sort by priority
-              if (priorityA !== priorityB) {
-                return priorityA - priorityB;
-              }
-
-              // Convert date and time to milliseconds
-              const parseDateTimeToMillis = (program) => {
-                const combinedDateTime = `${program.date} ${
-                  program.time.split(" - ")[0]
-                }`; // Combine date and start time
-                const momentDate = moment(
-                  combinedDateTime,
-                  "ddd, DD MMM YYYY HH:mm",
-                  true
-                ); // Parse strictly
-                return momentDate.isValid() ? momentDate.valueOf() : Infinity; // Use Infinity for invalid dates
-              };
-
-              const millisA = parseDateTimeToMillis(a);
-              const millisB = parseDateTimeToMillis(b);
-
-              return millisA - millisB;
-            })
-            .map((val, index) => (
-              <Card
-                allowAccess={allowAccess}
-                data={val}
-                key={"program_" + index}
-                maxWidth="265px"
-              />
-            ))}
+          {myProgramData?.map((val, index) => (
+            <Card
+              allowAccess={allowAccess}
+              data={val}
+              key={"program_" + index}
+              indexData = {index}
+              maxWidth="265px"
+            />
+          ))}
         </Carousel>
       </Section>
       <QRScanner
@@ -443,6 +459,7 @@ const HomeComponent = () => {
         openQR={openQR}
         onClose={closeQrScanner}
         redirectID={redirectID}
+
       />
       {/* Section 2 */}
       {accommodationData && (
@@ -469,14 +486,16 @@ const HomeComponent = () => {
       <Section id="section-4" className="home-padding">
         <Gap height="1.3rem" />
         <ContentWrapper>
-          <p className="body-02 title">{souvenirEligible ? "Souvenir": "Survey"}</p>
-          <p className="body-02">{souvenirEligible? t("home.souvenir-sub"):t("home.survey-sub")}  </p>
+          <p className="body-02 title">
+            {souvenirEligible ? "Souvenir" : "Survey"}
+          </p>
+          <p className="body-02">
+            {souvenirEligible ? t("home.souvenir-sub") : t("home.survey-sub")}{" "}
+          </p>
         </ContentWrapper>
         <Gap height="1rem" />
 
-        <CardTitleDate 
-        souvenirEligible={souvenirEligible}
-        data={souvenir} />
+        <CardTitleDate souvenirEligible={souvenirEligible} data={souvenir} />
       </Section>
 
       <Section id="section-5">

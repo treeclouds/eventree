@@ -276,10 +276,7 @@ const ProgramDetail = (data) => {
             toggleDrawer={() => toggleDrawer("drawer1")}
           />
           <div className="title-section">
-            <div className="info-data">
-              <img src={"/icons/circle-dot.svg"} alt="circle-dot" />{" "}
-              {result?.status_text}
-            </div>
+          
             <p className="heading-01">{result?.title}</p>
           </div>
         </HeaderWrapper>
