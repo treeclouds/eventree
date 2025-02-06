@@ -39,8 +39,9 @@ export const HeaderWrapper = styled.div`
 export const ContentWrapper = styled.div`
   flex: 1; /* Allows the content to take up remaining space in the layout */
   overflow-y: auto; /* Adds vertical scrolling if content overflows */
-  height: 90dvh;
-
+  height: 
+  ${({ title }) =>
+    title?.toLowerCase() === "star award dinner" ? "100vh" : "90vh"};
   .content-section {
     padding: 5%;
     /* padding-bottom: calc(5% + 86px);
