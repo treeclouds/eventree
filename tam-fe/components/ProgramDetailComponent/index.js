@@ -458,7 +458,6 @@ const ProgramDetail = (data) => {
         </SuccessCheckinWrapper>
       )}
 
-      {console.log(result)}
 
       {result?.title === "Star Award Dinner" ? null : (
         <ButtonWrapper>
