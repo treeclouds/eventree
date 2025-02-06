@@ -7,6 +7,32 @@ export const Wrapper = styled.div`
   p {
     color: ${colors.textSubtle};
   }
+  .item{
+    display: flex;
+    align-items: center;
+    text-align: center;
+    padding: 4% 4% !important;
+    border: 1px solid black;
+    border-radius: 30px;
+  }
+  .active{
+    background-color: ${colors.brandPrimaryBold};
+    color: white;
+    text-align: center;
+
+    width: max-content;
+    display: flex;
+    align-items: center;
+    padding: 3% 3%;
+    border: 1px solid black;
+    border-radius: 30px; 
+  }
+  .slick-track{
+    display: flex;
+    align-items: center;
+    gap: .1rem;
+  }
+
 `;
 
 export const ImageListWrapper = styled.div`
@@ -67,29 +93,7 @@ export const ImageContainer = styled.div`
 `;
 
 export const CategoryWrapper =styled.div`
-  display: flex;
-  flex-direction: row;
-  gap: 1rem;
-flex-wrap: wrap;
-  .item{
-    width: max-content;
-    display: flex;
-    align-items: center;
-    padding: 3% 3%;
-    border: 1px solid black;
-    border-radius: 30px;
-  }
-  .active{
-    background-color: ${colors.brandPrimaryBold};
-    color: white;
 
-    width: max-content;
-    display: flex;
-    align-items: center;
-    padding: 3% 3%;
-    border: 1px solid black;
-    border-radius: 30px; 
-  }
 
 
 `

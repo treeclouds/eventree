@@ -102,17 +102,14 @@ const GalleryComponent = () => {
     setOpen(false);
     setCurrentSlide(0);
   };
+ 
   const settings = {
-    dots: false,
+    dots: false, // Enable dots for navigation
     infinite: true,
     speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    beforeChange: (current, next) => setCurrentSlide(next),
-    nextArrow: <StyledArrow className="slick-next" />,
-    prevArrow: <StyledArrow className="slick-prev" />,
+    slidesToShow: 3, // Adjust this based on how many categories you want to show at once
+    slidesToScroll: 3,
   };
-
   const style = {
     position: "absolute",
     top: "50%",
@@ -135,34 +132,34 @@ const GalleryComponent = () => {
       <Gap height="1rem" />
       <p className="heading-01 subtle">{results?.title}</p>
 
-      <Gap height="2rem" />
-      <CategoryWrapper>
-        <div
-          className={selectCategory === "" ? "active" : "item"}
-          onClick={() => setSelectCategory("")}
-        >
-          All
-        </div>
-        {categoryList
-          ?.filter((val) => val !== null) // Remove null values
-          .map((val, index) => {
-            return (
-              <div
-                key={index} // You should provide a unique key for each element in a list
-                className={selectCategory === val ? "active" : "item"}
-                onClick={() => {
-                  setPage(1);
-                  setSelectCategory(val); // Set the selected category
-                  setHasMore(true); // Trigger setHasMore when a category is selected
-                }}
-              >
-                {val}
-              </div>
-            );
-          })}
-      </CategoryWrapper>
+      <Gap height="1rem" />
+      <Slider {...settings}>
+          <div
+            className={selectCategory === "" ? "active" : "item"}
+            onClick={() => setSelectCategory("")}
+          >
+            All
+          </div>
+          {categoryList
+            ?.filter((val) => val !== null) // Remove null values
+            .map((val, index) => {
+              return (
+                <div
+                  key={index} // You should provide a unique key for each element in a list
+                  className={selectCategory === val ? "active" : "item"}
+                  onClick={() => {
+                    setPage(1);
+                    setSelectCategory(val); // Set the selected category
+                    setHasMore(true); // Trigger setHasMore when a category is selected
+                  }}
+                >
+                  {val}
+                </div>
+              );
+            })}
+      </Slider>
 
-      <Gap height="2rem" />
+      <Gap height="1rem" />
       <p className="body-02">{totalImage || 0} Photos</p>
 
       <Gap height="1rem" />
