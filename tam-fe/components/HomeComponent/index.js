@@ -168,6 +168,7 @@ const HomeComponent = () => {
 
           // Combine ongoing programs first, then finished ones
           const reorderedPrograms = [...ongoingPrograms, ...finishedPrograms];
+          console.log(reorderedPrograms)
           setAccessPass(ongoingPrograms?.[0]);
           setRedirectID(ongoingPrograms[0]?.program_id); //for home scanQR to redirect to program detail
           setWelcomeText(
