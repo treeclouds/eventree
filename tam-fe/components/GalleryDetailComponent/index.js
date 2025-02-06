@@ -147,7 +147,11 @@ const GalleryComponent = () => {
               <div
                 key={index} // You should provide a unique key for each element in a list
                 className={selectCategory === val ? "active" : "item"}
-                onClick={() => setSelectCategory(val)}
+                onClick={() => {
+                  setPage(1)
+                  setSelectCategory(val); // Set the selected category
+                  setHasMore(true); // Trigger setHasMore when a category is selected
+                }}
               >
                 {val}
               </div>
