@@ -338,7 +338,7 @@ const ProgramDetail = (data) => {
                     {result?.venue_gate || "-"}{" "}
                   </p>
                   <p className="heading-01 title">
-                    {t("seat")}: {result?.venue_seat || "-"}
+                    {result?.venue_seat || "-"}
                   </p>
                 </>
               )}
