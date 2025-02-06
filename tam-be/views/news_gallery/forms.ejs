@@ -257,6 +257,70 @@
                         uploadProgress = percentComplete;
                     }
                 }, false);
+
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === XMLHttpRequest.LOADING) {
+
+                        var responseText = xhr.responseText;
+                        var responses = responseText.split('\n'); 
+
+                        responses.forEach(function(response) {
+                            try {
+                                if(response &&  response.length>0) {
+                                    const slice = response.slice(6);
+
+                                    var jsonData = JSON.parse(slice);
+                                    if(jsonData.type == 'progress') {
+                                        uploadMessage.text(`Processing file on category : ${jsonData.category} with file name  : ${jsonData.fileName}`);
+                                        uploadPercentage.text(`${jsonData.progress}%`);
+                                    }
+                                    if(jsonData.type == 'upload-progress') {
+                                        uploadMessage.text(`Uploading file on category : ${jsonData.category} with file name is : ${jsonData.fileName}`);
+                                        uploadPercentage.text(`${jsonData.progress}%`);
+                                    }
+                                    if(jsonData.type == 'complete') {
+                                        Swal.fire({
+                                            toast: true,
+                                            timerProgressBar: true,
+                                            title: 'Success',
+                                            text:'Gallery successfully uploaded!',
+                                            icon: 'success',
+                                            position: "top-end",
+                                            showConfirmButton: false,
+                                            timer: 2000,
+                                            }).then((e) => {
+                                                window.location.href = '/news_gallery';
+                                        });
+                                    }
+                                    console.log(jsonData);
+                                }
+
+                            } catch (e) {
+                                console.error("Error parsing JSON:", e);
+                            }
+                        });
+                    }
+
+                    if (xhr.readyState === XMLHttpRequest.DONE) {
+                        if (xhr.status === 200) {
+                            Swal.fire({
+                                            toast: true,
+                                            timerProgressBar: true,
+                                            title: 'Success',
+                                            text:'Gallery successfully uploaded!',
+                                            icon: 'success',
+                                            position: "top-end",
+                                            showConfirmButton: false,
+                                            timer: 2000,
+                                            }).then((e) => {
+                                                window.location.href = '/news_gallery';
+                                        });
+                        } else {
+                            console.error("Request failed:", xhr.status);
+                        }
+                    }
+                }
+
                 return xhr;
             },
             success: function (response) {
@@ -447,62 +511,6 @@
         });
 
     }
-
-    function setupSSEListener(eventSource) {
-    eventSource.onmessage = function (event) {
-        const data = JSON.parse(event.data);
-        console.log(data);
-
-        if (data.type === "start") {
-            uploadMessage.text("Processing categories...");
-        } 
-        else if (data.type === "progress") {
-            uploadMessage.text(`Uploading ${data.category}...`);
-            uploadPercentage.text(`${data.progress}%`);
-        } 
-        else if (data.type === "upload-progress") {
-            uploadMessage.text(`Uploading file: ${data.fileName}`);
-        } 
-        else if (data.type === "file-complete") {
-            uploadMessage.text(`Uploaded: ${data.fileName}`);
-        } 
-        else if (data.type === "complete") {
-            uploadMessage.text("Upload complete!");
-            uploadPercentage.text("100%");
-            Swal.fire({
-                toast: true,
-                timerProgressBar: true,
-                title: "Success",
-                text: "Upload completed successfully!",
-                icon: "success",
-                position: "top-end",
-                showConfirmButton: false,
-                timer: 2000,
-            }).then(() => {
-                window.location.href = "/news_gallery";
-            });
-            eventSource.close();
-        } 
-        else if (data.type === "error") {
-            Swal.fire({
-                toast: true,
-                timerProgressBar: true,
-                title: "Error",
-                text: data.message,
-                icon: "error",
-                position: "top-end",
-                showConfirmButton: false,
-                timer: 2000,
-            });
-            eventSource.close();
-        }
-    };
-
-    eventSource.onerror = function () {
-        eventSource.close();
-        uploadMessage.text("Connection lost. Please try again.");
-    };
-}
 
     $(document).on('input', '#category-input', function () {
         let index = $(this).data('index'); 
