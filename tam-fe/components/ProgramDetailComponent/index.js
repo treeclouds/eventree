@@ -309,7 +309,7 @@ const ProgramDetail = (data) => {
             </div>
           </LocationWrapper>
           <Gap height="1rem" />
-          {result?.title === "Star Award Dinner" ?null : (
+          {result?.title === "Star Award Dinner" ? null : (
             <WarningWrapper>
               {!result?.checkin_date ? (
                 <div className="warning-info">
@@ -458,10 +458,14 @@ const ProgramDetail = (data) => {
         </SuccessCheckinWrapper>
       )}
 
+      {console.log(result)}
+
       {result?.title === "Star Award Dinner" ? null : (
         <ButtonWrapper>
           <Button
-            disabled={result?.checkin_date}
+            disabled={
+              result?.checkin_date || result?.status_text === "Finished"
+            }
             onClick={() => toggleDrawer("drawer4")}
           >
             Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}
