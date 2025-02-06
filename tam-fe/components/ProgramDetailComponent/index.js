@@ -459,8 +459,7 @@ const ProgramDetail = (data) => {
       <ButtonWrapper>
         <Button
           disabled={
-            result?.checkin_date ||
-            result?.status_text?.toLowerCase() === "finished"
+            result?.checkin_date 
           }
           onClick={() => toggleDrawer("drawer4")}
         >
