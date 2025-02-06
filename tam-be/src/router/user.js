@@ -448,7 +448,6 @@ router.post('/invite-bulk', async (req, res, next) => {
             console.log("sending to all not logged in users");
             const users = await dbConnection.query(`
                     SELECT * FROM tbl_users  WHERE type = $1 
-                    AND login = false
                 `, ['MAIN']);
 
             users.rows.forEach((e) => {
@@ -460,7 +459,7 @@ router.post('/invite-bulk', async (req, res, next) => {
         }
         return res.status(200).send({
             status: true,
-            message: "Invitation to user that haven't login has been sent successfully!",
+            message: "Invitation to all users been sent successfully!",
         });
     } catch (e) {
         console.log(e);
