@@ -16,6 +16,7 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Modal from "@mui/material/Modal";
 import Box from "@mui/material/Box";
+import { Button } from "../LoginForm/element";
 const GalleryComponent = () => {
   const router = useRouter();
   const idGallery = router.query.slug;
@@ -148,7 +149,7 @@ const GalleryComponent = () => {
                 key={index} // You should provide a unique key for each element in a list
                 className={selectCategory === val ? "active" : "item"}
                 onClick={() => {
-                  setPage(1)
+                  setPage(1);
                   setSelectCategory(val); // Set the selected category
                   setHasMore(true); // Trigger setHasMore when a category is selected
                 }}
@@ -203,11 +204,15 @@ const GalleryComponent = () => {
       <Modal open={open} onClose={handleClose}>
         <Box sx={style}>
           <div style={{ position: "relative" }}>
-            <ImageContainer
-              onClick={() => downloadImage(selectImagetoZoom, "Event Image")}
-            >
+            <ImageContainer>
               <img src={selectImagetoZoom} alt={`Image ${currentSlide}`} />
             </ImageContainer>
+
+            <Button
+              onClick={() => downloadImage(selectImagetoZoom, "Event Image")}
+            >
+              Download
+            </Button>
           </div>
         </Box>
       </Modal>
