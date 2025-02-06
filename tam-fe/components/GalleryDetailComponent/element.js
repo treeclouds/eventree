@@ -37,24 +37,27 @@ export const Wrapper = styled.div`
 
 export const ImageListWrapper = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  row-gap: 1%;
-  column-gap: 1rem;
+  grid-template-columns: 1fr 1fr; /* Two columns with equal width */
+  row-gap: 1rem; /* Space between rows */
+  column-gap: 1rem; /* Space between columns */
   border-radius: 15px;
   width: 100%;
-  overflow-y: none;
+  overflow-y: auto;
 
   div:nth-child(even) {
-    margin-top: 10%; /* Shift every odd child (first, third, etc.) downward */
+    margin-top: 10px; /* Add top margin to odd images */
   }
 
   img {
     width: 100%; /* Makes the image follow the width of the div */
-    aspect-ratio: 1 / 1; /* Fixed height for the container */
-    object-fit: cover; /* Crops the image to fit the container properly */
+    height: 200px; /* Fixed height for consistent size */
+    object-fit: cover; /* Ensure images cover the container */
     border-radius: 15px; /* Ensures the image respects the border-radius */
   }
 `;
+
+
+
 
 export const StyledArrow = styled.div`
   background-color: rgba(0, 0, 0, 0.5);
