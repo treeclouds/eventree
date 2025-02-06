@@ -89,6 +89,8 @@ module.exports = {
                     tbl_news_gallery_category 
                 WHERE     
                     ng_id = $1
+                ORDER BY 
+                    created_at ASC
             `, [id]);
 
             const detail = await connect.query(`
