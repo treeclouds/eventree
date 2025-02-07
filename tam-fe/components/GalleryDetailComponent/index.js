@@ -105,7 +105,7 @@ const GalleryComponent = () => {
  
   const settings = {
     dots: false, // Enable dots for navigation
-    infinite: true,
+    infinite: false,
     speed: 500,
     slidesToShow: 3, // Adjust this based on how many categories you want to show at once
     slidesToScroll: 3,
