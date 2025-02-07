@@ -455,8 +455,8 @@ const HomeComponent = () => {
         </Carousel>
       </Section>
       <QRScanner
-        accessPass={accesPass.access_pass || ""}
-        titleProgram={accesPass.program_name || ""}
+        accessPass={accesPass?.access_pass || ""}
+        titleProgram={accesPass?.program_name || ""}
         openQR={openQR}
         onClose={closeQrScanner}
         redirectID={redirectID}
