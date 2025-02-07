@@ -137,7 +137,7 @@ const Survey = () => {
                 onChange={(e) =>
                   handleInputChange(currentIndex, e.target.value)
                 }
-                placeholder="(Optional) Type your review here...."
+                placeholder="Type your review here...."
                 rows="5"
                 style={{
                   border: "none",
