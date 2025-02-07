@@ -251,10 +251,25 @@
             contentType: false,
             xhr: function() {
                 const xhr = new window.XMLHttpRequest();
-                xhr.upload.addEventListener('progress', function(e) {
+                let lastProgress = 0;
+
+                xhr.upload.addEventListener("progress", function (e) {
                     if (e.lengthComputable) {
-                        const percentComplete = Math.round((e.loaded / e.total) * 100);
-                        uploadProgress = percentComplete;
+                        const percentComplete = (e.loaded / e.total) * 100;
+                        
+                        // Only update if progress has changed significantly
+                        if (percentComplete - lastProgress >= 1) {
+                            lastProgress = percentComplete;
+                            updateUploadProgress(
+                                percentComplete,
+                                percentComplete === 100 ? 
+                                "Please wait while we are processing..." : 
+                                `Uploading: ${Math.round(percentComplete)}%`
+                            );
+                            
+                            // Force UI update
+                            $('#uploadProgress').get(0)?.offsetHeight;
+                        }
                     }
                 }, false);
 
@@ -270,33 +285,18 @@
                                     const slice = response.slice(6);
 
                                     var jsonData = JSON.parse(slice);
-                                    if(jsonData.type == 'progress') {
-                                        uploadMessage.text(`Processing file on category : ${jsonData.category} with file name  : ${jsonData.fileName}`);
-                                        uploadPercentage.text(`${jsonData.progress}%`);
+                                    
+                                    // Update progress based on server response
+                                    if(jsonData.type === 'progress' || jsonData.type === 'upload-progress') {
+                                        updateUploadProgress(
+                                            jsonData.progress,
+                                            `${jsonData.type === 'progress' ? 'Processing' : 'Uploading'} file: ${jsonData.fileName} (${jsonData.category})`
+                                        );
                                     }
-                                    if(jsonData.type == 'upload-progress') {
-                                        uploadMessage.text(`Uploading file on category : ${jsonData.category} with file name is : ${jsonData.fileName}`);
-                                        uploadPercentage.text(`${jsonData.progress}%`);
-                                    }
-                                    if(jsonData.type == 'complete') {
-                                        Swal.fire({
-                                            toast: true,
-                                            timerProgressBar: true,
-                                            title: 'Success',
-                                            text:'Gallery successfully uploaded!',
-                                            icon: 'success',
-                                            position: "top-end",
-                                            showConfirmButton: false,
-                                            timer: 2000,
-                                            }).then((e) => {
-                                                window.location.href = '/news_gallery';
-                                        });
-                                    }
-                                    console.log(jsonData);
                                 }
 
                             } catch (e) {
-                                console.error("Error parsing JSON:", e);
+                                console.error("Error parsing response:", e);
                             }
                         });
                     }
@@ -412,16 +412,25 @@
             xhr: function() {
                 const xhr = new window.XMLHttpRequest();
 
+                let lastProgress = 0;
+
                 xhr.upload.addEventListener("progress", function (e) {
                     if (e.lengthComputable) {
-                        const percentComplete = Math.round((e.loaded / e.total) * 100);
-                        uploadMessage.text(percentComplete === 100 ? 
-                        "Please wait while we are Uploading to cloud..." : 
-                        "Uploading file..."
-                    );
-                        uploadPercentage.text(`${percentComplete}%`);
-                    } else {
+                        const percentComplete = (e.loaded / e.total) * 100;
                         
+                        // Only update if progress has changed significantly
+                        if (percentComplete - lastProgress >= 1) {
+                            lastProgress = percentComplete;
+                            updateUploadProgress(
+                                percentComplete,
+                                percentComplete === 100 ? 
+                                "Please wait while we are processing..." : 
+                                `Uploading: ${Math.round(percentComplete)}%`
+                            );
+                            
+                            // Force UI update
+                            $('#uploadProgress').get(0)?.offsetHeight;
+                        }
                     }
                 }, false);
 
@@ -437,33 +446,18 @@
                                     const slice = response.slice(6);
 
                                     var jsonData = JSON.parse(slice);
-                                    if(jsonData.type == 'progress') {
-                                        uploadMessage.text(`Processing file on category : ${jsonData.category} with file name  : ${jsonData.fileName}`);
-                                        uploadPercentage.text(`${jsonData.progress}%`);
+                                    
+                                    // Update progress based on server response
+                                    if(jsonData.type === 'progress' || jsonData.type === 'upload-progress') {
+                                        updateUploadProgress(
+                                            jsonData.progress,
+                                            `${jsonData.type === 'progress' ? 'Processing' : 'Uploading'} file: ${jsonData.fileName} (${jsonData.category})`
+                                        );
                                     }
-                                    if(jsonData.type == 'upload-progress') {
-                                        uploadMessage.text(`Uploading file on category : ${jsonData.category} with file name is : ${jsonData.fileName}`);
-                                        uploadPercentage.text(`${jsonData.progress}%`);
-                                    }
-                                    if(jsonData.type == 'complete') {
-                                        Swal.fire({
-                                            toast: true,
-                                            timerProgressBar: true,
-                                            title: 'Success',
-                                            text:'Gallery successfully uploaded!',
-                                            icon: 'success',
-                                            position: "top-end",
-                                            showConfirmButton: false,
-                                            timer: 2000,
-                                            }).then((e) => {
-                                                window.location.href = '/news_gallery';
-                                        });
-                                    }
-                                    console.log(jsonData);
                                 }
 
                             } catch (e) {
-                                console.error("Error parsing JSON:", e);
+                                console.error("Error parsing response:", e);
                             }
                         });
                     }
@@ -510,6 +504,21 @@
             },
         });
 
+    }
+
+    function updateUploadProgress(percent, message) {
+        const progressBar = $('#uploadProgress');
+        const percentageText = $('#uploadPercentage');
+        const messageText = $('#uploadMessage');
+        
+        // Update progress bar width
+        progressBar.css('width', `${percent}%`);
+        // Update percentage text
+        percentageText.text(`${Math.round(percent)}%`);
+        // Update message if provided
+        if (message) {
+            messageText.text(message);
+        }
     }
 
     $(document).on('input', '#category-input', function () {
