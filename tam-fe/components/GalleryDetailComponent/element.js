@@ -91,7 +91,7 @@ export const ImageContainer = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    object-fit: fill; /* Maintain aspect ratio while fitting inside the container */
+    object-fit: cover; /* Maintain aspect ratio while fitting inside the container */
   }
 `;
 
