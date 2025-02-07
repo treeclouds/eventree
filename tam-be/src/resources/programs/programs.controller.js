@@ -236,20 +236,16 @@ module.exports = {
         tbl_programs.description_${lang} AS program_description,
         tbl_programs.image AS program_image,
         tbl_programs.access_pass AS access_pass,
-        tbl_programs.date > NOW() AS status,
+        tbl_programs.status_text as status_text,
+        true AS status,
         TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
         TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || 
         TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
         CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
         tbl_user_program.*,
         ROW_NUMBER() OVER (
-            PARTITION BY (tbl_programs.date > NOW()) 
             ORDER BY tbl_programs.date ASC, tbl_programs.start_time ASC
-        ) AS rn_up_next, -- Rank for upcoming, ordered by date AND time
-        ROW_NUMBER() OVER (
-            PARTITION BY (tbl_programs.date <= NOW()) 
-            ORDER BY tbl_programs.date DESC, tbl_programs.start_time DESC
-        ) AS rn_finished -- Rank for finished
+        ) AS rn_up_next
     FROM 
         tbl_user_program 
     LEFT JOIN
@@ -264,11 +260,7 @@ SELECT
     program_description,
     program_image,
     status,
-    CASE
-        WHEN status = TRUE AND rn_up_next = 1 THEN 'Up Next' -- Nearest upcoming date
-        WHEN status = FALSE AND rn_finished = 1 THEN 'Finished' -- Nearest past date
-        ELSE '' -- All others
-    END AS status_text,
+    status_text,
     date,
     time,
     location,
@@ -581,10 +573,7 @@ LIMIT $2 OFFSET $3;
                     tbl_programs.created_at AS created_at,
                     tbl_programs.access_pass AS access_pass,
                     tbl_programs.qr_data AS qr_data,
-                      CASE 
-                        WHEN  tbl_programs.date  > NOW() THEN 'Up Next'
-                        ELSE 'Finished'
-                    END AS status_text,
+                    tbl_programs.status_text AS status_text,
                     TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
                     TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
                     CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,

@@ -427,7 +427,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
                 date: new Date(program_row.date),
                 start_time: program_row.start_time,
                 end_time: program_row.end_time,
-                token: `https://tam-stg.vercel.app/login/magic/${token}`
+                token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
             });
 
             await sendMail([e.email], 'Berhasil invite!', 'YOURE INVITED!', html);

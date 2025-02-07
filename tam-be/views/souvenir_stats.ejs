@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Souvenir Statistics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            width: 400px;
+            height: 400px;
+            margin: 20px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div id="charts-container"></div>
+
+    <script>
+        // Function to create a pie chart
+        function createPieChart(data, containerId) {
+            const ctx = document.getElementById(containerId).getContext('2d');
+            return new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Claimed', 'Not Claimed'],
+                    datasets: [{
+                        data: [data.claimed, data.not_claimed],
+                        backgroundColor: [
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(255, 99, 132, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(255, 99, 132, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        title: {
+                            display: true,
+                            text: data.name
+                        }
+                    }
+                }
+            });
+        }
+
+        // Data from your SQL query will be passed here
+        const souvenirData = <%- JSON.stringify(souvenirData) %>;
+        
+        // Create container and charts for each souvenir
+        const chartsContainer = document.getElementById('charts-container');
+        souvenirData.forEach((item, index) => {
+            // Create a container for this chart
+            const chartDiv = document.createElement('div');
+            chartDiv.className = 'chart-container';
+            const canvas = document.createElement('canvas');
+            canvas.id = `chart-${index}`;
+            chartDiv.appendChild(canvas);
+            chartsContainer.appendChild(chartDiv);
+            
+            // Create the chart
+            createPieChart(item, `chart-${index}`);
+        });
+    </script>
+</body>
+</html>

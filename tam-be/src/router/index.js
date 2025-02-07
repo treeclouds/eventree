@@ -7,6 +7,7 @@ const { uploadFile } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 const { generateQr } = require('../config/generate_qr');
+const souvenirStatsRouter = require('./souvenir_stats');
 
 router.post('/upload-file', async (req, res) => {
     const { image } = req.files;
@@ -903,7 +904,33 @@ router.get('/report/svnr-redemption', dashboardMiddleware, async (req, res, next
                 tbl_user_souvenir.claimed IS NOT NULL   
      
         `);
-        return res.render('report/souvenir-redemption', { user: req.user, data: data.rows });
+
+        // Get statistics for pie charts
+        const stats = await connect.query(`
+            SELECT 
+                ts.name,
+                SUM(CASE 
+                    WHEN tus.claimed = true THEN 1 
+                    ELSE 0 
+                END) AS claimed,
+                SUM(CASE 
+                    WHEN tus.claimed = false THEN 1 
+                    ELSE 0 
+                END) AS not_claimed
+            FROM tbl_user_souvenir tus
+            LEFT JOIN tbl_souvenir ts 
+                ON ts.id = tus.souvenir_id
+            left join tbl_users tu on tu.id = tus.user_id 
+            where tu."type" != 'PANITIA'
+            GROUP BY ts.name
+        `);
+
+        return res.render('report/souvenir-redemption', { 
+            user: req.user, 
+            data: data.rows,
+            souvenirStats: stats.rows,
+            successMessage: req.flash('success')
+        });
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/');
@@ -938,5 +965,7 @@ router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next)
         await connect.release();
     }
 });
+
+router.use('/souvenir-stats', souvenirStatsRouter);
 
 module.exports = router;

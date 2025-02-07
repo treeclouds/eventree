@@ -110,7 +110,7 @@
         });
     } else {
         imageExist.forEach((e) => {
-            console.log(e.category);
+
             imagesObj.push({
                 'id':e.id,
                 'category':e.category,
@@ -120,6 +120,7 @@
     }
 
     const uploadPercentage = $('#uploadPercentage');
+    const uploadMessage = $('#uploadMessage');
 
     const uploadModal = new Modal(document.getElementById('uploadModal'), {
         backdrop: 'static',
@@ -131,7 +132,7 @@
         let formIndex = $(this).closest('[data-index]').data('index')
         let categoryInput = $(this).closest('.mb-5').prev().find('input[name="category[]"]');
         let category = categoryInput.val().trim();
-        console.log(formIndex);
+
         if (!category) {
             alert("Please enter a category before selecting images.");
             return;
@@ -178,7 +179,7 @@
 
     function initializeImage() {
         const imageList = <%-gallery_image ? JSON.stringify(gallery_image) : [] %>;
-        console.log(imageList);
+
         imageList.forEach((e,index) => {
             var appCtn = `
                 <div class="relative inline-flex" id="${e.id}">
@@ -227,7 +228,7 @@
         formData.append('program_id', program_id);
 
         imagesObj.forEach((item, index) => {
-            console.log(item);
+
             formData.append('category_id', item.id ?? null);
             formData.append(`categories`, item.category ?? null); 
 
@@ -240,7 +241,7 @@
                 formData.append(`removed_existing`, e);
             });
         }
-        console.log(deletedImages);
+
         formData.append('deleted_images', JSON.stringify(deletedImages));
         $.ajax({
             url: `/news_gallery/update/<%= id %>`,
@@ -256,6 +257,70 @@
                         uploadProgress = percentComplete;
                     }
                 }, false);
+
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === XMLHttpRequest.LOADING) {
+
+                        var responseText = xhr.responseText;
+                        var responses = responseText.split('\n'); 
+
+                        responses.forEach(function(response) {
+                            try {
+                                if(response &&  response.length>0) {
+                                    const slice = response.slice(6);
+
+                                    var jsonData = JSON.parse(slice);
+                                    if(jsonData.type == 'progress') {
+                                        uploadMessage.text(`Processing file on category : ${jsonData.category} with file name  : ${jsonData.fileName}`);
+                                        uploadPercentage.text(`${jsonData.progress}%`);
+                                    }
+                                    if(jsonData.type == 'upload-progress') {
+                                        uploadMessage.text(`Uploading file on category : ${jsonData.category} with file name is : ${jsonData.fileName}`);
+                                        uploadPercentage.text(`${jsonData.progress}%`);
+                                    }
+                                    if(jsonData.type == 'complete') {
+                                        Swal.fire({
+                                            toast: true,
+                                            timerProgressBar: true,
+                                            title: 'Success',
+                                            text:'Gallery successfully uploaded!',
+                                            icon: 'success',
+                                            position: "top-end",
+                                            showConfirmButton: false,
+                                            timer: 2000,
+                                            }).then((e) => {
+                                                window.location.href = '/news_gallery';
+                                        });
+                                    }
+                                    console.log(jsonData);
+                                }
+
+                            } catch (e) {
+                                console.error("Error parsing JSON:", e);
+                            }
+                        });
+                    }
+
+                    if (xhr.readyState === XMLHttpRequest.DONE) {
+                        if (xhr.status === 200) {
+                            Swal.fire({
+                                            toast: true,
+                                            timerProgressBar: true,
+                                            title: 'Success',
+                                            text:'Gallery successfully uploaded!',
+                                            icon: 'success',
+                                            position: "top-end",
+                                            showConfirmButton: false,
+                                            timer: 2000,
+                                            }).then((e) => {
+                                                window.location.href = '/news_gallery';
+                                        });
+                        } else {
+                            console.error("Request failed:", xhr.status);
+                        }
+                    }
+                }
+
                 return xhr;
             },
             success: function (response) {
@@ -292,7 +357,7 @@
     }
 
     function removeImage(index) {
-        console.log(index);
+
         $("#preview").empty();
         images.splice(index,1);
         images.forEach((file, index) => {
@@ -302,8 +367,7 @@
 
     function removeExistingImage(id) {
         deletedImages.push(`${id}`);
-        console.log(id);
-        console.log(deletedImages);
+
         $(`#${id}`).remove();
     }
 
@@ -329,12 +393,15 @@
         // formData.append('imagesObj', imagesObj);
 
         imagesObj.forEach((item, index) => {
-            formData.append(`categories`, item.category); // Append category
+            formData.append(`categories`, item.category); 
 
             item.images.forEach((file, fileIndex) => {
                 formData.append(`images${index}`, file); 
             });
         });
+
+        // const eventSource = new EventSource("/news_gallery/progress");
+        // setupSSEListener(eventSource);
         
         $.ajax({
             url: "/news_gallery/create",
@@ -344,30 +411,88 @@
             contentType: false,
             xhr: function() {
                 const xhr = new window.XMLHttpRequest();
-                xhr.upload.addEventListener('progress', function(e) {
+
+                xhr.upload.addEventListener("progress", function (e) {
                     if (e.lengthComputable) {
                         const percentComplete = Math.round((e.loaded / e.total) * 100);
-                        // uploadProgress.css('width', `${percentComplete}%`);
+                        uploadMessage.text(percentComplete === 100 ? 
+                        "Please wait while we are Uploading to cloud..." : 
+                        "Uploading file..."
+                    );
                         uploadPercentage.text(`${percentComplete}%`);
+                    } else {
+                        
                     }
                 }, false);
+
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === XMLHttpRequest.LOADING) {
+
+                        var responseText = xhr.responseText;
+                        var responses = responseText.split('\n'); 
+
+                        responses.forEach(function(response) {
+                            try {
+                                if(response &&  response.length>0) {
+                                    const slice = response.slice(6);
+
+                                    var jsonData = JSON.parse(slice);
+                                    if(jsonData.type == 'progress') {
+                                        uploadMessage.text(`Processing file on category : ${jsonData.category} with file name  : ${jsonData.fileName}`);
+                                        uploadPercentage.text(`${jsonData.progress}%`);
+                                    }
+                                    if(jsonData.type == 'upload-progress') {
+                                        uploadMessage.text(`Uploading file on category : ${jsonData.category} with file name is : ${jsonData.fileName}`);
+                                        uploadPercentage.text(`${jsonData.progress}%`);
+                                    }
+                                    if(jsonData.type == 'complete') {
+                                        Swal.fire({
+                                            toast: true,
+                                            timerProgressBar: true,
+                                            title: 'Success',
+                                            text:'Gallery successfully uploaded!',
+                                            icon: 'success',
+                                            position: "top-end",
+                                            showConfirmButton: false,
+                                            timer: 2000,
+                                            }).then((e) => {
+                                                window.location.href = '/news_gallery';
+                                        });
+                                    }
+                                    console.log(jsonData);
+                                }
+
+                            } catch (e) {
+                                console.error("Error parsing JSON:", e);
+                            }
+                        });
+                    }
+
+                    if (xhr.readyState === XMLHttpRequest.DONE) {
+                        if (xhr.status === 200) {
+                            Swal.fire({
+                                            toast: true,
+                                            timerProgressBar: true,
+                                            title: 'Success',
+                                            text:'Gallery successfully uploaded!',
+                                            icon: 'success',
+                                            position: "top-end",
+                                            showConfirmButton: false,
+                                            timer: 2000,
+                                            }).then((e) => {
+                                                window.location.href = '/news_gallery';
+                                        });
+                        } else {
+                            console.error("Request failed:", xhr.status);
+                        }
+                    }
+                }
+
                 return xhr;
             },
             success: function (response) {
                 images = [];
-                Swal.fire({
-                    toast: true,
-                    timerProgressBar: true,
-                    title: 'Success',
-                    text: response.message,
-                    icon: 'success',
-                    position: "top-end",
-                    showConfirmButton: false,
-                    timer: 2000,
-                    }).then((e) => {
-                        window.location.href = '/news_gallery';
-                    });
-            
+               
             },
             error: function (jqXHR, textStatus, errorThrown) {
                 Swal.fire({
@@ -384,12 +509,13 @@
                     });
             },
         });
+
     }
 
     $(document).on('input', '#category-input', function () {
         let index = $(this).data('index'); 
         imagesObj[index].category = $(this).val();
-        console.log(imagesObj);
+
     });
 
 
@@ -421,17 +547,17 @@
     $(document).on('click', '#delete-category-btn', function () {
         let formIndex = $(this).data('index'); 
         let formId = $(this).data('id'); 
-        console.log("Button clicked for id:", formId);
+
 
         if(formId) {
             removedExist.push(formId);
         }
-        console.log(removedExist);
+
         $(`[data-index="${formIndex}"]`).remove();
 
         imagesObj.splice(formIndex, 1);
         formIndex-=1;
-        console.log(imagesObj); 
+
     });
 
     initImgObj();

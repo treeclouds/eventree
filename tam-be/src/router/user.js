@@ -46,14 +46,12 @@ router.post('/import-user', async (req, res, next) => {
             const sheet = workbook.Sheets[sheetName];
             const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
 
-            // Find spouse program
             const spProgD = await dbConnection.query(
                 'SELECT * FROM tbl_programs WHERE access_pass = $1',
                 [data[2][13]]
             );
             spouseProgram = spProgD.rows[0] ?? null;
 
-            // Find program list
             for (let i = 0; i < Math.min(5, data.length); i++) {
                 if (data[i] && data[i].length > 12) {
                     const tempProgram = [];
@@ -71,12 +69,10 @@ router.post('/import-user', async (req, res, next) => {
             if (listProgram.length === 5) break;
         }
 
-        // Validate program list
         if (listProgram.length !== 5) {
             throw new Error('Could not find valid program list in Excel file');
         }
 
-        // Extract user list from all sheets
         let listUser = [];
         for (const sheetName of workbook.SheetNames) {
             const sheet = workbook.Sheets[sheetName];
@@ -85,13 +81,10 @@ router.post('/import-user', async (req, res, next) => {
             listUser = listUser.concat(users);
         }
 
-        // Prepare password hash
         const passBcrypted = await bcrypt.hash('P4ssw0rd', 10);
 
-        // Begin database transaction
         await dbConnection.query('BEGIN');
 
-        // Prepare program IDs map
         const programQueries = await Promise.all(
             listProgram.map(program =>
                 dbConnection.query('SELECT id FROM tbl_programs WHERE access_pass = $1', [program])
@@ -453,10 +446,15 @@ router.post('/invite-bulk', async (req, res, next) => {
             }
         } else {
             console.log("sending to all not logged in users");
+            // const users = await dbConnection.query(`
+            //         SELECT * FROM tbl_users  WHERE type = $1 
+            //     `, ['MAIN']);
+
             const users = await dbConnection.query(`
-                    SELECT * FROM tbl_users  WHERE type = $1 
-                    AND login = false
-                `, ['MAIN']);
+                    SELECT distinct tu.* FROM tbl_users tu 
+left join tbl_user_program tup on tup.user_id = tu.id
+WHERE tu.type = 'MAIN' and tup.program_id = 'e9a4233d-b1fe-4cdc-bcbd-926ccc0acd35'
+                `);
 
             users.rows.forEach((e) => {
                 var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
@@ -467,7 +465,7 @@ router.post('/invite-bulk', async (req, res, next) => {
         }
         return res.status(200).send({
             status: true,
-            message: "Invitation to user that haven't login has been sent successfully!",
+            message: "Invitation to all users been sent successfully!",
         });
     } catch (e) {
         console.log(e);

@@ -10,6 +10,7 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 RUN npm install
+RUN npm install @aws-sdk/lib-storage
 RUN npm install pm2@latest -g
 
 COPY ./public /var/www/tam-be/public
