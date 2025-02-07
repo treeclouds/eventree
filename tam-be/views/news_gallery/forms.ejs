@@ -371,14 +371,78 @@
         $(`#${id}`).remove();
     }
 
+    const MAX_RETRIES = 3;
+    const RETRY_DELAY = 2000; // 2 seconds
+
+    async function uploadWithRetry(url, formData, onProgress, retryCount = 0) {
+        return new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            let lastProgress = 0;
+
+            // Set timeout
+            xhr.timeout = 300000; // 5 minutes
+
+            // Handle progress
+            xhr.upload.addEventListener("progress", function (e) {
+                if (e.lengthComputable) {
+                    const percentComplete = (e.loaded / e.total) * 100;
+                    if (percentComplete - lastProgress >= 1) {
+                        lastProgress = percentComplete;
+                        onProgress(percentComplete);
+                    }
+                }
+            }, false);
+
+            // Handle success
+            xhr.addEventListener('load', function() {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    resolve(xhr.response);
+                } else {
+                    reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText}`));
+                }
+            });
+
+            // Handle network errors
+            xhr.addEventListener('error', function() {
+                reject(new Error('Network error occurred'));
+            });
+
+            // Handle timeout
+            xhr.addEventListener('timeout', function() {
+                reject(new Error('Request timed out'));
+            });
+
+            xhr.open('POST', url, true);
+            xhr.send(formData);
+        }).catch(async (error) => {
+            console.error(`Upload attempt ${retryCount + 1} failed:`, error);
+        
+            if (retryCount < MAX_RETRIES) {
+                // Show retry message
+                updateUploadProgress(0, `Upload failed, retrying in ${RETRY_DELAY/1000}s... (Attempt ${retryCount + 2}/${MAX_RETRIES + 1})`);
+            
+                // Wait before retrying
+                await new Promise(resolve => setTimeout(resolve, RETRY_DELAY));
+            
+                // Retry the upload
+                return uploadWithRetry(url, formData, onProgress, retryCount + 1);
+            }
+        
+            throw error;
+        });
+    }
+
     function create() {
-        var titleID =   $('#title_id').val();
-        var titleEN =   $('#title_en').val();
-        var category =   $('#category').val();
+        var titleID = $('#title_id').val();
+        var titleEN = $('#title_en').val();
+        var category = $('#category').val();
         var description_id = $('#description_id').val();
         var description_en = $('#description_en').val();
         var program_id = $('#program_id').val();
+    
         uploadModal.show();
+    
+        // Create initial FormData
         const formData = new FormData();
         formData.append('title_id', titleID);
         formData.append('title_en', titleEN);
@@ -387,123 +451,93 @@
         formData.append('description_en', description_en);
         formData.append('program_id', program_id);
         formData.append('removed_existing', removedExist);
-        // images.forEach((image, index) => {
-        //     formData.append(`images`, image);
-        // });
-        // formData.append('imagesObj', imagesObj);
 
+        let uploadPromises = [];
+        let failedUploads = [];
+
+        // Process each category and its images
         imagesObj.forEach((item, index) => {
-            formData.append(`categories`, item.category); 
+            if (!item.category || !item.images.length) return;
 
-            item.images.forEach((file, fileIndex) => {
-                formData.append(`images${index}`, file); 
+            const categoryFormData = new FormData();
+            categoryFormData.append('category', item.category);
+        
+            // Add other form data
+            categoryFormData.append('title_id', titleID);
+            categoryFormData.append('title_en', titleEN);
+            categoryFormData.append('description_id', description_id);
+            categoryFormData.append('description_en', description_en);
+            categoryFormData.append('program_id', program_id);
+
+            // Process each image in this category
+            item.images.forEach((file) => {
+                const imageFormData = new FormData(categoryFormData);
+                imageFormData.append(`images${index}`, file);
+
+                // Create upload promise with retry
+                const uploadPromise = uploadWithRetry(
+                    "/news_gallery/create",
+                    imageFormData,
+                    (progress) => {
+                        updateUploadProgress(
+                            progress,
+                            `Uploading ${file.name} for category ${item.category}`
+                        );
+                    }
+                ).catch(error => {
+                    failedUploads.push({
+                        file: file.name,
+                        category: item.category,
+                        error: error.message
+                    });
+                });
+
+                uploadPromises.push(uploadPromise);
             });
         });
 
-        // const eventSource = new EventSource("/news_gallery/progress");
-        // setupSSEListener(eventSource);
-        
-        $.ajax({
-            url: "/news_gallery/create",
-            type: "POST",
-            data: formData,
-            processData: false,
-            contentType: false,
-            xhr: function() {
-                const xhr = new window.XMLHttpRequest();
-
-                let lastProgress = 0;
-
-                xhr.upload.addEventListener("progress", function (e) {
-                    if (e.lengthComputable) {
-                        const percentComplete = (e.loaded / e.total) * 100;
-                        
-                        // Only update if progress has changed significantly
-                        if (percentComplete - lastProgress >= 1) {
-                            lastProgress = percentComplete;
-                            updateUploadProgress(
-                                percentComplete,
-                                percentComplete === 100 ? 
-                                "Please wait while we are processing..." : 
-                                `Uploading: ${Math.round(percentComplete)}%`
-                            );
-                            
-                            // Force UI update
-                            $('#uploadProgress').get(0)?.offsetHeight;
-                        }
-                    }
-                }, false);
-
-                xhr.onreadystatechange = function() {
-                    if (xhr.readyState === XMLHttpRequest.LOADING) {
-
-                        var responseText = xhr.responseText;
-                        var responses = responseText.split('\n'); 
-
-                        responses.forEach(function(response) {
-                            try {
-                                if(response &&  response.length>0) {
-                                    const slice = response.slice(6);
-
-                                    var jsonData = JSON.parse(slice);
-                                    
-                                    // Update progress based on server response
-                                    if(jsonData.type === 'progress' || jsonData.type === 'upload-progress') {
-                                        updateUploadProgress(
-                                            jsonData.progress,
-                                            `${jsonData.type === 'progress' ? 'Processing' : 'Uploading'} file: ${jsonData.fileName} (${jsonData.category})`
-                                        );
-                                    }
-                                }
-
-                            } catch (e) {
-                                console.error("Error parsing response:", e);
-                            }
-                        });
-                    }
-
-                    if (xhr.readyState === XMLHttpRequest.DONE) {
-                        if (xhr.status === 200) {
-                            Swal.fire({
-                                            toast: true,
-                                            timerProgressBar: true,
-                                            title: 'Success',
-                                            text:'Gallery successfully uploaded!',
-                                            icon: 'success',
-                                            position: "top-end",
-                                            showConfirmButton: false,
-                                            timer: 2000,
-                                            }).then((e) => {
-                                                window.location.href = '/news_gallery';
-                                        });
-                        } else {
-                            console.error("Request failed:", xhr.status);
-                        }
-                    }
-                }
-
-                return xhr;
-            },
-            success: function (response) {
-                images = [];
-               
-            },
-            error: function (jqXHR, textStatus, errorThrown) {
-                Swal.fire({
-                    toast: true,
-                    timerProgressBar: true,
-                    title: 'Error',
-                    text: errorThrown,
-                    icon: 'error',
-                    position: "top-end",
-                    showConfirmButton: false,
-                    timer: 2000,
-                    }).then((e) => {
-
+        // Handle all uploads
+        Promise.allSettled(uploadPromises)
+            .then(results => {
+                if (failedUploads.length > 0) {
+                    // Some uploads failed
+                    let errorMessage = 'The following uploads failed:\n';
+                    failedUploads.forEach(fail => {
+                        errorMessage += `\n- ${fail.file} (${fail.category}): ${fail.error}`;
                     });
-            },
-        });
 
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Partial Upload Success',
+                        text: errorMessage,
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    // All uploads succeeded
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: 'All files uploaded successfully!',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        window.location.href = '/news_gallery';
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Upload failed:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Upload Failed',
+                    text: error.message,
+                    confirmButtonText: 'OK'
+                });
+            })
+            .finally(() => {
+                uploadModal.hide();
+            });
     }
 
     function updateUploadProgress(percent, message) {
