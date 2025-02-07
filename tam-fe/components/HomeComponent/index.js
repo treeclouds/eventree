@@ -172,8 +172,10 @@ const HomeComponent = () => {
           setAccessPass(ongoingPrograms?.[0]);
           setRedirectID(ongoingPrograms[0]?.program_id); //for home scanQR to redirect to program detail
           setWelcomeText(
-            `${ongoingPrograms?.[0]?.program_name} starts at ${ongoingPrograms?.[0]?.time}`
-          ); 
+            ongoingPrograms?.[0] 
+              ? `${ongoingPrograms[0].program_name} starts at ${ongoingPrograms[0].time}`
+              : "Thank you for your participation, Don't forget to share your feedback below"
+          );
           setMyProgramData(reorderedPrograms);
           setError(null);
         } else {
