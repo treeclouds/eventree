@@ -40,13 +40,18 @@ const Survey = () => {
             value: null, // Start with null values
           }));
           setAnswers(initialAnswers);
+        } else {
+          alert("Survey data is missing.");
         }
       } catch (error) {
-        console.error("Error fetching accommodation:", error);
+        console.error("Error fetching survey details:", error);
+        alert("Failed to load survey data.");
       }
     };
 
-    getDetail();
+    if (slug) {
+      getDetail();
+    }
   }, [slug]);
 
   const handleInputChange = (index, value) => {
@@ -54,8 +59,9 @@ const Survey = () => {
     updatedAnswers[index] = { ...updatedAnswers[index], value };
     setAnswers(updatedAnswers);
   };
+
   const handleNext = () => {
-    if (currentIndex < surveyData.length - 1) {
+    if (currentIndex < surveyData?.length - 1) {
       setIsExiting(true);
       setTimeout(() => {
         setCurrentIndex(currentIndex + 1);
@@ -67,15 +73,19 @@ const Survey = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    let payload = {
+    const payload = {
       answer: answers,
     };
 
-    const result = await postSurvey(slug, payload);
-
-    if (result?.status === true) {
-      router.push("/souvenir"); // Redirect on success
-    } else {
+    try {
+      const result = await postSurvey(slug, payload);
+      if (result?.status === true) {
+        router.push("/souvenir"); // Redirect on success
+      } else {
+        alert("Failed to submit the survey. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error submitting survey:", error);
       alert("Failed to submit the survey. Please try again.");
     }
   };
@@ -83,15 +93,20 @@ const Survey = () => {
   const handleClose = () => {
     setCancelMessage(true);
   };
+
   const handleCancel = () => {
     setCancelMessage(false);
   };
 
   const isAnswerProvided = () => {
-    const currentAnswer =
-      answers[currentIndex]?.answer || answers[currentIndex]?.value;
+    const currentAnswer = answers[currentIndex]?.value;
     return currentAnswer && currentAnswer.trim() !== ""; // Ensure it's not empty or just spaces
   };
+
+  if (!surveyData || !headerData) {
+    return <p>Loading survey data...</p>;
+  }
+
   return (
     <>
       {cancelMessage && (
@@ -148,24 +163,18 @@ const Survey = () => {
               />
             ) : surveyData?.[currentIndex]?.type === "select_option" ? (
               <div>
-                {surveyData[currentIndex].options.map((option, optionIndex) => (
+                {surveyData[currentIndex]?.options?.map((option, optionIndex) => (
                   <RadioSection
-                    key={optionIndex}
-                    isSelected={answers?.[currentIndex]?.answer === option} // Pass isSelected prop to style
+                    key={optionIndex} // Using index as key, but you might want to use a unique value if available
+                    isSelected={answers[currentIndex]?.value === option} // Pass isSelected prop to style
                   >
                     <span className="body-01">{option}</span>
                     <input
                       type="radio"
                       name={`question-${currentIndex}`}
                       value={option}
-                      checked={answers?.[currentIndex]?.value === option}
-                      onChange={() =>
-                        handleInputChange(
-                          currentIndex,
-                          option,
-                          surveyData[currentIndex].id
-                        )
-                      }
+                      checked={answers[currentIndex]?.value === option}
+                      onChange={() => handleInputChange(currentIndex, option)}
                     />
                   </RadioSection>
                 ))}
