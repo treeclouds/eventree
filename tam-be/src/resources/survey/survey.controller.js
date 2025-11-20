@@ -20,6 +20,7 @@ module.exports = {
                 thumbnail: 'souvenir.jpeg',
             });
         } catch (e) {
+            console.error('Error in getAvailable:', e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
@@ -74,6 +75,7 @@ module.exports = {
                 }
             });
         } catch (e) {
+            console.error('Error in getList:', e);
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
@@ -152,7 +154,7 @@ module.exports = {
             });
 
         } catch (e) {
-            console.log(e);
+            console.error('Error in getDetail:', e);
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",
@@ -166,37 +168,65 @@ module.exports = {
         try {
             const { id } = req.params;
             const { answer } = req.body;
-            console.log(answer);
-            for (let i = 0; i < answer.length; i++) {
-                const e = answer[i];
-                console.log(e);
-                const checkQuestion = await connect.query(`
-                    SELECT * FROM tbl_survey_question WHERE id = $1    
-                `, [e.id]);
 
-                if (checkQuestion.rowCount > 0) {
-                    await connect.query(`
-                        INSERT INTO tbl_survey_answer(survey_id, question_id, user_id, answer)
-                        VALUES($1, $2, $3, $4)    
-                    `, [
-                        id,
-                        e.id,
-                        req.user.id,
-                        e.value
-                    ]);
-                }
+            // Validate input
+            if (!answer || !Array.isArray(answer) || answer.length === 0) {
+                return res.status(400).send({
+                    status: false,
+                    message: 'Invalid answer format',
+                });
             }
 
+            await connect.query('BEGIN');
+
+            // Validate all questions exist first
+            const questionIds = answer.map(a => a.id);
+            const validQuestions = await connect.query(`
+                SELECT id FROM tbl_survey_question 
+                WHERE id = ANY($1) AND survey_id = $2
+            `, [questionIds, id]);
+
+            if (validQuestions.rowCount !== answer.length) {
+                await connect.query('ROLLBACK');
+                return res.status(400).send({
+                    status: false,
+                    message: 'Invalid question IDs provided',
+                });
+            }
+
+            // Insert all answers
+            for (let i = 0; i < answer.length; i++) {
+                const e = answer[i];
+                
+                // Validate answer value exists
+                if (!e.value || e.value.trim() === '') {
+                    await connect.query('ROLLBACK');
+                    return res.status(400).send({
+                        status: false,
+                        message: `Answer required for question ${e.id}`,
+                    });
+                }
+
+                await connect.query(`
+                    INSERT INTO tbl_survey_answer(survey_id, question_id, user_id, answer)
+                    VALUES($1, $2, $3, $4)    
+                `, [id, e.id, req.user.id, e.value]);
+            }
+
+            // Mark survey as completed
             await connect.query(`
                 UPDATE tbl_user_survey SET status = $1 WHERE survey_id = $2 AND user_id = $3    
             `, ['COMPLETED', id, req.user.id]);
+
+            await connect.query('COMMIT');
 
             return res.status(200).send({
                 status: true,
                 message: 'SUCCESS'
             });
         } catch (e) {
-            console.log(e);
+            await connect.query('ROLLBACK').catch(() => {});
+            console.error('Error in submitAnswer:', e);
             return res.status(500).send({
                 status: false,
                 message: "Server failure!",

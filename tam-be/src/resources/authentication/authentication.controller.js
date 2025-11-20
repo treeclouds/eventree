@@ -9,8 +9,8 @@ module.exports = {
             const { username, password } = req.body;
 
             const checkUsername = await connect.query(`
-                SELECT * FROM tbl_users WHERE email = '${username}' OR phone = '${username}'    
-            `);
+                SELECT * FROM tbl_users WHERE email = $1 OR phone = $1    
+            `, [username]);
 
             if (checkUsername.rowCount == 0) {
                 return res.status(403).send({
@@ -49,8 +49,8 @@ module.exports = {
         try {
             const { email, password } = req.body;
             const checkUser = await connect.query(`
-                SELECT * FROM tbl_users WHERE email ILIKE '%${email}%' OR phone ILIKE '%${email}%'
-            `);
+                SELECT * FROM tbl_users WHERE email = $1 OR phone = $1
+            `, [email]);
 
             if (checkUser.rowCount == 0) {
                 return res.status(403).send({
@@ -58,8 +58,23 @@ module.exports = {
                     message: "User not found!",
                 });
             } else {
-                if (checkUser.rows[0].category == 'ADMIN' && checkUser.rows[0].category == 'SUPERADMIN') {
+                if (checkUser.rows[0].category == 'ADMIN' || checkUser.rows[0].category == 'SUPERADMIN') {
                     const compPassword = await bcrypt.compare(password, checkUser.rows[0].password);
+                    
+                    if (compPassword) {
+                        var token = jwt.sign(checkUser.rows[0], process.env.SECRET_KEY);
+                        return res.status(200).send({
+                            status: true,
+                            message: 'success',
+                            token,
+                            user: checkUser.rows[0]
+                        });
+                    } else {
+                        return res.status(401).send({
+                            status: false,
+                            message: 'Password you entered is wrong!',
+                        });
+                    }
                 } else {
                     return res.status(403).send({
                         status: false,
@@ -80,8 +95,8 @@ module.exports = {
             const { username } = req.body;
 
             const check = await connect.query(`
-                SELECT * FROM tbl_users WHERE email ILIKE '%${username}%' OR phone ILIKE '%${username}%'    
-            `);
+                SELECT * FROM tbl_users WHERE email = $1 OR phone = $1    
+            `, [username]);
 
             if (check.rowCount > 0) {
                 return res.status(200).send({
