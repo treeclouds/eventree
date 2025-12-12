@@ -14,6 +14,7 @@ const { sendMail } = require('../config/mailgun_helpers');
 const { connect } = require('http2');
 const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms } = require('../config/helpers');
 const userController = require('../resources/user/user.controller.js'); // Assuming this is where the getLoggedInUsersByType function is defined
+const { assignRolesToUser } = require('../config/role_helpers');
 
 router.post('/import-user', async (req, res, next) => {
     const dbConnection = await pool.connect();
@@ -273,7 +274,7 @@ router.post('/create', async (req, res, next) => {
     const dbConnection = await pool.connect();
     try {
         const { fullname, email, phone, password, meal_preferences, main_user, category, gender, company, company_branch, detail_position, user_type, accommodation, room_no, room_type, room_preferences,
-            room_remark, check_in, check_out, is_eligible_spouse, souvenir_id, souvenir_date, souvenir_start_time, souvenir_end_time, souvenir_location } = req.body;
+            room_remark, check_in, check_out, is_eligible_spouse, souvenir_id, souvenir_date, souvenir_start_time, souvenir_end_time, souvenir_location, roles } = req.body;
         var passBcrypted = await bcrypt.hash(password, 10);
         const insertUser = await dbConnection.query(`
                INSERT INTO tbl_users(
@@ -329,7 +330,7 @@ router.post('/create', async (req, res, next) => {
         if (souvenir_id) {
             await dbConnection.query(`
                 INSERT INTO tbl_user_souvenir(user_id, souvenir_id, date, start_time, end_time, location, claimed)
-                VALUES($1, $2, $3, $4, $5, $6, $7)    
+                VALUES($1, $2, $3, $4, $5, $6, $7)
             `, [
                 insertUser.rows[0].id,
                 souvenir_id,
@@ -339,6 +340,17 @@ router.post('/create', async (req, res, next) => {
                 souvenir_location,
                 false
             ]);
+        }
+
+        // Assign roles to the newly created user
+        if (roles) {
+            const roleIds = Array.isArray(roles) ? roles : [roles];
+            try {
+                await assignRolesToUser(insertUser.rows[0].id, roleIds, req.user?.id || insertUser.rows[0].id);
+            } catch (roleError) {
+                console.error('Error assigning roles:', roleError);
+                // Continue even if role assignment fails
+            }
         }
 
         req.flash('success', 'User created successfully!');

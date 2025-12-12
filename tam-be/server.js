@@ -84,6 +84,7 @@ var newsGalleryResourceReouter = require('./src/resources/news_gallery/news_gall
 var surveyRouter = require('./src/resources/survey/survey.router');
 var souvenirRouter = require('./src/resources/souvenir/souvenir.router');
 var souvenirDashRouter = require('./src/router/souvenir');
+var rolesRouter = require('./src/router/roles');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
@@ -94,7 +95,8 @@ app.use('/faq-dash', faqDashboardRouter);
 app.use('/news_gallery', newsGallery);
 app.use('/user-dash', userDashRouter);
 app.use('/accommodation-dash', accommodationDashRouter);
-app.use('/souvenir-dash', souvenirDashRouter)
+app.use('/souvenir-dash', souvenirDashRouter);
+app.use('/roles', rolesRouter);
 
 // MEDIA ROUTER
 app.use('/media', mediaRouter);

@@ -1,0 +1,132 @@
+<%-include("../partials/header.ejs",{ title: is_edit ? "Edit Role" : "Create Role" })-%>
+
+<div>
+  <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
+  <%-include("../partials/dashboard/sidebar.ejs")-%>
+  <main>
+  <div class="p-4 sm:ml-64">
+    <div class="p-4 mt-14 ">
+        <div class="flex justify-between pb-5">
+            <h1 class="font-bold text-xl sm:text-2xl"><%= is_edit ? "Edit Role" : "Create Role" %></h1>
+            <a href="/roles" class="text-gray-500 hover:text-gray-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+            </a>
+        </div>
+
+        <div class="w-full max-w-full p-4 bg-white rounded-lg shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
+            <form class="mx-auto" method="POST" action="<%= is_edit ? '/roles/update/' + role.id : '/roles/create' %>" id="role-form">
+                <!-- Basic Information -->
+                <div class="mb-8">
+                    <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Role Information</h2>
+
+                    <div class="mb-5">
+                        <label for="name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                            Role Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="name" name="name" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                               placeholder="Enter role name" value="<%= role ? role.name : '' %>" required>
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
+                        <textarea id="description" rows="3" name="description" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                  placeholder="Enter role description"><%= role ? role.description : '' %></textarea>
+                    </div>
+                </div>
+
+                <!-- Permissions -->
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Permissions</h2>
+                        <div class="flex items-center space-x-2">
+                            <button type="button" onclick="selectAllPermissions(true)" class="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">
+                                Select All
+                            </button>
+                            <span class="text-gray-500">|</span>
+                            <button type="button" onclick="selectAllPermissions(false)" class="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">
+                                Deselect All
+                            </button>
+                        </div>
+                    </div>
+
+                    <% Object.keys(groupedPermissions).forEach(function(groupName) { %>
+                        <div class="mb-6">
+                            <h3 class="text-md font-medium text-gray-900 dark:text-white mb-3">
+                                <%= groupName %>
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <% groupedPermissions[groupName].forEach(function(permission) { %>
+                                    <div class="flex items-start">
+                                        <input id="perm_<%= permission.id %>"
+                                               type="checkbox"
+                                               name="permissions"
+                                               value="<%= permission.id %>"
+                                               class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600 mt-1"
+                                               <%= role && permission.assigned ? 'checked' : '' %>>
+                                        <label for="perm_<%= permission.id %>" class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300 cursor-pointer">
+                                            <div class="font-semibold"><%= permission.name %></div>
+                                            <% if (permission.description) { %>
+                                                <div class="text-xs text-gray-500 dark:text-gray-400"><%= permission.description %></div>
+                                            <% } %>
+                                        </label>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <div class="flex justify-end space-x-3">
+                    <a href="/roles" class="px-5 py-2.5 text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-blue-300 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:bg-gray-600 dark:focus:ring-gray-600">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-5 py-2.5 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+                        <%= is_edit ? 'Update Role' : 'Create Role' %>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+  </div>
+  </main>
+</div>
+
+<script>
+function selectAllPermissions(select) {
+    const checkboxes = document.querySelectorAll('input[name="permissions"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = select;
+    });
+}
+
+// Form submission validation
+document.getElementById('role-form').addEventListener('submit', function(e) {
+    const name = document.getElementById('name').value.trim();
+
+    if (!name) {
+        e.preventDefault();
+        alert('Role name is required');
+        return;
+    }
+
+    if (name.length < 2) {
+        e.preventDefault();
+        alert('Role name must be at least 2 characters long');
+        return;
+    }
+
+    // Optional: You can validate that at least one permission is selected
+    const selectedPermissions = document.querySelectorAll('input[name="permissions"]:checked');
+    if (selectedPermissions.length === 0) {
+        const confirmed = confirm('No permissions selected. Do you want to create this role without any permissions?');
+        if (!confirmed) {
+            e.preventDefault();
+            return;
+        }
+    }
+});
+</script>
+
+<%-include("../partials/footer.ejs")-%>
