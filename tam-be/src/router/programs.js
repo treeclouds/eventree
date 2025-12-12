@@ -14,7 +14,7 @@ const { user } = require('pg/lib/defaults');
 const ejs = require('ejs');
 const QRCode = require('qrcode');
 const { uploadFile } = require('../config/upload_configuration');
-const { generateQr } = require('../config/generate_qr');
+const { generateQrWithText } = require('../config/generate_qr');
 const crypto = require('crypto');
 const fs = require('fs');
 const { publicFolderPath } = require('../../config');
@@ -34,7 +34,7 @@ router.post('/update/:id', async (req, res) => {
             start_time, end_time, dress_code_description_id,
             dress_code_description_en, rules, program_id,
             information_id, information_en, dc_rules_id,
-            dc_rules_en, program_rules_id, program_rules_en
+            dc_rules_en, program_rules_id, program_rules_en, access_pass
         } = req.body;
 
 
@@ -56,7 +56,8 @@ router.post('/update/:id', async (req, res) => {
             address, venue, latitude, longitude, date,
             start_time, end_time, program_rules,
             image: uploadedFiles.programImage,
-            setting_layout: uploadedFiles.settingImage
+            setting_layout: uploadedFiles.settingImage,
+            access_pass: access_pass ? access_pass.trim() : null
         });
 
 
@@ -128,7 +129,7 @@ router.post('/create', async (req, res, next) => {
         var programPublic = 'program/';
         var settingPublic = 'setting_layout/';
         var dresscodePublic = 'dress_code/';
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_id, program_rules_en } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_id, program_rules_en, access_pass } = req.body;
         const activity_id = req.body['activity_id[]'];
         const activity_en = req.body['activity_en[]'];
         const rundown_time = req.body['rundown_time'];
@@ -158,8 +159,16 @@ router.post('/create', async (req, res, next) => {
             }
         }
 
-        const uniquePass = uuidv4().substring(0, 5).toUpperCase();
-        const accessPass = crypto.createHash('sha256').update(uniquePass).digest('hex').substring(0, 5).toUpperCase();
+        // Use provided access_pass or generate random if empty
+        const accessPass = access_pass && access_pass.trim() ? access_pass.trim().toUpperCase() :
+          (() => {
+            const uniquePass = uuidv4().substring(0, 3).toUpperCase();
+            return crypto.createHash('sha256').update(uniquePass).digest('hex')
+              .substring(0, 3)
+              .split('')
+              .map(c => String.fromCharCode(65 + (parseInt(c, 16) % 26)))
+              .join('');
+          })();
         const program_rules_id_arr = program_rules_id.split(", ").map(item => item.trim());
         const program_rules_en_arr = program_rules_en.split(", ").map(item => item.trim());
         const insertProgram = await connect.query(`
@@ -192,7 +201,8 @@ router.post('/create', async (req, res, next) => {
             `, [insertProgram.rows[0].id, title_id, title_en]);
         }
 
-        var generatedQR = await generateQr(accessPass, insertProgram.rows[0].id);
+        // var generatedQR = await generateQrWithText(accessPass, insertProgram.rows[0].id);
+        var generatedQR = await generateQrWithText(title_en, insertProgram.rows[0].id);
 
         await connect.query(`
             UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
@@ -628,7 +638,8 @@ router.post('/re-generate/:id', async (req, res, next) => {
             SELECT * FROM tbl_programs WHERE id =  $1    
         `, [id]);
         if (checkProgram.rows[0].qr_data) {
-            var generatedQR = await generateQr(checkProgram.rows[0].access_pass, id);
+            // var generatedQR = await generateQrWithText(checkProgram.rows[0].access_pass, id);
+            var generatedQR = await generateQrWithText(checkProgram.rows[0].title_en, id);
 
             setTimeout((async () => {
                 const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
@@ -648,7 +659,9 @@ router.post('/re-generate/:id', async (req, res, next) => {
         }
 
         req.flash('success', 'Qr created successfully!');
-        return res.redirect('/program/detail/' + id);
+        setTimeout(() => {
+            return res.redirect('/program/detail/' + id);
+        }, 3000);
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/program/detail/', +id);

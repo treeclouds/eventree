@@ -2,7 +2,7 @@ const { uploadFile } = require('../config/upload_configuration');
 const path = require('path');
 const { getRandFileName } = require('../config/rand_filename');
 const fs = require('fs');
-const { generateQr } = require('./generate_qr');
+const { generateQrWithText } = require('./generate_qr');
 
 module.exports = {
     normalizeArrayInput: (input) => {
@@ -35,20 +35,23 @@ module.exports = {
 
     updateMainProgram: async (connect, data) => {
         console.log(data);
-        const query = `
-            UPDATE tbl_programs SET 
-                title_id = $1, title_en = $2,
-                description_id = $3, description_en = $4,
-                address = $5, venue = $6,
-                latitude = $7, longitude = $8,
-                date = $9, start_time = $10,
-                end_time = $11, rules_id = $12,
-                rules_en = $13
-                ${data.image ? ', image = $14' : ''}
-                 ${data.setting_layout ? ', setting_layout = $' + (data.image ? '15' : '14') : ''}
-          WHERE id::TEXT = $${data.image && data.setting_layout ? '16' :
-                data.image || data.setting_layout ? '15' : '14'}
-        `;
+
+        // Build update fields dynamically
+        const updateFields = [
+            'title_id = $1',
+            'title_en = $2',
+            'description_id = $3',
+            'description_en = $4',
+            'address = $5',
+            'venue = $6',
+            'latitude = $7',
+            'longitude = $8',
+            'date = $9',
+            'start_time = $10',
+            'end_time = $11',
+            'rules_id = $12',
+            'rules_en = $13'
+        ];
 
         const values = [
             data.title_id, data.title_en,
@@ -60,12 +63,29 @@ module.exports = {
             data.program_rules.en
         ];
 
+        let paramIndex = 14;
+
+        // Add optional fields
+        if (data.access_pass) {
+            updateFields.push(`access_pass = $${paramIndex}`);
+            values.push(data.access_pass.toUpperCase());
+            paramIndex++;
+        }
+
         if (data.image) {
+            updateFields.push(`image = $${paramIndex}`);
             values.push(data.image);
+            paramIndex++;
         }
+
         if (data.setting_layout) {
+            updateFields.push(`setting_layout = $${paramIndex}`);
             values.push(data.setting_layout);
+            paramIndex++;
         }
+
+        // Add WHERE clause
+        const query = `UPDATE tbl_programs SET ${updateFields.join(', ')} WHERE id::TEXT = $${paramIndex}`;
         values.push(data.id);
 
         await connect.query(query, values);
@@ -178,7 +198,7 @@ module.exports = {
         );
 
         if (checkProgram.rows[0]?.qr_data) {
-            const generatedQR = await generateQr(checkProgram.rows[0].access_pass, programId);
+            const generatedQR = await generateQrWithText(checkProgram.rows[0].access_pass, programId);
 
 
             try {
@@ -216,35 +236,7 @@ module.exports = {
 
     generateQr: async (accessPass, programId) => {
         try {
-
-            const randomString = crypto.randomBytes(8).toString('hex');
-            const fileName = `qr_${programId}_${randomString}.png`;
-
-
-            const publicPath = path.resolve(__dirname, 'public');
-            const qrPath = path.join(publicPath, fileName);
-
-
-            const qrOptions = {
-                errorCorrectionLevel: 'H',
-                type: 'png',
-                quality: 0.92,
-                margin: 1,
-                width: 300,
-                color: {
-                    dark: '#000000',
-                    light: '#ffffff'
-                }
-            };
-
-            await QRCode.toFile(qrPath, accessPass, qrOptions);
-
-            const storageKey = `qr_codes/${programId}/${fileName}`;
-
-            return {
-                name: fileName,
-                key: storageKey
-            };
+            return await generateQrWithText(accessPass, programId);
         } catch (error) {
             console.error('Error generating QR code:', error);
             throw new Error('Failed to generate QR code');
