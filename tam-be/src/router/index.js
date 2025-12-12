@@ -8,6 +8,7 @@ const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 const { generateQr } = require('../config/generate_qr');
 const souvenirStatsRouter = require('./souvenir_stats');
+const { getAllRoles, getUserRoles, getUserPermissions, assignRolesToUser } = require('../config/role_helpers');
 
 router.post('/upload-file', async (req, res) => {
     const { image } = req.files;
@@ -182,10 +183,33 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
         `, [id]);
 
         const souvenirList = await connect.query(`
-            SELECT * FROM tbl_souvenir     
+            SELECT * FROM tbl_souvenir
         `);
 
-        res.render('master-users/forms', { user: req.user, listUser: users.rows, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0] ?? null, data: user.rows[0], parentUser: userParent.rows, userSouvenir: userSouvenir.rows[0] ?? null, souvenir: souvenirList.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        // Get roles and permissions data
+        const [allRoles, userRoles, userPermissions] = await Promise.all([
+            getAllRoles(),
+            getUserRoles(id),
+            getUserPermissions(id)
+        ]);
+
+        res.render('master-users/forms', {
+            user: req.user,
+            listUser: users.rows,
+            accommodation: accommodation.rows,
+            userAccommodation: userAccommodation.rows[0] ?? null,
+            userData: user.rows[0] ?? null,
+            data: user.rows[0],
+            parentUser: userParent.rows,
+            userSouvenir: userSouvenir.rows[0] ?? null,
+            souvenir: souvenirList.rows,
+            allRoles: allRoles,
+            userRoles: userRoles,
+            userPermissions: userPermissions,
+            is_edit: 1,
+            successMessage: req.flash('success')[0] ?? null,
+            failureMessage: req.flash('failure')[0] ?? null
+        });
     } catch (e) {
         req.flash('failure', e);
         console.log(e);
@@ -216,10 +240,28 @@ router.get('/users/add', dashboardMiddleware, async (req, res) => {
         `);
 
         const souvenirList = await connect.query(`
-            SELECT * FROM tbl_souvenir    
+            SELECT * FROM tbl_souvenir
         `);
 
-        res.render('master-users/forms', { user: req.user, listUser: null, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, userSouvenir: null, souvenir: souvenirList.rows, userData: null, userAccommodation: null, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        // Get all roles for new user
+        const allRoles = await getAllRoles();
+
+        res.render('master-users/forms', {
+            user: req.user,
+            listUser: null,
+            accommodation: accommodation.rows,
+            parentUser: user.rows,
+            is_edit: 0,
+            userSouvenir: null,
+            souvenir: souvenirList.rows,
+            userData: null,
+            userAccommodation: null,
+            allRoles: allRoles,
+            userRoles: [],
+            userPermissions: [],
+            successMessage: req.flash('success')[0] ?? null,
+            failureMessage: req.flash('failure')[0] ?? null
+        });
     } catch (e) {
         console.log(e);
         req.flash('failure', e);
