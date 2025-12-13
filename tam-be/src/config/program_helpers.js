@@ -53,14 +53,18 @@ module.exports = {
             'rules_en = $13'
         ];
 
+        // Ensure arrays are properly JSON serialized for PostgreSQL JSONB
+        const rulesIdJson = JSON.stringify(data.program_rules.id);
+        const rulesEnJson = JSON.stringify(data.program_rules.en);
+
         const values = [
             data.title_id, data.title_en,
             data.description_id, data.description_en,
             data.address, data.venue,
             data.latitude, data.longitude,
             data.date, data.start_time,
-            data.end_time, data.program_rules.id,
-            data.program_rules.en
+            data.end_time, rulesIdJson,
+            rulesEnJson
         ];
 
         let paramIndex = 14;
@@ -119,27 +123,31 @@ module.exports = {
 
         console.log(data.image);
 
+        // Ensure arrays are properly JSON serialized for PostgreSQL JSONB
+        const rulesIdJson = JSON.stringify(data.rules.id);
+        const rulesEnJson = JSON.stringify(data.rules.en);
+
         if (check.rowCount === 0) {
             await connect.query(`
                 INSERT INTO tbl_program_dress_code(
-                    program_id, title_id, title_en, 
+                    program_id, title_id, title_en,
                     image, rules_id, rules_en
                 )
                 VALUES($1, $2, $3, $4, $5, $6)
             `, [
                 data.program_id, data.title_id, data.title_en,
-                data.image, data.rules.id, data.rules.en
+                data.image, rulesIdJson, rulesEnJson
             ]);
         } else {
             await connect.query(`
-                UPDATE tbl_program_dress_code 
+                UPDATE tbl_program_dress_code
                 SET title_id = $1, title_en = $2,
                     rules_id = $3, rules_en = $4
                     ${data.image ? ', image = $5' : ''}
                 WHERE id = $${data.image ? '6' : '5'}
             `, [
                 data.title_id, data.title_en,
-                data.rules.id, data.rules.en,
+                rulesIdJson, rulesEnJson,
                 ...(data.image ? [data.image] : []),
                 check.rows[0].id
             ]);
@@ -198,7 +206,7 @@ module.exports = {
         );
 
         if (checkProgram.rows[0]?.qr_data) {
-            const generatedQR = await generateQrWithText(checkProgram.rows[0].access_pass, programId);
+            const generatedQR = await generateQrWithText(checkProgram.rows[0].access_pass, programId, checkProgram.rows[0].title_en,);
 
 
             try {

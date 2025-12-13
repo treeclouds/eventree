@@ -42,13 +42,17 @@ const HomeComponent = () => {
   const profileDetail = localStorage.getItem("user");
   const user = profileDetail ? JSON.parse(profileDetail) : null;
   const getNearestProgramId = (programs) => {
+    if (!programs || programs.length === 0) {
+      return null;
+    }
     const today = moment(); // Get today's date using moment
-    return programs.reduce((nearest, current) =>
+    const nearestProgram = programs.reduce((nearest, current) =>
       moment(current.date).isSameOrAfter(today) &&
       moment(current.date).diff(today) < moment(nearest.date).diff(today)
         ? current
         : nearest
-    ).program_id;
+    );
+    return nearestProgram.program_id;
   };
 
   const [accesPass, setAccessPass] = useState("");

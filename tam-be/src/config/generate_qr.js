@@ -35,7 +35,7 @@ module.exports = {
     },
 
     // New function to generate QR code with text
-    generateQrWithText: async (accessPass, programId) => {
+    generateQrWithText: async (accessPass, programId, title='') => {
         try {
             const rand = await getRandFileName();
             const fileName = `qr_${programId}_${rand}.png`;
@@ -71,11 +71,11 @@ module.exports = {
             const font = await Jimp.loadFont(Jimp.FONT_SANS_32_BLACK);
 
             // Add text at bottom center
-            const textWidth = Jimp.measureText(font, accessPass);
+            const textWidth = Jimp.measureText(font, title);
             const textX = Math.max(0, (canvasWidth - textWidth) / 2);
             const textY = qrImage.bitmap.height + 15; // 15 pixels from the bottom of QR
 
-            canvas.print(font, textX, textY, accessPass);
+            canvas.print(font, textX, textY, title);
 
             // Save the final image
             await canvas.writeAsync(qrPath);

@@ -47,8 +47,8 @@ router.post('/update/:id', async (req, res) => {
 
 
         const program_rules = {
-            id: program_rules_id.split(',').map(item => item.trim()),
-            en: program_rules_en.split(',').map(item => item.trim())
+            id: program_rules_id.split(',').map(item => item.trim()).filter(item => item !== ''),
+            en: program_rules_en.split(',').map(item => item.trim()).filter(item => item !== '')
         };
 
         await updateMainProgram(connect, {
@@ -72,8 +72,8 @@ router.post('/update/:id', async (req, res) => {
 
 
         const dc_rules = {
-            id: dc_rules_id.split(',').map(item => item.trim()),
-            en: dc_rules_en.split(',').map(item => item.trim())
+            id: dc_rules_id.split(',').map(item => item.trim()).filter(item => item !== ''),
+            en: dc_rules_en.split(',').map(item => item.trim()).filter(item => item !== '')
         };
         console.log(uploadedFiles);
         await upsertProgramDressCode(connect, {
@@ -169,11 +169,16 @@ router.post('/create', async (req, res, next) => {
               .map(c => String.fromCharCode(65 + (parseInt(c, 16) % 26)))
               .join('');
           })();
-        const program_rules_id_arr = program_rules_id.split(", ").map(item => item.trim());
-        const program_rules_en_arr = program_rules_en.split(", ").map(item => item.trim());
+        const program_rules_id_arr = program_rules_id.split(", ").map(item => item.trim()).filter(item => item !== '');
+        const program_rules_en_arr = program_rules_en.split(", ").map(item => item.trim()).filter(item => item !== '');
+
+        // Convert arrays to JSON strings for PostgreSQL JSONB
+        const rulesIdJson = JSON.stringify(program_rules_id_arr);
+        const rulesEnJson = JSON.stringify(program_rules_en_arr);
+
         const insertProgram = await connect.query(`
             INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass,rules_id, rules_en)
-            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14, $15, $16)  
+            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14, $15, $16)
             RETURNING id
         `, [
             title_id,
@@ -190,8 +195,8 @@ router.post('/create', async (req, res, next) => {
             settingImage,
             programImage,
             accessPass,
-            program_rules_id_arr,
-            program_rules_en_arr
+            rulesIdJson,
+            rulesEnJson
         ]);
 
         if (information_id && information_en) {
@@ -202,7 +207,7 @@ router.post('/create', async (req, res, next) => {
         }
 
         // var generatedQR = await generateQrWithText(accessPass, insertProgram.rows[0].id);
-        var generatedQR = await generateQrWithText(title_en, insertProgram.rows[0].id);
+        var generatedQR = await generateQrWithText(accessPass, insertProgram.rows[0].id, title_en);
 
         await connect.query(`
             UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
@@ -218,12 +223,17 @@ router.post('/create', async (req, res, next) => {
         // }
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
-            const dc_rules_id_arr = dc_rules_id.split(", ").map(item => item.trim());
-            const dc_rules_en_arr = dc_rules_en.split(", ").map(item => item.trim());
+            const dc_rules_id_arr = dc_rules_id.split(", ").map(item => item.trim()).filter(item => item !== '');
+            const dc_rules_en_arr = dc_rules_en.split(", ").map(item => item.trim()).filter(item => item !== '');
+
+            // Convert arrays to JSON strings for PostgreSQL JSONB
+            const dcRulesIdJson = JSON.stringify(dc_rules_id_arr);
+            const dcRulesEnJson = JSON.stringify(dc_rules_en_arr);
+
             await connect.query(`
             INSERT INTO tbl_program_dress_code(program_id, title_id, title_en, image, rules_id, rules_en)
-            VALUES($1, $2, $3, $4, $5, $6)    
-        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage, dc_rules_id_arr, dc_rules_en_arr]);
+            VALUES($1, $2, $3, $4, $5, $6)
+        `, [insertProgram.rows[0].id, dress_code_description_id, dress_code_description_en, dressCodeImage, dcRulesIdJson, dcRulesEnJson]);
         }
 
         var rules_parse = JSON.parse(rules);
@@ -638,8 +648,8 @@ router.post('/re-generate/:id', async (req, res, next) => {
             SELECT * FROM tbl_programs WHERE id =  $1    
         `, [id]);
         if (checkProgram.rows[0].qr_data) {
-            // var generatedQR = await generateQrWithText(checkProgram.rows[0].access_pass, id);
-            var generatedQR = await generateQrWithText(checkProgram.rows[0].title_en, id);
+            var generatedQR = await generateQrWithText(checkProgram.rows[0].access_pass, id, checkProgram.rows[0].title_en);
+            // var generatedQR = await generateQrWithText(checkProgram.rows[0].title_en, id);
 
             setTimeout((async () => {
                 const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
