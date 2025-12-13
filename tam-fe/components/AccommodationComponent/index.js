@@ -800,18 +800,37 @@ const ProgramDetail = ({ data, loading, error }) => {
                 className="map-section"
                 style={{ width: "100%", height: "100%" }}
               >
-                <APIProvider
-                  apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
-                >
-                  <Map
-                    defaultCenter={mapCenter}
-                    defaultZoom={15}
-                    gestureHandling={"greedy"}
-                    style={{ width: "100%", height: "100%" }}
+                {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? (
+                  <APIProvider
+                    apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
                   >
-                    <Marker position={mapCenter} />
-                  </Map>
-                </APIProvider>
+                    <Map
+                      defaultCenter={mapCenter}
+                      defaultZoom={15}
+                      gestureHandling={"greedy"}
+                      style={{ width: "100%", height: "100%" }}
+                    >
+                      <Marker position={mapCenter} />
+                    </Map>
+                  </APIProvider>
+                ) : (
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      backgroundColor: "#f5f5f5",
+                      color: "#666"
+                    }}
+                  >
+                    <div style={{ textAlign: "center", padding: "20px" }}>
+                      <p>Google Maps is not configured</p>
+                      <p style={{ fontSize: "14px" }}>Please add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to .env.local</p>
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="bottom-section">
                 <h2 className="heading-01 reg-text">
