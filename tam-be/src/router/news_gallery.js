@@ -53,13 +53,25 @@ router.post('/create', async (req, res) => {
             const category = categories[categoryIndex];
             let imageFiles = req.files['images' + categoryIndex];
 
-            const categoryInsert = await connect.query(`
-                INSERT INTO tbl_news_gallery_category (ng_id, name)
-                VALUES ($1, $2)    
-                RETURNING id
+            // Check if category already exists for this gallery
+            const existingCategory = await connect.query(`
+                SELECT id FROM tbl_news_gallery_category
+                WHERE ng_id = $1 AND name = $2
             `, [galleryId, category]);
 
-            const categoryId = categoryInsert.rows[0].id;
+            let categoryId;
+            if (existingCategory.rows.length > 0) {
+                // Use existing category
+                categoryId = existingCategory.rows[0].id;
+            } else {
+                // Create new category
+                const categoryInsert = await connect.query(`
+                    INSERT INTO tbl_news_gallery_category (ng_id, name)
+                    VALUES ($1, $2)
+                    RETURNING id
+                `, [galleryId, category]);
+                categoryId = categoryInsert.rows[0].id;
+            }
 
             completedSteps++;
             res.write(`data: ${JSON.stringify({
@@ -218,16 +230,28 @@ router.post('/update/:id', async (req, res) => {
             // Handle category update/insert
             if (cId && cId !== "undefined" && !cId.includes('null')) {
                 await connect.query(`
-                    UPDATE tbl_news_gallery_category SET name = $1 WHERE id = $2    
+                    UPDATE tbl_news_gallery_category SET name = $1 WHERE id = $2
                 `, [category, cId]);
                 categoryId = cId;
             } else {
-                const insert = await connect.query(`
-                    INSERT INTO tbl_news_gallery_category(ng_id, name)
-                    VALUES($1, $2)    
-                    RETURNING id
+                // Check if category already exists for this gallery
+                const existingCategory = await connect.query(`
+                    SELECT id FROM tbl_news_gallery_category
+                    WHERE ng_id = $1 AND name = $2
                 `, [id, category]);
-                categoryId = insert.rows[0].id;
+
+                if (existingCategory.rows.length > 0) {
+                    // Use existing category
+                    categoryId = existingCategory.rows[0].id;
+                } else {
+                    // Create new category
+                    const insert = await connect.query(`
+                        INSERT INTO tbl_news_gallery_category(ng_id, name)
+                        VALUES($1, $2)
+                        RETURNING id
+                    `, [id, category]);
+                    categoryId = insert.rows[0].id;
+                }
             }
 
             completedSteps++;

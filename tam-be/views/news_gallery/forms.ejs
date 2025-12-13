@@ -178,7 +178,7 @@
     }
 
     function initializeImage() {
-        const imageList = <%-gallery_image ? JSON.stringify(gallery_image) : [] %>;
+        const imageList = JSON.parse('<%- gallery_image ? JSON.stringify(gallery_image) : JSON.stringify([]) %>');
 
         imageList.forEach((e,index) => {
             var appCtn = `
@@ -435,109 +435,186 @@
     function create() {
         var titleID = $('#title_id').val();
         var titleEN = $('#title_en').val();
-        var category = $('#category').val();
         var description_id = $('#description_id').val();
         var description_en = $('#description_en').val();
         var program_id = $('#program_id').val();
-    
+
+        // Group and show summary before uploading
+        const categoryMap = new Map();
+        let totalImages = 0;
+        const categoryImages = new Map(); // To store actual images
+
+        imagesObj.forEach((item) => {
+            if (item.category && item.category.trim() !== '') {
+                const originalCategory = item.category.trim();
+                const normalizedCategory = originalCategory.toLowerCase();
+
+                if (!categoryMap.has(normalizedCategory)) {
+                    categoryMap.set(normalizedCategory, {
+                        category: originalCategory,
+                        imageCount: 0
+                    });
+                    categoryImages.set(normalizedCategory, []);
+                }
+
+                if (item.images && item.images.length > 0) {
+                    categoryMap.get(normalizedCategory).imageCount += item.images.length;
+                    categoryImages.get(normalizedCategory).push(...item.images);
+                    totalImages += item.images.length;
+                }
+            }
+        });
+
+        // Create summary message
+        let summaryMessage = `Uploading ${totalImages} image${totalImages !== 1 ? 's' : ''}`;
+        if (categoryMap.size > 0) {
+            const categoryList = Array.from(categoryMap.values())
+                .map(cat => `${cat.category} (${cat.imageCount})`)
+                .join(', ');
+            summaryMessage += ` in ${categoryMap.size} categor${categoryMap.size !== 1 ? 'ies' : 'y'}: ${categoryList}`;
+        }
+
         uploadModal.show();
-    
-        // Create initial FormData
+        updateUploadProgress(0, summaryMessage);
+
+        // Create single FormData with all data
         const formData = new FormData();
         formData.append('title_id', titleID);
         formData.append('title_en', titleEN);
-        formData.append('category', category);
         formData.append('description_id', description_id);
         formData.append('description_en', description_en);
         formData.append('program_id', program_id);
-        formData.append('removed_existing', removedExist);
 
-        let uploadPromises = [];
-        let failedUploads = [];
+        console.log('Category summary before upload:', Array.from(categoryMap.entries()));
+        console.log('Total images to upload:', totalImages);
 
-        // Process each category and its images
-        imagesObj.forEach((item, index) => {
-            if (!item.category || !item.images.length) return;
+        // Check if categories were merged
+        const totalCategoryInputs = imagesObj.filter(item => item.category && item.category.trim() !== '').length;
+        const uniqueCategories = categoryMap.size;
 
-            const categoryFormData = new FormData();
-            categoryFormData.append('category', item.category);
-        
-            // Add other form data
-            categoryFormData.append('title_id', titleID);
-            categoryFormData.append('title_en', titleEN);
-            categoryFormData.append('description_id', description_id);
-            categoryFormData.append('description_en', description_en);
-            categoryFormData.append('program_id', program_id);
+        if (totalCategoryInputs > uniqueCategories) {
+            console.log(`Category mapping: ${totalCategoryInputs} inputs -> ${uniqueCategories} unique categories`);
+            setTimeout(() => {
+                updateUploadProgress(0, `Grouped ${totalCategoryInputs} inputs into ${uniqueCategories} unique categories`);
+            }, 1000);
+        }
 
-            // Process each image in this category
-            item.images.forEach((file) => {
-                const imageFormData = new FormData(categoryFormData);
-                imageFormData.append(`images${index}`, file);
+        // Add unique categories and their images to FormData
+        let categoryIndex = 0;
+        categoryMap.forEach((categoryData, normalizedCategory) => {
+            formData.append('categories', categoryData.category);
 
-                // Create upload promise with retry
-                const uploadPromise = uploadWithRetry(
-                    "/news_gallery/create",
-                    imageFormData,
-                    (progress) => {
-                        updateUploadProgress(
-                            progress,
-                            `Uploading ${file.name} for category ${item.category}`
-                        );
-                    }
-                ).catch(error => {
-                    failedUploads.push({
-                        file: file.name,
-                        category: item.category,
-                        error: error.message
-                    });
-                });
+            const images = categoryImages.get(normalizedCategory);
+            console.log(`Sending to backend - Category "${categoryData.category}" with ${images.length} images`);
 
-                uploadPromises.push(uploadPromise);
+            // Add all images for this category
+            images.forEach((file) => {
+                formData.append(`images${categoryIndex}`, file);
             });
+
+            categoryIndex++;
         });
 
-        // Handle all uploads
-        Promise.allSettled(uploadPromises)
-            .then(results => {
-                if (failedUploads.length > 0) {
-                    // Some uploads failed
-                    let errorMessage = 'The following uploads failed:\n';
-                    failedUploads.forEach(fail => {
-                        errorMessage += `\n- ${fail.file} (${fail.category}): ${fail.error}`;
-                    });
+        // Send the upload request using jQuery AJAX
+        $.ajax({
+            url: '/news_gallery/create',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            xhr: function() {
+                const xhr = new window.XMLHttpRequest();
 
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Partial Upload Success',
-                        text: errorMessage,
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        window.location.reload();
-                    });
-                } else {
-                    // All uploads succeeded
+                // Handle upload progress
+                xhr.upload.addEventListener("progress", function(e) {
+                    if (e.lengthComputable) {
+                        const percentComplete = (e.loaded / e.total) * 100;
+                        updateUploadProgress(
+                            percentComplete,
+                            percentComplete === 100 ?
+                            "Processing upload..." :
+                            `Uploading: ${Math.round(percentComplete)}%`
+                        );
+                    }
+                }, false);
+
+                // Handle server-sent events for detailed progress
+                let lastProgressTime = 0;
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === XMLHttpRequest.LOADING) {
+                        const now = Date.now();
+                        // Limit updates to once per 100ms to prevent overwhelming
+                        if (now - lastProgressTime > 100) {
+                            lastProgressTime = now;
+
+                            try {
+                                const responseText = xhr.responseText;
+                                const lines = responseText.split('\n');
+
+                                lines.forEach(line => {
+                                    if (line.startsWith('data: ')) {
+                                        const jsonStr = line.slice(6);
+                                        if (jsonStr) {
+                                            const data = JSON.parse(jsonStr);
+
+                                            if (data.type === 'progress' || data.type === 'upload-progress') {
+                                                updateUploadProgress(
+                                                    data.progress,
+                                                    data.type === 'progress' ?
+                                                    `Processing: ${data.category || ''}` :
+                                                    `Uploading: ${data.fileName || ''}`
+                                                );
+                                            }
+                                        }
+                                    }
+                                });
+                            } catch (e) {
+                                // Silently ignore parsing errors
+                            }
+                        }
+                    }
+                };
+
+                return xhr;
+            },
+            success: function(response) {
+                updateUploadProgress(100, 'Upload completed!');
+
+                setTimeout(() => {
                     Swal.fire({
                         icon: 'success',
                         title: 'Success',
-                        text: 'All files uploaded successfully!',
+                        text: 'Gallery uploaded successfully!',
                         confirmButtonText: 'OK'
                     }).then(() => {
                         window.location.href = '/news_gallery';
                     });
+                }, 500);
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                let errorMsg = 'Upload failed';
+
+                if (jqXHR.responseJSON && jqXHR.responseJSON.message) {
+                    errorMsg = jqXHR.responseJSON.message;
+                } else if (errorThrown) {
+                    errorMsg = errorThrown;
                 }
-            })
-            .catch(error => {
-                console.error('Upload failed:', error);
+
+                updateUploadProgress(0, errorMsg);
+
                 Swal.fire({
                     icon: 'error',
                     title: 'Upload Failed',
-                    text: error.message,
+                    text: errorMsg,
                     confirmButtonText: 'OK'
                 });
-            })
-            .finally(() => {
-                uploadModal.hide();
-            });
+            },
+            complete: function() {
+                setTimeout(() => {
+                    uploadModal.hide();
+                }, 1000);
+            }
+        });
     }
 
     function updateUploadProgress(percent, message) {
@@ -556,9 +633,36 @@
     }
 
     $(document).on('input', '#category-input', function () {
-        let index = $(this).data('index'); 
-        imagesObj[index].category = $(this).val();
+        let index = $(this).data('index');
+        let value = $(this).val();
+        imagesObj[index].category = value;
 
+        // Check for duplicate categories (case-insensitive)
+        const duplicateCategories = imagesObj.filter((obj, i) =>
+            i !== index && obj.category && obj.category.toLowerCase() === value.toLowerCase()
+        );
+
+        if (duplicateCategories.length > 0 && value !== '') {
+            // Show warning with existing category info
+            // $(this).addClass('border-red-500 bg-red-50');
+            // if (!$(this).next('.duplicate-warning').length) {
+            //     const existingCategory = duplicateCategories[0].category;
+            //     $(this).after(`
+            //         <p class="duplicate-warning text-red-500 text-xs mt-1">
+            //             <i class="fas fa-exclamation-triangle"></i>
+            //             Will merge with existing category "${existingCategory}"
+            //         </p>
+            //     `);
+            // }
+        } else {
+            $(this).removeClass('border-red-500 bg-red-50');
+            $(this).next('.duplicate-warning').remove();
+        }
+    });
+
+    // Also check on blur to ensure warnings are shown
+    $(document).on('blur', '#category-input', function () {
+        $(this).trigger('input');
     });
 
 
