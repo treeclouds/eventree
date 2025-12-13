@@ -130,8 +130,8 @@ module.exports = {
                     last_login = NOW() 
                 WHERE id = $2
                 `, [true, decode.id]);
-                console.log('https://app.toyotadealerconvention.com/login/magic/' + token);
-                return res.redirect('https://app.toyotadealerconvention.com/login/magic/' + token);
+                console.log(`${process.env.APP_URL}/login/magic/` + token);
+                return res.redirect(`${process.env.APP_URL}/login/magic/` + token);
             } else {
                 return res.status(500).send({
                     status: false,

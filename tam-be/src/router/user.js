@@ -389,7 +389,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
             var data = user.rows[0];
 
 
-            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
         }
 
         req.flash('success', user.rows[0].fullname + ' invitation has been sent!');
@@ -454,7 +454,7 @@ router.post('/invite-bulk', async (req, res, next) => {
                 var data = user.rows[0];
                 console.log(data);
 
-                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
             }
         } else {
             console.log("sending to all not logged in users");
@@ -472,7 +472,7 @@ WHERE tu.type = 'MAIN' and tup.program_id = 'e9a4233d-b1fe-4cdc-bcbd-926ccc0acd3
                 var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
                 console.log('sending invitation for ' + e.email);
 
-                sendMail([e.email], `${e.fullname} Toyota Dealer Convention 2025 Invitation`, e.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+                sendMail([e.email], `${e.fullname} Toyota Dealer Convention 2025 Invitation`, e.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
             });
         }
         return res.status(200).send({
@@ -506,7 +506,7 @@ router.post('/invite-all-spouse', async (req, res, next) => {
                 [user.email],
                 `${user.fullname} Toyota Dealer Convention 2025 Invitation`,
                 user.fullname,
-                `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+                `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
             );
         }
 
