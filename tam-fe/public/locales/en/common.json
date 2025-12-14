@@ -17,6 +17,7 @@
   "seat": "Seat",
   "submit": "Submit",
   "continue": "Continue",
+  "thankyou" : "Thank you",
   "home": {
     "checkin": "Check-in",
     "scanprogram": "Scan to enter program",
@@ -72,10 +73,12 @@
     "pleasecheck": "Please check the inbox of:",
     "login": "to login using the attached link",
     "notsend": "We will not send invitation to your spouse.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "send-invitation" : "Send Invitation"
   },
   "mealplan": {
-    "header": "Meal Preference"
+    "header": "Meal Preference",
+    "description": "Please select your meal preference for your convenience"
   },
   "programdetail": {
     "upnext": "Up next",
@@ -119,6 +122,8 @@
     "errorLoading": "Error loading accommodation details:"
   },
   "souvenir": {
+    "title": "Souvenir",
+    "submit" : "Submit the Survey",
     "fill-survey": "Submit the survey and get the souvenir",
     "req-survey": "required survey",
     "req-survey-info": "submitted to claim souvenir",
@@ -168,5 +173,18 @@
     "subtitle": "Are you sure you want to log out?",
     "yes": "Yes",
     "no": "No"
+  },
+  "feedback": {
+    "thankYou": "Thank you for your participation. Don’t forget to share your feedback below."
+  },
+  "meal": {
+    "nonVegan": {
+      "label": "Non-Vegan",
+      "description": "Includes meat, dairy, and animal products"
+    },
+    "vegan": {
+      "label": "Vegan",
+      "description": "Plant-based, no animal products"
+    }
   }
 }

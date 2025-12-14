@@ -254,13 +254,22 @@ const ProgramDetail = (data) => {
               <TextField
                 fullWidth
                 label="Program's Code"
-                variant="standard" // Standard variant
+                variant="standard"
                 value={value}
-                onChange={(e) => setValue(e.target.value)}
-                error={error} // Controls the red outline
-                helperText={error ? errorMessage : "This is 5-digits code"} // Displays helper or error text
+                onChange={(e) => {
+                  const onlyNumber = e.target.value.replace(/\D/g, "").slice(0, 3);
+                  setValue(onlyNumber);
+                }}
+                error={error}
+                helperText={error ? errorMessage : "This is 3-digit code"}
                 focused
+                inputProps={{
+                  maxLength: 3,
+                  inputMode: "numeric",
+                  pattern: "[0-9]*",
+                }}
               />
+
               <Gap height="2rem" />
               <Button onClick={handleInputCodeManually}>Confirm</Button>
             </div>

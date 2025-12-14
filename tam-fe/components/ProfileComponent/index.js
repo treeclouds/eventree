@@ -31,7 +31,7 @@ const NeedHelpComponent = () => {
   const [logoutWarning, setLogoutWarning] = useState(false);
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
-  const [selectedValue, setSelectedValue] = React.useState("en");
+  const [selectedValue, setSelectedValue] = React.useState("id");
 
   useEffect(() => {
     const getProfileData = async () => {
@@ -131,20 +131,20 @@ const NeedHelpComponent = () => {
               )}
             </PaperCard>
             {profileData?.spouse && (
-  <PaperCard
-    className="item-2 p-3"
-    onClick={profileData?.user?.is_eligible_spouse ? () => toggleDrawer("drawer2") : undefined}
-  >
-    <div className="d-flex justify-content-between mb-3">
-      <img src="/icons/heel.svg" alt="heel" />
-      <img src="/icons/chevron-right.svg" alt="heel" />
-    </div>
-    <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
-    <p className="metadata-01 color-brandPrimaryBold">
-      {loading ? <Skeleton animation="wave" /> : displayValue(profileData?.spouse?.fullname)}
-    </p>
-  </PaperCard>
-)}
+              <PaperCard
+                className="item-2 p-3"
+                onClick={profileData?.user?.is_eligible_spouse ? () => toggleDrawer("drawer2") : undefined}
+              >
+                <div className="d-flex justify-content-between mb-3">
+                  <img src="/icons/heel.svg" alt="heel" />
+                  <img src="/icons/chevron-right.svg" alt="heel" />
+                </div>
+                <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
+                <p className="metadata-01 color-brandPrimaryBold">
+                  {loading ? <Skeleton animation="wave" /> : displayValue(profileData?.spouse?.fullname)}
+                </p>
+              </PaperCard>
+            )}
 
           
             <PaperCard className="item-3 p-3">
@@ -312,16 +312,6 @@ const NeedHelpComponent = () => {
               {t("profile.selectlang")}
             </p>
             <Gap height="1.5rem" />
-            <RadioLanguage onClick={() => setSelectedValue("en")}>
-              <p>English</p>
-              <Radio
-                checked={selectedValue === "en"}
-                onChange={handleChange}
-                value="en"
-                name="radio-buttons"
-                inputProps={{ "aria-label": "A" }}
-              />
-            </RadioLanguage>
             <RadioLanguage onClick={() => setSelectedValue("id")}>
               <p>Bahasa Indonesia</p>
               <Radio
@@ -332,6 +322,17 @@ const NeedHelpComponent = () => {
                 inputProps={{ "aria-label": "B" }}
               />
             </RadioLanguage>
+            <RadioLanguage onClick={() => setSelectedValue("en")}>
+              <p>English</p>
+              <Radio
+                checked={selectedValue === "en"}
+                onChange={handleChange}
+                value="en"
+                name="radio-buttons"
+                inputProps={{ "aria-label": "A" }}
+              />
+            </RadioLanguage>
+
           </div>
           <DrawerFooter>
             <Button
