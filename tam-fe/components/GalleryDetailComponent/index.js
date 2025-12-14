@@ -179,36 +179,101 @@ const GalleryComponent = () => {
         </ImageListWrapper>
       ) : (
         <ImageListWrapper>
-          {results?.images?.map((val, index) => (
-            <div onClick={handleOpen} key={index}>
-              <Image
-                src={`${IMAGE_URL_BASE}${val}`} // Optimized image URL
-                alt={`Image ${index}`}
-                width={300} // Adjust dimensions based on your layout
-                height={200} // Adjust dimensions based on your layout
-                placeholder="blur" // Optional: Blur effect while loading
-                blurDataURL={`${IMAGE_URL_BASE}${val}?w=10&q=10`} // Low-quality preview
-                quality={75} // Set quality to balance performance and clarity
-                unoptimized
-                onClick={() => setSelectImagetoZoom(`${IMAGE_URL_BASE}${val}`)}
-              />
-            </div>
-          ))}
+          {results?.images?.map((val, index) => {
+            // Use thumbnail if available for the initial view
+            const thumbnailUrl = results?.thumbnails?.[index]
+              ? `${IMAGE_URL_BASE}${results.thumbnails[index]}`
+              : `${IMAGE_URL_BASE}${val}`;
+
+            return (
+              <div onClick={handleOpen} key={index}>
+                <Image
+                  src={thumbnailUrl} // Use thumbnail for grid display
+                  alt={`Image ${index}`}
+                  width={300}
+                  height={200}
+                  placeholder="blur"
+                  blurDataURL={`${thumbnailUrl}?w=10&q=10`} // Use thumbnail for blur placeholder
+                  quality={75}
+                  unoptimized
+                  onClick={() => setSelectImagetoZoom(`${IMAGE_URL_BASE}${val}`)} // Full size for modal
+                />
+              </div>
+            );
+          })}
           {loading && <p>Loading more...</p>}
           {!hasMore && <p>No more data to load.</p>}
         </ImageListWrapper>
       )}
 
       <Gap height="5rem" />
-      <Modal open={open} onClose={handleClose}>
-        <Box sx={style}>
-          <div style={{ position: "relative" }}>
-            <ImageContainer>
-              <img src={selectImagetoZoom} alt={`Image ${currentSlide}`} />
-            </ImageContainer>
+      <Modal
+        open={open}
+        onClose={handleClose}
+        sx={{
+          '& .MuiModal-backdrop': {
+            backgroundColor: 'rgba(0, 0, 0, 0.95)'
+          }
+        }}
+      >
+        <Box sx={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '90%',
+          height: '90%',
+          maxWidth: '1200px',
+          maxHeight: '800px',
+          bgcolor: 'transparent',
+          p: 0,
+          outline: 'none'
+        }}>
+          <div style={{
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <img
+              src={selectImagetoZoom}
+              alt={`Image ${currentSlide}`}
+              style={{
+                maxWidth: '100%',
+                maxHeight: '100%',
+                objectFit: 'contain'
+              }}
+            />
+
+            <button
+              onClick={handleClose}
+              style={{
+                position: 'absolute',
+                top: '-15px',
+                right: '0',
+                background: 'none',
+                border: 'none',
+                color: 'white',
+                fontSize: '30px',
+                cursor: 'pointer',
+                padding: '0'
+              }}
+            >
+              ×
+            </button>
 
             <Button
               onClick={() => downloadImage(selectImagetoZoom, "Event Image")}
+              style={{
+                position: 'absolute',
+                bottom: '-10px',
+                right: '0',
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: 'white',
+                border: '1px solid rgba(255, 255, 255, 0.3)'
+              }}
             >
               Download
             </Button>

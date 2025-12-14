@@ -44,13 +44,24 @@ const GalleryComponent = () => {
               <Carousel>
                 {val?.images?.length > 0 ? (
                   val?.images?.slice(0, 3)?.map((val2, index2) => {
+                    // Use thumbnail if available, otherwise use original image
+                    const thumbnailUrl = val?.thumbnails?.[index2]
+                      ? `${IMAGE_URL_BASE}${val.thumbnails[index2]}`
+                      : `${IMAGE_URL_BASE}${val2}`;
+
                     return (
                       <img
-                        src={`${IMAGE_URL_BASE}${val2}`}
+                        src={thumbnailUrl}
                         key={index2}
                         alt="example"
                         onClick={() => handleClick(val.id)}
-
+                        // Load full size image on click for quality
+                        onMouseEnter={(e) => {
+                          e.target.src = `${IMAGE_URL_BASE}${val2}`;
+                        }}
+                        onMouseLeave={(e) => {
+                          e.target.src = thumbnailUrl;
+                        }}
                       />
                     );
                   })

@@ -638,20 +638,21 @@ router.get('/news_gallery/edit/:id', dashboardMiddleware, async (req, res, next)
         `, [id]);
 
         const newsGalleryCategory = await connect.query(`
-            SELECT 
+            SELECT
                 tbl_news_gallery_category.id as id,
                 tbl_news_gallery_category.name as category,
-                ARRAY_AGG(tbl_news_gallery_image.image) AS image_list,
-                ARRAY_AGG(tbl_news_gallery_image.id) AS image_id_list
-             FROM 
-                tbl_news_gallery_category 
-            LEFT JOIN 
+                COALESCE(ARRAY_AGG(tbl_news_gallery_image.image) FILTER (WHERE tbl_news_gallery_image.image IS NOT NULL), ARRAY[]::text[]) AS image_list,
+                COALESCE(ARRAY_AGG(tbl_news_gallery_image.thumbnail) FILTER (WHERE tbl_news_gallery_image.thumbnail IS NOT NULL), ARRAY[]::text[]) AS thumbnail_list,
+                COALESCE(ARRAY_AGG(tbl_news_gallery_image.id) FILTER (WHERE tbl_news_gallery_image.id IS NOT NULL), ARRAY[]::uuid[]) AS image_id_list
+             FROM
+                tbl_news_gallery_category
+            LEFT JOIN
                 tbl_news_gallery_image
             ON
                 tbl_news_gallery_image.category_id=tbl_news_gallery_category.id
-            WHERE 
-                tbl_news_gallery_category.ng_id = $1  
-            GROUP BY 
+            WHERE
+                tbl_news_gallery_category.ng_id = $1
+            GROUP BY
                 tbl_news_gallery_category.id
         `, [id]);
 

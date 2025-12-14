@@ -1,7 +1,7 @@
 var express = require('express');
 var router = express.Router();
 const pool = require('../config/connect');
-const { uploadFile } = require('../config/upload_configuration');
+const { uploadFile, uploadWithThumbnail } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 
@@ -23,8 +23,8 @@ router.post('/create', async (req, res) => {
         await connect.query('BEGIN');
 
         const insert = await connect.query(`
-            INSERT INTO tbl_news_gallery (title_id, title_en, description_id, description_en, program_id) 
-            VALUES($1, $2, $3, $4, $5)   
+            INSERT INTO tbl_news_gallery (title_id, title_en, description_id, description_en, program_id)
+            VALUES($1, $2, $3, $4, $5)
             RETURNING id
         `, [title_id, title_en, description_id, description_en, program_id]);
 
@@ -93,23 +93,25 @@ router.post('/create', async (req, res) => {
                 const extension = path.extname(file.name);
                 const imageName = `${imagePath}${randName}${extension}`;
 
-                const progressCallback = (percentage) => {
+                const progressCallback = (percentage, fileName = file.name) => {
                     res.write(`data: ${JSON.stringify({
                         type: 'upload-progress',
                         category,
                         categoryIndex,
                         fileIndex,
-                        fileName: file.name,
+                        fileName: fileName,
                         progress: percentage
                     })}\n\n`);
                 };
 
-                await uploadFile(file, imageName, progressCallback);
+                // Upload both original and thumbnail
+                const uploadResult = await uploadWithThumbnail(file, imageName, progressCallback);
+                const thumbnailPath = uploadResult.thumbnail;
 
                 await connect.query(`
-                    INSERT INTO tbl_news_gallery_image(image, ng_id, category_id, category)
-                    VALUES($1, $2, $3, $4)    
-                `, [imageName, galleryId, categoryId, category]);
+                    INSERT INTO tbl_news_gallery_image(image, thumbnail, ng_id, category_id, category)
+                    VALUES($1, $2, $3, $4, $5)
+                `, [imageName, thumbnailPath, galleryId, categoryId, category]);
 
                 completedSteps++;
                 res.write(`data: ${JSON.stringify({
@@ -138,194 +140,7 @@ router.post('/create', async (req, res) => {
     }
 });
 
-
-router.post('/update/:id', async (req, res) => {
-    // Set SSE headers
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader("Connection", "keep-alive");
-
-    const connect = await pool.connect();
-    try {
-        const imagePath = 'news_gallery/';
-        const { program_id, title_id, title_en, description_en, description_id } = req.body;
-        let categories = req.body.categories;
-        let category_id = req.body.category_id;
-        let removed_existing = req.body.removed_existing;
-        const { id } = req.params;
-
-        // Normalize arrays
-        if (!Array.isArray(categories)) {
-            categories = [categories];
-            category_id = [category_id];
-        }
-        if (!Array.isArray(removed_existing)) {
-            removed_existing = [removed_existing];
-        }
-
-        await connect.query('BEGIN');
-
-        // Send start event
-        res.write(`data: ${JSON.stringify({ type: 'start', galleryId: id })}\n\n`);
-
-        // Calculate total steps
-        let totalFiles = 0;
-        let completedSteps = 0;
-        const fileCounts = {};
-
-        // Count total files across all categories
-        for (let categoryIndex = 0; categoryIndex < categories.length; categoryIndex++) {
-            let imageFiles = req.files?.[`images${categoryIndex}`] || [];
-            if (!Array.isArray(imageFiles)) {
-                imageFiles = [imageFiles];
-            }
-            fileCounts[categoryIndex] = imageFiles.length;
-            totalFiles += imageFiles.length;
-        }
-
-        // Calculate total steps (removals + main update + categories + files)
-        let totalSteps = (removed_existing?.length || 0) + 1 + categories.length + totalFiles;
-
-        // Handle removals
-        if (removed_existing) {
-            for (const e of removed_existing) {
-                await connect.query(`
-                    DELETE FROM tbl_news_gallery_category WHERE id = $1
-                `, [e]);
-
-                await connect.query(`
-                    DELETE FROM tbl_news_gallery_image WHERE category_id = $1    
-                `, [e]);
-
-                completedSteps++;
-                res.write(`data: ${JSON.stringify({
-                    type: 'progress',
-                    stage: 'removal',
-                    itemId: e,
-                    progress: Math.round((completedSteps / totalSteps) * 100)
-                })}\n\n`);
-            }
-        }
-
-        // Update main gallery entry
-        await connect.query(`
-            UPDATE tbl_news_gallery SET title_id = $1, title_en = $2, description_id = $3, description_en = $4, program_id = $5
-            WHERE id = $6   
-        `, [title_id, title_en, description_id, description_en, program_id, id]);
-
-        completedSteps++;
-        res.write(`data: ${JSON.stringify({
-            type: 'progress',
-            stage: 'main-update',
-            progress: Math.round((completedSteps / totalSteps) * 100)
-        })}\n\n`);
-
-        // Process categories and images
-        for (let categoryIndex = 0; categoryIndex < categories.length; categoryIndex++) {
-            const category = categories[categoryIndex];
-            const cId = category_id[categoryIndex];
-
-            let categoryId = null;
-
-            // Handle category update/insert
-            if (cId && cId !== "undefined" && !cId.includes('null')) {
-                await connect.query(`
-                    UPDATE tbl_news_gallery_category SET name = $1 WHERE id = $2
-                `, [category, cId]);
-                categoryId = cId;
-            } else {
-                // Check if category already exists for this gallery
-                const existingCategory = await connect.query(`
-                    SELECT id FROM tbl_news_gallery_category
-                    WHERE ng_id = $1 AND name = $2
-                `, [id, category]);
-
-                if (existingCategory.rows.length > 0) {
-                    // Use existing category
-                    categoryId = existingCategory.rows[0].id;
-                } else {
-                    // Create new category
-                    const insert = await connect.query(`
-                        INSERT INTO tbl_news_gallery_category(ng_id, name)
-                        VALUES($1, $2)
-                        RETURNING id
-                    `, [id, category]);
-                    categoryId = insert.rows[0].id;
-                }
-            }
-
-            completedSteps++;
-            res.write(`data: ${JSON.stringify({
-                type: 'progress',
-                stage: 'category-update',
-                category,
-                categoryIndex,
-                progress: Math.round((completedSteps / totalSteps) * 100)
-            })}\n\n`);
-
-            // Handle file uploads
-            if (req.files && req.files[`images${categoryIndex}`]) {
-                let imageFiles = req.files[`images${categoryIndex}`];
-                if (!Array.isArray(imageFiles)) {
-                    imageFiles = [imageFiles];
-                }
-
-                for (let fileIndex = 0; fileIndex < imageFiles.length; fileIndex++) {
-                    const file = imageFiles[fileIndex];
-
-                    if (file) {
-                        const randName = getRandFileName();
-                        const extension = path.extname(file.name);
-                        const imageName = imagePath + randName + extension;
-
-                        // Upload with progress callback
-                        const progressCallback = (percentage) => {
-                            res.write(`data: ${JSON.stringify({
-                                type: 'upload-progress',
-                                category,
-                                categoryIndex,
-                                fileIndex,
-                                fileName: file.name,
-                                progress: percentage
-                            })}\n\n`);
-                        };
-
-                        await uploadFile(file, imageName, progressCallback);
-
-                        await connect.query(`
-                            INSERT INTO tbl_news_gallery_image(image, ng_id, category_id, category)
-                            VALUES($1, $2, $3, $4)    
-                        `, [imageName, id, categoryId, category]);
-
-                        completedSteps++;
-                        res.write(`data: ${JSON.stringify({
-                            type: 'progress',
-                            stage: 'file-upload',
-                            category,
-                            categoryIndex,
-                            fileIndex,
-                            fileName: file.name,
-                            progress: Math.round((completedSteps / totalSteps) * 100)
-                        })}\n\n`);
-                    }
-                }
-            }
-        }
-
-        await connect.query('COMMIT');
-        res.write(`data: ${JSON.stringify({ type: 'complete', galleryId: id })}\n\n`);
-        res.end();
-
-    } catch (error) {
-        await connect.query('ROLLBACK');
-        console.error(error);
-        res.write(`data: ${JSON.stringify({ type: 'error', message: error.message })}\n\n`);
-        res.end();
-    } finally {
-        await connect.release();
-    }
-});
-
+// Update route with image deletion and replacement support
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
 
@@ -367,6 +182,83 @@ router.post('/update/:id', async (req, res, next) => {
             throw new Error('Invalid array data provided');
         }
 
+        // Handle deletion of specific images - do this BEFORE the main transaction
+        console.log('req.body.deleted_images:', req.body.deleted_images);
+        console.log('typeof req.body.deleted_images:', typeof req.body.deleted_images);
+
+        // Collect all image IDs to delete
+        let imagesToDelete = [];
+
+        // Check for deleted_images from the form data
+        if (req.body.deleted_images) {
+            let deletedImagesList;
+
+            // Try to parse as JSON if it's a string
+            if (typeof req.body.deleted_images === 'string') {
+                try {
+                    deletedImagesList = JSON.parse(req.body.deleted_images);
+                    console.log('Successfully parsed deleted_images JSON');
+                } catch (e) {
+                    console.error('Failed to parse deleted_images JSON:', e);
+                    deletedImagesList = [req.body.deleted_images];
+                }
+            } else {
+                // Handle as array or single value
+                deletedImagesList = Array.isArray(req.body.deleted_images)
+                    ? req.body.deleted_images
+                    : [req.body.deleted_images];
+            }
+
+            imagesToDelete.push(...deletedImagesList);
+        }
+
+        // Also check for individual delete_image_* fields in the request body
+        Object.keys(req.body).forEach(key => {
+            if (key.startsWith('delete_image_')) {
+                const imageId = req.body[key];
+                if (imageId && !imagesToDelete.includes(imageId.toString())) {
+                    imagesToDelete.push(imageId.toString());
+                }
+            }
+        });
+
+        console.log('Final images to delete:', imagesToDelete);
+
+        // Process deletions
+        for (const imageId of imagesToDelete) {
+            if (imageId) {
+                console.log('Deleting image with ID:', imageId);
+
+                try {
+                    // First, get the image info before deletion
+                    const imageInfo = await connect.query(
+                        'SELECT image, thumbnail FROM tbl_news_gallery_image WHERE id = $1',
+                        [imageId]
+                    );
+
+                    console.log('Found image to delete:', imageInfo.rows.length);
+
+                    // Delete the specific image from database
+                    const deleteResult = await connect.query(
+                        'DELETE FROM tbl_news_gallery_image WHERE id = $1',
+                        [imageId]
+                    );
+
+                    console.log(`Delete result: ${deleteResult.rowCount} rows deleted`);
+
+                    if (imageInfo.rows.length > 0) {
+                        console.log(`Deleted image paths:`, {
+                            image: imageInfo.rows[0].image,
+                            thumbnail: imageInfo.rows[0].thumbnail
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error deleting image:', error);
+                    // Continue with other deletions even if one fails
+                }
+            }
+        }
+
         // Handle removal of existing items with transaction
         if (removed_existing?.length) {
             await connect.query('BEGIN');
@@ -390,7 +282,7 @@ router.post('/update/:id', async (req, res, next) => {
 
         // Update main gallery entry
         await connect.query(`
-            UPDATE tbl_news_gallery 
+            UPDATE tbl_news_gallery
             SET title_id = $1, title_en = $2, description_id = $3, description_en = $4, program_id = $5
             WHERE id = $6
         `, [title_id, title_en, description_id, description_en, program_id, id]);
@@ -459,13 +351,77 @@ router.post('/update/:id', async (req, res, next) => {
                     }
                 }
             }
+
+            // Handle image replacements
+            for (let j = 0; true; j++) {
+                const replaceFileKey = `replace_image_${i}_${j}`;
+                const imageIdKey = `image_id_${i}_${j}`;
+
+                console.log(`Checking for replacement: ${replaceFileKey}, ${imageIdKey}`);
+                console.log(`Files available:`, req.files ? Object.keys(req.files) : 'No files');
+                console.log(`Body keys with image_id:`, Object.keys(req.body).filter(key => key.startsWith('image_id_')));
+
+                // Check if we have both the replacement file and the image ID
+                if (req.files && req.files[replaceFileKey] && req.body[imageIdKey]) {
+                    const replaceFile = req.files[replaceFileKey];
+                    const imageId = req.body[imageIdKey];
+
+                    console.log(`Processing replacement for imageId=${imageId}, file=${replaceFile.name}`);
+
+                    try {
+                        // Get the original image info
+                        const originalImageQuery = await connect.query(
+                            'SELECT image, thumbnail FROM tbl_news_gallery_image WHERE id = $1',
+                            [imageId]
+                        );
+
+                        if (originalImageQuery.rows.length > 0) {
+                            const originalPath = originalImageQuery.rows[0].image;
+                            const extension = path.extname(replaceFile.name);
+                            const randName = getRandFileName();
+                            const imageName = imagePath + randName + extension;
+
+                            console.log(`Replacing image: old=${originalPath}, new=${imageName}`);
+
+                            // Upload new image with thumbnail
+                            const uploadResult = await uploadWithThumbnail(replaceFile, imageName);
+
+                            // Update database with new image paths
+                            const updateResult = await connect.query(
+                                'UPDATE tbl_news_gallery_image SET image = $1, thumbnail = $2 WHERE id = $3',
+                                [imageName, uploadResult.thumbnail, imageId]
+                            );
+
+                            console.log(`Update result: ${updateResult.rowCount} rows updated`);
+                            console.log(`New thumbnail path: ${uploadResult.thumbnail}`);
+                        } else {
+                            console.error(`No image found with ID: ${imageId}`);
+                        }
+                    } catch (err) {
+                        console.error(`Failed to replace image: ${err.message}`);
+                        // Continue with other images even if one fails
+                    }
+                } else {
+                    // If we don't have either the image ID or we've reached the end of the list
+                    if (!req.body[imageIdKey]) {
+                        // No image ID means we've reached the end
+                        break;
+                    }
+                    // If we have an image ID but no file and there are no files at all,
+                    // and this is likely the last item, break to prevent infinite loop
+                    if (!req.files && j > 10) {
+                        // Safety break to prevent infinite loops
+                        break;
+                    }
+                }
+            }
         }
 
-        // Send completion response
+        // Send final success response
         res.write(JSON.stringify({
             type: 'complete',
             status: true,
-            message: "Upload completed successfully!",
+            message: "Update completed successfully!",
             galleryId: id
         }));
         res.end();
@@ -496,6 +452,7 @@ router.post('/update/:id', async (req, res, next) => {
         }
     }
 });
+
 router.get('/progress', (req, res) => {
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
