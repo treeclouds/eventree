@@ -27,7 +27,7 @@ dotenv.config();
 // Serve static files from the "public" directory
 app.use(cors())
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'publifc')));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(fileUpload());

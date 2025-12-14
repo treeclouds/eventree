@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import LogoSvg from "@/assets/logo.svg";
@@ -28,7 +28,7 @@ import { updateMealPreference } from "../../services/api";
 const MealPlan = () => {
   const { t } = useTranslation("common");
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [selectedValue, setSelectedValue] = React.useState("en");
+  const [selectedValue, setSelectedValue] = React.useState("id");
 
   const router = useRouter();
   const [selected, setSelected] = useState(null);
@@ -38,17 +38,18 @@ const MealPlan = () => {
       id: 1,
       defaultIcon: "/icons/non-vegan-grey.svg",
       selectedIcon: "/icons/non-vegan-blue.svg",
-      label: "Non-Vegan",
-      description: "Includes meat, dairy, and animal products",
+      label: t("meal.nonVegan.label"),
+      description: t("meal.nonVegan.description"),
     },
     {
       id: 2,
       defaultIcon: "/icons/vegan-grey.svg",
       selectedIcon: "/icons/vegan-blue.svg",
-      label: "Vegan",
-      description: "Plant-based, no animal products",
+      label: t("meal.vegan.label"),
+      description: t("meal.vegan.description"),
     },
   ];
+
   const handleChange = (event) => {
     setSelectedValue(event.target.value);
   };
@@ -131,7 +132,7 @@ const MealPlan = () => {
             <Gap height="1rem" />
 
             <p className="title-main">
-              Please select your meal preference for your convenience
+              {t("mealplan.description")}
             </p>
 
             <Gap height="1.5rem" />
@@ -164,7 +165,7 @@ const MealPlan = () => {
               onClick={handleClick}
               disabled={selected === null || loading}
             >
-              Confirm
+              {t("spouse.confirm")}
             </CustomButton>
           </ButtonWrapper>
         </PageContainer>

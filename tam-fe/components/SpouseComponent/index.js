@@ -24,7 +24,7 @@ import { fetchUserProfile, inviteSpouse } from "@/services/api";
 
 const SpouseComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [selectedValue, setSelectedValue] = React.useState("en");
+  const [selectedValue, setSelectedValue] = React.useState("id");
   const [selectedAttend, setSelectedAttend] = React.useState("attend");
   const [isLoading, setIsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -211,8 +211,8 @@ const SpouseComponent = () => {
             {isLoading
               ? "Sending..."
               : selectedAttend === "attend"
-              ? "Send Invitation"
-              : "Continue"}
+              ? t("spouse.send-invitation")
+              : t("spouse.continue")}
           </Button>
         </PaperCard>
       </Section>

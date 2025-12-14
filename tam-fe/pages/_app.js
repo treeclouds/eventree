@@ -16,13 +16,27 @@ function MyApp({ Component, pageProps }) {
   useEffect(() => {
     const cookies = new Cookies(); // Instantiate Cookies class
     const storedLocale = cookies.get("NEXT_LOCALE"); // Get locale from cookies
+    
 
-    if (storedLocale && storedLocale !== router.locale) {
-      router.push(router.pathname, router.asPath, { locale: storedLocale });
+    if (!storedLocale) {
+      cookies.set("NEXT_LOCALE", "id", { path: "/" });
+
+      router.replace(
+        { pathname: router.pathname, query: router.query },
+        router.asPath,
+        { locale: "id" }
+      );
+      return;
     }
 
-    i18n.changeLanguage(storedLocale);
-  }, [router]);
+    if (storedLocale !== router.locale) {
+      router.replace(
+        { pathname: router.pathname, query: router.query },
+        router.asPath,
+        { locale: storedLocale }
+      );
+    }
+  }, []);
 
   return (
     <AuthGuard>

@@ -28,7 +28,7 @@ i18n
   .use(initReactI18next)
   .init({
     defaultNS: "default",
-    lng: "en",
+    lng: "id",
     fallbackLng,
     updateMissing: true,
     ns: ["default"],

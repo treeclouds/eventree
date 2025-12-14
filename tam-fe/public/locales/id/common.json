@@ -17,6 +17,7 @@
   "seat": "Kursi",
   "submit": "Kirim",
   "continue": "Lanjut",
+  "thankyou" : "Terima kasih",
   "home": {
     "checkin": "Check In",
     "scanprogram": "Scan untuk masuk program",
@@ -72,10 +73,12 @@
     "pleasecheck": "Silakan periksa kotak masuk dari:",
     "login": "untuk masuk menggunakan tautan yang dilampirkan",
     "notsend": "Kami tidak akan mengirimkan undangan kepada pasangan Anda.",
-    "continue": "Lanjutkan"
+    "continue": "Lanjutkan",
+    "send-invitation" : "Kirim Undangan"
   },
   "mealplan": {
-    "header": "Preferensi Makanan"
+    "header": "Preferensi Makanan",
+    "description": "Silakan pilih preferensi makanan Anda untuk kenyamanan Anda"
   },
   "programdetail": {
     "upnext": "Selanjutnya",
@@ -119,6 +122,8 @@
     "errorLoading": "Gagal memuat detail akomodasi:"
   },
   "souvenir": {
+    "title": "Suvenir",
+    "submit": "Kirim Survei",
     "fill-survey": "Isi survei dan dapatkan souvenir",
     "req-survey": "survei wajib",
     "req-survey-info": "dikirimkan untuk klaim souvenir",
@@ -168,5 +173,19 @@
     "subtitle": "Apakah Anda yakin ingin keluar?",
     "yes": "Ya",
     "no": "Tidak"
-  }
+  },
+  "feedback": {
+    "thankYou": "Terima kasih atas partisipasi Anda. Jangan lupa untuk membagikan masukan Anda di bawah ini."
+  },
+  "meal": {
+    "nonVegan": {
+      "label": "Non-Vegan",
+      "description": "Termasuk daging, susu, dan produk hewani"
+    },
+    "vegan": {
+      "label": "Vegan",
+      "description": "Berbasis nabati, tanpa produk hewani"
+    }
+}
+
 }
