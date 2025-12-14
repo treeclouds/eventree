@@ -1,7 +1,7 @@
 var express = require('express');
 var router = express.Router();
 const pool = require('../config/connect');
-const { uploadFile, uploadWithThumbnail } = require('../config/upload_configuration');
+const { uploadWithThumbnail } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 
@@ -330,12 +330,13 @@ router.post('/update/:id', async (req, res, next) => {
                         const extension = path.extname(file.name);
                         const imageName = imagePath + randName + extension;
 
-                        await uploadFile(file, imageName);
+                        // Upload with thumbnail
+                        const uploadResult = await uploadWithThumbnail(file, imageName);
 
                         await connect.query(`
-                            INSERT INTO tbl_news_gallery_image(image, ng_id, category_id, category)
-                            VALUES($1, $2, $3, $4)
-                        `, [imageName, id, finalCategoryId, category]);
+                            INSERT INTO tbl_news_gallery_image(image, thumbnail, ng_id, category_id, category)
+                            VALUES($1, $2, $3, $4, $5)
+                        `, [imageName, uploadResult.thumbnail, id, finalCategoryId, category]);
 
                         completedFiles++;
 
