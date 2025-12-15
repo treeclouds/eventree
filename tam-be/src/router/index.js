@@ -453,7 +453,7 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_users ORDER BY created_at DESC    
         `);
 
-        res.render('program/detail', { detail: detail.rows[0], id, user: req.user, user: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('program/detail', { detail: detail.rows[0], id, user: req.user, userProgram: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
     } finally {

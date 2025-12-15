@@ -116,7 +116,14 @@
          <% } %>
 
         <!-- Reports -->
-        <% if (user && (user.isSuperAdmin || (user.permissionsSlugs && user.permissionsSlugs.includes('view-reports')))) { %>
+        <% if 
+         (user && (user.isSuperAdmin || (user.permissionsSlugs && 
+         (user.permissionsSlugs.includes('view-reports') ||
+            user.permissionsSlugs.includes('view-checkin-reports') ||
+            user.permissionsSlugs.includes('view-souvenir-reports') ||
+            user.permissionsSlugs.includes('view-confirm-spause-reports') ||
+            user.permissionsSlugs.includes('view-survey-reports')
+        )))) { %>
         <li>
          <button type="button" class="flex items-center w-full p-2 text-base text-gray-900 transition duration-75 rounded-lg group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700" aria-controls="dropdown-example" data-collapse-toggle="dropdown-example">
                <svg class="flex-shrink-0 w-5 h-5 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 18 21">
@@ -129,25 +136,46 @@
          </button>
          <ul id="dropdown-example" class="hidden py-2 space-y-2">
                <li>
+                  <% if 
+                     (user && (user.isSuperAdmin || (user.permissionsSlugs && 
+                     (user.permissionsSlugs.includes('view-reports') ||
+                        user.permissionsSlugs.includes('view-checkin-reports')
+                  )))) { %>
                   <a href="/report/checkin" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">
                      Check-In
                   </a>
                </li>
                <li>
+                  <% } if 
+                  (user && (user.isSuperAdmin || (user.permissionsSlugs && 
+                  (user.permissionsSlugs.includes('view-reports') ||
+                     user.permissionsSlugs.includes('view-souvenir-reports')
+                  )))) { %>
                   <a href="/report/svnr-redemption" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">
                      Souvenir Redemption
                   </a>
                </li>
+               <% } if 
+                  (user && (user.isSuperAdmin || (user.permissionsSlugs && 
+                  (user.permissionsSlugs.includes('view-reports') ||
+                     user.permissionsSlugs.includes('view-confirm-spause-reports')
+                  )))) { %>
                <li>
                   <a href="/report/confirm-spouse" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">
                      Confirm Spouse
                   </a>
                </li>
+               <% } if 
+               (user && (user.isSuperAdmin || (user.permissionsSlugs && 
+               (user.permissionsSlugs.includes('view-reports') ||
+                  user.permissionsSlugs.includes('view-survey-reports')
+               )))) { %>
                <li>
                   <a href="/report/subsurvey" class="flex items-center w-full p-2 text-gray-900 transition duration-75 rounded-lg pl-11 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">
                      Survey Results
                   </a>
                </li>
+               <% } %>
          </ul>
         </li>
         <% } %>
