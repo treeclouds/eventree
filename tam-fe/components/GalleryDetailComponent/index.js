@@ -68,6 +68,10 @@ const GalleryComponent = () => {
               (image) => !prev.images.find((prevImage) => prevImage === image)
             ),
           ],
+          thumbnails: [
+            ...(prev.thumbnails || []),
+            ...(results?.result?.thumbnails || [])
+          ],
         }));
         setPage((prevPage) => prevPage + 1);
       } else {
