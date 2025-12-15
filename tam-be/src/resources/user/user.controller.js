@@ -232,9 +232,10 @@ module.exports = {
                 UPDATE 
                     tbl_users     
                 SET 
-                    meal_preferences = $1
-                WHERE id = $2
-            `, [preference, id]);
+                    meal_preferences = '${preference}',
+                    is_confirmation = TRUE
+                WHERE id::TEXT = '${id}'
+            `);
 
             return res.status(200).send({
                 status: true,

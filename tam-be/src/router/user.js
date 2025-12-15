@@ -390,6 +390,14 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
 
 
             await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
+
+             // update is_invited
+            await dbConnection.query(`
+                UPDATE tbl_users
+                SET is_invited = TRUE,
+                    updated_at = NOW()
+                WHERE id = $1
+            `, [data.id]);
         }
 
         req.flash('success', user.rows[0].fullname + ' invitation has been sent!');
@@ -429,67 +437,143 @@ router.post('/delete-user/:id', async (req, res, next) => {
         return res.redirect('/users');
     }
 });
+// router.post('/invite-bulk', async (req, res, next) => {
+//     const { list } = req.body;
+//     const dbConnection = await pool.connect();
+//     try {
+//         // var listC = Array.isArray(list) ? list : [list]
+//         let listId = [];
+//         let userIds = [];
+//         console.log(list);
 
-router.post('/invite-bulk', async (req, res, next) => {
-    const { list } = req.body;
+
+//         const listParse = JSON.parse(list);
+
+//         if (listParse.length > 0) {
+//             console.log(listParse);
+//             for (let i = 0; i < listParse.length; i++) {
+//                 const e = listParse[i];
+//                 console.log(e);
+//                 const user = await dbConnection.query(`
+//                         SELECT * FROM tbl_users WHERE id = $1 AND type = $2
+//                     `, [e, 'MAIN']);
+//                 console.log(user.rows);
+//                 var token = jwt.sign({ id: e }, process.env.SECRET_KEY);
+//                 var data = user.rows[0];
+//                 console.log(data);
+
+//                 await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+//                 userIds.push(user.id);
+//             }
+//         } else {
+//             console.log("sending to all not logged in users");
+//             // const users = await dbConnection.query(`
+//             //         SELECT * FROM tbl_users  WHERE type = $1 
+//             //     `, ['MAIN']);
+
+//             const users = await dbConnection.query(`
+//                     SELECT distinct tu.* FROM tbl_users tu 
+// left join tbl_user_program tup on tup.user_id = tu.id
+// WHERE tu.type = 'MAIN' and tup.program_id = 'e9a4233d-b1fe-4cdc-bcbd-926ccc0acd35'
+//                 `);
+
+//             users.rows.forEach((e) => {
+//                 var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
+//                 console.log('sending invitation for ' + e.email);
+
+//                 sendMail([e.email], `${e.fullname} Toyota Dealer Convention 2025 Invitation`, e.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+//             });
+//         }
+//         return res.status(200).send({
+//             status: true,
+//             message: "Invitation to all users been sent successfully!",
+//         });
+//     } catch (e) {
+//         console.log(e);
+//         return res.status(500).send({
+//             status: false,
+//             message: 'Server failure!',
+//         });
+//     } finally {
+//         dbConnection.release();
+//     }
+// });
+router.post('/invite-bulk', async (req, res) => {
     const dbConnection = await pool.connect();
+
     try {
-        // var listC = Array.isArray(list) ? list : [list]
-        let listId = [];
-        console.log(list);
+        let userIds = []; // menyimpan user yang emailnya berhasil dikirim
+        const listParse = req.body.list ? JSON.parse(req.body.list) : [];
+        let users;
 
-
-        const listParse = JSON.parse(list);
-
+        // ================================
+        // Tentukan target user
+        // ================================
         if (listParse.length > 0) {
-            console.log(listParse);
-            for (let i = 0; i < listParse.length; i++) {
-                const e = listParse[i];
-                console.log(e);
-                const user = await dbConnection.query(`
-                        SELECT * FROM tbl_users WHERE id = $1 AND type = $2
-                    `, [e, 'MAIN']);
-                console.log(user.rows);
-                var token = jwt.sign({ id: e }, process.env.SECRET_KEY);
-                var data = user.rows[0];
-                console.log(data);
-
-                await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
-            }
+            // Invite user terpilih
+            users = await dbConnection.query(`
+                SELECT * FROM tbl_users 
+                WHERE id = ANY($1) AND type = 'MAIN'
+            `, [listParse]);
         } else {
-            console.log("sending to all not logged in users");
-            // const users = await dbConnection.query(`
-            //         SELECT * FROM tbl_users  WHERE type = $1 
-            //     `, ['MAIN']);
-
-            const users = await dbConnection.query(`
-                    SELECT distinct tu.* FROM tbl_users tu 
-left join tbl_user_program tup on tup.user_id = tu.id
-WHERE tu.type = 'MAIN' and tup.program_id = 'e9a4233d-b1fe-4cdc-bcbd-926ccc0acd35'
-                `);
-
-            users.rows.forEach((e) => {
-                var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
-                console.log('sending invitation for ' + e.email);
-
-                sendMail([e.email], `${e.fullname} Toyota Dealer Convention 2025 Invitation`, e.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
-            });
+            // Invite semua user berdasarkan program
+            users = await dbConnection.query(`
+                SELECT DISTINCT tu.*
+                FROM tbl_users tu
+                LEFT JOIN tbl_user_program tup ON tup.user_id = tu.id
+                WHERE tu.type = 'MAIN'
+                AND tup.program_id = 'e9a4233d-b1fe-4cdc-bcbd-926ccc0acd35'
+            `);
         }
-        return res.status(200).send({
+
+        // ================================
+        // Kirim email undangan
+        // ================================
+        for (const user of users.rows) {
+            try {
+                const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+
+                await sendMail(
+                    [user.email],
+                    `${user.fullname} Toyota Dealer Convention 2025 Invitation`,
+                    user.fullname,
+                    `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+                );
+                // Simpan user yang berhasil dikirim email
+                userIds.push(user.id);
+            } catch (err) {
+                console.error('Failed email:', user.email);
+            }
+        }
+
+        // ================================
+        // Update status is_invited jadi true (bulk)
+        // ================================
+        if (userIds.length > 0) {
+            await dbConnection.query(`
+                UPDATE tbl_users
+                SET is_invited = TRUE,
+                    updated_at = NOW()
+                WHERE id = ANY($1)
+            `, [userIds]);
+        }
+
+        return res.json({
             status: true,
-            message: "Invitation to all users been sent successfully!",
+            message: 'Invitation process completed',
+            successCount: userIds.length
         });
+
     } catch (e) {
-        console.log(e);
-        return res.status(500).send({
+        console.error(e);
+        return res.status(500).json({
             status: false,
-            message: 'Server failure!',
+            message: 'Server failure',
         });
     } finally {
         dbConnection.release();
     }
 });
-
 router.post('/invite-all-spouse', async (req, res, next) => {
     const dbConnection = await pool.connect();
     try {
@@ -498,24 +582,48 @@ router.post('/invite-all-spouse', async (req, res, next) => {
             WHERE type = $1 AND login = false
         `, ['SPOUSE']);
 
-        for (const user of users.rows) {
-            const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
-            console.log('sending invitation for ' + user.email);
+        let invitedUserIds = []; // list UserID
 
-            await sendMail(
-                [user.email],
-                `${user.fullname} Toyota Dealer Convention 2025 Invitation`,
-                user.fullname,
-                `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
-            );
+
+        // ================================
+        // Kirim email undangan
+        // ================================
+        for (const user of users.rows) {
+            try {
+                const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+                console.log('Sending invitation for ' + user.email);
+
+                await sendMail(
+                    [user.email],
+                    `${user.fullname} Toyota Dealer Convention 2025 Invitation`,
+                    user.fullname,
+                    `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
+                );
+                // Simpan user yang berhasil dikirim email
+                invitedUserIds.push(user.id);
+            } catch (err) {
+                console.error('[INVITE-ALL-SPOUSE] Failed to send email to', user.email);
+            }
+        }
+
+        // ================================
+        // Update status is_invited jadi true (bulk)
+        // ================================
+        if (invitedUserIds.length > 0) {
+            await dbConnection.query(`
+                UPDATE tbl_users
+                SET is_invited = TRUE,
+                    updated_at = NOW()
+                WHERE id = ANY($1)
+            `, [invitedUserIds]);
         }
 
         return res.status(200).send({
             status: true,
-            message: "Invitation sent successfully to all spouses who haven't logged in!",
+            message: `Invitation sent successfully to ${invitedUserIds.length} spouses who haven't logged in!`,
         });
     } catch (e) {
-        console.log(e);
+        console.error(e);
         return res.status(500).send({
             status: false,
             message: 'Server failure!',

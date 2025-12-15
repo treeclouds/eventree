@@ -101,6 +101,29 @@ router.get('/', dashboardMiddleware, async (req, res) => {
             FROM tbl_users
         `);
 
+        /**
+         * Invite Summary
+         */
+        const inviteSummary = await connect.query(`
+            SELECT
+                COUNT(*) FILTER (WHERE is_invited = TRUE) AS total_invited,
+                COUNT(*) FILTER (
+                    WHERE is_invited = TRUE AND login = TRUE
+                ) AS invited_logged_in
+            FROM tbl_users;
+        `);
+
+        /**
+         * Confirmation Summary
+         */
+        const confirmedLoggedIn = await connect.query(`
+            SELECT COUNT(id) AS total
+            FROM tbl_users
+            WHERE login = TRUE
+            AND is_confirmation = TRUE
+        `);
+
+
         res.render('index', {
             user: req.user, data: {
                 check_in_total: userProgram.rows[0].total_user_program,
@@ -114,7 +137,10 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 loggedin_user: loggedinUser.rows[0].total ?? 0,
                 not_loggedin_user: notLoggedinUser.rows[0].total ?? 0,
                 logged_in_types: loggedInByType.rows[0],
-                meal_preferences_types: mealPreferencesByType.rows[0]
+                meal_preferences_types: mealPreferencesByType.rows[0],
+                total_invited: inviteSummary.rows[0].total_invited ?? 0,
+                invited_logged_in: inviteSummary.rows[0].invited_logged_in ?? 0,
+                confirmed_logged_in: confirmedLoggedIn.rows[0].total ?? 0
             }
         });
     } catch (e) {
