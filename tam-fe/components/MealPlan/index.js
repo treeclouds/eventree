@@ -178,19 +178,9 @@ const MealPlan = () => {
       >
         <div style={{ padding: "20px" }}>
           <p className="body-01" style={{ textAlign: "center" }}>
-            Select language
+            {t("profile.selectlang")}
           </p>
           <Gap height="1.5rem" />
-          <RadioLanguage className="p-0" onClick={() => setSelectedValue("en")}>
-            <p>English</p>
-            <Radio
-              checked={selectedValue === "en"}
-              onChange={handleChange}
-              value="en"
-              name="radio-buttons"
-              inputProps={{ "aria-label": "A" }}
-            />
-          </RadioLanguage>
           <RadioLanguage className="p-0" onClick={() => setSelectedValue("id")}>
             <p>Bahasa Indonesia</p>
             <Radio
@@ -201,9 +191,19 @@ const MealPlan = () => {
               inputProps={{ "aria-label": "B" }}
             />
           </RadioLanguage>
+          <RadioLanguage className="p-0" onClick={() => setSelectedValue("en")}>
+            <p>English</p>
+            <Radio
+              checked={selectedValue === "en"}
+              onChange={handleChange}
+              value="en"
+              name="radio-buttons"
+              inputProps={{ "aria-label": "A" }}
+            />
+          </RadioLanguage>
         </div>
         <DrawerFooter>
-          <Button onClick={handleLanguageChange}>Confirm</Button>
+          <Button onClick={handleLanguageChange}>{t("profile.confirm")}</Button>
         </DrawerFooter>
       </StyledDrawer>
     </>

@@ -58,6 +58,7 @@ export const ContentWrapper = styled.div`
     border-bottom: 1px solid ${colors.outlineSoft};
     padding: 5% 0;
   }
+  padding-bottom: 100px;
 `;
 
 export const ButtonWrapper = styled.div`
