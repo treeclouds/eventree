@@ -130,7 +130,7 @@ const NeedHelpComponent = () => {
                 </>
               )}
             </PaperCard>
-            {profileData?.spouse && (
+            {/* {profileData?.spouse && ( */}
               <PaperCard
                 className="item-2 p-3"
                 onClick={profileData?.user?.is_eligible_spouse ? () => toggleDrawer("drawer2") : undefined}
@@ -141,10 +141,17 @@ const NeedHelpComponent = () => {
                 </div>
                 <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
                 <p className="metadata-01 color-brandPrimaryBold">
-                  {loading ? <Skeleton animation="wave" /> : displayValue(profileData?.spouse?.fullname)}
+                  {loading ? (
+                    <Skeleton animation="wave" />
+                  ) : profileData?.spouse ? (
+                    displayValue(profileData.spouse.fullname)
+                  ) : (
+                    t("profile.noSpouse")
+                  )}
                 </p>
+
               </PaperCard>
-            )}
+            {/* )} */}
 
           
             <PaperCard className="item-3 p-3">

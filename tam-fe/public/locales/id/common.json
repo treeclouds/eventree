@@ -45,6 +45,7 @@
     "company": "Perusahaan",
     "personaldetail": "Detail pribadi Anda",
     "personalinfo": "Informasi Pribadi",
+    "noSpouse": "Tidak ada pasangan yang di invite",
     "logout": "Keluar"
   },
   "spouse": {

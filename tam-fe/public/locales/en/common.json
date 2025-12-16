@@ -45,6 +45,7 @@
     "company": "Company",
     "personaldetail": " Your personal details",
     "personalinfo": "Personal Information",
+    "noSpouse": "No spouse invited",
     "logout": "Logout"
   },
   "spouse": {
