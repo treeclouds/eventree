@@ -42,10 +42,8 @@ const HomeComponent = () => {
   const profileDetail = localStorage.getItem("user");
   const user = profileDetail ? JSON.parse(profileDetail) : null;
   const getNearestProgramId = (programs) => {
-    if (!programs || programs.length === 0) {
-      return null;
-    }
-    const today = moment(); // Get today's date using moment
+    if (!programs || programs.length === 0) return null; 
+    const today = moment(); 
     const nearestProgram = programs.reduce((nearest, current) =>
       moment(current.date).isSameOrAfter(today) &&
       moment(current.date).diff(today) < moment(nearest.date).diff(today)
@@ -178,7 +176,7 @@ const HomeComponent = () => {
           setWelcomeText(
             ongoingPrograms?.[0] 
               ? `${ongoingPrograms[0]?.program_name} starts at ${ongoingPrograms[0]?.time}`
-              : "Thank you for your participation, Don't forget to share your feedback below"
+              : t("feedback.thankYou")
           );
           setMyProgramData(reorderedPrograms);
           setError(null);
