@@ -245,29 +245,33 @@ module.exports = {
             `, [id]);
 
             const mandatorySurvey = await connect.query(`
-                SELECT 
+                SELECT
                     COUNT(*) as total_survey
-                FROM 
+                FROM
                     tbl_user_survey
                 LEFT JOIN
                     tbl_survey
                 ON
                     tbl_survey.id=tbl_user_survey.survey_id
-                WHERE 
-                    tbl_user_survey.user_id = $1     
+                WHERE
+                    tbl_user_survey.user_id = $1
                 AND
-                    tbl_user_survey.is_required = $2
+                    tbl_survey.is_required = $2
             `, [id, true]);
 
             const completedSurvey = await connect.query(`
-                SELECT 
-                    COUNT(tbl_user_survey.id) AS total_survey 
-                FROM    
+                SELECT
+                    COUNT(tbl_user_survey.id) AS total_survey
+                FROM
                     tbl_user_survey
-                WHERE 
-                    user_id = $1
-                AND 
-                    status = $2
+                LEFT JOIN
+                    tbl_survey
+                ON
+                    tbl_survey.id=tbl_user_survey.survey_id
+                WHERE
+                    tbl_user_survey.user_id = $1
+                AND
+                    tbl_user_survey.status = $2
             `, [id, 'COMPLETED']);
 
             var total_mandatory = mandatorySurvey.rows[0] ? mandatorySurvey.rows[0].total_survey : 0;
