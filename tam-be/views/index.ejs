@@ -1,188 +1,624 @@
 <%-include("./partials/header.ejs",{ title: "Dashboard" })-%>
 
-<div>
+<div class="min-h-screen bg-gray-50">
   <%-include("./partials/dashboard/navbar.ejs",{user:user})-%>
   <%-include("./partials/dashboard/sidebar.ejs")-%>
-  <div class="p-4 sm:ml-64">
-    <div class="p-4 mt-14 ">
-        <div class="flex justify-between pb-5">
-            <h1 class="font-bold text-xl sm:text-2xl">Dashboard</h1>
-        </div>
-       <div class="grid gap-4 grid-cols-1 xl:grid-cols-3 2xl:grid-cols-4 sm:grid-cols-2">
-        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
-          <div class="w-full">
-            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
-              User Check-In
-            </h3>
-            <span
-              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
-              ><%= data.check_in_total %></span
-            >
-            <p
-              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
-            >
-              <span
-                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
-              >
-               <%= data.not_check_in_total %>
-              </span>
-              Haven't checked in
-            </p>
-          </div>
-        </div>
-        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
-          <div class="w-full">
-            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
-              Souvenir Redemption
-            </h3>
-            <span
-              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
-              ><%= data.souvenir_redemption_total %></span
-            >
-            <p
-              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
-            >
-              <span
-                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
-              >
 
-                <%= data.souvenir_unclaimed_total %>
-              </span>
-              total souvenirs that have not been redeemed
-            </p>
-          </div>
+  <main class="p-3 sm:p-4 sm:ml-64">
+    <div class="p-3 sm:p-4 mt-14">
+      <!-- Header -->
+      <div
+        class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-gray-200 gap-3"
+      >
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-gray-900">
+            Dashboard Overview
+          </h1>
+          <p class="text-sm text-gray-500 mt-1">
+            Real-time statistics and metrics
+          </p>
         </div>
-        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
-          <div class="w-full">
-            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
-              Login
-            </h3>
-            <span
-              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"><%= data.loggedin_user %></span>
-            <p
-              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400">
-              <span class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400">
-              <%= data.not_loggedin_user %>
-              </span>
-              Not Logged In
-            </p>
-          </div>
+        <div class="text-sm text-gray-500">
+          <span class="inline-flex items-center">
+            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+            Live Data
+          </span>
         </div>
-        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
-          <div class="w-full">
-            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
-              Confirm Spouse
-            </h3>
-            <span
-              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
-              ><%= data.spouse_total %></span
-            >
-            <p
-              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
-            >
-              <span
-                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
-              >
-                <%= data.spouse_not_confirmed_total %>
-              </span>
-              total main users have not yet confirmed spouse
-            </p>
-          </div>
-        </div>
-        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
-          <div class="w-full">
-            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
-              Meal Preferences
-            </h3>
-            <span
-              class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white"
-              ><%= data.meal_preferences_total %></span
-            >
-            <p
-              class="flex items-center text-base font-normal text-gray-500 dark:text-gray-400"
-            >
-              <span
-                class="flex items-center mr-3 text-sm text-red-500 dark:text-red-400"
-              >
-              
-                <%= data.meal_preferences_empty_total %>
-              </span>
-              Total Empty Meal Preferences
-            </p>
-          </div>
-        </div>
-        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
-          <div class="w-full">
-            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
-              Meal Preferences
-            </h3>
-            <div class="flex justify-between mt-2">
-              <div>
-                <span class="text-base font-normal text-gray-500 dark:text-gray-400">Vegan:</span>
-                <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white ml-2">
-                  <%= data.meal_preferences_types?.vegan || 0 %>
-                </span>
-              </div>
-              <div>
-                <span class="text-base font-normal text-gray-500 dark:text-gray-400">Non-Vegan:</span>
-                <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white ml-2">
-                  <%= data.meal_preferences_types?.non_vegan || 0 %>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:flex dark:border-gray-700 sm:p-6 dark:bg-gray-800">
-          <div class="w-full">
-            <h3 class="text-base font-normal text-gray-500 dark:text-gray-400">
-              Logged In Users by Type
-            </h3>
-            <div class="flex justify-between mt-2">
-              <div>
-                <span class="text-base font-normal text-gray-500 dark:text-gray-400">Main:</span>
-                <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white ml-2">
-                  <%= data.logged_in_types?.main || 0 %>
-                </span>
-              </div>
-              <div>
-                <span class="text-base font-normal text-gray-500 dark:text-gray-400">Spouse:</span>
-                <span class="text-2xl font-bold leading-none text-gray-900 sm:text-3xl dark:text-white ml-2">
-                  <%= data.logged_in_types?.spouse || 0 %>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-       </div>
-        
-       <!-- <div class="w-full flex p-4 text-center bg-white border border-gray-200 rounded-lg shadow sm:p-8 dark:bg-gray-800 dark:border-gray-700 justify-center">
-          <dl class="grid max-w-screen-xl grid-cols-2 gap-8 p-4 mx-auto text-gray-900 sm:grid-cols-3 xl:grid-cols-6 dark:text-white sm:p-8 ">
-            
-            <div class="flex flex-col">
-                <dt class="mb-2 text-3xl font-extrabold"> <%= data.check_in_total %></dt>
-                <dd class="text-gray-500 dark:text-gray-400">Check-In</dd>
-            </div>
-            <div class="flex flex-col">
-                <dt class="mb-2 text-3xl font-extrabold">0</dt>
-                <dd class="text-gray-500 dark:text-gray-400">Souvenir Redemption</dd>
-            </div>
-            <div class="flex flex-col">
-                <dt class="mb-2 text-3xl font-extrabold">0</dt>
-                <dd class="text-gray-500 dark:text-gray-400">Login</dd>
-            </div>
-            <div class="flex flex-col">
-              <dt class="mb-2 text-3xl font-extrabold">0</dt>
-              <dd class="text-gray-500 dark:text-gray-400">Confirm Spouse</dd>
-            </div>
-            <div class="flex flex-col">
-              <dt class="mb-2 text-3xl font-extrabold"><%= data.meal_preferences_total %></dt>
-              <dd class="text-gray-500 dark:text-gray-400">Meal Preferenes</dd>
-            </div>
-          </dl>
-      </div> -->
+      </div>
 
+      <!-- Stats Grid - Single Row with 4 Cards -->
+      <div class="mt-6 sm:mt-8">
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
+        >
+          <!-- User Check-In Card -->
+          <div
+            class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow"
+          >
+            <div class="flex items-center justify-between mb-3 sm:mb-4">
+              <div class="p-2 sm:p-3 bg-blue-50 rounded-lg">
+                <svg
+                  class="w-5 h-5 sm:w-6 sm:h-6 text-blue-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              </div>
+              <span class="text-xs sm:text-sm font-medium text-gray-500"
+                >Check-In</span
+              >
+            </div>
+            <div class="mb-2">
+              <span class="text-2xl sm:text-3xl font-bold text-gray-900"
+                ><%= data.check_in_total %></span
+              >
+              <span class="text-xs sm:text-sm text-gray-500 ml-2"
+                >User Check-In</span
+              >
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm text-red-600 font-medium">
+                <%= data.not_check_in_total %> Haven't checked in
+              </span>
+            </div>
+          </div>
+
+          <!-- Souvenir Redemption Card -->
+          <div
+            class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow"
+          >
+            <div class="flex items-center justify-between mb-3 sm:mb-4">
+              <div class="p-2 sm:p-3 bg-purple-50 rounded-lg">
+                <svg
+                  class="w-5 h-5 sm:w-6 sm:h-6 text-purple-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"
+                  />
+                </svg>
+              </div>
+              <span class="text-xs sm:text-sm font-medium text-gray-500"
+                >Souvenirs</span
+              >
+            </div>
+            <div class="mb-2">
+              <span class="text-2xl sm:text-3xl font-bold text-gray-900"
+                ><%= data.souvenir_redemption_total %></span
+              >
+              <span class="text-xs sm:text-sm text-gray-500 ml-2"
+                >Souvenir Redemption</span
+              >
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm text-red-600 font-medium">
+                <%= data.souvenir_unclaimed_total %> total not redeemed
+              </span>
+            </div>
+          </div>
+
+          <!-- Login Stats Card -->
+          <div
+            class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow"
+          >
+            <div class="flex items-center justify-between mb-3 sm:mb-4">
+              <div class="p-2 sm:p-3 bg-green-50 rounded-lg">
+                <svg
+                  class="w-5 h-5 sm:w-6 sm:h-6 text-green-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
+                </svg>
+              </div>
+              <span class="text-xs sm:text-sm font-medium text-gray-500"
+                >User Login</span
+              >
+            </div>
+            <div class="mb-2">
+              <span class="text-2xl sm:text-3xl font-bold text-gray-900"
+                ><%= data.loggedin_user %></span
+              >
+              <span class="text-xs sm:text-sm text-gray-500 ml-2">Login</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm text-red-600 font-medium">
+                <%= data.not_loggedin_user %> Not Logged In
+              </span>
+            </div>
+          </div>
+
+          <!-- Spouse Confirmation Card -->
+          <div
+            class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow"
+          >
+            <div class="flex items-center justify-between mb-3 sm:mb-4">
+              <div class="p-2 sm:p-3 bg-orange-50 rounded-lg">
+                <svg
+                  class="w-5 h-5 sm:w-6 sm:h-6 text-orange-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              </div>
+              <span class="text-xs sm:text-sm font-medium text-gray-500"
+                >Spouse Confirm</span
+              >
+            </div>
+            <div class="mb-2">
+              <span class="text-2xl sm:text-3xl font-bold text-gray-900"
+                ><%= data.spouse_total %></span
+              >
+              <span class="text-xs sm:text-sm text-gray-500 ml-2"
+                >Confirm Spouse</span
+              >
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm text-red-600 font-medium">
+                <%= data.spouse_not_confirmed_total %> not confirmed
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Second Row - Detailed Metrics -->
+      <div
+        class="mt-6 sm:mt-8 grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
+      >
+        <!-- Meal Preferences Card -->
+        <div
+          class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm lg:col-span-2"
+        >
+          <div
+            class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 sm:mb-4 gap-2 sm:gap-0"
+          >
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">
+                Meal Preferences
+              </h3>
+              <p class="text-xs sm:text-sm text-gray-500">
+                Dietary requirement distribution
+              </p>
+            </div>
+            <span
+              class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs sm:text-sm font-medium mt-1 sm:mt-0"
+            >
+              Total: <% const veganCount =
+              Number(data.meal_preferences_types?.vegan) || 0; const
+              nonVeganCount = Number(data.meal_preferences_types?.non_vegan) ||
+              0; const emptyCount = Number(data.meal_preferences_empty_total) ||
+              0; const totalMealPref = veganCount + nonVeganCount + emptyCount;
+              %><%= totalMealPref %>
+            </span>
+          </div>
+
+          <!-- Donut Chart Container -->
+          <div class="relative">
+            <div
+              class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6"
+            >
+              <!-- Donut Chart -->
+              <div class="relative w-36 h-36 sm:w-40 sm:h-40 mx-auto sm:mx-0">
+                <!-- Donut Chart using SVG -->
+                <% const veganPercentage = totalMealPref > 0 ? (veganCount /
+                totalMealPref) * 100 : 0; const nonVeganPercentage =
+                totalMealPref > 0 ? (nonVeganCount / totalMealPref) * 100 : 0;
+                const emptyPercentage = totalMealPref > 0 ? (emptyCount /
+                totalMealPref) * 100 : 0; // Calculate stroke dasharray for SVG
+                const circumference = 2 * Math.PI * 40; // r = 40 const
+                veganStrokeDash = (veganPercentage / 100) * circumference; const
+                nonVeganStrokeDash = (nonVeganPercentage / 100) * circumference;
+                const emptyStrokeDash = (emptyPercentage / 100) * circumference;
+                %>
+
+                <svg class="w-full h-full" viewBox="0 0 100 100">
+                  <!-- Background circle -->
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="none"
+                    stroke="#f3f4f6"
+                    stroke-width="15"
+                  />
+
+                  <!-- Vegan segment -->
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="none"
+                    stroke="#10b981"
+                    stroke-width="15"
+                    stroke-dasharray="<%= veganStrokeDash %> <%= circumference %>"
+                    stroke-dashoffset="0"
+                    transform="rotate(-90 50 50)"
+                    class="transition-all duration-500"
+                  />
+
+                  <!-- Non-Vegan segment -->
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="none"
+                    stroke="#3b82f6"
+                    stroke-width="15"
+                    stroke-dasharray="<%= nonVeganStrokeDash %> <%= circumference %>"
+                    stroke-dashoffset="<%= -veganStrokeDash %>"
+                    transform="rotate(-90 50 50)"
+                    class="transition-all duration-500"
+                  />
+
+                  <!-- Empty segment -->
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="none"
+                    stroke="#9ca3af"
+                    stroke-width="15"
+                    stroke-dasharray="<%= emptyStrokeDash %> <%= circumference %>"
+                    stroke-dashoffset="<%= -(veganStrokeDash + nonVeganStrokeDash) %>"
+                    transform="rotate(-90 50 50)"
+                    class="transition-all duration-500"
+                  />
+
+                  <!-- Center circle untuk donat effect -->
+                  <circle cx="50" cy="50" r="25" fill="white" />
+                </svg>
+
+                <!-- Center text -->
+                <div
+                  class="absolute inset-0 flex items-center justify-center pointer-events-none"
+                >
+                  <div class="text-center">
+                    <div class="text-base sm:text-lg font-bold text-gray-900">
+                      <!-- <%= Math.round(veganPercentage + nonVeganPercentage) %>% -->
+                    </div>
+                    <div class="text-xs text-gray-500"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Legend -->
+              <div class="w-full sm:w-auto">
+                <div class="space-y-2 sm:space-y-3">
+                  <!-- Vegan -->
+                  <div class="flex items-center">
+                    <div
+                      class="w-3 h-3 sm:w-3 sm:h-3 bg-green-500 rounded-full mr-3 flex-shrink-0"
+                    ></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="font-medium text-gray-900 text-sm sm:text-sm">
+                        Vegan
+                      </div>
+                      <div class="text-xs text-gray-500">
+                        <%= veganCount %> (<%= Math.round(veganPercentage) %>%)
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Non-Vegan -->
+                  <div class="flex items-center">
+                    <div
+                      class="w-3 h-3 sm:w-3 sm:h-3 bg-blue-500 rounded-full mr-3 flex-shrink-0"
+                    ></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="font-medium text-gray-900 text-sm sm:text-sm">
+                        Non-Vegan
+                      </div>
+                      <div class="text-xs text-gray-500">
+                        <%= nonVeganCount %> (<%= Math.round(nonVeganPercentage)
+                        %>%)
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Empty -->
+                  <div class="flex items-center">
+                    <div
+                      class="w-3 h-3 sm:w-3 sm:h-3 bg-gray-400 rounded-full mr-3 flex-shrink-0"
+                    ></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="font-medium text-gray-900 text-sm sm:text-sm">
+                        Empty Meal Preferences
+                      </div>
+                      <div class="text-xs text-gray-500">
+                        <%= emptyCount %> (<%= Math.round(emptyPercentage) %>%)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Type Distribution -->
+        <% const mainUsers = Number(data.logged_in_types?.main) || 0; const
+        spouseUsers = Number(data.logged_in_types?.spouse) || 0; const
+        totalUsers = mainUsers + spouseUsers; const mainPercentage = totalUsers
+        > 0 ? (mainUsers / totalUsers) * 100 : 0; const spousePercentage =
+        totalUsers > 0 ? (spouseUsers / totalUsers) * 100 : 0; %>
+
+        <!-- User Type Distribution - Simplified Version -->
+        <div
+          class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm"
+        >
+          <div
+            class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-2 sm:gap-0"
+          >
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">
+                User Distribution
+              </h3>
+              <p class="text-xs sm:text-sm text-gray-500">
+                Logged In Users by Type
+              </p>
+            </div>
+            <span
+              class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs sm:text-sm font-medium mt-2 sm:mt-0"
+            >
+              Total: <%= totalUsers %>
+            </span>
+          </div>
+
+          <!-- Distribution Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <!-- Main Users Card -->
+            <div
+              class="p-3 sm:p-4 border border-gray-100 rounded-lg hover:bg-blue-50 transition-colors"
+            >
+              <div class="flex items-center">
+                <div
+                  class="w-10 h-10 sm:w-12 sm:h-12 m-1 sm:m-2 flex items-center justify-center bg-blue-100 rounded-lg mr-3 sm:mr-4"
+                >
+                  <svg
+                    class="w-5 h-5 sm:w-6 sm:h-6 text-blue-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-xl sm:text-2xl font-bold text-gray-900">
+                    <%= mainUsers %>
+                  </div>
+                  <div class="text-xs sm:text-sm text-gray-600">Main Users</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Spouse Users Card -->
+            <div
+              class="p-3 sm:p-4 border border-gray-100 rounded-lg hover:bg-purple-50 transition-colors"
+            >
+              <div class="flex items-center">
+                <div
+                  class="w-10 h-10 sm:w-12 sm:h-12 m-1 sm:m-2 flex items-center justify-center bg-purple-100 rounded-lg mr-3 sm:mr-4"
+                >
+                  <svg
+                    class="w-5 h-5 sm:w-6 sm:h-6 text-purple-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-xl sm:text-2xl font-bold text-gray-900">
+                    <%= spouseUsers %>
+                  </div>
+                  <div class="text-xs sm:text-sm text-gray-600">
+                    Spouse Users
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Engagement Metrics Card -->
+        <div
+          class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm lg:col-span-2"
+        >
+          <div class="flex items-center justify-between mb-4 sm:mb-6">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">
+                Login Conversion
+              </h3>
+              <p class="text-xs sm:text-sm text-gray-500">
+                Percentage of invited users who have logged in
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-4 sm:space-y-6 p-3 sm:p-5">
+            <% const totalInvited = Number(data.total_invited) || 0; const
+            loggedInInvited = Number(data.invited_logged_in) || 0; const
+            loginPercentage = totalInvited > 0 ? ((loggedInInvited /
+            totalInvited) * 100).toFixed(2) : 0; %>
+
+            <!-- Main Percentage Display -->
+            <div class="text-center">
+              <div class="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">
+                <%= loginPercentage %>%
+              </div>
+              <div class="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
+                Login Rate from Invited Users
+              </div>
+            </div>
+
+            <!-- Progress Visualization -->
+            <div class="relative pt-1">
+              <div
+                class="flex justify-between text-xs sm:text-sm text-gray-600 mb-2"
+              >
+                <span>0</span>
+                <span>Progress</span>
+                <span>100%</span>
+              </div>
+              <div class="h-2 sm:h-3 bg-gray-200 rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-green-500 rounded-full transition-all duration-500"
+                  style="width: <%= loginPercentage %>%"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Number Breakdown -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 pt-2">
+              <div
+                class="text-center p-2 sm:p-3 border border-gray-100 rounded-lg"
+              >
+                <div class="text-xl sm:text-2xl font-bold text-gray-900">
+                  <%= loggedInInvited %>
+                </div>
+                <div class="text-xs sm:text-sm text-gray-600">Logged In</div>
+              </div>
+              <div
+                class="text-center p-2 sm:p-3 border border-gray-100 rounded-lg"
+              >
+                <div class="text-xl sm:text-2xl font-bold text-gray-900">
+                  <%= totalInvited %>
+                </div>
+                <div class="text-xs sm:text-sm text-gray-600">
+                  Total Invited
+                </div>
+              </div>
+            </div>
+
+            <!-- Simple Ratio -->
+            <div
+              class="text-center text-xs sm:text-sm text-gray-500 pt-2 border-t border-gray-100"
+            >
+              <%= loggedInInvited %> out of <%= totalInvited %> invited users
+              have logged in
+            </div>
+          </div>
+        </div>
+        <!-- Confirmation Completion Metrics Card -->
+<div
+  class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm lg:col-span-2"
+>
+  <div class="flex items-center justify-between mb-4 sm:mb-6">
+    <div>
+      <h3 class="text-lg font-semibold text-gray-900">
+        Confirmation Completion
+      </h3>
+      <p class="text-xs sm:text-sm text-gray-500">
+        Percentage of logged-in users who have completed confirmation
+      </p>
     </div>
   </div>
+
+  <div class="space-y-4 sm:space-y-6 p-3 sm:p-5">
+    <% 
+    const totalLoggedIn = Number(data.loggedin_user) || 0; 
+    const confirmedLoggedIn = Number(data.confirmed_logged_in) || 0; 
+    const confirmationPercentage = totalLoggedIn > 0 ? ((confirmedLoggedIn / totalLoggedIn) * 100).toFixed(2) : 0; 
+    %>
+
+    <!-- Main Percentage Display -->
+    <div class="text-center">
+      <div class="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">
+        <%= confirmationPercentage %>%
+      </div>
+      <div class="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
+        Confirmation Completion Rate
+      </div>
+    </div>
+
+    <!-- Progress Visualization -->
+    <div class="relative pt-1">
+      <div
+        class="flex justify-between text-xs sm:text-sm text-gray-600 mb-2"
+      >
+        <span>0</span>
+        <span>Progress</span>
+        <span>100%</span>
+      </div>
+      <div class="h-2 sm:h-3 bg-gray-200 rounded-full overflow-hidden">
+        <div
+          class="h-full bg-blue-500 rounded-full transition-all duration-500"
+          style="width: <%= confirmationPercentage %>%"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Number Breakdown -->
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 pt-2">
+      <div
+        class="text-center p-2 sm:p-3 border border-gray-100 rounded-lg"
+      >
+        <div class="text-xl sm:text-2xl font-bold text-gray-900">
+          <%= confirmedLoggedIn %>
+        </div>
+        <div class="text-xs sm:text-sm text-gray-600">Confirmed</div>
+      </div>
+      <div
+        class="text-center p-2 sm:p-3 border border-gray-100 rounded-lg"
+      >
+        <div class="text-xl sm:text-2xl font-bold text-gray-900">
+          <%= totalLoggedIn %>
+        </div>
+        <div class="text-xs sm:text-sm text-gray-600">
+          Total Logged In
+        </div>
+      </div>
+    </div>
+
+    <!-- Simple Ratio -->
+    <div
+      class="text-center text-xs sm:text-sm text-gray-500 pt-2 border-t border-gray-100"
+    >
+      <%= confirmedLoggedIn %> out of <%= totalLoggedIn %> logged-in users have completed confirmation
+    </div>
+  </div>
+</div>
+      </div>
+    </div>
+  </main>
 </div>
 
 <%-include("./partials/footer.ejs")-%>
