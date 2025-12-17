@@ -134,7 +134,7 @@ const ProgramDetail = (data) => {
   };
   const tabs = [
     { id: 1, label: "Scan QR Code" },
-    { id: 2, label: "Input Code" },
+    { id: 2, label: t("programdetail.input-code") },
   ];
 
   const handleClear = () => {
@@ -251,27 +251,24 @@ const ProgramDetail = (data) => {
             </div>
           ) : (
             <div style={{ padding: "1rem" }}>
-              <TextField
-                fullWidth
-                label="Program's Code"
-                variant="standard"
-                value={value}
-                onChange={(e) => {
-                  const onlyNumber = e.target.value.replace(/\D/g, "").slice(0, 3);
-                  setValue(onlyNumber);
-                }}
-                error={error}
-                helperText={error ? errorMessage : "This is 3-digit code"}
-                focused
-                inputProps={{
-                  maxLength: 3,
-                  inputMode: "numeric",
-                  pattern: "[0-9]*",
-                }}
-              />
+                <TextField
+                  fullWidth
+                  label={t("programdetail.program-input")}
+                  variant="standard"
+                  value={value}
+                  onChange={(e) => {
+                    setValue(e.target.value.toUpperCase().slice(0, 3));
+                  }}
+                  error={error}
+                  helperText={error ? errorMessage : t("programdetail.code-3-digit-description")}
+                  focused
+                  inputProps={{
+                    maxLength: 3,
+                  }}
+                />
 
               <Gap height="2rem" />
-              <Button onClick={handleInputCodeManually}>Confirm</Button>
+              <Button onClick={handleInputCodeManually}>{t("confirm")}</Button>
             </div>
           )}
         </div>

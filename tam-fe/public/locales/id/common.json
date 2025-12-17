@@ -28,7 +28,8 @@
     "others-sub": "Informasi untuk Anda",
     "footer-text": "Sekian dari kami.",
     "comingsoon": "Informasi Hotel Anda Akan Ditampilkan di Sini",
-    "back-to-top": "Kembali ke Atas"
+    "back-to-top": "Kembali ke Atas",
+    "starts-at": "Mulai"
   },
   "profile": {
     "settings": "Pengaturan Profil",
@@ -98,7 +99,8 @@
     "information": "Informasi",
     "code": "Tata Tertib",
     "success": "Berhasil",
-    "dress-code": "Petunjuk Pakaian"
+    "dress-code": "Petunjuk Pakaian",
+    "code-3-digit-description": "Kode ini terdiri dari 3 digit."
   },
   "needhelp": {
     "needhelp": "Butuh Bantuan?",

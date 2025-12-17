@@ -28,7 +28,8 @@
     "others-sub": "For your information",
     "footer-text": "That's all from us",
     "comingsoon": "Your Hotel Information Will Be Shown Here",
-    "back-to-top": "Back to top"
+    "back-to-top": "Back to top",
+    "starts-at": "Starts at"
   },
   "profile": {
     "settings": "Profile settings",
@@ -98,7 +99,8 @@
     "information": "Information",
     "code": "Rules & Procedures",
     "success": "Successful",
-    "dress-code": "Dress Code"
+    "dress-code": "Dress Code",
+    "code-3-digit-description": "This is a 3-digit code."
   },
   "needhelp": {
     "needhelp": "Need help?",
