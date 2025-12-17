@@ -15,6 +15,7 @@ import {
   StyledDrawerTab,
   SuccessCheckinWrapper,
 } from "./element";
+import { useTranslation } from "next-i18next";
 import Button from "../Button";
 import NeedHelp from "../NeedHelp";
 import QrScanner from "react-qr-scanner";
@@ -22,9 +23,9 @@ import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
 import { getScanQRCode, IMAGE_URL_BASE } from "@/services/api";
 import moment from "moment";
-import i18n from "i18next";
 import DOMPurify from "dompurify";
 import Accordion from "./accordion";
+
 const ProgramDetail = (data) => {
   const {
     data: result = null,
@@ -32,6 +33,7 @@ const ProgramDetail = (data) => {
     rules = null,
     rundown = null,
   } = data?.data || {};
+  const { t } = useTranslation("common");
 
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
@@ -42,7 +44,6 @@ const ProgramDetail = (data) => {
   const [QRLoading, setQRLoading] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
-  const { t } = i18n;
 
   const [qrMessage, setQrMessage] = useState("");
 

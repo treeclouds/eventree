@@ -31,8 +31,9 @@ const NeedHelpComponent = () => {
   const [logoutWarning, setLogoutWarning] = useState(false);
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
-  const [selectedValue, setSelectedValue] = React.useState("id");
-
+  const [selectedValue, setSelectedValue] = useState(
+    cookies.get("NEXT_LOCALE") || locale || "id"
+  );
   useEffect(() => {
     const getProfileData = async () => {
       try {
@@ -53,7 +54,6 @@ const NeedHelpComponent = () => {
     };
 
     getProfileData();
-    setSelectedValue(locale);
   }, []);
 
   const displayValue = (value) => value || "";
