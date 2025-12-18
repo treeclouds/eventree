@@ -1,167 +1,334 @@
-<%-include("../partials/header.ejs",{ title: "Souvenir Redemption" })-%>
+<%- include("../partials/header.ejs", { title: "Souvenir Redemption" }) -%>
 
 <div>
-    <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
-    <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-      .dataTables_length select {
-          width: 60px;
-          height: auto;
-      }
-      .chart-container {
-          background: white;
-          border-radius: 8px;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-          padding: 20px;
-          margin-bottom: 20px;
-      }
-     </style>
-    <%-include("../partials/dashboard/sidebar.ejs")-%>
-    <main>
-        <div class="p-4 sm:ml-64">
-            <div class="p-4 mt-14">
-                <div class="flex justify-between pb-5">
-                    <h1 class="font-bold text-xl sm:text-2xl">Souvenir Redemption</h1>
-                </div>
+  <%- include("../partials/dashboard/navbar.ejs", { user: user }) -%>
+  <link
+    href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-                <!-- Add Chart Container Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-                    <% souvenirStats.forEach((souvenir, index) => { %>
-                        <div class="chart-container">
-                            <h3 class="text-center font-semibold mb-2"><%= souvenir.name %></h3>
-                            <canvas id="souvenirChart<%= index %>"></canvas>
-                        </div>
-                    <% }); %>
-                </div>
+  <style>
+    .dataTables_length select {
+      width: 60px;
+      height: auto;
+    }
 
-                <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
-                    <label for="table-search" class="sr-only">Search</label>
-                </div>
-                <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
-                    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
-                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                            <tr>
-                                <th scope="col" class="p-4">
-                                    No
-                                </th>
-                                <th scope="col" class="px-6 py-3">
-                                    Souvenir
-                                </th>
-                                <th scope="col" class="px-6 py-3">
-                                    User
-                                </th>
-                                <th scope="col" class="px-6 py-3">
-                                    Location
-                                </th>
-                                <th scope="col" class="px-6 py-3">
-                                    Seat/Gate
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% data.forEach((item, index) => { %>
-                                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                    <td class="px-6 py-4">
-                                        <%= index+1 %>.
-                                    </td>
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <div>
-                                          <%= item.souvenir_name  %>
-                                        </div>
-                                      </th>
-                                      <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                          <%= item.user_fullname  %>
-                                      </th>
-                                      <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                          <%= item.souvenir_location  %>
-                                      </th>
-                                      <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                          <%= item.souvenir_date  %> 
-                                      </th>
-                                </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+    .chart-container {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column; /* pastikan vertikal */
+      justify-content: center;
+      align-items: center;
+    }
+
+    .chart-container canvas {
+      width: 100% !important;
+      height: 250px !important;
+    }
+  </style>
+
+  <%- include("../partials/dashboard/sidebar.ejs") -%>
+
+  <main>
+    <div class="p-4 sm:ml-64">
+      <div class="p-4 mt-14">
+        <div class="flex justify-between pb-5">
+          <h1 class="font-bold text-xl sm:text-2xl">Souvenir Redemption</h1>
         </div>
-    </main>
+
+        <!-- Add Chart Container Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          <% souvenirStats.forEach((souvenir, index) => { %>
+            <div class="chart-container">
+              <h3 class="text-center font-semibold mb-2"><%= souvenir.name %></h3>
+              <canvas id="souvenirChart<%= index %>"></canvas>
+            </div>
+          <% }); %>
+        </div>
+
+        <div class="flex justify-end mb-4">
+          <button
+            id="refresh-souvenir-redemption"
+            type="button"
+            class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800 mr-2"
+          >
+            Refresh Data
+          </button>
+          <button
+            id="export-souvenir-redemption"
+            type="button"
+            class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:border-green-500 dark:text-green-500 dark:hover:text-white dark:hover:bg-green-600 dark:focus:ring-green-800"
+          >
+            Export Souvenir Redemption
+          </button>
+        </div>
+
+        <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
+          <label for="table-search" class="sr-only">Search</label>
+        </div>
+
+        <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
+          <table
+            class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400"
+            id="datatables"
+          >
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th scope="col" class="p-4">No</th>
+                <th scope="col" class="px-6 py-3">Souvenir</th>
+                <th scope="col" class="px-6 py-3">User</th>
+                <th scope="col" class="px-6 py-3">Location</th>
+                <th scope="col" class="px-6 py-3">Date/Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Data akan diisi oleh JavaScript -->
+            </tbody>
+          </table>
+
+          <div
+            id="refresh-status"
+            class="mt-4 text-sm text-gray-600 dark:text-gray-400"
+            style="display: none;"
+          >
+            ✅ Data terakhir dimuat pada <span id="last-refresh-time"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
 </div>
 
-<!-- Add Chart Implementation -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const souvenirStats = <%- JSON.stringify(souvenirStats) %>;
-    
-    // Create a chart for each souvenir
-    souvenirStats.forEach((souvenir, index) => {
-        const ctx = document.getElementById(`souvenirChart${index}`).getContext('2d');
-        
-        // Calculate total for this souvenir
-        const total = parseInt(souvenir.claimed) + parseInt(souvenir.not_claimed);
-        
-        new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: ['Claimed', 'Not Claimed'],
-                datasets: [{
-                    data: [souvenir.claimed, souvenir.not_claimed],
-                    backgroundColor: [
-                        '#4CAF50',  // Green for claimed
-                        '#FF5252'   // Red for not claimed
-                    ],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            generateLabels: function(chart) {
-                                const data = chart.data;
-                                if (data.labels.length && data.datasets.length) {
-                                    return data.labels.map((label, i) => {
-                                        const value = data.datasets[0].data[i];
-                                        const percentage = ((value / total) * 100).toFixed(1);
-                                        return {
-                                            text: `${label} (${value} - ${percentage}%)`,
-                                            fillStyle: data.datasets[0].backgroundColor[i],
-                                            index: i
-                                        };
-                                    });
-                                }
-                                return [];
-                            }
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const label = context.label || '';
-                                const value = context.raw;
-                                const percentage = ((value / total) * 100).toFixed(1);
-                                return `${label}: ${value} (${percentage}%)`;
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    });
-});
-</script>
+  // Variabel global untuk menyimpan data dan chart
+  let souvenirCharts = [];
+  let table = null;
+  let initialData = <%- JSON.stringify(data) %>;
+  let initialSouvenirStats = <%- JSON.stringify(souvenirStats) %>;
 
-<% if (typeof successMessage !== 'undefined' && successMessage && successMessage.length > 0) { %>
-    <script>
-     Swal.fire({
-       toast: true,
-       timerProgressBar: true,
-       title: 'Success',
-       text: '<%= successMessage %>',
-       icon: 'success',
-     });
-    </script>
-<% } %>
+  // Fungsi untuk memperbarui status refresh
+  function updateRefreshStatus() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString();
+    const dateString = now.toLocaleDateString();
+    const refreshStatus = document.getElementById('refresh-status');
+    const lastRefreshTime = document.getElementById('last-refresh-time');
+
+    lastRefreshTime.textContent = `${dateString} ${timeString}`;
+    refreshStatus.style.display = 'block'; // tampilkan saat update
+  }
+
+  // Fungsi untuk membuat chart
+  function createChart(ctx, souvenir) {
+    const total = parseInt(souvenir.claimed) + parseInt(souvenir.not_claimed);
+
+    return new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: ['Claimed', 'Not Claimed'],
+        datasets: [{
+          data: [souvenir.claimed, souvenir.not_claimed],
+          backgroundColor: ['#4CAF50', '#FF5252'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              generateLabels: function(chart) {
+                const data = chart.data;
+                if (data.labels.length && data.datasets.length) {
+                  return data.labels.map((label, i) => {
+                    const value = data.datasets[0].data[i];
+                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                    return { text: `${label} (${value} - ${percentage}%)`, fillStyle: data.datasets[0].backgroundColor[i], index: i };
+                  });
+                }
+                return [];
+              }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.raw;
+                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                return `${label}: ${value} (${percentage}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Fungsi untuk menginisialisasi semua chart
+  function initializeCharts(souvenirStats) {
+    // Hancurkan chart yang sudah ada
+    souvenirCharts.forEach(chart => { if (chart) chart.destroy(); });
+    souvenirCharts = [];
+
+    // Buat chart baru untuk setiap souvenir
+    souvenirStats.forEach((souvenir, index) => {
+      const canvas = document.getElementById(`souvenirChart${index}`);
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const chart = new Chart(ctx, {
+          type: 'pie',
+          data: {
+            labels: ['Claimed', 'Not Claimed'],
+            datasets: [{ data: [souvenir.claimed, souvenir.not_claimed], backgroundColor: ['#4CAF50', '#FF5252'], borderWidth: 1 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom' },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    const total = souvenir.claimed + souvenir.not_claimed;
+                    const value = context.raw;
+                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                    return `${context.label}: ${value} (${percentage}%)`;
+                  }
+                }
+              },
+              beforeDraw: (chartInstance) => {
+                const width = chartInstance.width;
+                const height = chartInstance.height;
+                const ctx = chartInstance.ctx;
+                ctx.restore();
+                const fontSize = (height / 10).toFixed(2);
+                ctx.font = `${fontSize}px sans-serif`;
+                ctx.textBaseline = "middle";
+                const text = souvenir.name;
+                const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                const textY = height / 2;
+                ctx.fillText(text, textX, textY);
+                ctx.save();
+              }
+            }
+          }
+        });
+
+        souvenirCharts.push(chart);
+      }
+    });
+  }
+
+  // Fungsi untuk menginisialisasi DataTable dengan data
+  function initializeDataTable(data) {
+    if (table) table.destroy();
+
+    table = $('#datatables').DataTable({
+      data: data.map((item, index) => [
+        index + 1,
+        item.souvenir_name || '-',
+        item.user_fullname || '-',
+        item.souvenir_location || '-',
+        item.souvenir_date || '-'
+      ]),
+      columns: [
+        { title: "No" },
+        { title: "Souvenir" },
+        { title: "User" },
+        { title: "Location" },
+        { title: "Date/Time" }
+      ],
+      order: [[0, 'asc']],
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+    });
+  }
+
+  // Fungsi untuk memperbarui data dan chart
+  function refreshData() {
+    const refreshBtn = document.getElementById('refresh-souvenir-redemption');
+    const originalText = refreshBtn.innerHTML;
+    refreshBtn.innerHTML = '🔄 Memuat...';
+    refreshBtn.disabled = true;
+
+    fetch('/report/svnr-redemption/data')
+      .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.json();
+      })
+      .then(data => {
+        initializeDataTable(data.data);
+        initializeCharts(data.souvenirStats);
+        updateRefreshStatus();
+
+        refreshBtn.innerHTML = originalText;
+        refreshBtn.disabled = false;
+
+        Swal.fire({
+          toast: true,
+          timer: 3000,
+          timerProgressBar: true,
+          position: 'top-end',
+          title: 'Success',
+          text: 'Data berhasil direfresh',
+          icon: 'success',
+          showConfirmButton: false
+        });
+      })
+      .catch(error => {
+        console.error('Error:', error);
+
+        Swal.fire({
+          toast: true,
+          timer: 3000,
+          timerProgressBar: true,
+          position: 'top-end',
+          title: 'Error',
+          text: 'Gagal memuat data terbaru',
+          icon: 'error',
+          showConfirmButton: false
+        });
+
+        refreshBtn.innerHTML = '⚠️ Gagal';
+        setTimeout(() => {
+          refreshBtn.innerHTML = originalText;
+          refreshBtn.disabled = false;
+        }, 2000);
+      });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    initializeDataTable(initialData);
+    initializeCharts(initialSouvenirStats);
+
+    document.getElementById('refresh-souvenir-redemption').addEventListener('click', refreshData);
+    document.getElementById('export-souvenir-redemption').addEventListener('click', function() {
+      window.location.href = '/report/svnr-redemption/export';
+    });
+  });
+
+  <% if (typeof successMessage !== 'undefined' && successMessage && successMessage.length > 0) { %>
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(() => {
+        Swal.fire({
+          toast: true,
+          timer: 3000,
+          timerProgressBar: true,
+          position: 'top-end',
+          title: 'Success',
+          text: '<%= successMessage %>',
+          icon: 'success',
+          showConfirmButton: false
+        });
+      }, 500);
+    });
+  <% } %>
+</script>

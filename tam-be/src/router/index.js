@@ -6,6 +6,7 @@ const { getFile } = require('../config/get_file');
 const { uploadFile } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
+const exportToExcel = require('../utils/exportExcel');
 const { generateQr } = require('../config/generate_qr');
 const souvenirStatsRouter = require('./souvenir_stats');
 const { getAllRoles, getUserRoles, getUserPermissions, assignRolesToUser } = require('../config/role_helpers');
@@ -520,6 +521,7 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
+
 router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
@@ -886,6 +888,59 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
+router.get('/report/checkin/data', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        // Data untuk tabel
+        const dataResult = await connect.query(`
+            SELECT
+                tbl_user_program.id AS id,
+                TO_CHAR(tbl_user_program.checkin_date, 'Dy, DD Mon YYYY HH24:MI') AS date,
+                tbl_users.fullname AS user_fullname,
+                tbl_programs.title_en AS program_name,
+                tbl_user_program.venue_gate AS gate,
+                tbl_user_program.venue_seat AS seat
+            FROM 
+                tbl_user_program
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id = tbl_user_program.user_id
+            LEFT JOIN
+                tbl_programs
+            ON
+                tbl_programs.id = tbl_user_program.program_id
+            WHERE 
+                tbl_user_program.checkin_date IS NOT NULL
+        `);
+        
+        // Data untuk chart
+        const chartDataResult = await connect.query(`
+            SELECT
+                tp.title_en,
+                SUM(CASE WHEN tup.checkin_date IS NOT NULL THEN 1 ELSE 0 END) AS checked_in,
+                SUM(CASE WHEN tup.checkin_date IS NULL THEN 1 ELSE 0 END) AS not_checked_in,
+                COUNT(tup.*) AS total
+            FROM tbl_user_program tup
+            LEFT JOIN tbl_programs tp ON tp.id = tup.program_id
+            LEFT JOIN tbl_users u ON u.id = tup.user_id
+            WHERE u.type != 'PANITIA'
+            GROUP BY tp.title_en
+        `);
+        
+        res.json({
+            data: dataResult.rows,
+            chartData: chartDataResult.rows
+        });
+        
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'Failed to fetch data' });
+    } finally {
+        connect.release();
+    }
+});
+
 router.get('/report/subsurvey', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
@@ -1008,6 +1063,52 @@ router.get('/report/svnr-redemption', dashboardMiddleware, async (req, res, next
     }
 });
 
+router.get('/report/svnr-redemption/data', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        // Data table
+        const dataResult = await connect.query(`
+            SELECT 
+                tbl_users.fullname AS user_fullname,
+                tbl_souvenir.name AS souvenir_name,
+                tbl_user_souvenir.location AS souvenir_location,
+                TO_CHAR(tbl_user_souvenir.date, 'Dy, DD Mon YYYY HH24:MI') AS souvenir_date
+            FROM 
+                tbl_user_souvenir 
+            LEFT JOIN 
+                tbl_users ON tbl_users.id = tbl_user_souvenir.user_id
+            LEFT JOIN
+                tbl_souvenir ON tbl_souvenir.id = tbl_user_souvenir.souvenir_id
+            WHERE tbl_user_souvenir.claimed IS NOT NULL
+        `);
+
+        // Stats untuk chart
+        const statsResult = await connect.query(`
+            SELECT 
+                ts.name,
+                SUM(CASE WHEN tus.claimed = true THEN 1 ELSE 0 END) AS claimed,
+                SUM(CASE WHEN tus.claimed = false THEN 1 ELSE 0 END) AS not_claimed
+            FROM tbl_user_souvenir tus
+            LEFT JOIN tbl_souvenir ts ON ts.id = tus.souvenir_id
+            LEFT JOIN tbl_users tu ON tu.id = tus.user_id
+            WHERE tu."type" != 'PANITIA'
+            GROUP BY ts.name
+        `);
+
+        res.json({
+            data: dataResult.rows,
+            souvenirStats: statsResult.rows
+        });
+
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'Failed to fetch data' });
+    } finally {
+        connect.release();
+    }
+});
+
+
 router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
@@ -1034,6 +1135,187 @@ router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next)
         await connect.release();
     }
 });
+
+
+/**
+ * Expoert Routers
+ */
+
+// Export Check-in Report
+router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
+    const conn = await pool.connect();
+    try {
+        const { rows } = await conn.query(`
+            SELECT
+                TO_CHAR(tup.checkin_date, 'Dy, DD Mon YYYY HH:mm') AS checkin_date,
+                u.fullname AS participant_name,
+                tp.title_en AS program_name,
+                tup.venue_gate AS gate,
+                tup.venue_seat AS seat
+            FROM tbl_user_program tup
+            LEFT JOIN tbl_users u ON u.id = tup.user_id
+            LEFT JOIN tbl_programs tp ON tp.id = tup.program_id
+            WHERE tup.checkin_date IS NOT NULL
+            ORDER BY tup.checkin_date ASC
+        `);
+
+        if (!rows.length) {
+            req.flash('failure', 'No check-in data to export');
+            return res.redirect('/report/checkin');
+        }
+
+        const exportRows = rows.map((item, index) => ({
+            No: index + 1,
+            Program: item.program_name,
+            User: item.participant_name,
+            'Check-in Date': item.checkin_date,
+            Gate: item.gate,
+            Seat: item.seat
+        }));
+
+        exportToExcel(res, {
+            rows: exportRows,
+            sheetName: 'Check-in Report',
+            fileName: 'report_checkin.xlsx',
+            header: [
+                'No',
+                'Program',
+                'User',
+                'Check-in Date',
+                'Gate',
+                'Seat'
+            ]
+        });
+    } catch (err) {
+        console.error(err);
+        req.flash('failure', 'Failed to export check-in report');
+        res.redirect('/report/checkin');
+    } finally {
+        conn.release();
+    }
+});
+
+router.get('/report/svnr-redemption/export', dashboardMiddleware, async (req, res) => {
+    const conn = await pool.connect();
+    try {
+        const { rows } = await conn.query(`
+            SELECT 
+                tbl_users.fullname AS user_name,
+                tbl_souvenir.name AS souvenir_name,
+                tbl_user_souvenir.location,
+                TO_CHAR(tbl_user_souvenir.date, 'Dy, DD Mon YYYY HH:mm') AS redeemed_at
+            FROM tbl_user_souvenir
+            LEFT JOIN tbl_users ON tbl_users.id = tbl_user_souvenir.user_id
+            LEFT JOIN tbl_souvenir ON tbl_souvenir.id = tbl_user_souvenir.souvenir_id
+            WHERE tbl_user_souvenir.claimed IS NOT NULL
+            ORDER BY tbl_user_souvenir.date ASC
+        `);
+
+        if (!rows.length) {
+            req.flash('failure', 'No souvenir redemption data to export');
+            return res.redirect('/report/svnr-redemption');
+        }
+
+        const exportRows = rows.map((item, index) => ({
+            No: index + 1,
+            Souvenir: item.souvenir_name,
+            User: item.user_name,
+            Location: item.location,
+            'Sead/Gate': item.redeemed_at
+        }));
+
+        exportToExcel(res, {
+            rows: exportRows,
+            sheetName: 'Souvenir Redemption',
+            fileName: 'souvenir_redemption.xlsx',
+            header: [
+                'No',
+                'Souvenir',
+                'User',
+                'Location',
+                'Sead/Gate'
+            ]
+        });
+    } catch (err) {
+        console.error(err);
+        req.flash('failure', 'Failed to export souvenir redemption');
+        res.redirect('/report/svnr-redemption');
+    } finally {
+        conn.release();
+    }
+});
+
+// Export Survey Submission Report
+router.get('/report/subsurvey/export', dashboardMiddleware, async (req, res) => {
+    const conn = await pool.connect();
+    try {
+        const result = await conn.query(`
+            SELECT 
+                tbl_user_survey.id AS id,
+                tbl_users.fullname AS fullname,
+                tbl_user_survey.status AS survey_status,
+                tbl_programs.title_en AS program_name,
+                tbl_survey.is_required AS mandatory,
+                tbl_survey_answer.created_at AS answer_at
+            FROM 
+                tbl_user_survey
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id=tbl_user_survey.user_id
+            LEFT JOIN 
+                tbl_survey
+            ON
+                tbl_survey.id=tbl_user_survey.survey_id
+            LEFT JOIN
+                tbl_programs
+            ON
+                tbl_survey.program_id=tbl_programs.id
+            LEFT JOIN
+                tbl_survey_answer
+            ON
+                tbl_survey_answer.survey_id=tbl_survey.id
+            WHERE 
+                tbl_user_survey.status = 'COMPLETED'
+            AND
+                tbl_survey_answer.user_id=tbl_users.id
+        `);
+        if (!result.rows.length) {
+            req.flash('failure', 'No survey submission to export');
+            return res.redirect('/report/subsurvey');
+        }
+
+        const rows = result.rows.map((r, i) => ({
+            No: i + 1,
+            'User Name': r.fullname,
+            'Survey Status': r.survey_status,
+            'Program': r.program_name,
+            'Date': r.answer_at,
+            'Mandatory': r.mandatory ? 'Yes' : 'No'
+        }));
+
+        exportToExcel(res, {
+            rows,
+            sheetName: 'Survey Submission',
+            fileName: 'survey_submission.xlsx',
+            header: [
+                'No',
+                'User Name',
+                'Survey Status',
+                'Program',
+                'Date',
+                'Mandatory'
+            ]
+        });
+    } catch (err) {
+        console.error(err);
+        req.flash('failure', 'Failed to export survey report');
+        res.redirect('/report/subsurvey');
+    } finally {
+        conn.release();
+    }
+});
+
 
 router.use('/souvenir-stats', souvenirStatsRouter);
 
