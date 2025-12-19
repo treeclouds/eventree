@@ -5,10 +5,15 @@
         <li>
            <a href="/" class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group
            <%= currentRoute === '/' ? 'bg-gray-100 dark:bg-gray-700' : '' %>">
-              <svg class="w-5 h-5 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white <%= currentRoute === '/' ? 'text-gray-900' : '' %>" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 22 21">
-                 <path d="M16.975 11H10V4.025a1 1 0 0 0-1.066-.998 8.5 8.5 0 1 0 9.039 9.039.999.999 0 0 0-1-1.066h.002Z"/>
-                 <path d="M12.5 0c-.157 0-.311.01-.565.027A1 1 0 0 0 11 1.02V10h8.975a1 1 0 0 0 1-.935c.013-.188.028-.374.028-.565A8.51 8.51 0 0 0 12.5 0Z"/>
-              </svg>
+               <svg class="flex-shrink-0 w-5 h-5 text-gray-500 transition duration-75 
+                  group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white"
+                     xmlns="http://www.w3.org/2000/svg"
+                     fill="currentColor"
+                     viewBox="0 0 24 24">
+                  <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z"/>
+                  <path d="M4 20a6 6 0 0 1 12 0v1H4Z"/>
+                  <path d="M18.5 7.5h4v2h-4zM18.5 11.5h4v2h-4zM18.5 15.5h4v2h-4z"/>
+               </svg>
               <span class="ms-3">Onboarding</span>
            </a>
         </li>
@@ -63,6 +68,25 @@
           </a>
         </li>
         <% } %>
+
+         <!-- Manual Checkin -->
+         <% if (user && (user.isSuperAdmin || (user.permissionsSlugs && user.permissionsSlugs.includes('view-manual-checkin')))) { %>
+         <li>
+            <a href="/manual-checkin"
+               class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white
+                        hover:bg-gray-100 dark:hover:bg-gray-700 group
+                        <%= currentRoute.includes('/manual-checkin') ? 'bg-gray-100 dark:bg-gray-700' : '' %>">
+               <!-- Icon kalender check -->
+               <svg class="flex-shrink-0 w-5 h-5 text-gray-500 transition duration-75
+                           dark:text-gray-400 group-hover:text-gray-900 <%= currentRoute.includes('/manual-checkin') ? 'text-gray-900' : '' %>"
+                     aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 18H5V9h14v13zm-7-3l5-5-1.41-1.41L12 16.17l-1.59-1.58L9 16l3 3z"/>
+               </svg>
+               <span class="flex-1 ms-3 whitespace-nowrap">Manual Check-In</span>
+            </a>
+         </li>
+         <% } %>
+
 
         <!-- Survey Management -->
         <% if (user && (user.isSuperAdmin || (user.permissionsSlugs && user.permissionsSlugs.includes('view-surveys')))) { %>
@@ -126,8 +150,11 @@
         )))) { %>
         <li>
          <button type="button" class="flex items-center w-full p-2 text-base text-gray-900 transition duration-75 rounded-lg group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700" aria-controls="dropdown-example" data-collapse-toggle="dropdown-example">
-               <svg class="flex-shrink-0 w-5 h-5 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 18 21">
-                  <path d="M15 12a1 1 0 0 0 .962-.726l2-7A1 1 0 0 0 17 3H3.77L3.175.745A1 1 0 0 0 2.208 0H1a1 1 0 0 0 0 2h.438l.6 2.255v.019l2 7 .746 2.986A3 3 0 1 0 9 17a2.966 2.966 0 0 0-.184-1h2.368c-.118.32-.18.659-.184 1a3 3 0 1 0 3-3H6.78l-.5-2H15Z"/>
+               <svg class="flex-shrink-0 w-5 h-5 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="currentColor"
+                  viewBox="0 0 20 20">
+                  <path d="M2 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5H3a1 1 0 0 1-1-1v-3zM8 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v10H9a1 1 0 0 1-1-1V6zM14 3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v13h-3a1 1 0 0 1-1-1V3z"/>
                </svg>
                <span class="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap">Report</span>
                <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
