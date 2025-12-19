@@ -1,0 +1,602 @@
+<%- include("../partials/header.ejs", { title: "Manual Check-In" }) -%>
+
+<div>
+  <%- include("../partials/dashboard/navbar.ejs", { user: user }) -%>
+  <link
+    href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"
+    rel="stylesheet"
+  />
+
+  <style>
+    .checkin-btn {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+    }
+    
+    /* Status badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .status-badge.pending {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-badge.completed {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    /* Custom Modal Styles */
+    .custom-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1050;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .custom-modal-overlay.active {
+      display: flex;
+    }
+
+    .custom-modal {
+      background-color: white;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      animation: modalFadeIn 0.3s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .custom-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .custom-modal-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .custom-modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #6c757d;
+      line-height: 1;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+
+    .custom-modal-close:hover {
+      background-color: #f8f9fa;
+      color: #495057;
+    }
+
+    .custom-modal-body {
+      padding: 1.5rem;
+    }
+
+    .custom-modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid #e9ecef;
+      gap: 0.5rem;
+    }
+
+    .custom-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      border: none;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .custom-btn-primary {
+      background-color: #3b82f6;
+      color: white;
+    }
+
+    .custom-btn-primary:hover {
+      background-color: #2563eb;
+    }
+
+    .custom-btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .custom-btn-secondary {
+      background-color: #6c757d;
+      color: white;
+    }
+
+    .custom-btn-secondary:hover {
+      background-color: #5a6268;
+    }
+
+    .datetime-input-group {
+      position: relative;
+      margin-bottom: 0.5rem;
+    }
+
+    .datetime-input-group i {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      color: #6c757d;
+    }
+
+    .datetime-input-group input {
+      width: 100%;
+      padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      transition: border-color 0.2s;
+    }
+
+    .datetime-input-group input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-text {
+      color: #6b7280;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .text-danger {
+      color: #dc2626;
+    }
+
+    /* Fix DataTables Show Entries */
+    .dataTables_length {
+        margin-bottom: 1rem;
+    }
+
+    .dataTables_length label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #111827;
+    }
+
+    /* IMPORTANT FIX */
+    .dataTables_length select {
+        min-width: 72px;
+        padding: 6px 28px 6px 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        background-color: #fff;
+
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+
+        background-image: url("data:image/svg+xml,%3Csvg fill='none' stroke='%236b7280' stroke-width='2' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 8px center;
+        background-size: 14px;
+    }
+
+  </style>
+
+  <%- include("../partials/dashboard/sidebar.ejs") -%>
+
+  <main>
+    <div class="p-4 sm:ml-64">
+      <div class="p-4 mt-14">
+        <div class="flex justify-between pb-5">
+          <h1 class="font-bold text-xl sm:text-2xl">Manual Check-In</h1>
+        </div>
+        
+        <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
+            <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
+
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+
+              <tr>
+                <th class="p-3">No</th>
+                <th class="px-4 py-2">User Name</th>
+                <th class="px-4 py-2">Program</th>
+                <th class="px-4 py-2">Gate/Seat</th>
+                <th class="px-4 py-2">Check-In Date</th>
+                <th class="px-4 py-2">Status</th>
+                <th class="px-4 py-2">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% users.forEach((u, index) => { %>
+              <tr
+                id="row-<%= u.user_program_id %>"
+                data-id="<%= u.user_program_id %>"
+                data-name="<%= u.user_name %>"
+                data-program="<%= u.program_name %>"
+              >
+                <td class="p-3"><%= index + 1 %></td>
+                <td class="px-4 py-2 font-medium text-gray-900">
+                  <%= u.user_name %>
+                </td>
+                <td class="px-4 py-2"><%= u.program_name %></td>
+                <td class="px-4 py-2">
+                  <% if(u.venue_gate || u.venue_seat) { %>
+                  <div class="inline-flex items-center space-x-1">
+                    <% if(u.venue_gate) { %>
+                    <span
+                      class="px-2 py-1 text-xs font-medium bg-gray-100 rounded"
+                      >Gate: <%= u.venue_gate %></span
+                    >
+                    <% } %> <% if(u.venue_seat) { %>
+                    <span
+                      class="px-2 py-1 text-xs font-medium bg-gray-100 rounded"
+                      >Seat: <%= u.venue_seat %></span
+                    >
+                    <% } %>
+                  </div>
+                  <% } else { %>
+                  <span class="text-gray-400">-</span>
+                  <% } %>
+                </td>
+                <td class="px-4 py-2">
+                    <%= u.checkin_date 
+                        ? new Date(u.checkin_date).toLocaleString('en-GB', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                            })
+                        : '-' %>
+                </td>
+                <td class="px-4 py-2">
+                  <span
+                    class="status-badge <%= u.checkin_status === 'Awaiting Check-In' ? 'pending' : 'completed' %>"
+                  >
+                    <% if(u.checkin_status === 'Check-In') { %>
+                    <svg
+                      class="w-3 h-3 mr-1"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                    <% } else { %>
+                    <svg
+                      class="w-3 h-3 mr-1"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                    <% } %> <%= u.checkin_status %>
+                  </span>
+                </td>
+                <td class="px-4 py-2">
+                  <div class="flex space-x-2">
+                    <% if(u.checkin_status === 'Awaiting Check-In') { %>
+                    <button
+                      type="button"
+                      class="checkin-btn text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 rounded px-3 py-1"
+                      data-user-id="<%= u.user_program_id %>"
+                      data-user-name="<%= u.user_name %>"
+                      data-program-name="<%= u.program_name %>"
+                      onclick="openCheckinModal(this)"
+                    >
+                      Set Check-In
+                    </button>
+                    <% } else { %>
+                      <p>-</p>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Custom Modal -->
+<div id="checkinModalOverlay" class="custom-modal-overlay">
+  <div class="custom-modal">
+    <div class="custom-modal-header">
+      <h5 class="custom-modal-title">Manual Check-In</h5>
+      <button type="button" class="custom-modal-close" onclick="closeCheckinModal()">&times;</button>
+    </div>
+    <div class="custom-modal-body">
+      <!-- Form -->
+      <form id="checkinForm" onsubmit="submitCheckinForm(event)">
+        <input type="hidden" id="modal_user_program_id">
+        
+        <div class="mb-3">
+          <label for="checkin_datetime" class="form-label">
+            Check-In Time <span class="text-danger">*</span>
+          </label>
+          <div class="datetime-input-group">
+            <i class="fas fa-calendar-alt"></i>
+            <input
+              id="checkin_datetime"
+              type="datetime-local"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="form-text">
+            Set the date and time according to the participant's attendance time.
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="custom-modal-footer">
+      <button type="button" class="custom-btn custom-btn-secondary" onclick="closeCheckinModal()">
+        Batal
+      </button>
+      <button type="button" class="custom-btn custom-btn-primary" onclick="submitCheckinForm(event)">
+        <i class="fas fa-check-circle me-1"></i>
+        Check-In
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script>
+  let dataTable;
+  let currentUserId = null;
+  
+  $(document).ready(function () {
+    dataTable = $("#datatables").DataTable();
+  });
+
+  // Function to open modal
+  function openCheckinModal(button) {
+    const userId = button.getAttribute('data-user-id');
+    const userName = button.getAttribute('data-user-name');
+    const programName = button.getAttribute('data-program-name');
+    
+    currentUserId = userId;
+    document.getElementById('modal_user_program_id').value = userId;
+    
+    // Set waktu default ke sekarang
+    const now = new Date();
+    const localDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
+    
+    document.getElementById('checkin_datetime').value = localDateTime;
+    
+    // Show modal
+    document.getElementById('checkinModalOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden'; // Prevent scrolling
+  }
+
+  // Function to close modal
+  function closeCheckinModal() {
+    document.getElementById('checkinModalOverlay').classList.remove('active');
+    document.getElementById('checkinForm').reset();
+    document.body.style.overflow = 'auto'; // Restore scrolling
+    currentUserId = null;
+  }
+
+  // Close modal when clicking outside
+  document.getElementById('checkinModalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeCheckinModal();
+    }
+  });
+
+  // Close modal with Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && document.getElementById('checkinModalOverlay').classList.contains('active')) {
+      closeCheckinModal();
+    }
+  });
+
+  // Handle form submission
+  async function submitCheckinForm(event) {
+    event.preventDefault();
+    
+    const submitBtn = document.querySelector('.custom-btn-primary');
+    const originalText = submitBtn.innerHTML;
+    
+    // Validate form
+    const dateInput = document.getElementById('checkin_datetime');
+    if (!dateInput.value) {
+      showError('Please select check-in date and time');
+      return;
+    }
+    
+    // Tampilkan loading state
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Processing...';
+    
+    try {
+      const id = document.getElementById('modal_user_program_id').value;
+      const date = document.getElementById('checkin_datetime').value;
+      
+      const res = await fetch(`/manual-checkin/checkin/${id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checkin_date: date })
+      });
+      
+      const data = await res.json();
+      
+      if (data.success) {
+        // Sembunyikan modal
+        closeCheckinModal();
+        
+        // Update the specific row in DataTable
+        updateDataTableRow(id, date);
+        
+        // Show success message
+        showSuccess('Check-In Successful', 'The attendance record has been saved successfully.');
+      } else {
+        throw new Error(data.message || 'An error occurred');
+      }
+    } catch (error) {
+      // Reset button state
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalText;
+      
+      // Show error
+      showError(error.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+  }
+
+  // Function to show success message
+  function showSuccess(title, text) {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: 'success',
+        title: title,
+        text: text,
+        timer: 2000,
+        showConfirmButton: false,
+        timerProgressBar: true
+      });
+    } else {
+      alert(title + ': ' + text);
+    }
+  }
+
+  // Function to show error message
+  function showError(message) {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: 'error',
+        title: 'Failed',
+        text: message,
+        confirmButtonColor: '#3b82f6'
+      });
+    } else {
+      alert('Error: ' + message);
+    }
+  }
+
+  // Function to update DataTable row
+  function updateDataTableRow(userProgramId, checkinDate) {
+    // Find the row index
+    const row = document.getElementById(`row-${userProgramId}`);
+    if (!row || !dataTable) return;
+    
+    // Get the row index in DataTable
+    const rowIndex = dataTable.row(`#row-${userProgramId}`).index();
+    
+    // Format the date
+    const formattedDate = new Date(checkinDate).toLocaleString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    
+    // Get current row data
+    const rowData = dataTable.row(rowIndex).data();
+    
+    // Update row data
+    rowData[4] = formattedDate; // Update Check-In Date
+    rowData[5] = `
+      <span class="status-badge completed">
+        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+        </svg>
+        Check-In
+      </span>
+    `; // Update Status
+    rowData[6] = '<p>-</p>'; // Update Action
+    
+    // Update the row in DataTable
+    dataTable.row(rowIndex).data(rowData).draw(false);
+  }
+</script>
+
+<% if (successMessage) { %>
+<script>
+  if (typeof Swal !== 'undefined') {
+    Swal.fire({
+      toast: true,
+      timerProgressBar: true,
+      title: "Success",
+      text: "<%= successMessage %>",
+      icon: "success",
+      position: "top-end",
+      showConfirmButton: false,
+      timer: 3000,
+    });
+  }
+</script>
+<% } %>
+
+<%- include("../partials/footer.ejs") -%>

@@ -354,6 +354,113 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
     }
 });
 
+
+// Route Manual Check-In
+router.get('/manual-checkin', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const manualCheckinUsers = await connect.query(`
+            SELECT 
+                up.id AS user_program_id,
+                u.id AS user_id,
+                u.fullname AS user_name,
+                p.id AS program_id,
+                p.title_en AS program_name,
+                up.checkin_date,
+                up.venue_gate,
+                up.venue_seat,
+                CASE 
+                    WHEN up.checkin_date IS NULL THEN 'Awaiting Check-In'
+                    ELSE 'Check-In'
+                END AS checkin_status
+            FROM tbl_user_program up
+            JOIN tbl_users u ON u.id = up.user_id
+            JOIN tbl_programs p ON p.id = up.program_id
+            WHERE u.category = 'VIP'
+            ORDER BY u.fullname, p.title_en
+        `);
+
+        // Kirim data ke view
+        return res.render('manual_checkin/index', { 
+            user: req.user,
+            users: manualCheckinUsers.rows,
+            successMessage: req.flash('success')[0] ?? null
+        });
+    } catch (e) {
+        console.error(e);
+        req.flash('failure', 'Gagal memuat data manual check-in');
+        return res.redirect('/dashboard');
+    } finally {
+        await connect.release();
+    }
+});
+
+
+router.post('/manual-checkin/checkin/:id', dashboardMiddleware, async (req, res) => {
+    const { id } = req.params;
+    const { checkin_date } = req.body;
+
+    const connect = await pool.connect();
+    try {
+        await connect.query('BEGIN');
+
+        // Ambil program_id dan user_id dari tbl_user_program
+        const userProgram = await connect.query(`
+            SELECT program_id, user_id 
+            FROM tbl_user_program 
+            WHERE id = $1
+        `, [id]);
+
+        if (userProgram.rowCount === 0) {
+            await connect.query('ROLLBACK');
+            return res.status(404).json({ success: false, message: 'User program not found' });
+        }
+
+        const { program_id: programId, user_id: userId } = userProgram.rows[0];
+
+        // Update checkin_date
+        await connect.query(`
+            UPDATE tbl_user_program
+            SET checkin_date = $1
+            WHERE id = $2
+        `, [checkin_date, id]);
+
+        // Cek survey user
+        const checkUserSurvey = await connect.query(`
+            SELECT 
+                tbl_user_survey.id
+            FROM 
+                tbl_user_survey
+            LEFT JOIN
+                tbl_survey 
+            ON tbl_survey.id = tbl_user_survey.survey_id
+            WHERE
+                tbl_user_survey.user_id = $1
+            AND
+                tbl_survey.program_id = $2
+            FOR UPDATE
+        `, [userId, programId]);
+
+        if (checkUserSurvey.rowCount > 0) {
+            await connect.query(`
+                UPDATE tbl_user_survey
+                SET status = 'AVAILABLE'
+                WHERE id = $1
+            `, [checkUserSurvey.rows[0].id]);
+        }
+
+        await connect.query('COMMIT');
+
+        return res.json({ success: true });
+    } catch (err) {
+        await connect.query('ROLLBACK');
+        console.error(err);
+        return res.json({ success: false, message: 'Failed to save check-in' });
+    } finally {
+        await connect.release();
+    }
+});
+
 router.get('/getRules/:id', async (req, res) => {
     const { id } = req.params;
     const connect = await pool.connect();
