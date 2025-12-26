@@ -125,6 +125,17 @@ router.get('/', dashboardMiddleware, async (req, res) => {
         `);
 
 
+        /**
+         * User invited 
+         */
+
+        const user_invited = await connect.query(`
+            SELECT COUNT(DISTINCT u.id) AS total_users_with_program
+            FROM tbl_users u
+            INNER JOIN tbl_user_program up ON u.id = up.user_id;  
+        `);
+
+
         res.render('index', {
             user: req.user, data: {
                 check_in_total: userProgram.rows[0].total_user_program,
@@ -141,7 +152,8 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 meal_preferences_types: mealPreferencesByType.rows[0],
                 total_invited: inviteSummary.rows[0].total_invited ?? 0,
                 invited_logged_in: inviteSummary.rows[0].invited_logged_in ?? 0,
-                confirmed_logged_in: confirmedLoggedIn.rows[0].total ?? 0
+                confirmed_logged_in: confirmedLoggedIn.rows[0].total ?? 0,
+                users_with_program: user_invited.rows[0].total_users_with_program ?? 0,
             }
         });
     } catch (e) {

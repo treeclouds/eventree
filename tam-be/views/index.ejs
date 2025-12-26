@@ -474,11 +474,13 @@
           </div>
 
           <div class="space-y-4 sm:space-y-6 p-3 sm:p-5">
-            <% const totalInvited = Number(data.total_invited) || 0; const
-            loggedInInvited = Number(data.invited_logged_in) || 0; const
-            loginPercentage = totalInvited > 0 ? ((loggedInInvited /
-            totalInvited) * 100).toFixed(2) : 0; %>
-
+            <% 
+              const totalUsersWithProgram = Number(data.users_with_program) || 0;
+              const loggedInUsers = Number(data.loggedin_user) || 0;
+              const loginPercentage = totalUsersWithProgram > 0 
+                  ? ((loggedInUsers / totalUsersWithProgram) * 100).toFixed(2) 
+                  : 0; 
+            %>
             <!-- Main Percentage Display -->
             <div class="text-center">
               <div class="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">
@@ -506,33 +508,24 @@
               </div>
             </div>
 
-            <!-- Number Breakdown -->
+           <!-- Breakdown angka -->
             <div class="grid grid-cols-2 gap-3 sm:gap-4 pt-2">
-              <div
-                class="text-center p-2 sm:p-3 border border-gray-100 rounded-lg"
-              >
+              <div class="text-center p-2 sm:p-3 border border-gray-100 rounded-lg">
                 <div class="text-xl sm:text-2xl font-bold text-gray-900">
-                  <%= loggedInInvited %>
+                  <%= loggedInUsers %>
                 </div>
                 <div class="text-xs sm:text-sm text-gray-600">Logged In</div>
               </div>
-              <div
-                class="text-center p-2 sm:p-3 border border-gray-100 rounded-lg"
-              >
+              <div class="text-center p-2 sm:p-3 border border-gray-100 rounded-lg">
                 <div class="text-xl sm:text-2xl font-bold text-gray-900">
-                  <%= totalInvited %>
+                  <%= totalUsersWithProgram %>
                 </div>
-                <div class="text-xs sm:text-sm text-gray-600">
-                  Total Invited
-                </div>
+                <div class="text-xs sm:text-sm text-gray-600"> Total Invited</div>
               </div>
             </div>
 
-            <!-- Simple Ratio -->
-            <div
-              class="text-center text-xs sm:text-sm text-gray-500 pt-2 border-t border-gray-100"
-            >
-              <%= loggedInInvited %> out of <%= totalInvited %> invited users
+            <div class="text-center text-xs sm:text-sm text-gray-500 pt-2 border-t border-gray-100">
+              <%= loggedInUsers %> out of <%= totalUsersWithProgram %> invited users
               have logged in
             </div>
           </div>

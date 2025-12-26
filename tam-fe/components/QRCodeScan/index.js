@@ -10,15 +10,19 @@ import i18n from "i18next";
 import { debounce } from "lodash";
 import CloseIcon from "@mui/icons-material/Close";
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 
 
 
 const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => {
+      const { t } = useTranslation("common");
+
   const tabs = [
     { id: 1, label: "Scan QR Code" },
-    { id: 2, label: "Input Code" },
+    { id: 2, label: t("programdetail.input-code") },
   ];
     const router = useRouter();
+    
   
   const [errorMessage, setErrorMessage] = useState("");
   const [activeTab, setActiveTab] = useState(0);
@@ -26,7 +30,6 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
   const [value, setValue] = useState("");
   const [successCheckin, setSuccessCheckin] = useState(false);
   const [error, setError] = useState(null);
-  const { t } = i18n;
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
   const [QRLoading, setQRLoading] = useState(false);
   const handleError = (err) => {
@@ -178,21 +181,25 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
               )}
             </div>
           ) : (
-            <div style={{ padding: "1rem" }}>
-              <TextField
-                fullWidth
-                label="Program's Code"
-                variant="standard" // Standard variant
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                error={error} // Controls the red outline
-                helperText={
-                  error ? errorMessage : "This is 5-digits code"
-                } // Displays helper or error text
-                focused
-              />
-              <Gap height="2rem" />
-              <Button onClick={handleInputCodeManually}>Confirm</Button>
+          <div style={{ padding: "1rem" }}>
+                    <TextField
+                      fullWidth
+                      label={t("programdetail.program-input")}
+                      variant="standard"
+                      value={value}
+                      onChange={(e) => {
+                        setValue(e.target.value.toUpperCase().slice(0, 3));
+                      }}
+                      error={error}
+                      helperText={error ? errorMessage : t("programdetail.code-3-digit-description")}
+                      focused
+                      inputProps={{
+                        maxLength: 3,
+                      }}
+                    />
+
+                  <Gap height="2rem" />
+                  <Button onClick={handleInputCodeManually}>{t("confirm")}</Button>
             </div>
           )}
         </div>
