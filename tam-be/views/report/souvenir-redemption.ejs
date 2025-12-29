@@ -17,18 +17,106 @@
     .chart-container {
       background: white;
       border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
       padding: 20px;
       margin-bottom: 20px;
-      display: flex;
-      flex-direction: column; /* pastikan vertikal */
-      justify-content: center;
-      align-items: center;
+      transition: box-shadow 0.3s ease;
     }
 
-    .chart-container canvas {
-      width: 100% !important;
-      height: 250px !important;
+    .chart-container:hover {
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .chart-container h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .chart-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .chart-wrapper {
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
+
+    .donut-chart {
+      position: relative;
+      width: 160px;
+      height: 160px;
+    }
+
+    .legend-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-width: 200px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .legend-title {
+      font-weight: 500;
+      color: #374151;
+      font-size: 0.875rem;
+    }
+
+    .legend-value {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .center-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .center-total {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .center-label {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    #refresh-status {
+      margin-top: 15px;
+      font-size: 0.875rem;
+      color: #6b7280;
     }
   </style>
 
@@ -41,16 +129,82 @@
           <h1 class="font-bold text-xl sm:text-2xl">Souvenir Redemption</h1>
         </div>
 
-        <!-- Add Chart Container Grid -->
+        <!-- Chart Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          <% souvenirStats.forEach((souvenir, index) => { %>
-            <div class="chart-container">
-              <h3 class="text-center font-semibold mb-2"><%= souvenir.name %></h3>
-              <canvas id="souvenirChart<%= index %>"></canvas>
+          <% souvenirStats.forEach((souvenir, index) => { 
+            const total = parseInt(souvenir.claimed) + parseInt(souvenir.not_claimed);
+            const claimedPercentage = total > 0 ? ((parseInt(souvenir.claimed) / total) * 100).toFixed(1) : 0;
+            const notClaimedPercentage = total > 0 ? ((parseInt(souvenir.not_claimed) / total) * 100).toFixed(1) : 0;
+          %>
+            <div class="chart-container" id="chartContainer<%= index %>">
+              <h3><%= souvenir.name %></h3>
+              <div class="chart-wrapper">
+                <!-- Donut Chart SVG -->
+                <div class="donut-chart">
+                  <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Background circle -->
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#f3f4f6" stroke-width="15" />
+                    
+                    <!-- Claimed segment -->
+                    <% 
+                      const circumference = 2 * Math.PI * 40;
+                      const claimedStrokeDash = (claimedPercentage / 100) * circumference;
+                    %>
+                    <circle id="claimedCircle<%= index %>" cx="50" cy="50" r="40" fill="none" stroke="#10b981" stroke-width="15"
+                            stroke-dasharray="<%= claimedStrokeDash %> <%= circumference %>"
+                            stroke-dashoffset="0"
+                            transform="rotate(-90 50 50)"
+                            class="transition-all duration-500" />
+                    
+                    <!-- Not Claimed segment -->
+                    <% const notClaimedStrokeDash = (notClaimedPercentage / 100) * circumference; %>
+                    <circle id="notClaimedCircle<%= index %>" cx="50" cy="50" r="40" fill="none" stroke="#ef4444" stroke-width="15"
+                            stroke-dasharray="<%= notClaimedStrokeDash %> <%= circumference %>"
+                            stroke-dashoffset="<%= -claimedStrokeDash %>"
+                            transform="rotate(-90 50 50)"
+                            class="transition-all duration-500" />
+                    
+                    <!-- Center circle for donut effect -->
+                    <circle cx="50" cy="50" r="25" fill="white" />
+                  </svg>
+                  
+                  <!-- Center text -->
+                  <div class="center-text">
+                    <div class="center-total" id="centerTotal<%= index %>"><%= total %></div>
+                    <div class="center-label">Total</div>
+                  </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="legend-container">
+                  <!-- Claimed -->
+                  <div class="legend-item">
+                    <div class="legend-color" style="background-color: #10b981;"></div>
+                    <div class="legend-text">
+                      <div class="legend-title">Claimed</div>
+                      <div class="legend-value" id="legendClaimed<%= index %>">
+                        <%= souvenir.claimed %> (<%= claimedPercentage %>%)
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Not Claimed -->
+                  <div class="legend-item">
+                    <div class="legend-color" style="background-color: #ef4444;"></div>
+                    <div class="legend-text">
+                      <div class="legend-title">Not Claimed</div>
+                      <div class="legend-value" id="legendNotClaimed<%= index %>">
+                        <%= souvenir.not_claimed %> (<%= notClaimedPercentage %>%)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           <% }); %>
         </div>
 
+        <!-- Buttons -->
         <div class="flex justify-end mb-4">
           <button
             id="refresh-souvenir-redemption"
@@ -72,6 +226,14 @@
           <label for="table-search" class="sr-only">Search</label>
         </div>
 
+        <div
+          id="refresh-status"
+          class="mt-4 text-sm text-gray-600 dark:text-gray-400 text-right mb-3"
+          style="display: none;"
+        >
+          ✅ Data terakhir dimuat pada <span id="last-refresh-time"></span>
+        </div>
+
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
           <table
             class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400"
@@ -90,14 +252,6 @@
               <!-- Data akan diisi oleh JavaScript -->
             </tbody>
           </table>
-
-          <div
-            id="refresh-status"
-            class="mt-4 text-sm text-gray-600 dark:text-gray-400"
-            style="display: none;"
-          >
-            ✅ Data terakhir dimuat pada <span id="last-refresh-time"></span>
-          </div>
         </div>
       </div>
     </div>
@@ -105,13 +259,11 @@
 </div>
 
 <script>
-  // Variabel global untuk menyimpan data dan chart
-  let souvenirCharts = [];
+  // Variabel global
   let table = null;
   let initialData = <%- JSON.stringify(data) %>;
-  let initialSouvenirStats = <%- JSON.stringify(souvenirStats) %>;
 
-  // Fungsi untuk memperbarui status refresh
+  // Update refresh status
   function updateRefreshStatus() {
     const now = new Date();
     const timeString = now.toLocaleTimeString();
@@ -120,114 +272,10 @@
     const lastRefreshTime = document.getElementById('last-refresh-time');
 
     lastRefreshTime.textContent = `${dateString} ${timeString}`;
-    refreshStatus.style.display = 'block'; // tampilkan saat update
+    refreshStatus.style.display = 'block';
   }
 
-  // Fungsi untuk membuat chart
-  function createChart(ctx, souvenir) {
-    const total = parseInt(souvenir.claimed) + parseInt(souvenir.not_claimed);
-
-    return new Chart(ctx, {
-      type: 'pie',
-      data: {
-        labels: ['Claimed', 'Not Claimed'],
-        datasets: [{
-          data: [souvenir.claimed, souvenir.not_claimed],
-          backgroundColor: ['#4CAF50', '#FF5252'],
-          borderWidth: 1
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: {
-              generateLabels: function(chart) {
-                const data = chart.data;
-                if (data.labels.length && data.datasets.length) {
-                  return data.labels.map((label, i) => {
-                    const value = data.datasets[0].data[i];
-                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                    return { text: `${label} (${value} - ${percentage}%)`, fillStyle: data.datasets[0].backgroundColor[i], index: i };
-                  });
-                }
-                return [];
-              }
-            }
-          },
-          tooltip: {
-            callbacks: {
-              label: function(context) {
-                const label = context.label || '';
-                const value = context.raw;
-                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                return `${label}: ${value} (${percentage}%)`;
-              }
-            }
-          }
-        }
-      }
-    });
-  }
-
-  // Fungsi untuk menginisialisasi semua chart
-  function initializeCharts(souvenirStats) {
-    // Hancurkan chart yang sudah ada
-    souvenirCharts.forEach(chart => { if (chart) chart.destroy(); });
-    souvenirCharts = [];
-
-    // Buat chart baru untuk setiap souvenir
-    souvenirStats.forEach((souvenir, index) => {
-      const canvas = document.getElementById(`souvenirChart${index}`);
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        const chart = new Chart(ctx, {
-          type: 'pie',
-          data: {
-            labels: ['Claimed', 'Not Claimed'],
-            datasets: [{ data: [souvenir.claimed, souvenir.not_claimed], backgroundColor: ['#4CAF50', '#FF5252'], borderWidth: 1 }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: 'bottom' },
-              tooltip: {
-                callbacks: {
-                  label: function(context) {
-                    const total = souvenir.claimed + souvenir.not_claimed;
-                    const value = context.raw;
-                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                    return `${context.label}: ${value} (${percentage}%)`;
-                  }
-                }
-              },
-              beforeDraw: (chartInstance) => {
-                const width = chartInstance.width;
-                const height = chartInstance.height;
-                const ctx = chartInstance.ctx;
-                ctx.restore();
-                const fontSize = (height / 10).toFixed(2);
-                ctx.font = `${fontSize}px sans-serif`;
-                ctx.textBaseline = "middle";
-                const text = souvenir.name;
-                const textX = Math.round((width - ctx.measureText(text).width) / 2);
-                const textY = height / 2;
-                ctx.fillText(text, textX, textY);
-                ctx.save();
-              }
-            }
-          }
-        });
-
-        souvenirCharts.push(chart);
-      }
-    });
-  }
-
-  // Fungsi untuk menginisialisasi DataTable dengan data
+  // Inisialisasi DataTable
   function initializeDataTable(data) {
     if (table) table.destroy();
 
@@ -252,7 +300,51 @@
     });
   }
 
-  // Fungsi untuk memperbarui data dan chart
+  // Update Chart Data
+  function updateChartData(souvenirStats) {
+    souvenirStats.forEach((souvenir, index) => {
+      const total = parseInt(souvenir.claimed) + parseInt(souvenir.not_claimed);
+      const claimedPercentage = total > 0 ? ((parseInt(souvenir.claimed) / total) * 100).toFixed(1) : 0;
+      const notClaimedPercentage = total > 0 ? ((parseInt(souvenir.not_claimed) / total) * 100).toFixed(1) : 0;
+      
+      // Update center total
+      const centerTotal = document.getElementById(`centerTotal${index}`);
+      if (centerTotal) {
+        centerTotal.textContent = total;
+      }
+      
+      // Update legend values
+      const legendClaimed = document.getElementById(`legendClaimed${index}`);
+      const legendNotClaimed = document.getElementById(`legendNotClaimed${index}`);
+      
+      if (legendClaimed) {
+        legendClaimed.textContent = `${souvenir.claimed} (${claimedPercentage}%)`;
+      }
+      
+      if (legendNotClaimed) {
+        legendNotClaimed.textContent = `${souvenir.not_claimed} (${notClaimedPercentage}%)`;
+      }
+      
+      // Update SVG circles
+      const circumference = 2 * Math.PI * 40;
+      const claimedStrokeDash = (claimedPercentage / 100) * circumference;
+      const notClaimedStrokeDash = (notClaimedPercentage / 100) * circumference;
+      
+      const claimedCircle = document.getElementById(`claimedCircle${index}`);
+      const notClaimedCircle = document.getElementById(`notClaimedCircle${index}`);
+      
+      if (claimedCircle) {
+        claimedCircle.setAttribute('stroke-dasharray', `${claimedStrokeDash} ${circumference}`);
+      }
+      
+      if (notClaimedCircle) {
+        notClaimedCircle.setAttribute('stroke-dasharray', `${notClaimedStrokeDash} ${circumference}`);
+        notClaimedCircle.setAttribute('stroke-dashoffset', `-${claimedStrokeDash}`);
+      }
+    });
+  }
+
+  // Refresh Data
   function refreshData() {
     const refreshBtn = document.getElementById('refresh-souvenir-redemption');
     const originalText = refreshBtn.innerHTML;
@@ -266,7 +358,7 @@
       })
       .then(data => {
         initializeDataTable(data.data);
-        initializeCharts(data.souvenirStats);
+        updateChartData(data.souvenirStats);
         updateRefreshStatus();
 
         refreshBtn.innerHTML = originalText;
@@ -307,7 +399,7 @@
 
   document.addEventListener('DOMContentLoaded', function() {
     initializeDataTable(initialData);
-    initializeCharts(initialSouvenirStats);
+    // Status refresh tidak ditampilkan saat pertama kali load
 
     document.getElementById('refresh-souvenir-redemption').addEventListener('click', refreshData);
     document.getElementById('export-souvenir-redemption').addEventListener('click', function() {

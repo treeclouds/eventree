@@ -14,18 +14,100 @@
     .chart-container {
       background: white;
       border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
       padding: 20px;
       margin-bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+      transition: box-shadow 0.3s ease;
     }
 
-    .chart-container canvas {
-      width: 100% !important;
-      height: 250px !important;
+    .chart-container:hover {
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .chart-container h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .chart-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .chart-wrapper {
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
+
+    .donut-chart {
+      position: relative;
+      width: 160px;
+      height: 160px;
+    }
+
+    .legend-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-width: 200px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .legend-title {
+      font-weight: 500;
+      color: #374151;
+      font-size: 0.875rem;
+    }
+
+    .legend-value {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .center-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .center-total {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .center-label {
+      font-size: 0.75rem;
+      color: #6b7280;
     }
 
     #refresh-status {
@@ -33,6 +115,43 @@
       font-size: 0.875rem;
       color: #6b7280;
     }
+
+    .swal-confirm-btn {
+      @apply bg-red-600 text-white px-4 py-2 rounded-lg font-medium;
+    }
+
+    .swal-cancel-btn {
+      @apply bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium;
+    }
+
+    .swal2-actions {
+      display: flex !important;
+      gap: 8px;
+    }
+
+    .swal-confirm-btn {
+      background-color: #dc2626;
+      color: #ffffff;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      border: none;
+    }
+
+    .swal-cancel-btn {
+      background-color: #e5e7eb;
+      color: #374151;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      border: none;
+    }
+
+    .swal2-actions {
+      display: flex !important;
+      gap: 8px;
+    }
+
   </style>
 
   <%- include("../partials/dashboard/sidebar.ejs") -%>
@@ -46,10 +165,75 @@
 
         <!-- Chart Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          <% chartData.forEach((program, index) => { %>
-            <div class="chart-container">
-              <h3 class="text-center font-semibold mb-2"><%= program.title_en %></h3>
-              <canvas id="checkInChart<%= index %>"></canvas>
+          <% chartData.forEach((program, index) => { 
+            const total = parseInt(program.checked_in) + parseInt(program.not_checked_in);
+            const checkedInPercentage = total > 0 ? ((parseInt(program.checked_in) / total) * 100).toFixed(1) : 0;
+            const notCheckedInPercentage = total > 0 ? ((parseInt(program.not_checked_in) / total) * 100).toFixed(1) : 0;
+          %>
+            <div class="chart-container" id="chartContainer<%= index %>">
+              <h3><%= program.title_en %></h3>
+              <div class="chart-wrapper">
+                <!-- Donut Chart SVG -->
+                <div class="donut-chart">
+                  <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Background circle -->
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#f3f4f6" stroke-width="15" />
+                    
+                    <!-- Checked In segment -->
+                    <% 
+                      const circumference = 2 * Math.PI * 40;
+                      const checkedInStrokeDash = (checkedInPercentage / 100) * circumference;
+                    %>
+                    <circle id="checkedCircle<%= index %>" cx="50" cy="50" r="40" fill="none" stroke="#10b981" stroke-width="15"
+                            stroke-dasharray="<%= checkedInStrokeDash %> <%= circumference %>"
+                            stroke-dashoffset="0"
+                            transform="rotate(-90 50 50)"
+                            class="transition-all duration-500" />
+                    
+                    <!-- Not Checked In segment -->
+                    <% const notCheckedInStrokeDash = (notCheckedInPercentage / 100) * circumference; %>
+                    <circle id="notCheckedCircle<%= index %>" cx="50" cy="50" r="40" fill="none" stroke="#ef4444" stroke-width="15"
+                            stroke-dasharray="<%= notCheckedInStrokeDash %> <%= circumference %>"
+                            stroke-dashoffset="<%= -checkedInStrokeDash %>"
+                            transform="rotate(-90 50 50)"
+                            class="transition-all duration-500" />
+                    
+                    <!-- Center circle for donut effect -->
+                    <circle cx="50" cy="50" r="25" fill="white" />
+                  </svg>
+                  
+                  <!-- Center text -->
+                  <div class="center-text">
+                    <div class="center-total" id="centerTotal<%= index %>"><%= total %></div>
+                    <div class="center-label">Total</div>
+                  </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="legend-container">
+                  <!-- Checked In -->
+                  <div class="legend-item">
+                    <div class="legend-color" style="background-color: #10b981;"></div>
+                    <div class="legend-text">
+                      <div class="legend-title">Checked In</div>
+                      <div class="legend-value" id="legendCheckedIn<%= index %>">
+                        <%= program.checked_in %> (<%= checkedInPercentage %>%)
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Not Checked In -->
+                  <div class="legend-item">
+                    <div class="legend-color" style="background-color: #ef4444;"></div>
+                    <div class="legend-text">
+                      <div class="legend-title">Not Checked In</div>
+                      <div class="legend-value" id="legendNotCheckedIn<%= index %>">
+                        <%= program.not_checked_in %> (<%= notCheckedInPercentage %>%)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           <% }); %>
         </div>
@@ -80,6 +264,15 @@
           <label for="table-search" class="sr-only">Search</label>
         </div>
 
+        <!-- Refresh Status -->
+        <div
+          id="refresh-status"
+          class="mt-2 text-sm text-gray-600 dark:text-gray-400 mb-3 text-right"
+          style="display: none;"
+        >
+          ✅ Data terakhir dimuat pada <span id="last-refresh-time"></span>
+        </div>
+
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
           <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
@@ -96,11 +289,6 @@
               <!-- Data akan diisi oleh JavaScript -->
             </tbody>
           </table>
-
-          <!-- Refresh Status -->
-          <div id="refresh-status" class="mt-4 text-sm text-gray-600 dark:text-gray-400" style="display: none;">
-            ✅ Data terakhir dimuat pada <span id="last-refresh-time"></span>
-          </div>
         </div>
       </div>
     </div>
@@ -109,10 +297,8 @@
 
 <script>
   // Variabel global
-  let checkinCharts = [];
   let table = null;
   let initialData = <%- JSON.stringify(data) %>;
-  let initialChartData = <%- JSON.stringify(chartData) %>;
 
   // Update refresh status
   function updateRefreshStatus() {
@@ -137,7 +323,14 @@
         item.user_fullname || '-',
         item.date || '-',
         `${item.gate || '-'}/${item.seat || '-'}`,
-        `<a href="/checkin/cancel/${item.id}" type="button" class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900">Cancel Checkin</a>`
+        `<button onclick="confirmCancel('${item.id}')" 
+          class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 
+          focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg 
+          text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 
+          dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 
+          dark:focus:ring-red-900">
+          Cancel Checkin
+        </button>`
       ]),
       columns: [
         { title: "No" },
@@ -153,62 +346,46 @@
     });
   }
 
-  // Inisialisasi Chart
-  function initializeCharts(chartData) {
-    checkinCharts.forEach(chart => { if (chart) chart.destroy(); });
-    checkinCharts = [];
-
+  // Update Chart Data
+  function updateChartData(chartData) {
     chartData.forEach((program, index) => {
-      const canvas = document.getElementById(`checkInChart${index}`);
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        const total = parseInt(program.checked_in) + parseInt(program.not_checked_in);
-
-        const chart = new Chart(ctx, {
-          type: 'pie',
-          data: {
-            labels: ['Checked In', 'Not Checked In'],
-            datasets: [{
-              data: [program.checked_in, program.not_checked_in],
-              backgroundColor: ['#4CAF50', '#FF5252'],
-              borderWidth: 1
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: {
-                  generateLabels: function(chart) {
-                    const data = chart.data;
-                    if (data.labels.length && data.datasets.length) {
-                      return data.labels.map((label, i) => {
-                        const value = data.datasets[0].data[i];
-                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                        return { text: `${label} (${value} - ${percentage}%)`, fillStyle: data.datasets[0].backgroundColor[i], index: i };
-                      });
-                    }
-                    return [];
-                  }
-                }
-              },
-              tooltip: {
-                callbacks: {
-                  label: function(context) {
-                    const label = context.label || '';
-                    const value = context.raw;
-                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                    return `${label}: ${value} (${percentage}%)`;
-                  }
-                }
-              }
-            }
-          }
-        });
-
-        checkinCharts.push(chart);
+      const total = parseInt(program.checked_in) + parseInt(program.not_checked_in);
+      const checkedInPercentage = total > 0 ? ((parseInt(program.checked_in) / total) * 100).toFixed(1) : 0;
+      const notCheckedInPercentage = total > 0 ? ((parseInt(program.not_checked_in) / total) * 100).toFixed(1) : 0;
+      
+      // Update center total
+      const centerTotal = document.getElementById(`centerTotal${index}`);
+      if (centerTotal) {
+        centerTotal.textContent = total;
+      }
+      
+      // Update legend values
+      const legendCheckedIn = document.getElementById(`legendCheckedIn${index}`);
+      const legendNotCheckedIn = document.getElementById(`legendNotCheckedIn${index}`);
+      
+      if (legendCheckedIn) {
+        legendCheckedIn.textContent = `${program.checked_in} (${checkedInPercentage}%)`;
+      }
+      
+      if (legendNotCheckedIn) {
+        legendNotCheckedIn.textContent = `${program.not_checked_in} (${notCheckedInPercentage}%)`;
+      }
+      
+      // Update SVG circles
+      const circumference = 2 * Math.PI * 40;
+      const checkedInStrokeDash = (checkedInPercentage / 100) * circumference;
+      const notCheckedInStrokeDash = (notCheckedInPercentage / 100) * circumference;
+      
+      const checkedCircle = document.getElementById(`checkedCircle${index}`);
+      const notCheckedCircle = document.getElementById(`notCheckedCircle${index}`);
+      
+      if (checkedCircle) {
+        checkedCircle.setAttribute('stroke-dasharray', `${checkedInStrokeDash} ${circumference}`);
+      }
+      
+      if (notCheckedCircle) {
+        notCheckedCircle.setAttribute('stroke-dasharray', `${notCheckedInStrokeDash} ${circumference}`);
+        notCheckedCircle.setAttribute('stroke-dashoffset', `-${checkedInStrokeDash}`);
       }
     });
   }
@@ -227,8 +404,8 @@
       })
       .then(data => {
         initializeDataTable(data.data);
-        initializeCharts(data.chartData);
-        updateRefreshStatus();
+        updateChartData(data.chartData);
+        updateRefreshStatus(); // Panggil ini hanya saat refresh
 
         refreshBtn.innerHTML = originalText;
         refreshBtn.disabled = false;
@@ -269,7 +446,7 @@
   // Inisialisasi DOM
   document.addEventListener('DOMContentLoaded', function() {
     initializeDataTable(initialData);
-    initializeCharts(initialChartData);
+    // HAPUS: updateRefreshStatus(); - agar status tidak muncul saat pertama kali
 
     document.getElementById('refresh-checkin').addEventListener('click', refreshCheckinData);
     document.getElementById('export-checkin').addEventListener('click', function() {
@@ -294,4 +471,28 @@
       }, 500);
     });
   <% } %>
+
+  function confirmCancel(id) {
+    Swal.fire({
+      title: 'Cancel Check-in?',
+      text: 'Apakah kamu yakin ingin membatalkan check-in ini?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, batalkan',
+      cancelButtonText: 'Tidak',
+
+      buttonsStyling: false,
+      reverseButtons: true,
+
+      customClass: {
+        confirmButton: 'swal-confirm-btn',
+        cancelButton: 'swal-cancel-btn'
+      }
+    }).then(result => {
+      if (result.isConfirmed) {
+        window.location.href = `/checkin/cancel/${id}`;
+      }
+    });
+  }
+
 </script>
