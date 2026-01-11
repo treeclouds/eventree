@@ -16,34 +16,71 @@ export const Wrapper = styled.div`
 `;
 
 export const SelectionWrapper = styled.div`
-  display: grid;
-  grid-template-columns: auto auto;
-  column-gap: 1rem;
-  
-  @media (min-width: 768px) {
-    justify-content: start;
-  }
-  
-  @media (max-width: 767px) {
-    justify-content: space-around;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
 
-  img {
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-  }
   .item {
-    max-width: 170px;
-    border: 1px solid ${colors.white};
-    border-radius: 10px;
-    padding: 1.25rem 1rem;
-    background-color: ${colors.white}; /* Add default background color to prevent changes */
+    width: 100%;
+    max-width: none;
+    border: 1px solid ${colors.grey200 || '#eee'};
+    border-radius: 16px;
+    padding: 1.5rem;
+    background-color: ${colors.white};
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    position: relative;
 
     &.selected {
-      border-color: ${colors.blue700}; /* Only change the border color */
-      color: ${colors.blue700};
-      background-color: ${colors.blue50}; /* Add background without affecting layout */
+      border-color: ${colors.blue700};
+    }
+
+    /* Container untuk icon-icon di bagian atas */
+    .icon-container {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+      
+      img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+      }
+    }
+
+    /* Styling teks label */
+    .label-text {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Styling teks deskripsi */
+    .description-text {
+      color: #666;
+      line-height: 1.5;
+      
+      strong {
+        color: #333;
+        font-weight: 600;
+      }
+    }
+
+    /* Radio button indicator (bulatan di pojok kanan atas) */
+    .radio-indicator {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      width: 24px;
+      height: 24px;
+      border: 2px solid #ccc;
+      border-radius: 50%;
+      
+      &.active {
+        border-color: ${colors.blue700};
+        border-width: 7px; /* Simulasi radio terpilih */
+      }
     }
   }
 `;
@@ -129,3 +166,4 @@ export const RadioLanguage = styled.div`
 
   padding: 0.5rem 0;
 `;
+
