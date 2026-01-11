@@ -156,8 +156,11 @@ const NeedHelpComponent = () => {
           
             <PaperCard className="item-3 p-3">
               <div className="d-flex gap-1 mb-3">
-                <img src="/icons/meat.svg" alt="meat" />
-                <img src="/icons/fish.svg" alt="fish" />
+                <img src={
+                  profileData?.user?.meal_preferences == "VEGAN"
+                  ? "/icons/leaf-grey.svg"
+                  : "/icons/meat.svg"
+                } alt="meat" />
               </div>
               <p className="color-textSubtle mb-1">
                 {t("profile.mealpreference")}
