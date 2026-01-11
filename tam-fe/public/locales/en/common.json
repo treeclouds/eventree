@@ -181,6 +181,7 @@
     "thankYou": "Thank you for your participation. Don’t forget to share your feedback below."
   },
   "meal": {
+    "description" : "meat, fish, dairy products, and animal products",
     "nonVegan": {
       "label": "Non-Vegan",
       "description": "Includes meat, dairy, and animal products"
@@ -188,6 +189,13 @@
     "vegan": {
       "label": "Vegan",
       "description": "Plant-based, no animal products"
+    },
+    "confirm": {
+      "title": "Confirm Food Choice",
+      "subtitle": "You have chosen",
+      "description": "Please ensure this choice matches your preferences.",
+      "yes": "Yes, I choose",
+      "back": "Back"
     }
   }
 }

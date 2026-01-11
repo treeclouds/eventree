@@ -378,13 +378,13 @@ const ProgramDetail = (data) => {
               alt="seating"
             />
             <div className="dress-code-section">
-              <p className="heading-01" style={{ fontWeight: "300" }}>
+              <p className="heading-01" style={{ fontWeight: "300"}}>
                 {t("programdetail.dress-code")}
               </p>
               <div className="body-02 listing">
                 <ul>
                   {dressCode?.dress_rules?.map((val, index) => {
-                    return <li key={index}>{val}</li>;
+                    return <li key={index} style={{ fontSize : '16px'}}>{val}</li>;
                   })}
                 </ul>
               </div>
@@ -409,7 +409,7 @@ const ProgramDetail = (data) => {
               <ul>
                 {rules?.map((val, index) => {
                   return (
-                    <li className="pt-3" key={index}>
+                    <li className="pt-3" key={index} style={{ fontSize : '18px'}}>
                       {val}
                     </li>
                   );
@@ -436,10 +436,10 @@ const ProgramDetail = (data) => {
                   .map((val, index) => {
                     return (
                       <div key={index} className="item-schedule">
-                        <p className="body-02 subtle">
+                        <p className="body-02 subtle" style={{ fontSize : "16px"}}>
                           {val?.time?.slice(0, 5)}
                         </p>
-                        <p className="semibold body-01 align-right">
+                        <p className="semibold body-01 align-right" style={{ fontSize : "18px"}}>
                           {val?.activity}
                         </p>
                       </div>

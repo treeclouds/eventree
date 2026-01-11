@@ -181,6 +181,7 @@
     "thankYou": "Terima kasih atas partisipasi Anda. Jangan lupa untuk membagikan masukan Anda di bawah ini."
   },
   "meal": {
+    "description" : "daging, ikan, produk susu, dan bahan hewani",
     "nonVegan": {
       "label": "Non-Vegan",
       "description": "Termasuk daging, susu, dan produk hewani"
@@ -188,7 +189,15 @@
     "vegan": {
       "label": "Vegan",
       "description": "Berbasis nabati, tanpa produk hewani"
+    },
+    "confirm": {
+      "title": "Konfirmasi Pilihan Makanan",
+      "subtitle": "Anda memilih makanan",
+      "description": "Pastikan pilihan ini sudah sesuai dengan preferensi Anda.",
+      "yes": "Ya, saya memilih makanan",
+      "back": "Kembali"
     }
-}
+
+  }
 
 }
