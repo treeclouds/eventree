@@ -464,33 +464,41 @@ const HomeComponent = () => {
         </Profile>
         <Gap height="2rem" />
         <CardProfile>
-          <div className="left-card">
-            <div>
-              <p className="body-01 color-white semibold">
-                {user?.user?.gender}
+          <div className="card-content">
+            <div className="profile-info">
+              <p className="profile-name">
                 {user?.user?.fullname}
               </p>
-              <p className="metadata-01 color-disabled">
-                {user?.user?.company_branch}, {user?.user?.company_name}
+              <p className="profile-company">
+                {user?.user?.company_name}
               </p>
             </div>
-            <div>
-              <p className="heading-01 color-white">{t("home.checkin")}</p>
-              <Gap height="2px" />
-              <p className="metadata-01 color-white">{t("home.scanprogram")}</p>
-            </div>
-          </div>
-          <div className="right-card" onClick={openQRScanner}>
-            <Image
-              src={"/icons/logo-scan.svg"}
-              alt="logo-scan.svg"
-              layout="intrinsic"
-              objectFit="cover"
-              width={80}
-              height={80}
-            />
+
+            <button className="checkin-button" onClick={openQRScanner}>
+              <div className="checkin-center">
+                <span className="scan-icon">
+                  <Image
+                    src="/icons/scan.svg"
+                    alt="scan"
+                    width={20}
+                    height={20}
+                  />
+                </span>
+
+                <span className="checkin-text">Check in</span>
+
+                 <Image
+                    src="/icons/arrow-right.svg"
+                    alt="scan"
+                    width={18}
+                    height={18}
+                  />
+              </div>
+            </button>
+
           </div>
         </CardProfile>
+
       </Section>
       
       <ShowMoreButton 

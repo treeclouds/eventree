@@ -103,24 +103,51 @@ export const LocationWrapper = styled.div`
 `;
 
 export const WarningWrapper = styled.div`
-  display: grid;
-  background-color: ${colors.white};
-  border-radius: 14px;
-  text-align: center;
-  height: max-content;
-  border: 1px solid #0a3d71;
   background-color: #ebfaff;
-  padding: 5%;
-  .title {
-    color: #0a3d71;
-  }
-  .sub-title {
-    color: black;
-  }
+  border: 1.5px solid #0a3d71;
+  border-radius: 12px;
+  padding: 20px 24px;
+  min-height: 56px;
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+
   .warning-info {
     display: flex;
-    align-items: start;
+    align-items: flex-start;
     gap: 1rem;
+    text-align: left;
+  }
+
+  .title {
+    color: #0a3d71;
+    margin: 0;
+  }
+
+  /* Perbaikan Utama untuk Kondisi 3 */
+  .checkin-result-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    
+    p {
+      margin: 0;
+      line-height: 1;
+    }
+
+    .gate-text {
+      color: #333333;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .seat-text {
+      color: #1a467b;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
   }
 `;
 
