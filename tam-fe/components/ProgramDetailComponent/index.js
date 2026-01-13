@@ -329,7 +329,7 @@ const ProgramDetail = (data) => {
                     </p>
                     {result?.title !== "Service Manager Dinner" && (
                       <>
-                        <br></br>
+                        <br />
                         <p className="body-02 color-brandPrimaryBold text-start bold">
                           {t("programdetail.checkin-guide2")}
                         </p>
@@ -340,14 +340,14 @@ const ProgramDetail = (data) => {
               ) : !result?.venue_gate && !result?.venue_seat ? (
                 <p className="heading-01 title">Checked-In</p>
               ) : (
-                <>
-                  <p className="body-01 sub-title">
-                    {result?.venue_gate || "-"}{" "}
+                <div className="checkin-result-container">
+                  <p className="gate-text">
+                    {result?.venue_gate || "-"}
                   </p>
-                  <p className="heading-01 title">
-                    {result?.venue_seat || "-"}
+                  <p className="seat-text">
+                    Kursi: {result?.venue_seat || "-"}
                   </p>
-                </>
+                </div>
               )}
             </WarningWrapper>
           )}
