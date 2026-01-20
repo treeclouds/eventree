@@ -11,6 +11,7 @@ import {
   InputLayout,
   RadioLanguage,
   DrawerFooter,
+  MealIcons,
 } from "./element";
 import Gap from "../Gap";
 import Radio from '@mui/material/Radio';
@@ -21,6 +22,7 @@ import { fetchUserProfile } from "@/services/api";
 import Cookies from "universal-cookie";
 import { WarningLogout } from "..";
 import Skeleton from "@mui/material/Skeleton";
+import Image from "next/image";
 const NeedHelpComponent = () => {
   const cookies = new Cookies();
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -55,6 +57,27 @@ const NeedHelpComponent = () => {
 
     getProfileData();
   }, []);
+  
+  /* =========================
+  * SRC Icon Meal Preference
+  ========================= */
+  const items = [
+  {
+    id: 1,
+    type: "NON-VEGAN",
+    icons: ["/icons/cornet.svg", "/icons/fish.svg", "/icons/egg.svg"],
+  },
+  {
+    id: 2,
+    type: "VEGAN",
+    icons: [
+      "/icons/leaf.svg",
+      "/icons/cornet-dark.svg",
+      "/icons/fish-dark.svg",
+      "/icons/egg-dark.svg",
+    ],
+  },
+  ];
 
   const displayValue = (value) => value || "";
 
@@ -155,13 +178,17 @@ const NeedHelpComponent = () => {
 
           
             <PaperCard className="item-3 p-3">
-              <div className="d-flex gap-1 mb-3">
-                <img src={
-                  profileData?.user?.meal_preferences == "VEGAN"
-                  ? "/icons/leaf-grey.svg"
-                  : "/icons/meat.svg"
-                } alt="meat" />
-              </div>
+              <MealIcons className="d-flex mb-3">
+                {items
+                  .find((item) => item.type === profileData?.user?.meal_preferences)
+                  ?.icons.map((icon, index) => (
+                    <img
+                      src={icon}
+                      alt="meal-icon"
+                      style={{marginRight : '8px'}}
+                    />
+                  ))}
+              </MealIcons>
               <p className="color-textSubtle mb-1">
                 {t("profile.mealpreference")}
               </p>
