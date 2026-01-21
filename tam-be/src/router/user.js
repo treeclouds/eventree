@@ -389,7 +389,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
             var data = user.rows[0];
 
 
-            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
+            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2026 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
 
              // update is_invited
             await dbConnection.query(`
@@ -462,7 +462,7 @@ router.post('/delete-user/:id', async (req, res, next) => {
 //                 var data = user.rows[0];
 //                 console.log(data);
 
-//                 await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+//                 await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2026 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
 //                 userIds.push(user.id);
 //             }
 //         } else {
@@ -481,7 +481,7 @@ router.post('/delete-user/:id', async (req, res, next) => {
 //                 var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
 //                 console.log('sending invitation for ' + e.email);
 
-//                 sendMail([e.email], `${e.fullname} Toyota Dealer Convention 2025 Invitation`, e.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+//                 sendMail([e.email], `${e.fullname} Toyota Dealer Convention 2026 Invitation`, e.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
 //             });
 //         }
 //         return res.status(200).send({
@@ -535,9 +535,9 @@ router.post('/invite-bulk', async (req, res) => {
 
                 await sendMail(
                     [user.email],
-                    `${user.fullname} Toyota Dealer Convention 2025 Invitation`,
+                    `${user.fullname} Toyota Dealer Convention 2026 Invitation`,
                     user.fullname,
-                    `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+                    `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
                 );
                 // Simpan user yang berhasil dikirim email
                 userIds.push(user.id);
@@ -595,7 +595,7 @@ router.post('/invite-all-spouse', async (req, res, next) => {
 
                 await sendMail(
                     [user.email],
-                    `${user.fullname} Toyota Dealer Convention 2025 Invitation`,
+                    `${user.fullname} Toyota Dealer Convention 2026 Invitation`,
                     user.fullname,
                     `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
                 );
