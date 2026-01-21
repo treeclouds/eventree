@@ -11,6 +11,7 @@ const jwt = require('jsonwebtoken');
 const ejs = require('ejs');
 const { generateImportRequest } = require('../config/helpers');
 const { sendMail } = require('../config/mailgun_helpers');
+const { sendWhatsAppInvite, formatPhoneNumber } = require('../config/whatsapp_helpers');
 const { connect } = require('http2');
 const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms } = require('../config/helpers');
 const userController = require('../resources/user/user.controller.js'); // Assuming this is where the getLoggedInUsersByType function is defined
@@ -377,9 +378,9 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
     try {
         const { id_user } = req.params;
         const user = await dbConnection.query(`
-            SELECT 
+            SELECT
                 tbl_users.*
-            FROM 
+            FROM
                 tbl_users
             WHERE id::TEXT = $1
         `, [id_user]);
@@ -388,8 +389,14 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
             var token = jwt.sign({ id: user.rows[0].id }, process.env.SECRET_KEY);
             var data = user.rows[0];
 
-
+            // Send Email
             await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2026 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
+
+            // Send WhatsApp
+            if (data.phone) {
+                const formattedPhone = formatPhoneNumber(data.phone);
+                await sendWhatsAppInvite(data.fullname, formattedPhone, token);
+            }
 
              // update is_invited
             await dbConnection.query(`
