@@ -17,6 +17,7 @@
   "seat": "Kursi",
   "submit": "Kirim",
   "continue": "Lanjut",
+  "thankyou" : "Terima kasih",
   "home": {
     "checkin": "Check In",
     "scanprogram": "Scan untuk masuk program",
@@ -27,7 +28,8 @@
     "others-sub": "Informasi untuk Anda",
     "footer-text": "Sekian dari kami.",
     "comingsoon": "Informasi Hotel Anda Akan Ditampilkan di Sini",
-    "back-to-top": "Kembali ke Atas"
+    "back-to-top": "Kembali ke Atas",
+    "starts-at": "Mulai"
   },
   "profile": {
     "settings": "Pengaturan Profil",
@@ -44,6 +46,7 @@
     "company": "Perusahaan",
     "personaldetail": "Detail pribadi Anda",
     "personalinfo": "Informasi Pribadi",
+    "noSpouse": "Tidak ada pasangan yang di invite",
     "logout": "Keluar"
   },
   "spouse": {
@@ -72,10 +75,12 @@
     "pleasecheck": "Silakan periksa kotak masuk dari:",
     "login": "untuk masuk menggunakan tautan yang dilampirkan",
     "notsend": "Kami tidak akan mengirimkan undangan kepada pasangan Anda.",
-    "continue": "Lanjutkan"
+    "continue": "Lanjutkan",
+    "send-invitation" : "Kirim Undangan"
   },
   "mealplan": {
-    "header": "Preferensi Makanan"
+    "header": "Preferensi Makanan",
+    "description": "Silakan pilih preferensi makanan Anda untuk kenyamanan Anda"
   },
   "programdetail": {
     "upnext": "Selanjutnya",
@@ -94,7 +99,8 @@
     "information": "Informasi",
     "code": "Tata Tertib",
     "success": "Berhasil",
-    "dress-code": "Petunjuk Pakaian"
+    "dress-code": "Petunjuk Pakaian",
+    "code-3-digit-description": "Kode ini terdiri dari 3 digit."
   },
   "needhelp": {
     "needhelp": "Butuh Bantuan?",
@@ -119,6 +125,8 @@
     "errorLoading": "Gagal memuat detail akomodasi:"
   },
   "souvenir": {
+    "title": "Suvenir",
+    "submit": "Kirim Survei",
     "fill-survey": "Isi survei dan dapatkan souvenir",
     "req-survey": "survei wajib",
     "req-survey-info": "dikirimkan untuk klaim souvenir",
@@ -137,20 +145,20 @@
     "question": "Punya pertanyaan?",
     "general": "Umum",
     "others": "Lainnya",
-    "how-login-email-title": "Bagaimana Masuk ke Website Toyota Dealer Convention 2025?",
-    "how-login-email1": "Buka email dari Toyota Dealer Convention 2025 dan klik tautan / tombol login yang telah diberikan.",
+    "how-login-email-title": "Bagaimana Masuk ke Website Toyota Dealer Convention 2026?",
+    "how-login-email1": "Buka email dari Toyota Dealer Convention 2026 dan klik tautan / tombol login yang telah diberikan.",
     "how-login-email2": "Anda akan secara otomatis masuk ke TDC Website tanpa perlu memasukan username dan password",
     "how-login-email3": "Jika untuk pertama kali maka anda akan diminta mengkonfirmasi beberapa hal terlebih dahulu.",
-    "how-login-email4": "Jika konfirmasi jenis makanan sudah anda lakukan dan menekan tombol selesai maka anda akan menuju halaman utama website Toyota Dealer Convention 2025.",
-    "how-login-email5": "Selamat anda sudah masuk ke website Toyota Dealer Convention 2025.",
+    "how-login-email4": "Jika konfirmasi jenis makanan sudah anda lakukan dan menekan tombol selesai maka anda akan menuju halaman utama website Toyota Dealer Convention 2026.",
+    "how-login-email5": "Selamat anda sudah masuk ke website Toyota Dealer Convention 2026.",
     "how-login-browser-title": "Bagaimana cara melakukan check in di program?",
-    "how-login-browser1": "Masuk ke Website Toyota Dealer Convention 2025 melalui tautan email (melalui klik link atau tombol Login)",
+    "how-login-browser1": "Masuk ke Website Toyota Dealer Convention 2026 melalui tautan email (melalui klik link atau tombol Login)",
     "how-login-browser2": "Pada halaman utama, di bagian \"Program Saya\" silahkan pilih program yang anda ingin check in.",
     "how-login-browser3": "Pada halaman program yang dipilih: Klik tombol Check In",
     "how-login-browser4": "Selanjutnya arahkan dan scan kamera ke QR Code yang tersedia di lokasi acara atau masukan Kode Acara yang tersedia di lokasi.",
     "how-login-browser5": "Selamat anda berhasil check in kedalam acara.",
     "how-download-title": "Bagaimana cara melakukan penukaran souvenir?",
-    "how-download1": "Masuk ke Website Toyota Dealer Convention 2025 melalui tautan email (melalui klik link atau tombol Login)",
+    "how-download1": "Masuk ke Website Toyota Dealer Convention 2026 melalui tautan email (melalui klik link atau tombol Login)",
     "how-download2": "Pada halaman utama, di bagian \"Program Saya\" silahkan pilih program \"klaim souvenir saya\".",
     "how-download3": "Pada halaman klaim souvenir akan muncul beberapa survey yang perlu diisi oleh partisipan.",
     "how-download4": "Jika sudah selesai mengisi semua survey, maka akan muncul tombol klaim souvenir (redeem souvenir), dan akan menampilkan informasi terkait lokasi penukaran souvenir."
@@ -168,5 +176,28 @@
     "subtitle": "Apakah Anda yakin ingin keluar?",
     "yes": "Ya",
     "no": "Tidak"
+  },
+  "feedback": {
+    "thankYou": "Terima kasih atas partisipasi Anda. Jangan lupa untuk membagikan masukan Anda di bawah ini."
+  },
+  "meal": {
+    "description" : "daging, ikan, produk susu, dan bahan hewani",
+    "nonVegan": {
+      "label": "Non-Vegan",
+      "description": "Termasuk daging, susu, dan produk hewani"
+    },
+    "vegan": {
+      "label": "Vegan",
+      "description": "Berbasis nabati, tanpa produk hewani"
+    },
+    "confirm": {
+      "title": "Konfirmasi Pilihan Makanan",
+      "subtitle": "Anda memilih makanan",
+      "description": "Pastikan pilihan ini sudah sesuai dengan preferensi Anda.",
+      "yes": "Ya, saya memilih makanan",
+      "back": "Kembali"
+    }
+
   }
+
 }

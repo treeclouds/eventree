@@ -165,3 +165,11 @@ export const RadioLanguage = styled.div`
 
   padding: .5rem 0;
 `;
+
+export const MealIcons = styled.div`
+  img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+`;

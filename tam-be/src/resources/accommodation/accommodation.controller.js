@@ -13,11 +13,13 @@ module.exports = {
             `, [id]);
 
             let where_query = ``;
+            let queryParams = [];
 
             if (user.rows[0].type == 'PANITIA') {
 
             } else {
-                where_query = `WHERE user_id::TEXT = '${id}'`;
+                where_query = `WHERE user_id = $1`;
+                queryParams = [id];
             }
 
             if (lang == 'id') {
@@ -74,7 +76,7 @@ module.exports = {
                 ON 
                     tbl_accommodation_information.accommodation_id=tbl_accommodation.id
                 ${where_query}
-            `,);
+            `, queryParams);
 
             return res.status(200).send({
                 status: true,

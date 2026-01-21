@@ -265,7 +265,7 @@ const Souvenir = () => {
           />
           <Wrapper>
             <HeaderBack
-              title="Souvenir"
+              title={t("souvenir.title")}
               type="dark"
               goto="home"
               toggleDrawer={() => toggleDrawer("drawer2")}
@@ -274,7 +274,7 @@ const Souvenir = () => {
             <h2 className="title-main">
               {progress?.souvenir_eligible
                 ? t("souvenir.fill-survey")
-                : "Submit the Survey"}
+                : t("souvenir.submit")}
             </h2>
             <Gap height="2rem" />
             <InfoSignWrapper>
@@ -286,7 +286,7 @@ const Souvenir = () => {
                   <>
                     {progress?.souvenir_eligible
                       ? t("souvenir.canclaim")
-                      : "Thank you"}
+                      : t("thankyou")}
                   </>
                 ) : (
                   <>

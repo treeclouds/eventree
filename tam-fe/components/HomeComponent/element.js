@@ -18,52 +18,137 @@ export const Profile = styled.div`
 `;
 
 export const CardProfile = styled.div`
-  display: grid;
-  grid-template-columns: 1fr max-content;
-
   height: 200px;
-  border-radius: 15px 15px 50px 15px; /* Custom border-radius for corners */
-  background-image: url("/images/background.png"); /* Use the image from public/images */
-  background-size: cover; /* Ensures the image covers the div */
-  background-position: center; /* Centers the image */
-  background-repeat: no-repeat; /* Prevents the image from repeating */
-  padding: 1rem;
+  border-radius: 20px;
+  background-image: url("/images/bg_card_home.svg");
+  background-size: cover;
+  background-position: center;
+  padding: 1.25rem;
 
-  .left-card {
+  .card-content {
+    height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 3rem;
     justify-content: space-between;
   }
 
-  .sub-title {
-    font-family: "Avenir", sans-serif; /* Use Avenir font, fallback to sans-serif */
-    font-weight: 400; /* Set font weight to 400 */
-    font-size: 0.75rem; /* 12px = 0.75rem (based on the root font size of 16px) */
-    line-height: 1rem; /* 16px = 1rem (16px line height for good readability) */
-    margin: 0; /* Reset default margin */
-    padding: 0; /* Reset default padding */
-  }
-  .status {
-    font-family: "M PLUS 2", sans-serif; /* Use M PLUS 2 font, fallback to sans-serif */
-    font-weight: 400; /* Set font weight to 400 */
-    font-size: 1.375rem; /* 22px = 22 / 16 = 1.375rem */
-    line-height: 1.625rem; /* 26px = 26 / 16 = 1.625rem */
-    margin: 0; /* Reset default margin (optional) */
-    padding: 0; /* Reset default padding (optional) */
-  }
-  .right-card {
+  /* ===== Profile Info ===== */
+  .profile-info {
     display: flex;
-    justify-content: flex-end; /* Align content to the right horizontally */
-    align-items: flex-end; /* Align content to the bottom vertically */
+    flex-direction: column;
+    gap: 4px;
   }
+
   .profile-name {
     font-family: Avenir;
-    font-weight: 800;
-    font-size: 1rem; /* 16px */
-    line-height: 1.367rem; /* 21.86px */
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: #000;
+    margin: 0;
   }
+
+  .profile-company {
+    font-family: Avenir;
+    font-weight: 400;
+    font-size: 0.875rem;
+    color: #4b5563;
+    margin: 0;
+  }
+
+  /* ===== Check-in Button ===== */
+ .checkin-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #ffffff;
+    border-radius: 999px;
+    padding: 14px 24px; /* Sedikit lebih lebar untuk menyesuaikan proporsi gambar */
+    border: none;
+    cursor: pointer;
+
+    /* Multi-layered Shadow untuk efek Realistik */
+    box-shadow: 
+      /* 1. Inner highlight: Memberikan efek kilau putih tipis di tepi atas interior tombol */
+      inset 0px 1.5px 1px rgba(255, 255, 255, 1), 
+      
+      /* 2. Stroke/Border halus: Agar tombol tidak "bocor" ke background yang terang */
+      0px 0px 0px 1px rgba(0, 0, 0, 0.03), 
+      
+      /* 3. Drop Shadow Utama: Tipis dan menyebar (soft) */
+      0px 4px 10px rgba(0, 0, 0, 0.08),
+      
+      /* 4. Ambient Shadow: Memberikan kesan berat di bagian bawah */
+      0px 10px 25px rgba(0, 0, 0, 0.12);
+
+    transition: all 0.2s ease-in-out;
+  }
+
+
+  /* Wrapper tengah */
+  .checkin-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px; /* jarak icon - text - arrow */
+  }
+
+  /* Icon scan */
+  .scan-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Text */
+  .checkin-text {
+    font-family: Avenir;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #111827;
+    line-height: 1;
+  }
+
+  /* Arrow */
+  .arrow {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1;
+  }
+
+  .scan-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .checkin-text {
+    flex: 1;
+    text-align: left;
+    font-family: Avenir;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #111827;
+  }
+
+  .arrow {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+  }
+
+  .checkin-button {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:active {
+    transform: scale(0.97);
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+  }
+}
+
 `;
+
 
 export const EndScrollMessage = styled.p`
   color: var(--Content-Text-Dim, #707070);

@@ -11,6 +11,7 @@ import {
   InputLayout,
   RadioLanguage,
   DrawerFooter,
+  MealIcons,
 } from "./element";
 import Gap from "../Gap";
 import Radio from '@mui/material/Radio';
@@ -21,6 +22,7 @@ import { fetchUserProfile } from "@/services/api";
 import Cookies from "universal-cookie";
 import { WarningLogout } from "..";
 import Skeleton from "@mui/material/Skeleton";
+import Image from "next/image";
 const NeedHelpComponent = () => {
   const cookies = new Cookies();
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -31,8 +33,9 @@ const NeedHelpComponent = () => {
   const [logoutWarning, setLogoutWarning] = useState(false);
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
-  const [selectedValue, setSelectedValue] = React.useState("en");
-
+  const [selectedValue, setSelectedValue] = useState(
+    cookies.get("NEXT_LOCALE") || locale || "id"
+  );
   useEffect(() => {
     const getProfileData = async () => {
       try {
@@ -53,8 +56,28 @@ const NeedHelpComponent = () => {
     };
 
     getProfileData();
-    setSelectedValue(locale);
   }, []);
+  
+  /* =========================
+  * SRC Icon Meal Preference
+  ========================= */
+  const items = [
+  {
+    id: 1,
+    type: "NON-VEGAN",
+    icons: ["/icons/cornet.svg", "/icons/fish.svg", "/icons/egg.svg"],
+  },
+  {
+    id: 2,
+    type: "VEGAN",
+    icons: [
+      "/icons/leaf.svg",
+      "/icons/cornet-dark.svg",
+      "/icons/fish-dark.svg",
+      "/icons/egg-dark.svg",
+    ],
+  },
+  ];
 
   const displayValue = (value) => value || "";
 
@@ -130,28 +153,42 @@ const NeedHelpComponent = () => {
                 </>
               )}
             </PaperCard>
-            {profileData?.spouse && (
-  <PaperCard
-    className="item-2 p-3"
-    onClick={profileData?.user?.is_eligible_spouse ? () => toggleDrawer("drawer2") : undefined}
-  >
-    <div className="d-flex justify-content-between mb-3">
-      <img src="/icons/heel.svg" alt="heel" />
-      <img src="/icons/chevron-right.svg" alt="heel" />
-    </div>
-    <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
-    <p className="metadata-01 color-brandPrimaryBold">
-      {loading ? <Skeleton animation="wave" /> : displayValue(profileData?.spouse?.fullname)}
-    </p>
-  </PaperCard>
-)}
+            {/* {profileData?.spouse && ( */}
+              <PaperCard
+                className="item-2 p-3"
+                onClick={profileData?.user?.is_eligible_spouse ? () => toggleDrawer("drawer2") : undefined}
+              >
+                <div className="d-flex justify-content-between mb-3">
+                  <img src="/icons/heel.svg" alt="heel" />
+                  <img src="/icons/chevron-right.svg" alt="heel" />
+                </div>
+                <p className="color-textSubtle mb-1">{t("profile.spouse")}</p>
+                <p className="metadata-01 color-brandPrimaryBold">
+                  {loading ? (
+                    <Skeleton animation="wave" />
+                  ) : profileData?.spouse ? (
+                    displayValue(profileData.spouse.fullname)
+                  ) : (
+                    t("profile.noSpouse")
+                  )}
+                </p>
+
+              </PaperCard>
+            {/* )} */}
 
           
             <PaperCard className="item-3 p-3">
-              <div className="d-flex gap-1 mb-3">
-                <img src="/icons/meat.svg" alt="meat" />
-                <img src="/icons/fish.svg" alt="fish" />
-              </div>
+              <MealIcons className="d-flex mb-3">
+                {items
+                  .find((item) => item.type === profileData?.user?.meal_preferences)
+                  ?.icons.map((icon, index) => (
+                    <img
+                      src={icon}
+                      alt="meal-icon"
+                      style={{marginRight : '8px'}}
+                    />
+                  ))}
+              </MealIcons>
               <p className="color-textSubtle mb-1">
                 {t("profile.mealpreference")}
               </p>
@@ -312,16 +349,6 @@ const NeedHelpComponent = () => {
               {t("profile.selectlang")}
             </p>
             <Gap height="1.5rem" />
-            <RadioLanguage onClick={() => setSelectedValue("en")}>
-              <p>English</p>
-              <Radio
-                checked={selectedValue === "en"}
-                onChange={handleChange}
-                value="en"
-                name="radio-buttons"
-                inputProps={{ "aria-label": "A" }}
-              />
-            </RadioLanguage>
             <RadioLanguage onClick={() => setSelectedValue("id")}>
               <p>Bahasa Indonesia</p>
               <Radio
@@ -332,6 +359,17 @@ const NeedHelpComponent = () => {
                 inputProps={{ "aria-label": "B" }}
               />
             </RadioLanguage>
+            <RadioLanguage onClick={() => setSelectedValue("en")}>
+              <p>English</p>
+              <Radio
+                checked={selectedValue === "en"}
+                onChange={handleChange}
+                value="en"
+                name="radio-buttons"
+                inputProps={{ "aria-label": "A" }}
+              />
+            </RadioLanguage>
+
           </div>
           <DrawerFooter>
             <Button

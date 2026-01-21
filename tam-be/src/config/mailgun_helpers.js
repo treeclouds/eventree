@@ -8,7 +8,7 @@ module.exports = {
         const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
 
         mg.messages.create('mg.toyotadealerconvention.com', {
-            from: "No Reply <brad@mg.toyotadealerconvention.com>",
+            from: "No Reply <tdc2026@mg.toyotadealerconvention.com>",
             to: to,
             subject: subject,
             template: "participant",
@@ -27,7 +27,7 @@ module.exports = {
         console.log(name);
         console.log(main_name);
         mg.messages.create('mg.toyotadealerconvention.com', {
-            from: "No Reply <brad@mg.toyotadealerconvention.com>",
+            from: "No Reply <tdc2026@mg.toyotadealerconvention.com>",
             to: to,
             subject: subject,
             template: "spouse",
@@ -46,7 +46,7 @@ module.exports = {
         const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
 
         mg.messages.create('mg.toyotadealerconvention.com', {
-            from: "No Reply <brad@mg.toyotadealerconvention.com>",
+            from: "No Reply <tdc2026@mg.toyotadealerconvention.com>",
             to: to,
             subject: subject,
             template: "spouse_without_mail",

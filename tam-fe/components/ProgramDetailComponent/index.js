@@ -15,6 +15,7 @@ import {
   StyledDrawerTab,
   SuccessCheckinWrapper,
 } from "./element";
+import { useTranslation } from "next-i18next";
 import Button from "../Button";
 import NeedHelp from "../NeedHelp";
 import QrScanner from "react-qr-scanner";
@@ -22,9 +23,9 @@ import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
 import { getScanQRCode, IMAGE_URL_BASE } from "@/services/api";
 import moment from "moment";
-import i18n from "i18next";
 import DOMPurify from "dompurify";
 import Accordion from "./accordion";
+
 const ProgramDetail = (data) => {
   const {
     data: result = null,
@@ -32,6 +33,7 @@ const ProgramDetail = (data) => {
     rules = null,
     rundown = null,
   } = data?.data || {};
+  const { t } = useTranslation("common");
 
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
@@ -42,7 +44,6 @@ const ProgramDetail = (data) => {
   const [QRLoading, setQRLoading] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
-  const { t } = i18n;
 
   const [qrMessage, setQrMessage] = useState("");
 
@@ -134,7 +135,7 @@ const ProgramDetail = (data) => {
   };
   const tabs = [
     { id: 1, label: "Scan QR Code" },
-    { id: 2, label: "Input Code" },
+    { id: 2, label: t("programdetail.input-code") },
   ];
 
   const handleClear = () => {
@@ -251,18 +252,24 @@ const ProgramDetail = (data) => {
             </div>
           ) : (
             <div style={{ padding: "1rem" }}>
-              <TextField
-                fullWidth
-                label="Program's Code"
-                variant="standard" // Standard variant
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                error={error} // Controls the red outline
-                helperText={error ? errorMessage : "This is 5-digits code"} // Displays helper or error text
-                focused
-              />
+                <TextField
+                  fullWidth
+                  label={t("programdetail.program-input")}
+                  variant="standard"
+                  value={value}
+                  onChange={(e) => {
+                    setValue(e.target.value.toUpperCase().slice(0, 3));
+                  }}
+                  error={error}
+                  helperText={error ? errorMessage : t("programdetail.code-3-digit-description")}
+                  focused
+                  inputProps={{
+                    maxLength: 3,
+                  }}
+                />
+
               <Gap height="2rem" />
-              <Button onClick={handleInputCodeManually}>Confirm</Button>
+              <Button onClick={handleInputCodeManually}>{t("confirm")}</Button>
             </div>
           )}
         </div>
@@ -322,7 +329,7 @@ const ProgramDetail = (data) => {
                     </p>
                     {result?.title !== "Service Manager Dinner" && (
                       <>
-                        <br></br>
+                        <br />
                         <p className="body-02 color-brandPrimaryBold text-start bold">
                           {t("programdetail.checkin-guide2")}
                         </p>
@@ -333,14 +340,14 @@ const ProgramDetail = (data) => {
               ) : !result?.venue_gate && !result?.venue_seat ? (
                 <p className="heading-01 title">Checked-In</p>
               ) : (
-                <>
-                  <p className="body-01 sub-title">
-                    {result?.venue_gate || "-"}{" "}
+                <div className="checkin-result-container">
+                  <p className="gate-text">
+                    {result?.venue_gate || "-"}
                   </p>
-                  <p className="heading-01 title">
-                    {result?.venue_seat || "-"}
+                  <p className="seat-text">
+                    Kursi: {result?.venue_seat || "-"}
                   </p>
-                </>
+                </div>
               )}
             </WarningWrapper>
           )}
@@ -371,13 +378,13 @@ const ProgramDetail = (data) => {
               alt="seating"
             />
             <div className="dress-code-section">
-              <p className="heading-01" style={{ fontWeight: "300" }}>
+              <p className="heading-01" style={{ fontWeight: "300"}}>
                 {t("programdetail.dress-code")}
               </p>
               <div className="body-02 listing">
                 <ul>
                   {dressCode?.dress_rules?.map((val, index) => {
-                    return <li key={index}>{val}</li>;
+                    return <li key={index} style={{ fontSize : '16px'}}>{val}</li>;
                   })}
                 </ul>
               </div>
@@ -402,7 +409,7 @@ const ProgramDetail = (data) => {
               <ul>
                 {rules?.map((val, index) => {
                   return (
-                    <li className="pt-3" key={index}>
+                    <li className="pt-3" key={index} style={{ fontSize : '18px'}}>
                       {val}
                     </li>
                   );
@@ -429,10 +436,10 @@ const ProgramDetail = (data) => {
                   .map((val, index) => {
                     return (
                       <div key={index} className="item-schedule">
-                        <p className="body-02 subtle">
+                        <p className="body-02 subtle" style={{ fontSize : "16px"}}>
                           {val?.time?.slice(0, 5)}
                         </p>
-                        <p className="semibold body-01 align-right">
+                        <p className="semibold body-01 align-right" style={{ fontSize : "18px"}}>
                           {val?.activity}
                         </p>
                       </div>

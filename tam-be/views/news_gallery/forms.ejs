@@ -14,7 +14,7 @@
           <div class="w-full max-w-full p-4 bg-white rounded-lg  shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
             
       
-            <form class="mx-auto" method="POST" onsubmit="update(event)" enctype="multipart/form-data" id="program-forms"></form>
+            <form class="mx-auto" method="POST" action="<%= news_gallery ? `/news_gallery/update/${news_gallery.id}` : '/news_gallery/create' %>" onsubmit="handleSubmit(event)" enctype="multipart/form-data" id="program-forms">
             <div class="mb-5">
               
                 <label for="program_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Program <p class="text-red-500">*</p></label>
@@ -49,8 +49,7 @@
 
             <div class="img-content"></div>
 
-            <button type="button" <%= id ? "onclick=update()" : "onclick=create()" %> class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
-        
+            <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
           </form>
     
           </div> 
@@ -110,11 +109,25 @@
         });
     } else {
         imageExist.forEach((e) => {
+            // Create existing images with file info
+            const existingImages = [];
+            if (e.image_list && e.image_list.length > 0) {
+                e.image_list.forEach((imgPath, imgIndex) => {
+                    // Create a file-like object for existing images
+                    existingImages.push({
+                        name: imgPath ? (imgPath.split('/').pop() || `image${imgIndex}`) : `image${imgIndex}`,
+                        path: imgPath || '',
+                        thumbnail: e.thumbnail_list ? e.thumbnail_list[imgIndex] : null,
+                        imageId: e.image_id_list ? e.image_id_list[imgIndex] : null,
+                        isExisting: true
+                    });
+                });
+            }
 
             imagesObj.push({
                 'id':e.id,
                 'category':e.category,
-                'images': [],
+                'images': existingImages,
             });
         });
     }
@@ -156,43 +169,47 @@
             if(index>0) {
                 imgIndex+=1;
             }
+
+            const isExisting = e.id !== undefined;
+
             $('.img-content').append(`
-            <div class="flex justify-between align-bottom">
-                <div class="category-form mr-5 w-full" data-index="${index}">
-                    <input type="text" name="category[]" value="${e.category}" data-index="${index}" id="category-input" placeholder="Insert image category" class="category-input block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
-                </div>
-                <div>
-                    <button type="button" id="delete-category-btn" data-index="${index}" data-id="${e.id ?? null}" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>    
-                </div>
-            </div>
+                <div class="border rounded-lg p-4 mb-5 ${isExisting ? 'bg-white' : 'bg-gray-50'}">
+                    <div class="flex justify-between align-bottom mb-3">
+                        <div class="category-form mr-5 w-full" data-index="${index}">
+                            <input type="text" name="category[]" value="${e.category || ''}" data-index="${index}" id="category-input" placeholder="Insert image category" class="category-input block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" ${isExisting ? 'readonly' : 'required'}>
+                        </div>
+                        <div>
+                            <button type="button" id="delete-category-btn" data-index="${index}" data-id="${e.id ?? null}" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                        </div>
+                    </div>
 
-            <div class="mb-5" data-index="${index}">
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="images">Images</label>
-                <input name="images[]" class="image-input block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" type="file" multiple>
-                <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
-            </div>
+                    <div class="mb-5" data-index="${index}">
+                        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="images">Choose Images</label>
+                        <input name="images[]" class="image-input block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" type="file" multiple>
+                        <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
+                    </div>
 
-            <div id="preview${index}" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5"></div>
-        `);
+                    <!-- Show existing images if any -->
+                    ${isExisting && e.images && e.images.length > 0 ? `
+                        <div class="mt-4">
+                            <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Current Images :</label>
+                                ${e.images.map((img, imgIndex) => `
+                                    <a href="/media?key=${img.path}" target="_blank" class="text-blue-600 text-xs mb-2 block" >${img.name}</a>
+                                    <input type="hidden" name="image_id_${index}_${imgIndex}" value="${img.imageId}">
+                                `).join('')}
+                        </div>
+                    ` : ''}
+
+                    <!-- Hidden inputs to track deletion -->
+                    <input type="hidden" name="deleted_images" id="deleted-images-${index}" value="">
+
+                    <div id="preview${index}" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5"></div>
+                </div>
+            `);
         });
     }
 
-    function initializeImage() {
-        const imageList = <%-gallery_image ? JSON.stringify(gallery_image) : [] %>;
-
-        imageList.forEach((e,index) => {
-            var appCtn = `
-                <div class="relative inline-flex" id="${e.id}">
-                    <img src="/media?key=${e.image}" alt="${e.image}" class="h-auto max-w-full rounded-lg">
-                    <button type="button" onclick="removeExistingImage('${e.id}')" class="absolute inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-red-500 border-2 border-white rounded-full -top-2 -end-2 dark:border-gray-900">x</button>    
-                </div>
-            `;
-            $("#preview").append(appCtn);
-        });
-    }
-
-    initializeImage();
-
+    
     function previewImage(file,index,categoryIdx) {
         const reader = new FileReader();
         reader.onload = function (e) {
@@ -212,8 +229,13 @@
         reader.readAsDataURL(file);
     }
 
-    function update(event){
+    function handleSubmit(event){
+        event.preventDefault(); // Prevent default form submission
         uploadModal.show();
+
+        const isEdit = <%= news_gallery ? 'true' : 'false' %>;
+        const formAction = document.getElementById('program-forms').action;
+
         var titleID =   $('#title_id').val();
         var titleEN =   $('#title_en').val();
         var category = $('#category').val();
@@ -230,10 +252,35 @@
         imagesObj.forEach((item, index) => {
 
             formData.append('category_id', item.id ?? null);
-            formData.append(`categories`, item.category ?? null); 
+            formData.append(`categories`, item.category ?? null);
 
-            item.images.forEach((file, fileIndex) => {
-                formData.append(`images${index}`, file); 
+            // Only append NEW images (not existing ones)
+            const newImagesInput = $(`input[name="images[]"]`).eq(index)[0];
+            if (newImagesInput && newImagesInput.files) {
+                Array.from(newImagesInput.files).forEach((file) => {
+                    formData.append(`images${index}`, file);
+                });
+            }
+
+            // Collect ALL replacement files and image IDs
+            // Find all replace_image inputs for this category
+            $(`input[name^="replace_image_${index}_"]`).each(function() {
+                const inputName = $(this).attr('name');
+                if (this.files && this.files.length > 0) {
+                    // Add the replacement file
+                    formData.append(inputName, this.files[0]);
+                    console.log(`Adding replacement file: ${inputName}`, this.files[0].name);
+                }
+            });
+
+            // Find all image_id inputs for this category (including those not replaced)
+            $(`input[name^="image_id_${index}_"]`).each(function() {
+                const inputName = $(this).attr('name');
+                const imageId = $(this).val();
+                if (imageId) {
+                    formData.append(inputName, imageId);
+                    console.log(`Adding image ID: ${inputName}`, imageId);
+                }
             });
         });
         if(removedExist.length>0) {
@@ -242,9 +289,20 @@
             });
         }
 
-        formData.append('deleted_images', JSON.stringify(deletedImages));
+        // Add deleted images as an array
+        if (deletedImages.length > 0) {
+            // Send as JSON string to ensure it's properly received
+            formData.append('deleted_images', JSON.stringify(deletedImages));
+        }
+
+        // Log form data for debugging
+        console.log('Deleted images to send:', deletedImages);
+        console.log('All FormData contents:');
+        for (let [key, value] of formData.entries()) {
+            console.log(`${key}:`, value);
+        }
         $.ajax({
-            url: `/news_gallery/update/<%= id %>`,
+            url: formAction,
             type: "POST",
             data: formData,
             processData: false,
@@ -288,10 +346,10 @@
                                     
                                     // Update progress based on server response
                                     if(jsonData.type === 'progress' || jsonData.type === 'upload-progress') {
-                                        updateUploadProgress(
-                                            jsonData.progress,
-                                            `${jsonData.type === 'progress' ? 'Processing' : 'Uploading'} file: ${jsonData.fileName} (${jsonData.category})`
-                                        );
+                                        const message = jsonData.type === 'progress'
+                                            ? `Processing: ${jsonData.category || ''}`
+                                            : `Uploading: ${jsonData.fileName || 'file'} (${jsonData.category || ''})`;
+                                        updateUploadProgress(jsonData.progress, message);
                                     }
                                 }
 
@@ -435,109 +493,184 @@
     function create() {
         var titleID = $('#title_id').val();
         var titleEN = $('#title_en').val();
-        var category = $('#category').val();
         var description_id = $('#description_id').val();
         var description_en = $('#description_en').val();
         var program_id = $('#program_id').val();
-    
+
+        // Group and show summary before uploading
+        const categoryMap = new Map();
+        let totalImages = 0;
+        const categoryImages = new Map(); // To store actual images
+
+        imagesObj.forEach((item) => {
+            if (item.category && item.category.trim() !== '') {
+                const originalCategory = item.category.trim();
+                const normalizedCategory = originalCategory.toLowerCase();
+
+                if (!categoryMap.has(normalizedCategory)) {
+                    categoryMap.set(normalizedCategory, {
+                        category: originalCategory,
+                        imageCount: 0
+                    });
+                    categoryImages.set(normalizedCategory, []);
+                }
+
+                if (item.images && item.images.length > 0) {
+                    categoryMap.get(normalizedCategory).imageCount += item.images.length;
+                    categoryImages.get(normalizedCategory).push(...item.images);
+                    totalImages += item.images.length;
+                }
+            }
+        });
+
+        // Create summary message
+        let summaryMessage = `Uploading ${totalImages} image${totalImages !== 1 ? 's' : ''}`;
+        if (categoryMap.size > 0) {
+            const categoryList = Array.from(categoryMap.values())
+                .map(cat => `${cat.category} (${cat.imageCount})`)
+                .join(', ');
+            summaryMessage += ` in ${categoryMap.size} categor${categoryMap.size !== 1 ? 'ies' : 'y'}: ${categoryList}`;
+        }
+
         uploadModal.show();
-    
-        // Create initial FormData
+        updateUploadProgress(0, summaryMessage);
+
+        // Create single FormData with all data
         const formData = new FormData();
         formData.append('title_id', titleID);
         formData.append('title_en', titleEN);
-        formData.append('category', category);
         formData.append('description_id', description_id);
         formData.append('description_en', description_en);
         formData.append('program_id', program_id);
-        formData.append('removed_existing', removedExist);
 
-        let uploadPromises = [];
-        let failedUploads = [];
+        console.log('Category summary before upload:', Array.from(categoryMap.entries()));
+        console.log('Total images to upload:', totalImages);
 
-        // Process each category and its images
-        imagesObj.forEach((item, index) => {
-            if (!item.category || !item.images.length) return;
+        // Check if categories were merged
+        const totalCategoryInputs = imagesObj.filter(item => item.category && item.category.trim() !== '').length;
+        const uniqueCategories = categoryMap.size;
 
-            const categoryFormData = new FormData();
-            categoryFormData.append('category', item.category);
-        
-            // Add other form data
-            categoryFormData.append('title_id', titleID);
-            categoryFormData.append('title_en', titleEN);
-            categoryFormData.append('description_id', description_id);
-            categoryFormData.append('description_en', description_en);
-            categoryFormData.append('program_id', program_id);
+        if (totalCategoryInputs > uniqueCategories) {
+            console.log(`Category mapping: ${totalCategoryInputs} inputs -> ${uniqueCategories} unique categories`);
+            setTimeout(() => {
+                updateUploadProgress(0, `Grouped ${totalCategoryInputs} inputs into ${uniqueCategories} unique categories`);
+            }, 1000);
+        }
 
-            // Process each image in this category
-            item.images.forEach((file) => {
-                const imageFormData = new FormData(categoryFormData);
-                imageFormData.append(`images${index}`, file);
+        // Add unique categories and their images to FormData
+        let categoryIndex = 0;
+        categoryMap.forEach((categoryData, normalizedCategory) => {
+            formData.append('categories', categoryData.category);
 
-                // Create upload promise with retry
-                const uploadPromise = uploadWithRetry(
-                    "/news_gallery/create",
-                    imageFormData,
-                    (progress) => {
-                        updateUploadProgress(
-                            progress,
-                            `Uploading ${file.name} for category ${item.category}`
-                        );
-                    }
-                ).catch(error => {
-                    failedUploads.push({
-                        file: file.name,
-                        category: item.category,
-                        error: error.message
-                    });
-                });
+            const images = categoryImages.get(normalizedCategory);
+            console.log(`Sending to backend - Category "${categoryData.category}" with ${images.length} images`);
 
-                uploadPromises.push(uploadPromise);
+            // Add all images for this category
+            images.forEach((file) => {
+                formData.append(`images${categoryIndex}`, file);
             });
+
+            categoryIndex++;
         });
 
-        // Handle all uploads
-        Promise.allSettled(uploadPromises)
-            .then(results => {
-                if (failedUploads.length > 0) {
-                    // Some uploads failed
-                    let errorMessage = 'The following uploads failed:\n';
-                    failedUploads.forEach(fail => {
-                        errorMessage += `\n- ${fail.file} (${fail.category}): ${fail.error}`;
-                    });
+        // Send the upload request using jQuery AJAX
+        $.ajax({
+            url: '/news_gallery/create',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            xhr: function() {
+                const xhr = new window.XMLHttpRequest();
 
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Partial Upload Success',
-                        text: errorMessage,
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        window.location.reload();
-                    });
-                } else {
-                    // All uploads succeeded
+                // Handle upload progress
+                xhr.upload.addEventListener("progress", function(e) {
+                    if (e.lengthComputable) {
+                        const percentComplete = (e.loaded / e.total) * 100;
+                        updateUploadProgress(
+                            percentComplete,
+                            percentComplete === 100 ?
+                            "Processing upload..." :
+                            `Uploading: ${Math.round(percentComplete)}%`
+                        );
+                    }
+                }, false);
+
+                // Handle server-sent events for detailed progress
+                let lastProgressTime = 0;
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === XMLHttpRequest.LOADING) {
+                        const now = Date.now();
+                        // Limit updates to once per 100ms to prevent overwhelming
+                        if (now - lastProgressTime > 100) {
+                            lastProgressTime = now;
+
+                            try {
+                                const responseText = xhr.responseText;
+                                const lines = responseText.split('\n');
+
+                                lines.forEach(line => {
+                                    if (line.startsWith('data: ')) {
+                                        const jsonStr = line.slice(6);
+                                        if (jsonStr) {
+                                            const data = JSON.parse(jsonStr);
+
+                                            if (data.type === 'progress' || data.type === 'upload-progress') {
+                                                const message = data.type === 'progress'
+                                                    ? `Processing: ${data.category || ''}`
+                                                    : `Uploading: ${data.fileName || 'file'} (${data.category || ''})`;
+                                                updateUploadProgress(data.progress, message);
+                                            }
+                                        }
+                                    }
+                                });
+                            } catch (e) {
+                                // Silently ignore parsing errors
+                            }
+                        }
+                    }
+                };
+
+                return xhr;
+            },
+            success: function(response) {
+                updateUploadProgress(100, 'Upload completed!');
+
+                setTimeout(() => {
                     Swal.fire({
                         icon: 'success',
                         title: 'Success',
-                        text: 'All files uploaded successfully!',
+                        text: 'Gallery uploaded successfully!',
                         confirmButtonText: 'OK'
                     }).then(() => {
                         window.location.href = '/news_gallery';
                     });
+                }, 500);
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                let errorMsg = 'Upload failed';
+
+                if (jqXHR.responseJSON && jqXHR.responseJSON.message) {
+                    errorMsg = jqXHR.responseJSON.message;
+                } else if (errorThrown) {
+                    errorMsg = errorThrown;
                 }
-            })
-            .catch(error => {
-                console.error('Upload failed:', error);
+
+                updateUploadProgress(0, errorMsg);
+
                 Swal.fire({
                     icon: 'error',
                     title: 'Upload Failed',
-                    text: error.message,
+                    text: errorMsg,
                     confirmButtonText: 'OK'
                 });
-            })
-            .finally(() => {
-                uploadModal.hide();
-            });
+            },
+            complete: function() {
+                setTimeout(() => {
+                    uploadModal.hide();
+                }, 1000);
+            }
+        });
     }
 
     function updateUploadProgress(percent, message) {
@@ -556,9 +689,36 @@
     }
 
     $(document).on('input', '#category-input', function () {
-        let index = $(this).data('index'); 
-        imagesObj[index].category = $(this).val();
+        let index = $(this).data('index');
+        let value = $(this).val();
+        imagesObj[index].category = value;
 
+        // Check for duplicate categories (case-insensitive)
+        const duplicateCategories = imagesObj.filter((obj, i) =>
+            i !== index && obj.category && obj.category.toLowerCase() === value.toLowerCase()
+        );
+
+        if (duplicateCategories.length > 0 && value !== '') {
+            // Show warning with existing category info
+            // $(this).addClass('border-red-500 bg-red-50');
+            // if (!$(this).next('.duplicate-warning').length) {
+            //     const existingCategory = duplicateCategories[0].category;
+            //     $(this).after(`
+            //         <p class="duplicate-warning text-red-500 text-xs mt-1">
+            //             <i class="fas fa-exclamation-triangle"></i>
+            //             Will merge with existing category "${existingCategory}"
+            //         </p>
+            //     `);
+            // }
+        } else {
+            $(this).removeClass('border-red-500 bg-red-50');
+            $(this).next('.duplicate-warning').remove();
+        }
+    });
+
+    // Also check on blur to ensure warnings are shown
+    $(document).on('blur', '#category-input', function () {
+        $(this).trigger('input');
     });
 
 
@@ -569,7 +729,8 @@
             'images': [],
         });
         imgIndex+=1;
-        $('.img-content').append(`
+        $('.img-content').prepend(`
+        <div class="border rounded-lg p-4 mb-5 bg-gray-50">
             <div class="flex justify-between align-bottom">
                 <div class="category-form mr-5 w-full" data-index="${imgIndex}">
                     <input type="text" name="category[]" data-index="${imgIndex}" id="category-input" placeholder="Insert image category" class="category-input block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
@@ -584,6 +745,7 @@
                 <input name="images[]" class="image-input block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" type="file" multiple>
                 <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
             </div>
+        </div>
         `);
     });
 
@@ -604,5 +766,72 @@
     });
 
     initImgObj();
+
+
+    // Function to handle image replacement
+    function handleImageReplace(input, categoryIndex, imageIndex) {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const imageContainer = $(input).closest('.border.rounded-lg');
+                const img = imageContainer.find('img');
+
+                // Create temporary preview
+                const tempImg = new Image();
+                tempImg.onload = function() {
+                    img.attr('src', e.target.result);
+
+                    // Add visual feedback
+                    imageContainer.addClass('border-blue-500 bg-blue-100');
+
+                    // Update the label text
+                    imageContainer.find('label').text('New image selected ✓');
+                };
+                tempImg.src = e.target.result;
+            };
+
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Function to mark image for deletion
+    function markForDeletion(categoryIndex, imageIndex, imageId) {
+        if (confirm('Are you sure you want to delete this image?')) {
+            const imageContainer = $(`input[name="image_id_${categoryIndex}_${imageIndex}"]`).closest('.border.rounded-lg');
+
+            // Add to deleted images list - only need the imageId for backend
+            deletedImages.push(imageId.toString());
+
+            // Mark as deleted in UI
+            imageContainer.addClass('opacity-50 border-red-500 bg-red-100');
+            imageContainer.find('img').addClass('opacity-50 grayscale');
+            imageContainer.find('button').text('Deleted ✓').attr('disabled', true);
+            imageContainer.find('input[type="file"]').attr('disabled', true);
+
+            // Add hidden input to track deletion
+            imageContainer.append(`<input type="hidden" name="delete_image_${categoryIndex}_${imageIndex}" value="${imageId}">`);
+        }
+    }
+
+    // Function to remove existing images (legacy)
+    function removeExistingImage(categoryIndex, imageIndex, imageId) {
+        if (confirm('Are you sure you want to remove this image?')) {
+            // Add to removed images list for backend processing
+            const imageInfo = {
+                categoryIndex: categoryIndex,
+                imageId: imageId,
+                imagePath: imagesObj[categoryIndex].images[imageIndex].path
+            };
+            removedExist.push(imageInfo);
+
+            // Remove from imagesObj
+            imagesObj[categoryIndex].images.splice(imageIndex, 1);
+
+            // Remove from DOM
+            $(`[data-image-id="${imageId}"]`).remove();
+        }
+    }
 
   </script>

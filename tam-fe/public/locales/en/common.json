@@ -17,6 +17,7 @@
   "seat": "Seat",
   "submit": "Submit",
   "continue": "Continue",
+  "thankyou" : "Thank you",
   "home": {
     "checkin": "Check-in",
     "scanprogram": "Scan to enter program",
@@ -27,7 +28,8 @@
     "others-sub": "For your information",
     "footer-text": "That's all from us",
     "comingsoon": "Your Hotel Information Will Be Shown Here",
-    "back-to-top": "Back to top"
+    "back-to-top": "Back to top",
+    "starts-at": "Starts at"
   },
   "profile": {
     "settings": "Profile settings",
@@ -44,6 +46,7 @@
     "company": "Company",
     "personaldetail": " Your personal details",
     "personalinfo": "Personal Information",
+    "noSpouse": "No spouse invited",
     "logout": "Logout"
   },
   "spouse": {
@@ -72,10 +75,12 @@
     "pleasecheck": "Please check the inbox of:",
     "login": "to login using the attached link",
     "notsend": "We will not send invitation to your spouse.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "send-invitation" : "Send Invitation"
   },
   "mealplan": {
-    "header": "Meal Preference"
+    "header": "Meal Preference",
+    "description": "Please select your meal preference for your convenience"
   },
   "programdetail": {
     "upnext": "Up next",
@@ -94,7 +99,8 @@
     "information": "Information",
     "code": "Rules & Procedures",
     "success": "Successful",
-    "dress-code": "Dress Code"
+    "dress-code": "Dress Code",
+    "code-3-digit-description": "This is a 3-digit code."
   },
   "needhelp": {
     "needhelp": "Need help?",
@@ -119,6 +125,8 @@
     "errorLoading": "Error loading accommodation details:"
   },
   "souvenir": {
+    "title": "Souvenir",
+    "submit" : "Submit the Survey",
     "fill-survey": "Submit the survey and get the souvenir",
     "req-survey": "required survey",
     "req-survey-info": "submitted to claim souvenir",
@@ -137,20 +145,20 @@
     "question": "Have a question?",
     "general": "General",
     "others": "Others",
-    "how-login-email-title": "How to login on Toyota Dealer Convention 2025?",
-    "how-login-email1": "Open the email from the Toyota Dealer Convention 2025 and click on the link / login button provided.",
+    "how-login-email-title": "How to login on Toyota Dealer Convention 2026?",
+    "how-login-email1": "Open the email from the Toyota Dealer Convention 2026 and click on the link / login button provided.",
     "how-login-email2": "You will automatically enter the TDC Website without needing to enter a username and password.",
     "how-login-email3": "If this is your first time, you will be need to confirm several things before you can login to the website .",
     "how-login-email4": "If you already confirmed your meal preference you can pressed the finish button, then you will go to the main page of the Toyota Dealer Cnvention 2025 website.",
-    "how-login-email5": "Congratulations, you have entered the Toyota Dealer Convention 2025 website!",
+    "how-login-email5": "Congratulations, you have entered the Toyota Dealer Convention 2026 website!",
     "how-login-browser-title": "How to check in program?",
-    "how-login-browser1": "Login to Toyota Dealer Convention 2025 Website via email link (via clicking the link or Login button).",
+    "how-login-browser1": "Login to Toyota Dealer Convention 2026 Website via email link (via clicking the link or Login button).",
     "how-login-browser2": "On the homepage, in the My Programs section, choose the program you want to check in.",
     "how-login-browser3": "On the selected program page: Click the Check In button.",
     "how-login-browser4": "Point and scan the camera at the QR Code available at the event location or enter the Event Code available at the location.",
     "how-login-browser5": "Congratulations, you have successfully checked in to the event.",
     "how-download-title": "How to claim your souvenir?",
-    "how-download1": "Login to Toyota Dealer Convention 2025 Website via email link (via clicking the link or Login button)",
+    "how-download1": "Login to Toyota Dealer Convention 2026 Website via email link (via clicking the link or Login button)",
     "how-download2": "On the homepage, in the My Programs section, choose the program \"Claim your Souvenir\"",
     "how-download3": "On the souvenir claim page several surveys will appear that participants need to fill out",
     "how-download4": "If you have finished filling in all the surveys, a claim souvenir button will appear and will display information regarding the location for exchanging souvenirs"
@@ -168,5 +176,26 @@
     "subtitle": "Are you sure you want to log out?",
     "yes": "Yes",
     "no": "No"
+  },
+  "feedback": {
+    "thankYou": "Thank you for your participation. Don’t forget to share your feedback below."
+  },
+  "meal": {
+    "description" : "meat, fish, dairy products, and animal products",
+    "nonVegan": {
+      "label": "Non-Vegan",
+      "description": "Includes meat, dairy, and animal products"
+    },
+    "vegan": {
+      "label": "Vegan",
+      "description": "Plant-based, no animal products"
+    },
+    "confirm": {
+      "title": "Confirm Food Choice",
+      "subtitle": "You have chosen",
+      "description": "Please ensure this choice matches your preferences.",
+      "yes": "Yes, I choose",
+      "back": "Back"
+    }
   }
 }
