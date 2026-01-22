@@ -71,12 +71,14 @@
     "callus": "You can call or chat us",
     "needhelp": "Need Help?",
     "pic": "Call PIC",
-    "invsent": "The invitation has been sent.",
+    "invsent": "Invitation sent",
     "pleasecheck": "Please check the inbox of:",
     "login": "to login using the attached link",
     "notsend": "We will not send invitation to your spouse.",
     "continue": "Continue",
-    "send-invitation" : "Send Invitation"
+    "send-invitation" : "Send Invitation",
+    "description": "We've sent the invitation to your spouse via email and WhatsApp:",
+    "instruction": "Open the link in the message to continue"
   },
   "mealplan": {
     "header": "Meal Preference",
