@@ -19,12 +19,15 @@ import { useTranslation } from "next-i18next";
 import Button from "../Button";
 import NeedHelp from "../NeedHelp";
 import QrScanner from "react-qr-scanner";
+import Cookies from "universal-cookie";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
 import { getScanQRCode, IMAGE_URL_BASE } from "@/services/api";
 import moment from "moment";
 import DOMPurify from "dompurify";
 import Accordion from "./accordion";
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
 
 const ProgramDetail = (data) => {
   const {
@@ -38,10 +41,14 @@ const ProgramDetail = (data) => {
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
 
+  const cookies = new Cookies();
   const [value, setValue] = useState("");
   const [successCheckin, setSuccessCheckin] = useState(false);
   const [error, setError] = useState(null);
   const [QRLoading, setQRLoading] = useState(false);
+  const [selectedValue, setSelectedValue] = useState(
+    cookies.get("NEXT_LOCALE") || locale || "id"
+  );
 
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -65,6 +72,12 @@ const ProgramDetail = (data) => {
 
     const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
 
+    if (response) {
+      setActiveDrawer(null);
+      setSuccessCheckin(true);
+      setQRLoading(false);
+    }
+
     if (!response) {
       console.error("Failed to scan QR Code or no data found.");
       setQrMessage("Invalid QR Code data.");
@@ -79,13 +92,6 @@ const ProgramDetail = (data) => {
     setErrorMessage(""); // Clear any error message
     setQrMessage("");
 
-    // Delay before executing the next part
-    setTimeout(() => {
-      // Second delay before reload
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000); // 2 second delay before reload
-    }, 2000); // 2 second delay before starting the reload process
   };
 
   const handleInputCodeManually = async () => {
@@ -104,8 +110,14 @@ const ProgramDetail = (data) => {
       return;
     }
 
-    const response = await getScanQRCode(uppercaseValue); // Call your async function
+    const response = await getScanQRCode(uppercaseValue);
 
+
+    if (response) {
+      setActiveDrawer(null);
+      setSuccessCheckin(true);
+    }
+  
     if (!response) {
       setError(true);
       setSuccessCheckin(false);
@@ -116,8 +128,7 @@ const ProgramDetail = (data) => {
     setActiveDrawer(null);
     setSuccessCheckin(true);
     setError(false);
-    setErrorMessage(""); // Clear any error message
-    window.location.reload();
+    setErrorMessage("");
   };
 
   const handleError = (err) => {
@@ -450,22 +461,86 @@ const ProgramDetail = (data) => {
           </RulesWrapper>
         </div>
       </ContentWrapper>
+    
+      {/* Modal Check-in Success */}
+      <Dialog
+        open={successCheckin}
+        onClose={() => {
+          setSuccessCheckin(false);
+          window.location.reload();
+        }}
+        PaperProps={{
+          style: {
+            borderRadius: '14px',
+            padding: '0px',
+            textAlign: 'center',
+            maxWidth: '340px', 
+            width: '90%',
+            margin: 'auto',
+            overflow: 'hidden'
+          },
+        }}
+      >
+        <DialogContent style={{ padding: '36px 20px 24px 20px' }}>
+          {/* Judul dengan font tebal dan hitam pekat */}
+          <h2 style={{ 
+            marginBottom: '14px', 
+            fontWeight: '700', 
+            fontSize: '22px', 
+            color: '#000',
+            letterSpacing: '-0.5px'
+          }}>
+            {
+              selectedValue === "id" 
+                ? "Check-in Berhasil"
+                : "Check-in Successful"
+            }
+          </h2>
+          
+          <div style={{ fontSize: '15px', lineHeight: '1.4' }}>
+            <p style={{ marginBottom: '18px' }}>
+            {
+              selectedValue === "id" 
+                ? "Survei akan muncul setelah program ini selesai."
+                : "The survey will appear after this program ends."
+            }
+            </p>
+            
+            <p style={{margin: '0 auto' }}>
+            {
+              selectedValue === "id" 
+                ? "Mohon isi survei segera setelah program berakhir agar proses pengambilan souvenir lebih lancar."
+                : "Please complete it right after the program for a smoother souvenir pickup."
+            }
+            </p>
+          </div>
+        </DialogContent>
 
-      {successCheckin && (
-        <SuccessCheckinWrapper>
-          <img src="/icons/user-check.svg" alt="icon" />
-          <p className="body-02">
-            Check-in to <strong>{result?.title}</strong>{" "}
-            {t("programdetail.success")} !
-          </p>
-          <CloseIcon
-            fontSize="medium"
-            onClick={() => setSuccessCheckin(false)}
-          />
-        </SuccessCheckinWrapper>
-      )}
-
-
+        <div style={{ width: '100%', height: '1px', backgroundColor: '#E5E5E5' }} />
+        
+        <div 
+          style={{ 
+            padding: '18px', 
+            cursor: 'pointer', 
+            color: '#7F7F7F', 
+            fontSize: '18px',
+            fontWeight: '400',
+            backgroundColor: '#fff',
+            display: 'block'
+          }}
+          onClick={() => {
+            setSuccessCheckin(false);
+            window.location.reload();
+          }}
+        >
+          {
+            selectedValue === "id" 
+              ? "Ok, mengerti"
+              : "Ok, understand"
+          }
+        </div>
+      </Dialog>
+      {/* End Modal Check-in Success */}
       {result?.title === "Star Award Dinner" ? null : (
         <ButtonWrapper>
           <Button
