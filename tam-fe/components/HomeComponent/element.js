@@ -15,6 +15,9 @@ export const PaddingHomeWrapper = styled.div`
 
 export const Profile = styled.div`
   display: grid;
+  font-family: 'M PLUS 2', sans-serif;
+    color: #4b5563;
+
 `;
 
 export const CardProfile = styled.div`
@@ -41,7 +44,7 @@ export const CardProfile = styled.div`
 
   .profile-name {
     font-family: Avenir;
-    font-weight: 700;
+    font-weight: 500;
     font-size: 1.125rem;
     color: #000;
     margin: 0;
@@ -164,12 +167,19 @@ export const EndScrollMessage = styled.p`
 export const ContentWrapper = styled.div`
   display: grid;
 
-  .title {
-    color: ${colors.blue700};
-  }
-
   .body-02 {
     ${EndScrollMessage}
+  }
+
+  .body-02.title {
+    color: #111827;
+    font-size: 20px;
+  }
+
+  .desctiption {
+    font-family: Avenir;
+    font-size: 16px;
+    color: #707070;
   }
 `;
 
@@ -179,21 +189,47 @@ export const Section = styled.div`
   justify-content: flex-start;
   margin-bottom: 2rem;
 
-  &#section-1, &#section-2, &#section-3, &#section-4, &#section-5 {
+  /* SAMAKAN TITLE & DESCRIPTION DI SEMUA SECTION */
+  ${ContentWrapper} {
+    display: grid;
+    row-gap: 4px;
+
+    .body-02 {
+      ${EndScrollMessage}
+    }
+
+    .body-02.title {
+      font-size: 20px;
+      color: #111827;
+    }
+
+    .body-02.desctiption {
+      font-family: Avenir;
+      font-size: 16px;
+      font-weight: 400;
+      color: #707070;
+    }
+  }
+
+  &#section-1, 
+  &#section-2, 
+  &#section-3, 
+  &#section-4, 
+  &#section-5 {
     scroll-snap-align: start;
   }
 
   &#section-1 { z-index: 1; }
   &#section-2 { z-index: 2; }
-  &#section-3 { 
-    z-index: 3; 
-
+  &#section-3 {
+    z-index: 3;
     .slick-arrow { opacity: 0; }
   }
   &#section-4 { z-index: 4; }
   &#section-5 { z-index: 5; }
   &#section-6 { z-index: 0; margin-bottom: 20rem; }
 `;
+
 
 export const ShowMoreButton = styled.div`
   position: fixed;

@@ -487,7 +487,7 @@ const HomeComponent = () => {
 
                 <span className="checkin-text">Check in</span>
 
-                 <Image
+                <Image
                     src="/icons/arrow-right.svg"
                     alt="scan"
                     width={18}
@@ -503,24 +503,8 @@ const HomeComponent = () => {
       
       <ShowMoreButton 
         onClick={handleClick}
-        style={isMobile ? {
-          position: 'fixed',
-          bottom: '20px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 1000,
-          backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-          backdropFilter: 'blur(10px)',
-          WebkitBackdropFilter: 'blur(10px)',
-          minHeight: '44px',
-          minWidth: '44px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        } : {}}
       >
-        {buttonText}
+        {buttonText}&nbsp;
         {showArrowDown ? (
           <Image
             src={"/icons/arrow-down.svg"}
@@ -545,7 +529,7 @@ const HomeComponent = () => {
         <Gap height="1.3rem" />
         <ContentWrapper className="home-padding">
           <p className="body-02 title">Program</p>
-          <p className="body-02">{t("home.program-sub")}</p>
+          <p className="body-02 desctiption">{t("home.program-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
@@ -555,7 +539,7 @@ const HomeComponent = () => {
               data={val}
               key={"program_" + index}
               indexData={index}
-              maxWidth="265px"
+              maxWidth="300px"
             />
           ))}
         </Carousel>
@@ -568,29 +552,14 @@ const HomeComponent = () => {
         onClose={closeQrScanner}
         redirectID={redirectID}
       />
-      
-      {/* Section 3: Survey/Souvenir */}
-      <Section id="section-3" className="home-padding">
-        <Gap height="1.3rem" />
-        <ContentWrapper>
-          <p className="body-02 title">
-            {souvenirEligible ? "Souvenir" : "Survey"}
-          </p>
-          <p className="body-02">
-            {souvenirEligible ? t("home.souvenir-sub") : t("home.survey-sub")}{" "}
-          </p>
-        </ContentWrapper>
-        <Gap height="1rem" />
-        <CardTitleDate souvenirEligible={souvenirEligible} data={souvenir} />
-      </Section>
 
       {/* Section 4: Accommodation (Conditional) */}
       {accommodationData && accommodationData.length > 0 && (
-        <Section id="section-4" className="home-padding">
+        <Section id="section-3" className="home-padding">
           <Gap height="1.3rem" />
           <ContentWrapper>
             <p className="body-02 title">{t("accommodation.accommodation")}</p>
-            <p className="body-02">{t("home.accommodation-sub")}</p>
+            <p className="body-02 desctiption">{t("home.accommodation-sub")}</p>
           </ContentWrapper>
           <Gap height="1rem" />
           <Slider {...settings}>
@@ -605,12 +574,27 @@ const HomeComponent = () => {
         </Section>
       )}
 
+      {/* Section 3: Survey/Souvenir */}
+      <Section id="section-4" className="home-padding">
+        <Gap height="1.3rem" />
+        <ContentWrapper>
+          <p className="body-02 title">
+            {souvenirEligible ? "Souvenir" : "Survey"}
+          </p>
+          <p className="body-02 desctiption">
+            {souvenirEligible ? t("home.souvenir-sub") : t("home.survey-sub")}{" "}
+          </p>
+        </ContentWrapper>
+        <Gap height="1rem" />
+        <CardTitleDate souvenirEligible={souvenirEligible} data={souvenir} />
+      </Section>
+
       {/* Section 5: Others */}
       <Section id="section-5">
         <Gap height="1.3rem" />
         <ContentWrapper className="home-padding">
           <p className="body-02 title">{t("others")}</p>
-          <p className="body-02">{t("home.others-sub")}</p>
+          <p className="body-02 desctiption">{t("home.others-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
