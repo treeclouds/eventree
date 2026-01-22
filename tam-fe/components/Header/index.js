@@ -9,7 +9,7 @@ const Header = () => {
           <img src="/icons/logo-toyota.svg" alt="Logo" />
         </div>
         <div className="title-header">
-          <img src="/icons/logo-text.svg" alt="Logo" />
+          {/* <img src="/icons/logo-text.svg" alt="Logo" /> */}
         </div>
       </div>
       <div className="right-section">
