@@ -4,7 +4,7 @@ import styled from "styled-components";
 export const WrapperCard = styled.div`
   position: relative;
   height: 340px;
-  max-width: ${({ maxWidth }) => maxWidth};
+  width: ${({ maxWidth }) => maxWidth || "280px"};
   border-radius: 20px;
   padding: 20px;
   color: #fff;
@@ -168,7 +168,7 @@ export const WrapperCard = styled.div`
   .footer {
     font-family: Avenir;
     padding: 14px 8px;
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.25);
     color: #fff;
     backdrop-filter: blur(0.5px);
     border-radius: 8px;
