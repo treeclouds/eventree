@@ -76,7 +76,10 @@
     "login": "untuk masuk menggunakan tautan yang dilampirkan",
     "notsend": "Kami tidak akan mengirimkan undangan kepada pasangan Anda.",
     "continue": "Lanjutkan",
-    "send-invitation" : "Kirim Undangan"
+    "send-invitation" : "Kirim Undangan",
+    "description": "Kami telah mengirimkan undangan kepada pasangan Anda melalui email dan WhatsApp:",
+    "instruction": "Silakan buka tautan pada pesan untuk melanjutkan"
+
   },
   "mealplan": {
     "header": "Preferensi Makanan",
@@ -197,7 +200,11 @@
       "yes": "Ya, saya memilih makanan",
       "back": "Kembali"
     }
-
+  },
+  "mobile-dialog": {
+    "title": "Lebih baik di perangkat mobile",
+    "description1": "Untuk pengalaman yang lebih lancar selama acara, silakan buka halaman ini melalui perangkat mobile Anda.",
+    "description2": "Anda dapat melakukan check-in dan menukarkan souvenir dengan lebih mudah.",
+    "confirm": "Oke, mengerti"
   }
-
 }

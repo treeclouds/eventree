@@ -199,5 +199,11 @@
       "yes": "Yes, I choose",
       "back": "Back"
     }
+  },
+  "mobile-dialog": {
+    "title": "Better on mobile device",
+    "description1": "For a smoother experience during the event, please open this page on your mobile device.",
+    "description2": "You can check in and redeem souvenirs more easily.",
+    "confirm": "Ok, understand"
   }
 }
