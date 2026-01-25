@@ -23,7 +23,7 @@ export const Profile = styled.div`
 export const CardProfile = styled.div`
   height: 200px;
   border-radius: 20px;
-  background-image: url("/images/bg_card_home.svg");
+  background-image: url("/icons/bg_card_home.svg");
   background-size: cover;
   background-position: center;
   padding: 1.25rem;
