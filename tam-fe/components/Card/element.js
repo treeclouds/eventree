@@ -29,9 +29,14 @@ export const WrapperCard = styled.div`
     pointer-events: none;
     z-index: 1;
 
-    box-shadow:
-      inset 0 -120px 10px rgba(0,0,0,0.3);
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.15) 0%,
+      rgba(0, 0, 0, 0.25) 40%,
+      rgba(0, 0, 0, 0.45) 100%
+    );
   }
+
 
     &.finished {
     cursor: default;
