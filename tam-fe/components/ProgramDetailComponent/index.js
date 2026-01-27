@@ -432,7 +432,7 @@ const ProgramDetail = (data) => {
 
           <RulesWrapper>
             <div className="section-rundown">
-              <p className="heading-01">{t("programdetail.rundown")}</p>
+              <p className="heading-01" style={{ fontWeight: "300"}}>{t("programdetail.rundown")}</p>
               <Gap height="2rem" />
               <ScheduleWrapper>
                 {rundown
