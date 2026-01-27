@@ -91,6 +91,7 @@ export const SuccessCheckinWrapper = styled.div`
 export const LocationWrapper = styled.div`
   display: grid;
   background-color: ${colors.white};
+  padding: 0 24px 0 0;
   border-radius: 14px;
   .top-location,
   .bottom-location {
