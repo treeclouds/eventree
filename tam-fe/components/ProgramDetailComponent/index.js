@@ -307,7 +307,7 @@ const ProgramDetail = (data) => {
                 <img src={"/icons/location.svg"} alt="place" />
               </div>
               <div>
-                <p className="body-02 color-textSubtle">{result?.location}</p>
+                <p className="body-02 color-textSubtle">{result?.location?.replace(/^[\s\-•]+/, "")}</p>
               </div>
             </div>
             <hr className="hr-naturalSoftest" />
@@ -321,7 +321,7 @@ const ProgramDetail = (data) => {
                 </p>
                 <p className="body-02 color-textSubtle">
                   {formatTime(result?.start_time)} -{" "}
-                  {formatTime(result?.end_time)} WITA
+                  {formatTime(result?.end_time)}
                 </p>
               </div>
             </div>
@@ -432,7 +432,7 @@ const ProgramDetail = (data) => {
 
           <RulesWrapper>
             <div className="section-rundown">
-              <p className="heading-01">{t("programdetail.rundown")}</p>
+              <p className="heading-01" style={{ fontWeight: "300"}}>{t("programdetail.rundown")}</p>
               <Gap height="2rem" />
               <ScheduleWrapper>
                 {rundown

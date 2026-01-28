@@ -26,6 +26,9 @@ import { useRouter } from "next/router";
 import moment from "moment";
 import QRScanner from "../QRCodeScan";
 import Slider from "react-slick";
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+
 
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
@@ -41,25 +44,31 @@ const HomeComponent = () => {
   const router = useRouter();
   const profileDetail = localStorage.getItem("user");
   const user = profileDetail ? JSON.parse(profileDetail) : null;
-  
-  // State untuk mobile detection
+  const [showMobileDialog, setShowMobileDialog] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  
-  // State untuk melacak section yang sedang aktif
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
-    return () => {
-      window.removeEventListener('resize', checkMobile);
-    };
+      const checkDevice = () => {
+        const mobile = window.innerWidth <= 768;
+        setIsMobile(mobile);
+
+        if (!mobile) {
+          setShowMobileDialog(true);
+        }
+      };
+
+      checkDevice();
+      window.addEventListener("resize", checkDevice);
+
+      return () => window.removeEventListener("resize", checkDevice);
   }, []);
+
+
+  const handleCloseMobileDialog = () => {
+    setShowMobileDialog(false);
+  };
+
 
   const getNearestProgramId = (programs) => {
     if (!programs || programs.length === 0) return null; 
@@ -487,7 +496,7 @@ const HomeComponent = () => {
 
                 <span className="checkin-text">Check in</span>
 
-                 <Image
+                <Image
                     src="/icons/arrow-right.svg"
                     alt="scan"
                     width={18}
@@ -503,24 +512,8 @@ const HomeComponent = () => {
       
       <ShowMoreButton 
         onClick={handleClick}
-        style={isMobile ? {
-          position: 'fixed',
-          bottom: '20px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 1000,
-          backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-          backdropFilter: 'blur(10px)',
-          WebkitBackdropFilter: 'blur(10px)',
-          minHeight: '44px',
-          minWidth: '44px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        } : {}}
       >
-        {buttonText}
+        {buttonText}&nbsp;
         {showArrowDown ? (
           <Image
             src={"/icons/arrow-down.svg"}
@@ -545,7 +538,7 @@ const HomeComponent = () => {
         <Gap height="1.3rem" />
         <ContentWrapper className="home-padding">
           <p className="body-02 title">Program</p>
-          <p className="body-02">{t("home.program-sub")}</p>
+          <p className="body-02 desctiption">{t("home.program-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
@@ -555,7 +548,7 @@ const HomeComponent = () => {
               data={val}
               key={"program_" + index}
               indexData={index}
-              maxWidth="265px"
+              maxWidth="300px"
             />
           ))}
         </Carousel>
@@ -568,29 +561,14 @@ const HomeComponent = () => {
         onClose={closeQrScanner}
         redirectID={redirectID}
       />
-      
-      {/* Section 3: Survey/Souvenir */}
-      <Section id="section-3" className="home-padding">
-        <Gap height="1.3rem" />
-        <ContentWrapper>
-          <p className="body-02 title">
-            {souvenirEligible ? "Souvenir" : "Survey"}
-          </p>
-          <p className="body-02">
-            {souvenirEligible ? t("home.souvenir-sub") : t("home.survey-sub")}{" "}
-          </p>
-        </ContentWrapper>
-        <Gap height="1rem" />
-        <CardTitleDate souvenirEligible={souvenirEligible} data={souvenir} />
-      </Section>
 
       {/* Section 4: Accommodation (Conditional) */}
       {accommodationData && accommodationData.length > 0 && (
-        <Section id="section-4" className="home-padding">
+        <Section id="section-3" className="home-padding">
           <Gap height="1.3rem" />
           <ContentWrapper>
             <p className="body-02 title">{t("accommodation.accommodation")}</p>
-            <p className="body-02">{t("home.accommodation-sub")}</p>
+            <p className="body-02 desctiption">{t("home.accommodation-sub")}</p>
           </ContentWrapper>
           <Gap height="1rem" />
           <Slider {...settings}>
@@ -605,12 +583,27 @@ const HomeComponent = () => {
         </Section>
       )}
 
+      {/* Section 3: Survey/Souvenir */}
+      <Section id="section-4" className="home-padding">
+        <Gap height="1.3rem" />
+        <ContentWrapper>
+          <p className="body-02 title">
+            {souvenirEligible ? "Souvenir" : "Survey"}
+          </p>
+          <p className="body-02 desctiption">
+            {souvenirEligible ? t("home.souvenir-sub") : t("home.survey-sub")}{" "}
+          </p>
+        </ContentWrapper>
+        <Gap height="1rem" />
+        <CardTitleDate souvenirEligible={souvenirEligible} data={souvenir} />
+      </Section>
+
       {/* Section 5: Others */}
       <Section id="section-5">
         <Gap height="1.3rem" />
         <ContentWrapper className="home-padding">
           <p className="body-02 title">{t("others")}</p>
-          <p className="body-02">{t("home.others-sub")}</p>
+          <p className="body-02 desctiption">{t("home.others-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
@@ -631,6 +624,69 @@ const HomeComponent = () => {
       </Section>
 
       <Gap height={isMobile ? "8rem" : "5rem"} />
+
+      <Dialog
+        open={showMobileDialog}
+        onClose={handleCloseMobileDialog}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: "14px",
+            textAlign: "center",
+            overflow: "hidden",
+          },
+        }}
+      >
+        <DialogContent sx={{ padding: '32px 24px 28px' }}>
+          <h2
+            style={{
+              marginBottom: '16px',
+              fontWeight: 700,
+              fontSize: '22px',
+              color: '#000',
+            }}
+          >
+            {t("mobile-dialog.title")}
+          </h2>
+          <div
+            style={{
+              fontSize: '15px',
+              lineHeight: '1.5',
+              color: '#4F4F4F',
+            }}
+          >
+            <p style={{ marginBottom: '16px' }}>
+              {t("mobile-dialog.description1")}
+            </p>
+
+            <p style={{ margin: 0 }}>
+              {t("mobile-dialog.description2")}
+            </p>
+          </div>
+        </DialogContent>
+        <div
+          style={{
+            width: '100%',
+            height: '1px',
+            backgroundColor: '#E5E5E5',
+          }}
+        />
+      <div
+        style={{
+          padding: "18px",
+          cursor: "pointer",
+          fontSize: "18px",
+          fontWeight: 400,
+          color: "#7F7F7F",
+          backgroundColor: "#fff",
+        }}
+        onClick={handleCloseMobileDialog}
+      >
+        {t("mobile-dialog.confirm")}
+      </div>
+    </Dialog>
+
     </Wrapper>
   );
 };

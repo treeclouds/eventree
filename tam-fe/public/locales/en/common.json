@@ -71,12 +71,14 @@
     "callus": "You can call or chat us",
     "needhelp": "Need Help?",
     "pic": "Call PIC",
-    "invsent": "The invitation has been sent.",
+    "invsent": "Invitation sent",
     "pleasecheck": "Please check the inbox of:",
     "login": "to login using the attached link",
     "notsend": "We will not send invitation to your spouse.",
     "continue": "Continue",
-    "send-invitation" : "Send Invitation"
+    "send-invitation" : "Send Invitation",
+    "description": "We've sent the invitation to your spouse via email and WhatsApp:",
+    "instruction": "Open the link in the message to continue"
   },
   "mealplan": {
     "header": "Meal Preference",
@@ -84,7 +86,7 @@
   },
   "programdetail": {
     "upnext": "Up next",
-    "checkin-info": "Check-in by scanning the QR code or Input the program code to get your seat number.",
+    "checkin-info": "Check in by scanning the QR code or input the program code to get your seat number.",
     "no-seat": "Your Seat Number will be shown here.",
     "checkin-success": "Check-in to Dealer People Award Successful!",
     "input-code": "Input code",
@@ -93,8 +95,8 @@
     "rundown": "Rundown",
     "seat-layout": "Seating Layout",
     "program-input": "Program’s code",
-    "checkin-guide": "Check-in by scanning the QR code or Input the program code to get your seat number.",
-    "checkin-guide2": "Your Seat Number will be shown here.",
+    "checkin-guide": "Check in by scanning the QR code or Input the program code to get your seat number.",
+    "checkin-guide2": "Your seat number will be shown here.",
     "houserule": "Rules & Procedures",
     "information": "Information",
     "code": "Rules & Procedures",
@@ -197,5 +199,11 @@
       "yes": "Yes, I choose",
       "back": "Back"
     }
+  },
+  "mobile-dialog": {
+    "title": "Better on mobile device",
+    "description1": "For a smoother experience during the event, please open this page on your mobile device.",
+    "description2": "You can check in and redeem souvenirs more easily.",
+    "confirm": "Ok, understand"
   }
 }

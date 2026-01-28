@@ -71,12 +71,15 @@
     "callus": "Anda dapat menghubungi atau mengobrol dengan kami",
     "needhelp": "Butuh Bantuan?",
     "pic": "Hubungi PIC",
-    "invsent": "Undangan telah dikirim.",
+    "invsent": "Undangan telah dikirim",
     "pleasecheck": "Silakan periksa kotak masuk dari:",
     "login": "untuk masuk menggunakan tautan yang dilampirkan",
     "notsend": "Kami tidak akan mengirimkan undangan kepada pasangan Anda.",
     "continue": "Lanjutkan",
-    "send-invitation" : "Kirim Undangan"
+    "send-invitation" : "Kirim Undangan",
+    "description": "Kami telah mengirimkan undangan kepada pasangan Anda melalui email dan WhatsApp:",
+    "instruction": "Silakan buka tautan pada pesan untuk melanjutkan"
+
   },
   "mealplan": {
     "header": "Preferensi Makanan",
@@ -84,16 +87,16 @@
   },
   "programdetail": {
     "upnext": "Selanjutnya",
-    "checkin-info": "Check-in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
+    "checkin-info": "Check in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
     "no-seat": "Nomor kursi Anda akan muncul di sini.",
     "checkin-success": "Check-in ke Dealer People Award Berhasil!",
     "input-code": "Masukkan kode",
     "see-detail": "Lihat detail",
     "rules": "Peraturan & Prosedur",
-    "rundown": "Jadwal acara",
-    "seat-layout": "Layout kursi",
+    "rundown": "Jadwal Acara",
+    "seat-layout": "Layout Kursi",
     "program-input": "Kode program",
-    "checkin-guide": "Check-in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
+    "checkin-guide": "Check in dengan scan kode QR atau masukkan kode program untuk mendapatkan nomor kursi Anda.",
     "checkin-guide2": "Nomor kursi Anda akan muncul di sini.",
     "houserule": "Peraturan & Prosedur",
     "information": "Informasi",
@@ -197,7 +200,11 @@
       "yes": "Ya, saya memilih makanan",
       "back": "Kembali"
     }
-
+  },
+  "mobile-dialog": {
+    "title": "Lebih baik di perangkat mobile",
+    "description1": "Untuk pengalaman yang lebih lancar selama acara, silakan buka halaman ini melalui perangkat mobile Anda.",
+    "description2": "Anda dapat melakukan check-in dan menukarkan souvenir dengan lebih mudah.",
+    "confirm": "Oke, mengerti"
   }
-
 }

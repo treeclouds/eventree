@@ -34,7 +34,6 @@ const SpouseComponent = () => {
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
   const cookie = new Cookies();
-
   const result = JSON.parse(localStorage.getItem("user"));
   const spouseData = result.spouse; //ga ku hapus karena terpakai buat display
 
@@ -362,6 +361,7 @@ const SpouseComponent = () => {
       {attendMessage && (
         <WarningSpouse
           spouseEmail={spouseData?.email}
+          spousePhone={spouseData?.phone}
           handleCancel={handleWarningClose}
           attend={selectedAttend == "attend" ? true : false}
         />
