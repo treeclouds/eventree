@@ -31,6 +31,7 @@ const GalleryComponent = () => {
   const [firstLoading, setFirstLoading] = useState(true);
   const [totalImage, setTotalImage] = useState(0);
   const skeletonLoop = 8;
+  const totalCategories = categoryList?.filter(val => val !== null).length + 1;
 
   useEffect(() => {
     if (!idGallery) return; // Ensure idGallery exists before making the API call
@@ -52,7 +53,7 @@ const GalleryComponent = () => {
 
     initializeGallery();
   }, [idGallery, selectCategory]);
-  // Scroll event listener
+ // Scroll event listener
   const loadMore = useCallback(async () => {
     if (!hasMore || loading) return;
 
@@ -106,13 +107,14 @@ const GalleryComponent = () => {
     setOpen(false);
     setCurrentSlide(0);
   };
- 
+
   const settings = {
     dots: false, // Enable dots for navigation
     infinite: false,
     speed: 500,
-    slidesToShow: 3, // Adjust this based on how many categories you want to show at once
-    slidesToScroll: 3,
+    slidesToShow: Math.min(3, totalCategories),
+    slidesToScroll: Math.min(3, totalCategories),
+    initialSlide: 0,
   };
   const style = {
     position: "absolute",
@@ -137,7 +139,22 @@ const GalleryComponent = () => {
       <p className="heading-01 subtle">{results?.title}</p>
 
       <Gap height="1rem" />
-      <Slider {...settings}>
+      
+      {/* Render kategori dengan kondisi */}
+      {totalCategories <= 1 ? (
+        // Jika hanya ada "All" kategori, render tanpa slider
+        <div className="category-container">
+          <div
+            className={selectCategory === "" ? "active" : "item"}
+            style={{padding : '3px 52px'}}
+            onClick={() => setSelectCategory("")}
+          >
+            All
+          </div>
+        </div>
+      ) : (
+        // Jika ada lebih dari 1 kategori, gunakan slider
+        <Slider {...settings}>
           <div
             className={selectCategory === "" ? "active" : "item"}
             onClick={() => setSelectCategory("")}
@@ -161,7 +178,8 @@ const GalleryComponent = () => {
                 </div>
               );
             })}
-      </Slider>
+        </Slider>
+      )}
 
       <Gap height="1rem" />
       <p className="body-02">{totalImage || 0} Photos</p>
