@@ -125,26 +125,294 @@
     </div>
     <div class="mb-5">
         <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="setting-layout">Setting Layout Image</label>
-        <input  name="setting" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" id="setting-layout" type="file">
-        <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
+        <input name="setting" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" id="setting-layout" type="file" accept="image/*">
+        <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG, PNG, JPEG. Recommended for layout displays.</div>
 
-        <% if (is_edit == 1) { %>
-            <a href="/media?key=<%= program.setting_layout ?? ''  %>" target="_blank">
-                <img src="/media?key=<%= program.setting_layout ?? ''  %>" alt="program.image" class="w-20 h-20 object-cover">
-            </a>
-        <% } %>
-    </div>
-    <div class="mb-5">
-        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="setting-layout">Program Thumbnail</label>
-        <input  name="program" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="program_thumbnail_help" id="program-thumbnail" type="file">
-        <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="program_thumbnail_help">Supported formats: JPG and PNG.</div>
+        <!-- PREVIEW & CROP AREA -->
+        <div class="mt-4 border rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- Preview Area -->
+                <div class="lg:col-span-1">
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Preview & Crop:</p>
+                    <div class="relative border-2 border-dashed border-gray-300 rounded-lg overflow-hidden" style="height: 300px;">
+                        <img id="setting-preview" class="max-w-full h-full hidden mx-auto" />
+                        <div id="setting-no-preview" class="flex items-center justify-center h-full text-gray-400">
+                            <div class="text-center">
+                                <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                <p class="text-sm">Upload image to preview</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-        <% if (is_edit == 1) { %>
-            <a href="/media?key=<%= program.image ?? '' %>" target="_blank">
-                <img src="/media?key=<%= program.image ?? ''  %>" alt="program.image" class="w-20 h-20 object-cover">
-            </a>
-        <% } %>
+                <!-- Controls Area -->
+                <div class="lg:col-span-1">
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Crop Controls:</p>
+                    
+                    <!-- Quick Crop Presets -->
+                    <div class="mb-4">
+                        <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Quick Crop:</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="applySettingQuickCrop('square')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                                Square (1:1)
+                            </button>
+                            <button type="button" onclick="applySettingQuickCrop('landscape')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                                Landscape (16:9)
+                            </button>
+                            <button type="button" onclick="applySettingQuickCrop('portrait')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                                Portrait (3:4)
+                            </button>
+                            <button type="button" onclick="applySettingQuickCrop('original')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                                Original Ratio
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Aspect Ratio Selection -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Aspect Ratio:</label>
+                        <select id="setting-aspectRatio" class="text-sm p-2 border rounded-lg bg-white dark:bg-gray-700 w-full">
+                            <option value="1">Square (1:1)</option>
+                            <option value="16/9">Widescreen (16:9)</option>
+                            <option value="4/3">Standard (4:3)</option>
+                            <option value="3/4">Portrait (3:4)</option>
+                            <option value="free">Free Ratio</option>
+                        </select>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-2">
+                        <button type="button" onclick="cropSettingImage()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+                            Crop Image
+                        </button>
+                        <button type="button" onclick="resetSettingCrop()" class="w-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-medium py-2.5 px-4 rounded-lg transition-colors">
+                            Reset Crop
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cropped Preview -->
+                <div class="lg:col-span-1">
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cropped Preview:</p>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-2 bg-white dark:bg-gray-900 h-64 flex items-center justify-center">
+                        <img id="setting-cropped-preview" class="max-w-full max-h-60 mx-auto hidden rounded" />
+                        <div id="setting-no-cropped-preview" class="text-center py-8 text-gray-400">
+                            <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <p class="text-xs">No cropped image yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing setting layout preview (for edit mode) -->
+<% if (is_edit == 1 && program.setting_layout) { %>
+    <div class="mt-4">
+        <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Current Setting Layout:</p>
+        <a href="/media?key=<%= program.setting_layout ?? '' %>" target="_blank">
+            <img id="existing-setting-img" src="/media?key=<%= program.setting_layout ?? ''  %>" alt="Current setting layout" class="w-40 h-40 object-cover rounded-lg border">
+        </a>
     </div>
+<% } %>
+    </div>
+<div class="mb-5">
+    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="program-thumbnail">Program Thumbnail</label>
+    <input name="program" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="program_thumbnail_help" id="program-thumbnail" type="file" accept="image/*">
+    <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="program_thumbnail_help">Supported formats: JPG, PNG, JPEG. Recommended minimum size: 500x500px.</div>
+
+    <!-- PREVIEW & CROP AREA -->
+    <div class="mt-4 border rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Preview Area -->
+            <div class="lg:col-span-1">
+                <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Preview & Crop:</p>
+                <div class="relative border-2 border-dashed border-gray-300 rounded-lg overflow-hidden" style="height: 300px;">
+                    <img id="thumbnail-preview" class="max-w-full h-full hidden mx-auto" />
+                    <div id="thumbnail-no-preview" class="flex items-center justify-center h-full text-gray-400">
+                        <div class="text-center">
+                            <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <p class="text-sm">Upload image to preview</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Area -->
+            <div class="lg:col-span-1">
+                <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Crop Controls:</p>
+                
+                <!-- Quick Crop Presets -->
+                <div class="mb-4">
+                    <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Quick Crop:</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="applyThumbnailQuickCrop('square')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                            Square (1:1)
+                        </button>
+                        <button type="button" onclick="applyThumbnailQuickCrop('landscape')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                            Landscape (16:9)
+                        </button>
+                        <button type="button" onclick="applyThumbnailQuickCrop('portrait')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                            Portrait (4:5)
+                        </button>
+                        <button type="button" onclick="applyThumbnailQuickCrop('original')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                            Original Ratio
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Aspect Ratio Selection -->
+                <div class="mb-4">
+                    <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Aspect Ratio:</label>
+                    <select id="thumbnail-aspectRatio" class="text-sm p-2 border rounded-lg bg-white dark:bg-gray-700 w-full">
+                        <option value="9/10">Thumbnail (9:10)</option>
+                        <option value="1">Square (1:1)</option>
+                        <option value="16/9">Widescreen (16:9)</option>
+                        <option value="4/3">Standard (4:3)</option>
+                        <option value="3/4">Portrait (3:4)</option>
+                        <option value="free">Free Ratio</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-2">
+                    <button type="button" onclick="cropThumbnailImage()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+                        Crop Image
+                    </button>
+                    <button type="button" onclick="resetThumbnailCrop()" class="w-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-medium py-2.5 px-4 rounded-lg transition-colors">
+                        Reset Crop
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cropped Preview -->
+            <div class="lg:col-span-1">
+                <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cropped Preview:</p>
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-2 bg-white dark:bg-gray-900 h-64 flex items-center justify-center">
+                    <img id="thumbnail-cropped-preview" class="max-w-full max-h-60 mx-auto hidden rounded" />
+                    <div id="thumbnail-no-cropped-preview" class="text-center py-8 text-gray-400">
+                        <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <p class="text-xs">No cropped image yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Existing thumbnail preview (for edit mode) -->
+<% if (is_edit == 1 && program.image) { %>
+    <div class="mt-4">
+        <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Current Thumbnail:</p>
+        <a href="/media?key=<%= program.image ?? '' %>" target="_blank">
+            <img id="existing-thumbnail-img" src="/media?key=<%= program.image ?? ''  %>" alt="Current thumbnail" class="w-40 h-40 object-cover rounded-lg border">
+        </a>
+    </div>
+<% } %>
+</div>
+<div class="mb-5">
+    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="header-image">Header Image</label>
+    <input name="header" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="header_image_help" id="header-image" type="file" accept="image/*">
+    <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="header_image_help">Recommended size: 1200x400px or similar ratio for banner display.</div>
+
+    <!-- PREVIEW & CROP AREA -->
+    <div class="mt-4 border rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Preview Area -->
+            <div class="lg:col-span-1">
+                <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Preview & Crop:</p>
+                <div class="relative border-2 border-dashed border-gray-300 rounded-lg overflow-hidden" style="height: 300px;">
+                    <img id="header-preview" class="max-w-full h-full hidden mx-auto" />
+                    <div id="header-no-preview" class="flex items-center justify-center h-full text-gray-400">
+                        <div class="text-center">
+                            <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <p class="text-sm">Upload image to preview</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Area -->
+            <div class="lg:col-span-1">
+                <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Crop Controls:</p>
+                
+                <!-- Quick Crop Presets -->
+                <div class="mb-4">
+                    <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Quick Crop:</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="applyHeaderQuickCrop('banner')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                            Banner (3:1)
+                        </button>
+                        <button type="button" onclick="applyHeaderQuickCrop('landscape')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                            Landscape (16:9)
+                        </button>
+                        <button type="button" onclick="applyHeaderQuickCrop('wide')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                            Wide (21:9)
+                        </button>
+                        <button type="button" onclick="applyHeaderQuickCrop('original')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-lg transition-colors">
+                            Original Ratio
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Aspect Ratio Selection -->
+                <div class="mb-4">
+                    <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Aspect Ratio:</label>
+                    <select id="header-aspectRatio" class="text-sm p-2 border rounded-lg bg-white dark:bg-gray-700 w-full">
+                        <option value="16/10">Header (16:10)</option> 
+                        <option value="3">Banner (3:1)</option>
+                        <option value="16/9">Widescreen (16:9)</option>
+                        <option value="21/9">Ultra Wide (21:9)</option>
+                        <option value="4/3">Standard (4:3)</option>
+                        <option value="free">Free Ratio</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-2">
+                    <button type="button" onclick="cropHeaderImage()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+                        Crop Image
+                    </button>
+                    <button type="button" onclick="resetHeaderCrop()" class="w-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-medium py-2.5 px-4 rounded-lg transition-colors">
+                        Reset Crop
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cropped Preview -->
+            <div class="lg:col-span-1">
+                <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cropped Preview:</p>
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-2 bg-white dark:bg-gray-900 h-64 flex items-center justify-center">
+                    <img id="header-cropped-preview" class="max-w-full max-h-60 mx-auto hidden rounded" />
+                    <div id="header-no-cropped-preview" class="text-center py-8 text-gray-400">
+                        <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <p class="text-xs">No cropped image yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Existing header image preview (for edit mode) -->
+    <% if (is_edit == 1 && program.header_image) { %>
+        <div class="mt-4">
+            <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Current Header Image:</p>
+            <a href="/media?key=<%= program.header_image ?? '' %>" target="_blank">
+                <img id="existing-header-img" src="/media?key=<%= program.header_image ?? ''  %>" alt="Current header image" class="w-40 h-40 object-cover rounded-lg border">
+            </a>
+        </div>
+    <% } %>
+</div>
     
     <div id="accordion-collapse" data-accordion="collapse" class="pb-5">
         <h2 id="accordion-collapse-heading-info">
@@ -750,6 +1018,706 @@
             });
         }
     }
+
+    // ===================== REUSABLE CROP FUNCTIONS =====================
+    class ImageCropper {
+        constructor(config) {
+            this.config = config;
+            this.cropper = null;
+            this.croppedBlob = null;
+            this.currentRotation = 0;
+            
+            // Initialize elements
+            this.input = document.getElementById(config.inputId);
+            this.preview = document.getElementById(config.previewId);
+            this.noPreview = document.getElementById(config.noPreviewId);
+            this.aspectSelect = document.getElementById(config.aspectSelectId);
+            this.croppedPreview = document.getElementById(config.croppedPreviewId);
+            this.noCroppedPreview = document.getElementById(config.noCroppedPreviewId);
+            
+            // Setup event listeners
+            this.setupEventListeners();
+            
+            // Load existing image if in edit mode
+            this.loadExistingImage();
+        }
+        
+        setupEventListeners() {
+            // File upload handler
+            this.input.addEventListener('change', (e) => this.handleFileUpload(e));
+            
+            // Aspect ratio change handler
+            if (this.aspectSelect) {
+                this.aspectSelect.addEventListener('change', () => this.handleAspectRatioChange());
+            }
+        }
+        
+        handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Validate file
+            if (!this.validateFile(file)) return;
+            
+            const reader = new FileReader();
+            reader.onload = () => this.loadImage(reader.result);
+            reader.readAsDataURL(file);
+        }
+        
+        validateFile(file) {
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            if (!validTypes.includes(file.type)) {
+                this.showError('Invalid file type', 'Please upload JPG, PNG, or GIF images only');
+                return false;
+            }
+            
+            if (file.size > 5 * 1024 * 1024) {
+                this.showError('File too large', 'Maximum file size is 5MB');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        loadImage(imageUrl) {
+            this.preview.src = imageUrl;
+            this.preview.classList.remove('hidden');
+            this.noPreview.classList.add('hidden');
+            
+            // Destroy existing cropper
+            if (this.cropper) {
+                this.cropper.destroy();
+            }
+            
+            // Initialize cropper
+            this.cropper = new Cropper(this.preview, {
+                viewMode: 2,
+                dragMode: 'crop',
+                autoCropArea: 0.8,
+                responsive: true,
+                restore: false,
+                guides: true,
+                center: true,
+                highlight: true,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                toggleDragModeOnDblclick: true,
+                aspectRatio: this.getAspectRatioValue(this.config.defaultAspectRatio),
+                minCropBoxWidth: this.config.minWidth || 100,
+                minCropBoxHeight: this.config.minHeight || 100,
+                ready: () => {
+                    this.setAspectRatioFromSelect();
+                }
+            });
+            
+            this.currentRotation = 0;
+            this.showSuccess('Image loaded', 'You can now crop the image');
+        }
+        
+        getAspectRatioValue(value) {
+            if (value === 'free' || value === NaN) {
+                return NaN;
+            } else if (value.includes('/')) {
+                const [w, h] = value.split('/');
+                return w / h;
+            } else {
+                return Number(value);
+            }
+        }
+        
+        handleAspectRatioChange() {
+            if (!this.cropper) return;
+            
+            const value = this.aspectSelect.value;
+            if (value === 'free') {
+                this.cropper.setAspectRatio(NaN);
+            } else {
+                const [w, h] = value.split('/');
+                this.cropper.setAspectRatio(w / h);
+            }
+        }
+        
+        setAspectRatioFromSelect() {
+            if (!this.cropper || !this.aspectSelect) return;
+            
+            const value = this.aspectSelect.value;
+            if (value === 'free') {
+                this.cropper.setAspectRatio(NaN);
+            } else {
+                const [w, h] = value.split('/');
+                this.cropper.setAspectRatio(w / h);
+            }
+        }
+        
+        applyQuickCrop(preset) {
+            if (!this.cropper) {
+                this.showWarning('No image loaded', 'Please upload an image first');
+                return;
+            }
+            
+            let aspectRatio;
+            let selectValue;
+            
+            switch(preset) {
+                case 'square':
+                    aspectRatio = 1;
+                    selectValue = '1';
+                    break;
+                case 'landscape':
+                    aspectRatio = 16/9;
+                    selectValue = '16/9';
+                    break;
+                case 'portrait':
+                    aspectRatio = 4/5;
+                    selectValue = '4/3';
+                    break;
+                case 'banner':
+                    aspectRatio = 3;
+                    selectValue = '3';
+                    break;
+                case 'wide':
+                    aspectRatio = 21/9;
+                    selectValue = '21/9';
+                    break;
+                case 'original':
+                    aspectRatio = NaN;
+                    selectValue = 'free';
+                    break;
+                default:
+                    aspectRatio = 1;
+                    selectValue = '1';
+            }
+            
+            this.cropper.setAspectRatio(aspectRatio);
+            if (this.aspectSelect) {
+                this.aspectSelect.value = selectValue;
+            }
+            
+            this.centerCropBox();
+        }
+        
+        centerCropBox() {
+            if (!this.cropper) return;
+            
+            const canvasData = this.cropper.getCanvasData();
+            const cropBoxData = this.cropper.getCropBoxData();
+            
+            this.cropper.setCropBoxData({
+                left: (canvasData.width - cropBoxData.width) / 2,
+                top: (canvasData.height - cropBoxData.height) / 2
+            });
+        }
+        
+        rotate(degrees) {
+            if (!this.cropper) return;
+            
+            this.currentRotation += degrees;
+            this.cropper.rotate(degrees);
+        }
+        
+        resetRotation() {
+            if (!this.cropper) return;
+            
+            this.cropper.rotate(-this.currentRotation);
+            this.currentRotation = 0;
+        }
+            crop() {
+                if (!this.cropper) {
+                    this.showWarning('No image loaded', 'Please upload an image first');
+                    return;
+                }
+                
+                const cropData = this.cropper.getData();
+                
+                // HAPUS VALIDASI UKURAN MINIMUM DI SINI
+                // Biarkan user crop dengan ukuran berapapun
+                
+                // Create cropped canvas
+                const croppedCanvas = this.cropper.getCroppedCanvas({
+                    imageSmoothingEnabled: true,
+                    imageSmoothingQuality: 'high',
+                    fillColor: '#fff'
+                });
+            
+            // Convert to blob
+            croppedCanvas.toBlob((blob) => {
+                if (!blob) {
+                    this.showError('Crop failed', 'Failed to crop image');
+                    return;
+                }
+                
+                this.croppedBlob = blob;
+                
+                // Update cropped preview
+                const objectUrl = URL.createObjectURL(blob);
+                this.croppedPreview.src = objectUrl;
+                this.croppedPreview.classList.remove('hidden');
+                this.noCroppedPreview.classList.add('hidden');
+                
+                // Replace file input with cropped image
+                const file = new File([blob], `cropped-${this.config.name}.png`, {
+                    type: 'image/png',
+                    lastModified: Date.now()
+                });
+                
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                this.input.files = dataTransfer.files;
+                
+                // Show success message
+                const aspectRatio = (cropData.width / cropData.height).toFixed(2);
+                this.showSuccess('Image cropped successfully', 
+                    `Size: ${cropData.width.toFixed(0)}×${cropData.height.toFixed(0)}px | Ratio: ${aspectRatio}:1`);
+                
+                // Clean up
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+            }, 'image/png', 0.95);
+        }
+        
+        resetCrop() {
+            if (!this.cropper) return;
+            
+            this.cropper.reset();
+            this.currentRotation = 0;
+            
+            // Reset aspect ratio
+            this.cropper.setAspectRatio(this.getAspectRatioValue(this.config.defaultAspectRatio));
+            if (this.aspectSelect) {
+                this.aspectSelect.value = this.config.defaultAspectRatio;
+            }
+            
+            // Clear cropped preview
+            this.croppedPreview.classList.add('hidden');
+            this.noCroppedPreview.classList.remove('hidden');
+            this.croppedBlob = null;
+            
+            // Clear file input
+            this.input.value = '';
+            
+            // Reload existing image if in edit mode
+            this.loadExistingImage();
+        }
+        
+        loadExistingImage() {
+            const isEdit = document.getElementById('is_edit');
+            if (!isEdit || isEdit.value != 1) return;
+            
+            // Find existing image for this config
+            const existingImage = document.querySelector(this.config.existingImageSelector);
+            if (existingImage && existingImage.src) {
+                setTimeout(() => {
+                    this.loadImage(existingImage.src);
+                    
+                    // Set cropped preview to original image
+                    this.croppedPreview.src = existingImage.src;
+                    this.croppedPreview.classList.remove('hidden');
+                    this.noCroppedPreview.classList.add('hidden');
+                    
+                    this.showInfo('Image loaded for editing', 'You can now crop the existing image');
+                }, 300);
+            }
+        }
+        
+        showSuccess(title, text) {
+            Swal.fire({
+                toast: true,
+                icon: 'success',
+                title: title,
+                text: text,
+                timer: 2000,
+                position: 'top-end',
+                showConfirmButton: false
+            });
+        }
+        
+        showError(title, text) {
+            Swal.fire({
+                toast: true,
+                icon: 'error',
+                title: title,
+                text: text,
+                timer: 3000,
+                position: 'top-end',
+                showConfirmButton: false
+            });
+        }
+        
+        showWarning(title, text) {
+            Swal.fire({
+                toast: true,
+                icon: 'warning',
+                title: title,
+                text: text,
+                timer: 2000,
+                position: 'top-end',
+                showConfirmButton: false
+            });
+        }
+        
+        showInfo(title, text) {
+            Swal.fire({
+                toast: true,
+                icon: 'info',
+                title: title,
+                text: text,
+                timer: 2000,
+                position: 'top-end',
+                showConfirmButton: false
+            });
+        }
+    }
+
+    // ===================== INITIALIZE ALL CROPPERS =====================
+    const croppers = {};
+
+    const imageConfigs = [
+        {
+            name: 'setting',
+            inputId: 'setting-layout',
+            previewId: 'setting-preview',
+            noPreviewId: 'setting-no-preview',
+            aspectSelectId: 'setting-aspectRatio',
+            croppedPreviewId: 'setting-cropped-preview',
+            noCroppedPreviewId: 'setting-no-cropped-preview',
+            defaultAspectRatio: 'free',
+            minWidth: 1,
+            minHeight: 1,
+            existingImageSelector: '#existing-setting-img' // Menggunakan ID
+        },
+        {
+            name: 'thumbnail',
+            inputId: 'program-thumbnail',
+            previewId: 'thumbnail-preview',
+            noPreviewId: 'thumbnail-no-preview',
+            aspectSelectId: 'thumbnail-aspectRatio',
+            croppedPreviewId: 'thumbnail-cropped-preview',
+            noCroppedPreviewId: 'thumbnail-no-cropped-preview',
+            defaultAspectRatio: '9/10',
+            minWidth: 1,
+            minHeight: 1,
+            existingImageSelector: '#existing-thumbnail-img' // Menggunakan ID
+        },
+        {
+            name: 'header',
+            inputId: 'header-image',
+            previewId: 'header-preview',
+            noPreviewId: 'header-no-preview',
+            aspectSelectId: 'header-aspectRatio',
+            croppedPreviewId: 'header-cropped-preview',
+            noCroppedPreviewId: 'header-no-cropped-preview',
+            defaultAspectRatio: '16/10',
+            minWidth: 1,
+            minHeight: 1,
+            existingImageSelector: '#existing-header-img' // Menggunakan ID
+        }
+    ];
+
+    // Initialize all croppers when DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+        imageConfigs.forEach(config => {
+            croppers[config.name] = new ImageCropper(config);
+        });
+    });
+
+    // ===================== GLOBAL FUNCTIONS FOR EACH IMAGE TYPE =====================
+    // Setting Layout Functions
+    function applySettingQuickCrop(type) {
+        croppers.setting?.applyQuickCrop(type);
+    }
+
+    function cropSettingImage() {
+        croppers.setting?.crop();
+    }
+
+    function resetSettingCrop() {
+        croppers.setting?.resetCrop();
+    }
+
+    // Thumbnail Functions
+    function applyThumbnailQuickCrop(type) {
+        croppers.thumbnail?.applyQuickCrop(type);
+    }
+
+    function cropThumbnailImage() {
+        croppers.thumbnail?.crop();
+    }
+
+    function resetThumbnailCrop() {
+        croppers.thumbnail?.resetCrop();
+    }
+
+    // Header Functions
+    function applyHeaderQuickCrop(type) {
+        croppers.header?.applyQuickCrop(type);
+    }
+
+    function cropHeaderImage() {
+        croppers.header?.crop();
+    }
+
+    function resetHeaderCrop() {
+        croppers.header?.resetCrop();
+    }
+
+    // ===================== FORM VALIDATION =====================
+    function validateAllImagesBeforeSubmit() {
+        const isEdit = document.getElementById('is_edit');
+        if (!isEdit || isEdit.value != 1) return true;
+        
+        // For each cropper, ensure the file input has the cropped image
+        Object.values(croppers).forEach(cropper => {
+            if (!cropper.input.files[0] && cropper.cropper) {
+                // If no file but we have a cropper, create file from cropped image
+                if (cropper.croppedBlob) {
+                    const file = new File([cropper.croppedBlob], `cropped-${cropper.config.name}.png`, {
+                        type: 'image/png',
+                        lastModified: Date.now()
+                    });
+                    
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    cropper.input.files = dataTransfer.files;
+                } else if (cropper.cropper) {
+                    // If no crop but image exists in cropper, create file from current state
+                    const canvas = cropper.cropper.getCroppedCanvas();
+                    if (canvas) {
+                        canvas.toBlob((blob) => {
+                            const file = new File([blob], `${cropper.config.name}.png`, {
+                                type: 'image/png',
+                                lastModified: Date.now()
+                            });
+                            
+                            const dataTransfer = new DataTransfer();
+                            dataTransfer.items.add(file);
+                            cropper.input.files = dataTransfer.files;
+                        }, 'image/png');
+                    }
+                }
+            }
+        });
+        
+        return true;
+    }
+
+    // ===================== UPDATE FORM SUBMISSION =====================
+    async function submitPrograms(event) {
+        event.preventDefault();
+        
+        // Validate all images
+        if (!validateAllImagesBeforeSubmit()) {
+            return;
+        }
+        
+        try {
+            const form = document.getElementById('program-forms');
+            const formData = new FormData(form);
+
+            // Validate required fields
+            const title_id = formData.get('title_id');
+            const title_en = formData.get('title_en');
+            const date = formData.get('date');
+            
+            if (!title_id || !title_en || !date) {
+                throw new Error('Title and date are required fields');
+            }
+
+            // Validate and append rules data
+            if (rules_description_data && rules_description_data.length > 0) {
+                formData.append('rules', JSON.stringify(rules_description_data));
+            } else {
+                formData.append('rules', JSON.stringify([]));
+            }
+
+            const activity_ids = formData.getAll('activity_id[]');
+            const activity_ens = formData.getAll('activity_en[]');
+            const rundown_times = formData.getAll('rundown_time[]');
+
+            const rundown = activity_ids.map((id, index) => ({
+                activity_id: id,
+                activity_en: activity_ens[index],
+                time: rundown_times[index]
+            }));
+
+            formData.append('rundown', JSON.stringify(rundown));
+
+            if (dress_code_rules_data && dress_code_rules_data.length > 0) {
+                formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
+            } else {
+                formData.append('dress_code_rules', JSON.stringify([]));
+            }
+
+            const response = await fetch('/programs-dash/create', {
+                method: 'POST',
+                body: formData
+            });
+
+            const responseData = await response.json();
+            
+            if (responseData.status) {
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Success',
+                    text: responseData.message,
+                    icon: 'success',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 3000,
+                }).then(() => {
+                    window.location.href = '/program';
+                });
+            } else {
+                throw new Error(responseData.message || 'Failed to save program');
+            }
+        } catch (error) {
+            console.error('Error saving program:', error);
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Error',
+                text: error.message || 'Failed to save program',
+                icon: 'error',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            });
+        }
+    }
+
+    async function updateProgram(event) {
+        event.preventDefault();
+        
+        // Validate all images
+        if (!validateAllImagesBeforeSubmit()) {
+            return;
+        }
+        
+        try {
+            const form = document.getElementById('program-forms');
+            const formData = new FormData(form);
+
+            // Validate required fields
+            const title_id = formData.get('title_id');
+            const title_en = formData.get('title_en');
+            const date = formData.get('date');
+            
+            if (!title_id || !title_en || !date) {
+                throw new Error('Title and date are required fields');
+            }
+
+            // Validate and append rules data
+            if (rules_description_data && rules_description_data.length > 0) {
+                formData.append('rules', JSON.stringify(rules_description_data));
+            } else {
+                formData.append('rules', JSON.stringify([]));
+            }
+
+            // Get all rundown data from form
+            const activity_ids = formData.getAll('activity_id[]');
+            const activity_ens = formData.getAll('activity_en[]');
+            const rundown_times = formData.getAll('rundown_time[]');
+
+            // Create rundown array from form data
+            const rundown = activity_ids.map((id, index) => ({
+                activity_id: id,
+                activity_en: activity_ens[index],
+                time: rundown_times[index]
+            }));
+
+            formData.append('rundown', JSON.stringify(rundown));
+
+            // Validate and append dress code rules
+            if (dress_code_rules_data && dress_code_rules_data.length > 0) {
+                formData.append('dress_code_rules', JSON.stringify(dress_code_rules_data));
+            } else {
+                formData.append('dress_code_rules', JSON.stringify([]));
+            }
+
+            const response = await fetch('/programs-dash/update/<%= program ? program.id : 0%>', {
+                method: 'POST',
+                body: formData
+            });
+
+            const responseData = await response.json();
+            
+            if (responseData.status) {
+                Swal.fire({
+                    toast: true,
+                    timerProgressBar: true,
+                    title: 'Success',
+                    text: responseData.message,
+                    icon: 'success',
+                    position: "top-end",
+                    showConfirmButton: false,
+                    timer: 2000,
+                }).then(() => {
+                    window.location.href = '/program';
+                });
+            } else {
+                throw new Error(responseData.message || 'Failed to update program');
+            }
+        } catch (error) {
+            console.error('Error updating program:', error);
+            Swal.fire({
+                toast: true,
+                timerProgressBar: true,
+                title: 'Error',
+                text: error.message || 'Failed to update program',
+                icon: 'error',
+                position: "top-end",
+                showConfirmButton: false,
+                timer: 3000,
+            });
+        }
+    }
+
+    // ===================== CLEANUP =====================
+    window.addEventListener('beforeunload', () => {
+        Object.values(croppers).forEach(cropper => {
+            if (cropper.cropper) {
+                cropper.cropper.destroy();
+            }
+        });
+    });
+        
+    const style = document.createElement('style');
+    style.innerHTML = `
+        /* Fix for cropper container */
+        .cropper-container {
+            max-width: 100% !important;
+            max-height: 100% !important;
+        }
+        
+        /* Fix for cropper preview area */
+        .cropper-view-box,
+        .cropper-face {
+            border-radius: 0 !important;
+        }
+        
+        /* Ensure preview images don't overflow */
+        #setting-preview,
+        #thumbnail-preview, 
+        #header-preview {
+            max-width: 100% !important;
+            max-height: 100% !important;
+            object-fit: contain !important;
+        }
+        
+        /* Fix for cropped preview images */
+        #setting-cropped-preview,
+        #thumbnail-cropped-preview,
+        #header-cropped-preview {
+            max-width: 100% !important;
+            max-height: 100% !important;
+            object-fit: contain !important;
+        }
+        
+        /* Container fixes */
+        .relative.border-2.border-dashed {
+            overflow: hidden !important;
+        }
+        `;
+    document.head.appendChild(style);
 </script>
 
 <%-include("../partials/footer.ejs")-%>
