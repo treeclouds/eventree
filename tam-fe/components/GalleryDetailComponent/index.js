@@ -9,7 +9,7 @@ import {
   CategoryWrapper,
 } from "./element";
 import { useRouter } from "next/router";
-import { fetchGalleryDetail, IMAGE_URL_BASE } from "@/services/api";
+import { fetchGalleryDetail, downloadImageGallery, IMAGE_URL_BASE } from "@/services/api";
 import Slider from "react-slick";
 import Skeleton from "@mui/material/Skeleton";
 import "slick-carousel/slick/slick.css";
@@ -125,13 +125,6 @@ const GalleryComponent = () => {
     p: 4,
   };
 
-  const downloadImage = (url, name) => {
-    // Creating a temporary anchor tag for downloading the image
-    const link = document.createElement("a");
-    link.href = url; // URL of the image
-    link.download = name; // Set a name for the image file
-    link.click(); // Trigger the download
-  };
   return (
     <Wrapper>
       <HeaderBack title="News & Gallery" type="dark" disableHelp={true} />
@@ -287,7 +280,7 @@ const GalleryComponent = () => {
             </button>
 
             <Button
-              onClick={() => downloadImage(selectImagetoZoom, "Event Image")}
+              onClick={() => downloadImageGallery(selectImagetoZoom)}
               style={{
                 position: 'absolute',
                 bottom: '-10px',
