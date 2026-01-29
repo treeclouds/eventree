@@ -404,7 +404,7 @@ const ProgramDetail = (data) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01 title">Rules & Procedures</p>
+            <p className="heading-01 title">{t("programdetail.houserule")}</p>
 
             <ul className="rules-list">
               {rules?.map((val, index) => (
