@@ -192,38 +192,64 @@ export const DressCodeWrapper = styled.div`
   }
 `;
 
+// export const RulesWrapper = styled.div`
+//   background-color: ${colors.white};
+//   border-radius: 14px;
+//   overflow: hidden; /* Ensure content like the image is clipped within the border */
+//   position: relative; /* Positioning for absolute children if necessary */
+//   .section-rundown {
+//     padding: 5%;
+//   }
+//   .title {
+//     padding: 5%;
+//     font-size: 24px;
+//     font-style: normal;
+//     font-weight: 300;
+//     line-height: 35px;
+//   }
+//   .listing {
+//     padding: 5%;
+//   }
+//   .accordion {
+//     cursor: pointer;
+//     display: flex;
+//     flex-direction: row;
+//     justify-content: space-between;
+//     padding: 5%;
+//     background-color: ${colors.lightGrey};
+//     transition: background-color 0.3s;
+
+//     &:hover {
+//       background-color: ${colors.grey};
+//     }
+//   }
+// `;
+
 export const RulesWrapper = styled.div`
   background-color: ${colors.white};
   border-radius: 14px;
-  overflow: hidden; /* Ensure content like the image is clipped within the border */
-  position: relative; /* Positioning for absolute children if necessary */
-  .section-rundown {
-    padding: 5%;
-  }
+  padding: 5%;
+
   .title {
-    padding: 5%;
     font-size: 24px;
     font-style: normal;
     font-weight: 300;
     line-height: 35px;
+    margin-bottom: 16px;
   }
-  .listing {
-    padding: 5%;
-  }
-  .accordion {
-    cursor: pointer;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 5%;
-    background-color: ${colors.lightGrey};
-    transition: background-color 0.3s;
 
-    &:hover {
-      background-color: ${colors.grey};
-    }
+  .rules-list {
+    padding-left: 20px;
+    margin: 0;
+  }
+
+  .rules-list li {
+    line-height: 1.6;
+    font-family: Avenir;
+    margin-bottom: 12px;
   }
 `;
+
 
 export const StyledDrawer = styled(Drawer)`
   .MuiDrawer-paper {
