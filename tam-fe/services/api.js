@@ -248,7 +248,7 @@ export const fetchGalleryDetail = async (id, page = 1,selectCategory) => {
   }
 };
 
-export const downloadImageGallery = async (imageUrl) => {
+export const downloadImageGallery = async (url) => {
     if (!url) return;
 
   const downloadUrl =
