@@ -1,3 +1,4 @@
+// element.js (styling tambahan)
 import { colors } from "@/utils/colors";
 import styled from "styled-components";
 
@@ -7,6 +8,13 @@ export const Wrapper = styled.div`
   p {
     color: ${colors.textSubtle};
   }
+  
+  .category-container {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  
   .item{
     display: flex;
     align-items: center;
@@ -14,19 +22,23 @@ export const Wrapper = styled.div`
     padding: 4% 4% !important;
     border: 1px solid black;
     border-radius: 30px;
+    cursor: pointer;
+    margin-right: 0.5rem;
   }
+  
   .active{
     background-color: ${colors.brandPrimaryBold};
     color: white;
     text-align: center;
-
-    width: max-content;
     display: flex;
     align-items: center;
     padding: 3% 3%;
     border: 1px solid black;
-    border-radius: 30px; 
+    border-radius: 30px;
+    cursor: pointer;
+    margin-right: 0.5rem;
   }
+  
   .slick-track{
     display: flex;
     align-items: center;
@@ -53,6 +65,7 @@ export const ImageListWrapper = styled.div`
     height: 200px; /* Fixed height for consistent size */
     object-fit: cover; /* Ensure images cover the container */
     border-radius: 15px; /* Ensures the image respects the border-radius */
+    cursor: pointer;
   }
 `;
 
