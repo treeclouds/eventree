@@ -248,6 +248,16 @@ export const fetchGalleryDetail = async (id, page = 1,selectCategory) => {
   }
 };
 
+export const downloadImageGallery = async (imageUrl) => {
+    if (!url) return;
+
+  const downloadUrl =
+    `${API_BASE_URL}/news_gallery/download` +
+    `?url=${encodeURIComponent(url)}`;
+
+  window.location.href = downloadUrl;
+};
+
 export const fetchSurveyAvailable = async () => {
   try {
     return await apiClient(`/survey/available`, {
