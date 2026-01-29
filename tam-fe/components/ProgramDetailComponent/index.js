@@ -404,30 +404,15 @@ const ProgramDetail = (data) => {
           <Gap height="1rem" />
 
           <RulesWrapper>
-            <p className="heading-01 title">{t("programdetail.houserule")}</p>
-            <Accordion title={t("programdetail.information")}>
-              <div
-                className="body-02"
-                dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(result?.information || "-"),
-                }}
-              />
-            </Accordion>
+            <p className="heading-01 title">Rules & Procedures</p>
 
-            <hr style={{ width: "90%", margin: "0 auto" }} />
-
-            <Accordion title={t("programdetail.code")}>
-              <ul>
-                {rules?.map((val, index) => {
-                  return (
-                    <li className="pt-3" key={index} style={{ fontSize : '18px'}}>
-                      {val}
-                    </li>
-                  );
-                })}
-              </ul>
-            </Accordion>
+            <ul className="rules-list">
+              {rules?.map((val, index) => (
+                <li key={index}>{val}</li>
+              ))}
+            </ul>
           </RulesWrapper>
+
           <Gap height="1rem" />
 
           <RulesWrapper>
