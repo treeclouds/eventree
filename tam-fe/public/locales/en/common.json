@@ -32,19 +32,19 @@
     "starts-at": "Starts at"
   },
   "profile": {
-    "settings": "Profile settings",
-    "personalize": "Personalize your profile",
+    "settings": "Profile Settings",
+    "personalize": "Personalize Your Profile",
     "spouse": "Spouse",
     "mealpreference": "Meal Preference",
     "language": "Language",
     "confirm": "Confirm",
-    "selectlang": "Select language",
-    "phone": "Phone number",
-    "email": "Email address",
+    "selectlang": "Select Language",
+    "phone": "Phone Number",
+    "email": "Email Address",
     "name": "Name",
-    "spousedetail": "Spouse details",
+    "spousedetail": "Spouse Details",
     "company": "Company",
-    "personaldetail": " Your personal details",
+    "personaldetail": " Your Personal Details",
     "personalinfo": "Personal Information",
     "noSpouse": "No spouse invited",
     "logout": "Logout"
@@ -106,7 +106,7 @@
   },
   "needhelp": {
     "needhelp": "Need help?",
-    "info": "You can call or chat us",
+    "info": "You can call or Chat Us",
     "pic-phone": "Call PIC",
     "whatsapp-phone": "Whatsapp PIC"
   },
@@ -141,7 +141,11 @@
     "show": "Show this page at the souvenir counter to claim your souvenir",
     "surveysubmitted": "Survey submitted",
     "require": "Required for Souvenir",
-    "thankyou":"Thank you for submitting the survey"
+    "thankyou":"Thank you for submitting the survey",
+    "cancel-header": "Cancel survey?",
+    "cancel-body": "You can take the survey again later.",
+    "cancel-no": "No, continue",
+    "cancel-yes": "Yes, cancel"
   },
   "faq": {
     "question": "Have a question?",
@@ -168,10 +172,10 @@
   "emergency": {
     "title": "Emergency & Assistance",
     "committee": "Committee",
-    "committee-contacts": "Committee contacts",
+    "committee-contacts": "Committee Contacts",
     "hospital": "Hospital & Authorities",
     "police": "Police",
-    "fire-department": "Fire department"
+    "fire-department": "Fire Department"
   },
   "logout": {
     "title": "Log out",

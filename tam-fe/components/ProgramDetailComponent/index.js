@@ -432,7 +432,7 @@ const ProgramDetail = (data) => {
                   .map((val, index) => {
                     return (
                       <div key={index} className="item-schedule">
-                        <p className="body-02 subtle" style={{ fontSize : "16px"}}>
+                        <p className="body-02 subtle" style={{ fontSize : "16px", marginRight: "16px"}}>
                           {val?.time?.slice(0, 5)}
                         </p>
                         <p className="semibold body-01 align-right" style={{ fontSize : "18px"}}>

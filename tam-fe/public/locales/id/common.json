@@ -33,18 +33,18 @@
   },
   "profile": {
     "settings": "Pengaturan Profil",
-    "personalize": "Personalisasi profil Anda",
+    "personalize": "Personalisasi Profil Anda",
     "spouse": "Pasangan",
     "mealpreference": "Preferensi Makanan",
     "language": "Bahasa",
     "confirm": "Konfirmasi",
-    "selectlang": "Pilih bahasa",
-    "phone": "Nomor telepon",
-    "email": "Alamat email",
+    "selectlang": "Pilih Bahasa",
+    "phone": "Nomor Telepon",
+    "email": "Alamat Email",
     "name": "Nama",
-    "spousedetail": "Detail pasangan",
+    "spousedetail": "Detail Pasangan",
     "company": "Perusahaan",
-    "personaldetail": "Detail pribadi Anda",
+    "personaldetail": "Detail Pribadi Anda",
     "personalinfo": "Informasi Pribadi",
     "noSpouse": "Tidak ada pasangan yang di invite",
     "logout": "Keluar"
@@ -107,7 +107,7 @@
   },
   "needhelp": {
     "needhelp": "Butuh Bantuan?",
-    "info": "Telepon atau chat kami",
+    "info": "Telepon atau Chat Kami",
     "pic-phone": "Telepon PIC",
     "whatsapp-phone": "Whatsapp PIC"
   },
@@ -142,7 +142,11 @@
     "show": "Tunjukkan halaman ini di counter souvenir untuk klaim souvenir Anda",
     "surveysubmitted": "Survei telah dikirim",
     "require": "Wajib untuk souvenir",
-    "thankyou":"Terima kasih telah mengisi survei"
+    "thankyou":"Terima kasih telah mengisi survei",
+    "cancel-header": "Batalkan survei?",
+    "cancel-body": "Kamu bisa mengisi surveinya lagi nanti.",
+    "cancel-no": "Tidak, lanjutkan",
+    "cancel-yes": "Ya, batalkan"
   },
   "faq": {
     "question": "Punya pertanyaan?",
@@ -169,10 +173,10 @@
   "emergency": {
     "title": "Darurat & Bantuan",
     "committee": "Panitia",
-    "committee-contacts": "Kontak panitia",
+    "committee-contacts": "Kontak Panitia",
     "hospital": "Rumah Sakit",
     "police": "Polisi",
-    "fire-department": "Pemadam kebakaran"
+    "fire-department": "Pemadam Kebakaran"
   },
   "logout": {
     "title": "Keluar",

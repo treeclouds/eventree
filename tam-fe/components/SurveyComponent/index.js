@@ -112,7 +112,10 @@ const Survey = () => {
       {cancelMessage && (
         <Warning
           handleCancel={handleCancel}
-          message="Are you sure want to cancel the survey?"
+          header={t("souvenir.cancel-header")}
+          body={t("souvenir.cancel-body")}
+          cancelNo={t("souvenir.cancel-no")}
+          cancelYes={t("souvenir.cancel-yes")}
         />
       )}
       <Wrapper>
