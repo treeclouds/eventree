@@ -848,19 +848,17 @@ const ProgramDetail = ({ data, loading, error }) => {
               </div>
             </MapWrapper>
     <Gap height="1rem" />
-<div className="shuttle-info-header">
-    <ComingSoonLabel>
-    Coming Soon
-  </ComingSoonLabel>
-  <p className="heading-01">
-    {t("accommodation.shuttleInfo")}
-  </p>
+    <div className="shuttle-info-header">
+      <p className="heading-01">
+        {t("accommodation.shuttleInfo")}
+      </p>
+      <ComingSoonLabel>
+        Coming Soon
+      </ComingSoonLabel>
+    </div>
 
-</div>
 
-
-    <TabSectionWithNavigation>
-    {/* Left Button (Hidden if 3 or fewer items) */}
+    {/* <TabSectionWithNavigation>
       {!shouldHideButtons && (
         <button
           className="nav-button left"
@@ -871,7 +869,6 @@ const ProgramDetail = ({ data, loading, error }) => {
         </button>
       )}
 
-    {/* Right Button (Hidden if 3 or fewer items) */}
       {!shouldHideButtons && (
         <button
           className="nav-button right"
@@ -889,8 +886,8 @@ const ProgramDetail = ({ data, loading, error }) => {
       <div className="tab-buttons" ref={tabButtonsRef}>
           {[...new Set(shuttleData?.shuttle?.map((tab) => tab.date))].map(
                   (uniqueDate, index) => {
-                    const day = moment(uniqueDate).format("ddd"); // Get the day (e.g., Thu)
-                    const restOfDate = moment(uniqueDate).format("DD MMM"); // Get the rest of the date
+                    const day = moment(uniqueDate).format("ddd");
+                    const restOfDate = moment(uniqueDate).format("DD MMM");
 
           return (
             <div
@@ -909,14 +906,12 @@ const ProgramDetail = ({ data, loading, error }) => {
       </div>
     </TabSectionWithNavigation>
     <Gap height="1rem" />
-
-            <Gap height="1rem" />
+    <Gap height="1rem" />
             {shuttleData?.shuttle
-              ?.filter((tab) => tab.date === uniqueDates[activeTab]) // Get all shuttles matching the selected date
+              ?.filter((tab) => tab.date === uniqueDates[activeTab])
               ?.map((schedule, scheduleIndex) => (
                 <div key={scheduleIndex}>
                   {" "}
-                  {/* Use div instead of fragment for better performance */}
                   <p className="body-01 dim">Destination:</p>
                   <p className="body-01 bold"> From {schedule.title || ""} </p>
                   <br></br>
@@ -939,7 +934,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                   </ScheduleWrapper>
                   <Gap height="1rem" />
                 </div>
-              ))}
+              ))} */}
           </>
         ) : null}
       </ContentWrapper>
