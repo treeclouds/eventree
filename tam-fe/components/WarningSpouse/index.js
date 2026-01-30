@@ -35,12 +35,12 @@ const WarningSpouse = ({ spouseEmail, spousePhone }) => {
           </div>
 
           {/* Detail WhatsApp */}
-          <div className="mb-4" style={{marginBottom : '10px'}}>
+          {/* <div className="mb-4" style={{marginBottom : '10px'}}>
             <p className="body-02 color-gray mb-2">WhatsApp:</p>
             <p className="body-01 color-brandPrimaryBold bold">
               {spousePhone ?? '-'}
             </p>
-          </div>
+          </div> */}
 
           {/* Instruksi Lanjutan */}
           <p className="body-02 mt-4">

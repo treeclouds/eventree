@@ -77,7 +77,7 @@
     "notsend": "We will not send invitation to your spouse.",
     "continue": "Continue",
     "send-invitation" : "Send Invitation",
-    "description": "We've sent the invitation to your spouse via email and WhatsApp:",
+    "description": "We've sent the invitation to your spouse via:",
     "instruction": "Open the link in the message to continue"
   },
   "mealplan": {
