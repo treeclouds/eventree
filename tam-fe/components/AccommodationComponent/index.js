@@ -9,6 +9,7 @@ import {
   InstructionsWrapper,
   MapWrapper,
   TabSectionWithNavigation,
+  ComingSoonLabel,
 } from "./element";
 import i18n from "i18next";
 import { IMAGE_URL_BASE } from "@/services/api";
@@ -846,59 +847,68 @@ const ProgramDetail = ({ data, loading, error }) => {
                 </ButtonOutlined>
               </div>
             </MapWrapper>
-            <Gap height="1rem" />
-            <p className="heading-01"> {t("accommodation.shuttleInfo")}</p>
+    <Gap height="1rem" />
+<div className="shuttle-info-header">
+    <ComingSoonLabel>
+    Coming Soon
+  </ComingSoonLabel>
+  <p className="heading-01">
+    {t("accommodation.shuttleInfo")}
+  </p>
 
-            <TabSectionWithNavigation>
-              {/* Left Button (Hidden if 3 or fewer items) */}
-              {!shouldHideButtons && (
-                <button
-                  className="nav-button left"
-                  onClick={() => handleScroll("left")}
-                  disabled={scrollPosition === 0}
-                >
-                  &lt;
-                </button>
-              )}
+</div>
 
-              {/* Right Button (Hidden if 3 or fewer items) */}
-              {!shouldHideButtons && (
-                <button
-                  className="nav-button right"
-                  onClick={() => handleScroll("right")}
-                  disabled={
-                    scrollPosition >=
-                    tabButtonsRef.current?.scrollWidth -
-                      tabButtonsRef.current?.offsetWidth
-                  }
-                >
-                  &gt;
-                </button>
-              )}
 
-              <div className="tab-buttons" ref={tabButtonsRef}>
-                {[...new Set(shuttleData?.shuttle?.map((tab) => tab.date))].map(
+    <TabSectionWithNavigation>
+    {/* Left Button (Hidden if 3 or fewer items) */}
+      {!shouldHideButtons && (
+        <button
+          className="nav-button left"
+          onClick={() => handleScroll("left")}
+          disabled={scrollPosition === 0}
+        >
+          &lt;
+        </button>
+      )}
+
+    {/* Right Button (Hidden if 3 or fewer items) */}
+      {!shouldHideButtons && (
+        <button
+          className="nav-button right"
+          onClick={() => handleScroll("right")}
+          disabled={
+            scrollPosition >=
+            tabButtonsRef.current?.scrollWidth -
+              tabButtonsRef.current?.offsetWidth
+          }
+        >
+          &gt;
+        </button>
+      )}
+
+      <div className="tab-buttons" ref={tabButtonsRef}>
+          {[...new Set(shuttleData?.shuttle?.map((tab) => tab.date))].map(
                   (uniqueDate, index) => {
                     const day = moment(uniqueDate).format("ddd"); // Get the day (e.g., Thu)
                     const restOfDate = moment(uniqueDate).format("DD MMM"); // Get the rest of the date
 
-                    return (
-                      <div
-                        key={index}
-                        className={`tab-div body-02 ${
-                          activeTab === index ? "active" : ""
-                        }`}
-                        onClick={() => setActiveTab(index)}
-                      >
-                        <p>{day}</p>
-                        <p>{restOfDate}</p>
-                      </div>
-                    );
-                  }
-                )}
-              </div>
-            </TabSectionWithNavigation>
-            <Gap height="1rem" />
+          return (
+            <div
+              key={index}
+              className={`tab-div body-02 ${
+                activeTab === index ? "active" : ""
+              }`}
+              onClick={() => setActiveTab(index)}
+            >
+              <p>{day}</p>
+              <p>{restOfDate}</p>
+            </div>
+          );
+          }
+          )}
+      </div>
+    </TabSectionWithNavigation>
+    <Gap height="1rem" />
 
             <Gap height="1rem" />
             {shuttleData?.shuttle
