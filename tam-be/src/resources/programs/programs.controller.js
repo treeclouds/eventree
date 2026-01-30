@@ -570,6 +570,7 @@ LIMIT $2 OFFSET $3;
                     tbl_programs.end_time AS end_time,
                     tbl_programs.setting_layout AS setting_layout,
                     tbl_programs.image AS image, 
+                    tbl_programs.header_image AS header_image, 
                     tbl_programs.created_at AS created_at,
                     tbl_programs.access_pass AS access_pass,
                     tbl_programs.qr_data AS qr_data,

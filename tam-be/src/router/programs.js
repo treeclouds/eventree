@@ -57,6 +57,7 @@ router.post('/update/:id', async (req, res) => {
             start_time, end_time, program_rules,
             image: uploadedFiles.programImage,
             setting_layout: uploadedFiles.settingImage,
+            header_image: uploadedFiles.headerImage,
             access_pass: access_pass ? access_pass.trim() : null
         });
 
@@ -121,7 +122,6 @@ router.post('/update/:id', async (req, res) => {
         if (connect) await connect.release();
     }
 });
-
 router.post('/create', async (req, res, next) => {
     const connect = await pool.connect();
     await connect.query('BEGIN');
@@ -129,15 +129,20 @@ router.post('/create', async (req, res, next) => {
         var programPublic = 'program/';
         var settingPublic = 'setting_layout/';
         var dresscodePublic = 'dress_code/';
+        var headerPublic = 'header_image/';
+        
         const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_id, program_rules_en, access_pass } = req.body;
         const activity_id = req.body['activity_id[]'];
         const activity_en = req.body['activity_en[]'];
         const rundown_time = req.body['rundown_time'];
+        
         let programImage = null;
         let settingImage = null;
         let dressCodeImage = null;
+        let headerImage = null;
+        
         if (req.files) {
-            const { program, setting, dress_code_image } = req.files;
+            const { program, setting, dress_code_image, header } = req.files; // TAMBAHKAN 'header'
 
             if (program) {
                 var randName = getRandFileName();
@@ -156,6 +161,12 @@ router.post('/create', async (req, res, next) => {
                 var extension = path.extname(dress_code_image.name);
                 dressCodeImage = dresscodePublic + randName + extension;
                 uploadFile(dress_code_image, dressCodeImage);
+            }
+            if (header) {
+                var randName = getRandFileName();
+                var extension = path.extname(header.name);
+                headerImage = headerPublic + randName + extension;
+                uploadFile(header, headerImage);
             }
         }
 
@@ -177,8 +188,8 @@ router.post('/create', async (req, res, next) => {
         const rulesEnJson = JSON.stringify(program_rules_en_arr);
 
         const insertProgram = await connect.query(`
-            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, access_pass,rules_id, rules_en)
-            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14, $15, $16)
+            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, header_image, access_pass, rules_id, rules_en)
+            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14, $15, $16, $17)
             RETURNING id
         `, [
             title_id,
@@ -194,6 +205,7 @@ router.post('/create', async (req, res, next) => {
             end_time,
             settingImage,
             programImage,
+            headerImage,
             accessPass,
             rulesIdJson,
             rulesEnJson
@@ -206,21 +218,11 @@ router.post('/create', async (req, res, next) => {
             `, [insertProgram.rows[0].id, title_id, title_en]);
         }
 
-        // var generatedQR = await generateQrWithText(accessPass, insertProgram.rows[0].id);
         var generatedQR = await generateQrWithText(accessPass, insertProgram.rows[0].id, title_en);
 
         await connect.query(`
             UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
         `, [generatedQR.key, insertProgram.rows[0].id]);
-
-        // var dress_code_rules_parse = JSON.parse(dress_code_rules);
-        // for (let i = 0; i < dress_code_rules_parse.length; i++) {
-        //     const e = dress_code_rules_parse[i];
-        //     await connect.query(`
-        //         INSERT INTO tbl_program_dress_code_rules(title_id, title_en, program_id)
-        //         VALUES($1, $2, $3)    
-        //     `, [e.rules_id, e.rules_en, insertProgram.rows[0].id]);
-        // }
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
             const dc_rules_id_arr = dc_rules_id.split(", ").map(item => item.trim()).filter(item => item !== '');
@@ -249,7 +251,6 @@ router.post('/create', async (req, res, next) => {
             ]);
         }
 
-        // var rundown_parse = JSON.parse(rundown);
         if (activity_id) {
             for (let i = 0; i < activity_id.length; i++) {
                 const aID = activity_id[i];
