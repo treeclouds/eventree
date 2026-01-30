@@ -236,7 +236,7 @@ export const ComingSoonLabel = styled.span`
   text-transform: uppercase;
   white-space: nowrap;
   height: fit-content;
-  margin-bottom: 12px;
+  margin-top: 4px;
   position: relative;
   overflow: hidden;
 
