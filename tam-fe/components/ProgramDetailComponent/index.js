@@ -289,7 +289,7 @@ const ProgramDetail = (data) => {
       <ContentWrapper title={result?.title}>
         <HeaderWrapper
           isFinished={result?.status_text}
-          backgroundimage={`${IMAGE_URL_BASE}${result?.image}`}
+          backgroundimage={`${IMAGE_URL_BASE}${result?.header_image}`}
         >
           <HeaderBack
             goto="home"

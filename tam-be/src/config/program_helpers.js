@@ -15,7 +15,8 @@ module.exports = {
         const uploadPaths = {
             program: 'program/',
             setting: 'setting_layout/',
-            dress_code_image: 'dress_code/'
+            dress_code_image: 'dress_code/',
+            header: 'header_image/'
         };
 
         const results = {};
@@ -85,6 +86,12 @@ module.exports = {
         if (data.setting_layout) {
             updateFields.push(`setting_layout = $${paramIndex}`);
             values.push(data.setting_layout);
+            paramIndex++;
+        }
+
+        if (data.header_image) {
+            updateFields.push(`header_image = $${paramIndex}`);
+            values.push(data.header_image);
             paramIndex++;
         }
 
