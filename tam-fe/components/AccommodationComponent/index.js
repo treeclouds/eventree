@@ -628,7 +628,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         normalize(hotelName).includes(normalize(key))
       );
 
-      setShuttleData(matchedKey ? newStaticData[matchedKey] : []);
+      setShuttleData(data?.shuttle);
     }
 
     const lat = parseFloat(data?.accommodation?.latitude);
@@ -678,7 +678,7 @@ const ProgramDetail = ({ data, loading, error }) => {
   };
 
   const uniqueDates = [
-    ...new Set(shuttleData?.shuttle?.map((tab) => tab.date)),
+    ...new Set(shuttleData?.map((tab) => tab.date)),
   ];
   const shouldHideButtons = uniqueDates.length <= 3;
 
@@ -852,13 +852,13 @@ const ProgramDetail = ({ data, loading, error }) => {
       <p className="heading-01">
         {t("accommodation.shuttleInfo")}
       </p>
-      <ComingSoonLabel>
+      {/* <ComingSoonLabel>
         Coming Soon
-      </ComingSoonLabel>
+      </ComingSoonLabel> */}
     </div>
 
 
-    {/* <TabSectionWithNavigation>
+    <TabSectionWithNavigation>
       {!shouldHideButtons && (
         <button
           className="nav-button left"
@@ -884,7 +884,7 @@ const ProgramDetail = ({ data, loading, error }) => {
       )}
 
       <div className="tab-buttons" ref={tabButtonsRef}>
-          {[...new Set(shuttleData?.shuttle?.map((tab) => tab.date))].map(
+          {[...new Set(shuttleData?.map((tab) => tab.date))].map(
                   (uniqueDate, index) => {
                     const day = moment(uniqueDate).format("ddd");
                     const restOfDate = moment(uniqueDate).format("DD MMM");
@@ -907,8 +907,7 @@ const ProgramDetail = ({ data, loading, error }) => {
     </TabSectionWithNavigation>
     <Gap height="1rem" />
     <Gap height="1rem" />
-            {shuttleData?.shuttle
-              ?.filter((tab) => tab.date === uniqueDates[activeTab])
+            {shuttleData?.filter((tab) => tab.date === uniqueDates[activeTab])
               ?.map((schedule, scheduleIndex) => (
                 <div key={scheduleIndex}>
                   {" "}
@@ -916,7 +915,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                   <p className="body-01 bold"> From {schedule.title || ""} </p>
                   <br></br>
                   <p className="body-01">
-                    {schedule.shuttleAvailable} {t("accommodation.available")}
+                    {schedule?.shuttleAvailable} {t("accommodation.available")}
                   </p>
                   <Gap height="1rem" />
                   <ScheduleWrapper>
@@ -934,7 +933,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                   </ScheduleWrapper>
                   <Gap height="1rem" />
                 </div>
-              ))} */}
+              ))}
           </>
         ) : null}
       </ContentWrapper>
