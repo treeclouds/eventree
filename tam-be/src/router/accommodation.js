@@ -49,20 +49,22 @@ router.post('/create', async (req, res, next) => {
             }
         }
 
-        if (shuttle) {
-            var shuttle_parse = JSON.parse(shuttle);
-            for (let i = 0; i < shuttle_parse.length; i++) {
-                const e = shuttle_parse[i];
-                await connect.query(`
-                    INSERT INTO tbl_accommodation_shuttle(date, time, accommodation_id)
-                    VALUES($1, $2, $3)   
-                `, [
-                    e.date,
-                    e.time,
-                    insert.rows[0].id
-                ]);
-            }
-        }
+if (shuttle) {
+    var shuttle_parse = JSON.parse(shuttle);
+    for (let i = 0; i < shuttle_parse.length; i++) {
+        const e = shuttle_parse[i];
+        await connect.query(`
+            INSERT INTO tbl_accommodation_shuttle(date, title, time, shuttle_available, accommodation_id)
+            VALUES($1, $2, $3, $4, $5)   
+        `, [
+            e.date,
+            e.title,
+            JSON.stringify(e.times), // Store times as JSON array
+            e.shuttleAvailable,
+            insert.rows[0].id
+        ]);
+    }
+}
 
         if (information_en && information_id) {
             await connect.query(`
@@ -159,20 +161,23 @@ router.post('/update/:id', async (req, res, next) => {
             DELETE FROM tbl_accommodation_shuttle WHERE accommodation_id = $1    
         `, [id]);
 
-        if (shuttle) {
-            var shuttle_parse = JSON.parse(shuttle);
-            for (let i = 0; i < shuttle_parse.length; i++) {
-                const e = shuttle_parse[i];
-                await connect.query(`
-                    INSERT INTO tbl_accommodation_shuttle(date, time, accommodation_id)
-                    VALUES($1, $2, $3)   
-                `, [
-                    e.date,
-                    e.time,
-                    id
-                ]);
-            }
-        }
+// POST /update/:id - Update shuttle handling
+if (shuttle) {
+    var shuttle_parse = JSON.parse(shuttle);
+    for (let i = 0; i < shuttle_parse.length; i++) {
+        const e = shuttle_parse[i];
+        await connect.query(`
+            INSERT INTO tbl_accommodation_shuttle(date, title, time, shuttle_available, accommodation_id)
+            VALUES($1, $2, $3, $4, $5)   
+        `, [
+            e.date,
+            e.title,
+            JSON.stringify(e.times),
+            e.shuttleAvailable,
+            id
+        ]);
+    }
+}
 
         if (notes) {
             await connect.query(`
@@ -235,28 +240,41 @@ router.post('/update/:id', async (req, res, next) => {
 });
 
 router.get('/get-shuttle/:id', async (req, res, next) => {
+    const { id } = req.params;
     const connect = await pool.connect();
+    
     try {
-        const { id } = req.params;
-        const data = await connect.query(`
-            SELECT * FROM tbl_accommodation_shuttle WHERE accommodation_id = $1    
+        const result = await connect.query(`
+            SELECT date, title, time as times, shuttle_available as "shuttleAvailable"
+            FROM tbl_accommodation_shuttle 
+            WHERE accommodation_id = $1
+            ORDER BY date
         `, [id]);
-
+        
+        // Parse JSON times if stored as JSON
+        const shuttles = result.rows.map(row => {
+            return {
+                date: row.date,
+                title: row.title,
+                times: typeof row.times === 'string' ? JSON.parse(row.times) : row.times,
+                shuttleAvailable: row.shuttleAvailable
+            };
+        });
+        
         return res.status(200).send({
             status: true,
-            message: "SUCCESS",
-            result: data.rows,
+            result: shuttles
         });
     } catch (e) {
+        console.log(e);
         return res.status(500).send({
             status: false,
-            message: 'Server failure',
+            message: e.message
         });
     } finally {
-
+        await connect.release();
     }
 });
-
 router.get('/get-notes-instruction/:id', async (req, res, next) => {
     const connect = await pool.connect();
     const { id } = req.params;
