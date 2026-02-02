@@ -390,12 +390,12 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
             var data = user.rows[0];
 
             // Send Email
-            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2026 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
+            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2026 Invitation (TDC)`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
 
             // Send WhatsApp
             if (data.phone) {
                 const formattedPhone = formatPhoneNumber(data.phone);
-                await sendWhatsAppInvite(data.fullname, formattedPhone, token);
+                // await sendWhatsAppInvite(data.fullname, formattedPhone, token);
             }
 
              // update is_invited

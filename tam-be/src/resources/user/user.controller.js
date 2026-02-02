@@ -286,7 +286,7 @@ module.exports = {
             if (!checkSpouse.rows[0].email) {
                 // Send Email to main USER
 
-                await sendSpouseWithoutMail([data.email], `${checkSpouse.rows[0].fullname ?? ''} Toyota Dealer Convention 2026 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
+                await sendSpouseWithoutMail([data.email], `${checkSpouse.rows[0].fullname ?? ''} Toyota Dealer Convention 2026 Invitation (TDC)`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
 
                 return res.status(200).send({
                     status: true,
@@ -301,7 +301,7 @@ module.exports = {
             //     token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
             // });
 
-            await sendSpouseMail([checkSpouse.rows[0].email], `${data.fullname} Toyota Dealer Convention 2026 Invitation`, checkSpouse.rows[0].fullname, data.fullname ?? '-', `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
+            await sendSpouseMail([checkSpouse.rows[0].email], `${data.fullname} Toyota Dealer Convention 2026 Invitation (TDC)`, checkSpouse.rows[0].fullname, data.fullname ?? '-', `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
 
             return res.status(200).send({
                 status: true,
