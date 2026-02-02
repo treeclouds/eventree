@@ -644,25 +644,89 @@ router.post('/invite-all-spouse', async (req, res, next) => {
 router.get('/export', async (req, res) => {
     const dbConnection = await pool.connect();
     try {
+        // Get all programs first
+        const programsResult = await dbConnection.query(`
+            SELECT id, title_en, title_id
+            FROM tbl_programs
+            ORDER BY id ASC
+        `);
+        const programs = programsResult.rows;
+
         const query = `
-            SELECT u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender, 
-                u.company_name, u.company_branch, u."position", u."type", 
+            SELECT u.id, u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender,
+                u.company_name, u.company_branch, u."position", u."type",
                 u.is_eligible_spouse, u.tdc_id,
                 a.room_no, a.room_type, a.room_preferences, a.room_remark, a.check_in, a.check_out, u.login as has_login, u.last_login
             FROM tbl_users u
             LEFT JOIN tbl_user_accommodation a ON u.id = a.user_id
             WHERE u."type" = 'MAIN' OR u."type" = 'SPOUSE'
-            GROUP BY u.id, u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender, 
-                u.company_name, u.company_branch, u."position", u."type", 
+            GROUP BY u.id, u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender,
+                u.company_name, u.company_branch, u."position", u."type",
                 u.is_eligible_spouse, u.tdc_id,
                 a.room_no, a.room_type, a.room_preferences, a.room_remark, a.check_in, a.check_out, u.login, u.last_login
             ORDER BY u.id ASC
         `;
         const result = await dbConnection.query(query);
 
+        // Get check-in status for each user-program combination
+        const userIds = result.rows.map(u => u.id);
+        const programCheckins = userIds.length > 0 ? await dbConnection.query(`
+            SELECT up.user_id, up.program_id, up.checkin_date, up.venue_gate, up.venue_seat, p.title_en
+            FROM tbl_user_program up
+            JOIN tbl_programs p ON p.id = up.program_id
+            WHERE up.user_id = ANY($1)
+        `, [userIds]) : { rows: [] };
+
+        // Create a map for quick lookup: user_id -> program_id -> checkin info
+        const checkinMap = {};
+        programCheckins.rows.forEach(row => {
+            if (!checkinMap[row.user_id]) {
+                checkinMap[row.user_id] = {};
+            }
+            checkinMap[row.user_id][row.program_id] = {
+                hasCheckedIn: row.checkin_date !== null,
+                venue_gate: row.venue_gate,
+                venue_seat: row.venue_seat
+            };
+        });
+
+        // Transform data to include program columns
+        const transformedData = result.rows.map(user => {
+            const row = {
+                fullname: user.fullname,
+                email: user.email,
+                phone: user.phone,
+                city: user.city,
+                meal_preferences: user.meal_preferences,
+                gender: user.gender,
+                company_name: user.company_name,
+                company_branch: user.company_branch,
+                position: user.position,
+                type: user.type,
+                is_eligible_spouse: user.is_eligible_spouse,
+                tdc_id: user.tdc_id,
+                room_no: user.room_no,
+                room_type: user.room_type,
+                room_preferences: user.room_preferences,
+                room_remark: user.room_remark,
+                check_in: user.check_in,
+                check_out: user.check_out,
+                has_login: user.has_login,
+                last_login: user.last_login
+            };
+
+            // Add program assignment columns (O if assigned, empty if not)
+            programs.forEach(program => {
+                const checkinInfo = checkinMap[user.id]?.[program.id];
+                row[program.title_en] = checkinInfo ? 'O' : '';
+            });
+
+            return row;
+        });
+
         // Create workbook and worksheet
         const workbook = xlsx.utils.book_new();
-        const worksheet = xlsx.utils.json_to_sheet(result.rows);
+        const worksheet = xlsx.utils.json_to_sheet(transformedData);
 
         // Add worksheet to workbook
         xlsx.utils.book_append_sheet(workbook, worksheet, 'Users');
