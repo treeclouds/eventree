@@ -10,7 +10,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const ejs = require('ejs');
 const { generateImportRequest } = require('../config/helpers');
-const { sendMail } = require('../config/mailgun_helpers');
+const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../config/mailgun_helpers');
 const { sendWhatsAppInvite, formatPhoneNumber } = require('../config/whatsapp_helpers');
 const { connect } = require('http2');
 const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms } = require('../config/helpers');
@@ -523,13 +523,11 @@ router.post('/invite-bulk', async (req, res) => {
                 WHERE id = ANY($1) AND type = 'MAIN'
             `, [listParse]);
         } else {
-            // Invite semua user berdasarkan program
             users = await dbConnection.query(`
                 SELECT DISTINCT tu.*
                 FROM tbl_users tu
                 LEFT JOIN tbl_user_program tup ON tup.user_id = tu.id
                 WHERE tu.type = 'MAIN'
-                AND tup.program_id = 'e9a4233d-b1fe-4cdc-bcbd-926ccc0acd35'
             `);
         }
 
@@ -542,7 +540,7 @@ router.post('/invite-bulk', async (req, res) => {
 
                 await sendMail(
                     [user.email],
-                    `${user.fullname} Toyota Dealer Convention 2026 Invitation`,
+                    `${user.fullname} Toyota Dealer Convention 2026 Invitation (TDC)`,
                     user.fullname,
                     `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
                 );
@@ -585,12 +583,11 @@ router.post('/invite-all-spouse', async (req, res, next) => {
     const dbConnection = await pool.connect();
     try {
         const users = await dbConnection.query(`
-            SELECT * FROM tbl_users 
+            SELECT * FROM tbl_users
             WHERE type = $1 AND login = false
         `, ['SPOUSE']);
 
         let invitedUserIds = []; // list UserID
-
 
         // ================================
         // Kirim email undangan
@@ -598,18 +595,44 @@ router.post('/invite-all-spouse', async (req, res, next) => {
         for (const user of users.rows) {
             try {
                 const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
-                console.log('Sending invitation for ' + user.email);
 
-                await sendMail(
-                    [user.email],
-                    `${user.fullname} Toyota Dealer Convention 2026 Invitation`,
-                    user.fullname,
-                    `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
-                );
+                // Get main user for spouse
+                const mainUser = await dbConnection.query(`
+                    SELECT * FROM tbl_users WHERE id::TEXT = $1
+                `, [user.parent_user]);
+
+                if (mainUser.rowCount === 0) {
+                    console.error('[INVITE-ALL-SPOUSE] Main user not found for spouse:', user.id);
+                    continue;
+                }
+
+                const mainUserData = mainUser.rows[0];
+
+                if (!user.email || user.email === '') {
+                    // Spouse doesn't have email, send to main user
+                    await sendSpouseWithoutMail(
+                        [mainUserData.email],
+                        `${user.fullname ?? ''} Toyota Dealer Convention 2026 Invitation (TDC)`,
+                        mainUserData.fullname,
+                        `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
+                    );
+                    console.log('[INVITE-ALL-SPOUSE] Sent invitation to main user:', mainUserData.email, 'for spouse:', user.fullname);
+                } else {
+                    // Spouse has email, send directly to spouse
+                    await sendSpouseMail(
+                        [user.email],
+                        `${user.fullname} Toyota Dealer Convention 2026 Invitation (TDC)`,
+                        user.fullname,
+                        mainUserData.fullname ?? '-',
+                        `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
+                    );
+                    console.log('[INVITE-ALL-SPOUSE] Sent invitation to spouse:', user.email);
+                }
+
                 // Simpan user yang berhasil dikirim email
                 invitedUserIds.push(user.id);
             } catch (err) {
-                console.error('[INVITE-ALL-SPOUSE] Failed to send email to', user.email);
+                console.error('[INVITE-ALL-SPOUSE] Failed to send email to', user.email, err);
             }
         }
 
