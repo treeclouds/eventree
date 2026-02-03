@@ -346,20 +346,48 @@ LIMIT $2 OFFSET $3;
 
 
             const checkResult = await connect.query(`
-                SELECT id FROM tbl_programs 
+                SELECT
+                    id,
+                    to_char(date, 'YYYY-MM-DD') AS program_date,
+                    to_char(start_time::time, 'HH24:MI:SS') AS start_time,
+                    to_char(end_time::time, 'HH24:MI:SS')   AS end_time
+                FROM tbl_programs
                 WHERE access_pass = $1
                 FOR UPDATE
+
             `, [qr_result]);
 
             if (checkResult.rowCount === 0) {
                 await connect.query('ROLLBACK');
-                return res.status(403).json({
+                return res.status(200).json({
                     status: false,
                     message: "Access pass not registered!"
                 });
             }
 
             const programId = checkResult.rows[0].id;
+            const program = checkResult.rows[0];
+            const now = new Date();
+
+            const [year, month, day] = program.program_date.split('-').map(Number);
+
+            const startDateTime = new Date(year, month - 1, day);
+            const endDateTime   = new Date(year, month - 1, day);
+
+            const [sh, sm, ss] = program.start_time.split(':').map(Number);
+            const [eh, em, es] = program.end_time.split(':').map(Number);
+
+            startDateTime.setHours(sh, sm, ss || 0, 0);
+            endDateTime.setHours(eh, em, es || 0, 0);
+
+            if (now < startDateTime || now > endDateTime) {
+                await connect.query('ROLLBACK');
+                return res.status(200).json({
+                    status: false,
+                    message: "Check-in can only be done during program time!"
+                });
+            }
+
 
             const userPrograms = await connect.query(`
                 SELECT id FROM tbl_user_program 
@@ -369,7 +397,7 @@ LIMIT $2 OFFSET $3;
 
             if (userPrograms.rowCount === 0) {
                 await connect.query('ROLLBACK');
-                return res.status(403).json({
+                return res.status(200).json({
                     status: false,
                     message: "You're not a participant of this program!"
                 });
