@@ -353,7 +353,7 @@ LIMIT $2 OFFSET $3;
 
             if (checkResult.rowCount === 0) {
                 await connect.query('ROLLBACK');
-                return res.status(403).json({
+                return res.status(200).json({
                     status: false,
                     message: "Access pass not registered!"
                 });
@@ -369,7 +369,7 @@ LIMIT $2 OFFSET $3;
 
             if (userPrograms.rowCount === 0) {
                 await connect.query('ROLLBACK');
-                return res.status(403).json({
+                return res.status(200).json({
                     status: false,
                     message: "You're not a participant of this program!"
                 });

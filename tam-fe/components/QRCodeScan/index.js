@@ -88,12 +88,12 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
 
     const uppercaseValue = value.toUpperCase();
 
-    if (accessPass !== uppercaseValue) {
-      setError(true);
-      setSuccessCheckin(false);
-      setErrorMessage("QR Code is not valid");
-      return;
-    }
+    // if (accessPass !== uppercaseValue) {
+    //   setError(true);
+    //   setSuccessCheckin(false);
+    //   setErrorMessage("QR Code is not valid");
+    //   return;
+    // }
 
     const response = await getScanQRCodeWinVersion(uppercaseValue); // Call your async function
 
