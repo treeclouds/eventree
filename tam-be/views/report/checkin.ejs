@@ -239,29 +239,36 @@
         </div>
 
         <!-- Buttons -->
-        <div class="flex justify-end mb-4">
-          <button
-            id="refresh-checkin"
-            type="button"
-            class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 
-                   focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm 
-                   px-5 py-2.5 text-center dark:border-blue-500 dark:text-blue-500 
-                   dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800 mr-2">
-            Refresh Data
-          </button>
-          <button
-            id="export-checkin"
-            type="button"
-            class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800
-                   focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm
-                   px-5 py-2.5 text-center dark:border-green-500 dark:text-green-500 dark:hover:text-white
-                   dark:hover:bg-green-600 dark:focus:ring-green-800">
-            Export Check-in
-          </button>
-        </div>
-
-        <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
-          <label for="table-search" class="sr-only">Search</label>
+        <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
+          <div class="flex items-center gap-4">
+            <label for="program-filter" class="text-sm font-medium text-gray-700 dark:text-gray-300">Filter Program:</label>
+            <select id="program-filter" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+              <option value="">All Programs</option>
+              <% programs.forEach(function(program) { %>
+                <option value="<%= program.id %>"><%= program.title_en %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <button
+              id="refresh-checkin"
+              type="button"
+              class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800
+                     focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm
+                     px-5 py-2.5 text-center dark:border-blue-500 dark:text-blue-500
+                     dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
+              Refresh Data
+            </button>
+            <button
+              id="export-checkin"
+              type="button"
+              class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800
+                     focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm
+                     px-5 py-2.5 text-center dark:border-green-500 dark:text-green-500 dark:hover:text-white
+                     dark:hover:bg-green-600 dark:focus:ring-green-800">
+              Export Check-in
+            </button>
+          </div>
         </div>
 
         <!-- Refresh Status -->
@@ -280,6 +287,9 @@
                 <th scope="col" class="p-4">No</th>
                 <th scope="col" class="px-6 py-3">Program</th>
                 <th scope="col" class="px-6 py-3">User</th>
+                <th scope="col" class="px-6 py-3">Position</th>
+                <th scope="col" class="px-6 py-3">Company Name</th>
+                <th scope="col" class="px-6 py-3">Company Branch</th>
                 <th scope="col" class="px-6 py-3">Check In Date</th>
                 <th scope="col" class="px-6 py-3">Seat/Gate</th>
                 <th scope="col" class="px-6 py-3">Action</th>
@@ -321,13 +331,16 @@
         index + 1,
         item.program_name || '-',
         item.user_fullname || '-',
+        item.position || '-',
+        item.company_name || '-',
+        item.company_branch || '-',
         item.date || '-',
         `${item.gate || '-'}/${item.seat || '-'}`,
-        `<button onclick="confirmCancel('${item.id}')" 
-          class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 
-          focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg 
-          text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 
-          dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 
+        `<button onclick="confirmCancel('${item.id}')}"
+          class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800
+          focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg
+          text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500
+          dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600
           dark:focus:ring-red-900">
           Cancel Checkin
         </button>`
@@ -336,6 +349,9 @@
         { title: "No" },
         { title: "Program" },
         { title: "User" },
+        { title: "Position" },
+        { title: "Company Name" },
+        { title: "Company Branch" },
         { title: "Check In Date" },
         { title: "Seat/Gate" },
         { title: "Action" }
@@ -450,9 +466,55 @@
 
     document.getElementById('refresh-checkin').addEventListener('click', refreshCheckinData);
     document.getElementById('export-checkin').addEventListener('click', function() {
-      window.location.href = '/report/checkin/export';
+      const programFilter = document.getElementById('program-filter').value;
+      window.location.href = '/report/checkin/export' + (programFilter ? `?program_id=${programFilter}` : '');
+    });
+
+    // Program filter change event
+    document.getElementById('program-filter').addEventListener('change', function() {
+      filterByProgram(this.value);
     });
   });
+
+  // Filter by program
+  function filterByProgram(programId) {
+    const refreshBtn = document.getElementById('refresh-checkin');
+    const originalText = refreshBtn.innerHTML;
+    refreshBtn.innerHTML = '🔄 Memuat...';
+    refreshBtn.disabled = true;
+
+    fetch('/report/checkin/data' + (programId ? `?program_id=${programId}` : ''))
+      .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.json();
+      })
+      .then(data => {
+        initializeDataTable(data.data);
+
+        refreshBtn.innerHTML = originalText;
+        refreshBtn.disabled = false;
+      })
+      .catch(error => {
+        console.error('Error:', error);
+
+        Swal.fire({
+          toast: true,
+          timer: 3000,
+          timerProgressBar: true,
+          position: 'top-end',
+          title: 'Error',
+          text: 'Gagal memuat data',
+          icon: 'error',
+          showConfirmButton: false
+        });
+
+        refreshBtn.innerHTML = '⚠️ Gagal';
+        setTimeout(() => {
+          refreshBtn.innerHTML = originalText;
+          refreshBtn.disabled = false;
+        }, 2000);
+      });
+  }
 
   // Flash message success
   <% if (typeof successMessage !== 'undefined' && successMessage && successMessage.length > 0) { %>
