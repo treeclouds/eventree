@@ -10,7 +10,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const ejs = require('ejs');
 const { generateImportRequest } = require('../config/helpers');
-const { sendMail } = require('../config/mailgun_helpers');
+const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../config/mailgun_helpers');
 const { sendWhatsAppInvite, formatPhoneNumber } = require('../config/whatsapp_helpers');
 const { connect } = require('http2');
 const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms } = require('../config/helpers');
@@ -390,12 +390,12 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
             var data = user.rows[0];
 
             // Send Email
-            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2026 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
+            await sendMail([data.email], `${data.fullname} Toyota Dealer Convention 2026 Invitation (TDC)`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
 
             // Send WhatsApp
             if (data.phone) {
                 const formattedPhone = formatPhoneNumber(data.phone);
-                await sendWhatsAppInvite(data.fullname, formattedPhone, token);
+                // await sendWhatsAppInvite(data.fullname, formattedPhone, token);
             }
 
              // update is_invited
@@ -523,13 +523,11 @@ router.post('/invite-bulk', async (req, res) => {
                 WHERE id = ANY($1) AND type = 'MAIN'
             `, [listParse]);
         } else {
-            // Invite semua user berdasarkan program
             users = await dbConnection.query(`
                 SELECT DISTINCT tu.*
                 FROM tbl_users tu
                 LEFT JOIN tbl_user_program tup ON tup.user_id = tu.id
                 WHERE tu.type = 'MAIN'
-                AND tup.program_id = 'e9a4233d-b1fe-4cdc-bcbd-926ccc0acd35'
             `);
         }
 
@@ -542,7 +540,7 @@ router.post('/invite-bulk', async (req, res) => {
 
                 await sendMail(
                     [user.email],
-                    `${user.fullname} Toyota Dealer Convention 2026 Invitation`,
+                    `${user.fullname} Toyota Dealer Convention 2026 Invitation (TDC)`,
                     user.fullname,
                     `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
                 );
@@ -585,12 +583,11 @@ router.post('/invite-all-spouse', async (req, res, next) => {
     const dbConnection = await pool.connect();
     try {
         const users = await dbConnection.query(`
-            SELECT * FROM tbl_users 
+            SELECT * FROM tbl_users
             WHERE type = $1 AND login = false
         `, ['SPOUSE']);
 
         let invitedUserIds = []; // list UserID
-
 
         // ================================
         // Kirim email undangan
@@ -598,18 +595,44 @@ router.post('/invite-all-spouse', async (req, res, next) => {
         for (const user of users.rows) {
             try {
                 const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
-                console.log('Sending invitation for ' + user.email);
 
-                await sendMail(
-                    [user.email],
-                    `${user.fullname} Toyota Dealer Convention 2026 Invitation`,
-                    user.fullname,
-                    `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
-                );
+                // Get main user for spouse
+                const mainUser = await dbConnection.query(`
+                    SELECT * FROM tbl_users WHERE id::TEXT = $1
+                `, [user.parent_user]);
+
+                if (mainUser.rowCount === 0) {
+                    console.error('[INVITE-ALL-SPOUSE] Main user not found for spouse:', user.id);
+                    continue;
+                }
+
+                const mainUserData = mainUser.rows[0];
+
+                if (!user.email || user.email === '') {
+                    // Spouse doesn't have email, send to main user
+                    await sendSpouseWithoutMail(
+                        [mainUserData.email],
+                        `${user.fullname ?? ''} Toyota Dealer Convention 2026 Invitation (TDC)`,
+                        mainUserData.fullname,
+                        `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
+                    );
+                    console.log('[INVITE-ALL-SPOUSE] Sent invitation to main user:', mainUserData.email, 'for spouse:', user.fullname);
+                } else {
+                    // Spouse has email, send directly to spouse
+                    await sendSpouseMail(
+                        [user.email],
+                        `${user.fullname} Toyota Dealer Convention 2026 Invitation (TDC)`,
+                        user.fullname,
+                        mainUserData.fullname ?? '-',
+                        `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
+                    );
+                    console.log('[INVITE-ALL-SPOUSE] Sent invitation to spouse:', user.email);
+                }
+
                 // Simpan user yang berhasil dikirim email
                 invitedUserIds.push(user.id);
             } catch (err) {
-                console.error('[INVITE-ALL-SPOUSE] Failed to send email to', user.email);
+                console.error('[INVITE-ALL-SPOUSE] Failed to send email to', user.email, err);
             }
         }
 
@@ -644,25 +667,89 @@ router.post('/invite-all-spouse', async (req, res, next) => {
 router.get('/export', async (req, res) => {
     const dbConnection = await pool.connect();
     try {
+        // Get all programs first
+        const programsResult = await dbConnection.query(`
+            SELECT id, title_en, title_id
+            FROM tbl_programs
+            ORDER BY id ASC
+        `);
+        const programs = programsResult.rows;
+
         const query = `
-            SELECT u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender, 
-                u.company_name, u.company_branch, u."position", u."type", 
+            SELECT u.id, u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender,
+                u.company_name, u.company_branch, u."position", u."type",
                 u.is_eligible_spouse, u.tdc_id,
                 a.room_no, a.room_type, a.room_preferences, a.room_remark, a.check_in, a.check_out, u.login as has_login, u.last_login
             FROM tbl_users u
             LEFT JOIN tbl_user_accommodation a ON u.id = a.user_id
             WHERE u."type" = 'MAIN' OR u."type" = 'SPOUSE'
-            GROUP BY u.id, u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender, 
-                u.company_name, u.company_branch, u."position", u."type", 
+            GROUP BY u.id, u.fullname, u.email, u.phone, u.city, u.meal_preferences, u.gender,
+                u.company_name, u.company_branch, u."position", u."type",
                 u.is_eligible_spouse, u.tdc_id,
                 a.room_no, a.room_type, a.room_preferences, a.room_remark, a.check_in, a.check_out, u.login, u.last_login
             ORDER BY u.id ASC
         `;
         const result = await dbConnection.query(query);
 
+        // Get check-in status for each user-program combination
+        const userIds = result.rows.map(u => u.id);
+        const programCheckins = userIds.length > 0 ? await dbConnection.query(`
+            SELECT up.user_id, up.program_id, up.checkin_date, up.venue_gate, up.venue_seat, p.title_en
+            FROM tbl_user_program up
+            JOIN tbl_programs p ON p.id = up.program_id
+            WHERE up.user_id = ANY($1)
+        `, [userIds]) : { rows: [] };
+
+        // Create a map for quick lookup: user_id -> program_id -> checkin info
+        const checkinMap = {};
+        programCheckins.rows.forEach(row => {
+            if (!checkinMap[row.user_id]) {
+                checkinMap[row.user_id] = {};
+            }
+            checkinMap[row.user_id][row.program_id] = {
+                hasCheckedIn: row.checkin_date !== null,
+                venue_gate: row.venue_gate,
+                venue_seat: row.venue_seat
+            };
+        });
+
+        // Transform data to include program columns
+        const transformedData = result.rows.map(user => {
+            const row = {
+                fullname: user.fullname,
+                email: user.email,
+                phone: user.phone,
+                city: user.city,
+                meal_preferences: user.meal_preferences,
+                gender: user.gender,
+                company_name: user.company_name,
+                company_branch: user.company_branch,
+                position: user.position,
+                type: user.type,
+                is_eligible_spouse: user.is_eligible_spouse,
+                tdc_id: user.tdc_id,
+                room_no: user.room_no,
+                room_type: user.room_type,
+                room_preferences: user.room_preferences,
+                room_remark: user.room_remark,
+                check_in: user.check_in,
+                check_out: user.check_out,
+                has_login: user.has_login,
+                last_login: user.last_login
+            };
+
+            // Add program assignment columns (O if assigned, empty if not)
+            programs.forEach(program => {
+                const checkinInfo = checkinMap[user.id]?.[program.id];
+                row[program.title_en] = checkinInfo ? 'O' : '';
+            });
+
+            return row;
+        });
+
         // Create workbook and worksheet
         const workbook = xlsx.utils.book_new();
-        const worksheet = xlsx.utils.json_to_sheet(result.rows);
+        const worksheet = xlsx.utils.json_to_sheet(transformedData);
 
         // Add worksheet to workbook
         xlsx.utils.book_append_sheet(workbook, worksheet, 'Users');

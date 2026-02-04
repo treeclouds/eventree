@@ -964,8 +964,11 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
                 tbl_users.fullname AS user_fullname,
                 tbl_programs.title_en AS program_name,
                 tbl_user_program.venue_gate AS gate,
-                tbl_user_program.venue_seat AS seat
-            FROM 
+                tbl_user_program.venue_seat AS seat,
+                tbl_users.position AS position,
+                tbl_users.company_name AS company_name,
+                tbl_users.company_branch AS company_branch
+            FROM
                 tbl_user_program
             LEFT JOIN
                 tbl_users
@@ -975,7 +978,7 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
                 tbl_programs
             ON
                 tbl_programs.id = tbl_user_program.program_id
-            WHERE 
+            WHERE
                 tbl_user_program.checkin_date IS NOT NULL
         `);
 
@@ -992,11 +995,16 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
             GROUP BY tp.title_en
         `);
 
-        return res.render('report/checkin', { 
-            user: req.user, 
-            data: data.rows, 
+        const programs = await connect.query(`
+            SELECT id, title_en FROM tbl_programs ORDER BY title_en ASC
+        `);
+
+        return res.render('report/checkin', {
+            user: req.user,
+            data: data.rows,
             chartData: chartDataQuery.rows,
-            successMessage: req.flash('success')[0] ?? null 
+            programs: programs.rows,
+            successMessage: req.flash('success')[0] ?? null
         });
     } catch (e) {
         console.log(e);
@@ -1010,16 +1018,21 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
 router.get('/report/checkin/data', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
+        const { program_id } = req.query;
+
         // Data untuk tabel
-        const dataResult = await connect.query(`
+        let query = `
             SELECT
                 tbl_user_program.id AS id,
                 TO_CHAR(tbl_user_program.checkin_date, 'Dy, DD Mon YYYY HH24:MI') AS date,
                 tbl_users.fullname AS user_fullname,
                 tbl_programs.title_en AS program_name,
                 tbl_user_program.venue_gate AS gate,
-                tbl_user_program.venue_seat AS seat
-            FROM 
+                tbl_user_program.venue_seat AS seat,
+                tbl_users.position AS position,
+                tbl_users.company_name AS company_name,
+                tbl_users.company_branch AS company_branch
+            FROM
                 tbl_user_program
             LEFT JOIN
                 tbl_users
@@ -1029,9 +1042,17 @@ router.get('/report/checkin/data', dashboardMiddleware, async (req, res, next) =
                 tbl_programs
             ON
                 tbl_programs.id = tbl_user_program.program_id
-            WHERE 
+            WHERE
                 tbl_user_program.checkin_date IS NOT NULL
-        `);
+        `;
+
+        let params = [];
+        if (program_id) {
+            query += ` AND tbl_programs.id = $1`;
+            params.push(program_id);
+        }
+
+        const dataResult = await connect.query(query, params);
         
         // Data untuk chart
         const chartDataResult = await connect.query(`
@@ -1264,19 +1285,33 @@ router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next)
 router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
     const conn = await pool.connect();
     try {
-        const { rows } = await conn.query(`
+        const { program_id } = req.query;
+
+        let query = `
             SELECT
                 TO_CHAR(tup.checkin_date, 'Dy, DD Mon YYYY HH:mm') AS checkin_date,
                 u.fullname AS participant_name,
                 tp.title_en AS program_name,
                 tup.venue_gate AS gate,
-                tup.venue_seat AS seat
+                tup.venue_seat AS seat,
+                u.position AS position,
+                u.company_name AS company_name,
+                u.company_branch AS company_branch
             FROM tbl_user_program tup
             LEFT JOIN tbl_users u ON u.id = tup.user_id
             LEFT JOIN tbl_programs tp ON tp.id = tup.program_id
             WHERE tup.checkin_date IS NOT NULL
-            ORDER BY tup.checkin_date ASC
-        `);
+        `;
+
+        let params = [];
+        if (program_id) {
+            query += ` AND tp.id = $1`;
+            params.push(program_id);
+        }
+
+        query += ` ORDER BY tup.checkin_date ASC`;
+
+        const { rows } = await conn.query(query, params);
 
         if (!rows.length) {
             req.flash('failure', 'No check-in data to export');
@@ -1289,7 +1324,10 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
             User: item.participant_name,
             'Check-in Date': item.checkin_date,
             Gate: item.gate,
-            Seat: item.seat
+            Seat: item.seat,
+            Position: item.position,
+            'Company Name': item.company_name,
+            'Company Branch': item.company_branch
         }));
 
         exportToExcel(res, {
@@ -1302,7 +1340,10 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
                 'User',
                 'Check-in Date',
                 'Gate',
-                'Seat'
+                'Seat',
+                'Position',
+                'Company Name',
+                'Company Branch'
             ]
         });
     } catch (err) {

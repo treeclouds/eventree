@@ -11,7 +11,7 @@ module.exports = {
             from: "No Reply <tdc2026@mg.toyotadealerconvention.com>",
             to: to,
             subject: subject,
-            template: "participant",
+            template: "participant_new",
             'h:X-Mailgun-Variables': { fullname: name, token: token }
         })
             .then(msg => console.log(msg))
@@ -30,7 +30,7 @@ module.exports = {
             from: "No Reply <tdc2026@mg.toyotadealerconvention.com>",
             to: to,
             subject: subject,
-            template: "spouse",
+            template: "spouse_new",
             'h:X-Mailgun-Variables': { fullname: name, main_fullname: main_name, token: token }
         })
             .then(msg => console.log(msg))
