@@ -57,9 +57,10 @@ module.exports = {
                     type,
                     is_eligible_spouse)
                 VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)  
-                ON CONFLICT (email, phone) 
+                ON CONFLICT (email) 
                 DO UPDATE SET 
                     fullname = EXCLUDED.fullname,
+                    phone = EXCLUDED.phone,
                     city = EXCLUDED.city,
                     category = EXCLUDED.category
                     RETURNING *
@@ -76,13 +77,15 @@ module.exports = {
                 message: 'SUCCESS',
             });
         } catch (e) {
-
-            return res.status(200).send({
+            console.error('Error in importUser:', e);
+            return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            if (connect) {
+                await connect.release();
+            }
         }
     },
     registerUser: async (req, res, next) => {
@@ -93,22 +96,22 @@ module.exports = {
             var passBcrypted = await bcrypt.hash(password, 10);
 
             const checkEmail = await connect.query(`
-                SELECT * FROM tbl_users WHERE email ILIKE '%${email}%'       
-            `);
+                SELECT * FROM tbl_users WHERE email = $1       
+            `, [email]);
 
             const checkPhone = await connect.query(`
-                SELECT * FROM tbl_users WHERE phone ILIKE '%${phone}%'        
-            `);
+                SELECT * FROM tbl_users WHERE phone = $1        
+            `, [phone]);
 
             if (checkEmail.rowCount > 0) {
-                return res.status(200).send({
+                return res.status(400).send({
                     status: false,
                     message: 'Email already taken!',
                 });
             }
 
             if (checkPhone.rowCount > 0) {
-                return res.status(200).send({
+                return res.status(400).send({
                     status: false,
                     message: 'Phone already taken!',
                 });
@@ -155,13 +158,15 @@ module.exports = {
                 message: 'SUCCESS',
             });
         } catch (e) {
-            console.log(e);
+            console.error('Error in registerUser:', e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',
             });
         } finally {
-            await connect.release();
+            if (connect) {
+                await connect.release();
+            }
         }
     },
     uploadImportData: async (req, res, next) => {
@@ -195,6 +200,7 @@ module.exports = {
                 }
             });
         } catch (e) {
+            console.error('Error in uploadImportData:', e);
             return res.status(500).send({
                 status: false,
                 message: 'Server Failure!',

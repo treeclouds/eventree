@@ -39,8 +39,9 @@ export const HeaderWrapper = styled.div`
 export const ContentWrapper = styled.div`
   flex: 1; /* Allows the content to take up remaining space in the layout */
   overflow-y: auto; /* Adds vertical scrolling if content overflows */
-  height: 90dvh;
-
+  height: 
+  ${({ title }) =>
+    title?.toLowerCase() === "star award dinner" ? "100vh" : "90vh"};
   .content-section {
     padding: 5%;
     /* padding-bottom: calc(5% + 86px);
@@ -57,6 +58,7 @@ export const ContentWrapper = styled.div`
     border-bottom: 1px solid ${colors.outlineSoft};
     padding: 5% 0;
   }
+  padding-bottom: 100px;
 `;
 
 export const ButtonWrapper = styled.div`
@@ -89,6 +91,7 @@ export const SuccessCheckinWrapper = styled.div`
 export const LocationWrapper = styled.div`
   display: grid;
   background-color: ${colors.white};
+  padding: 0 24px 0 0;
   border-radius: 14px;
   .top-location,
   .bottom-location {
@@ -101,24 +104,51 @@ export const LocationWrapper = styled.div`
 `;
 
 export const WarningWrapper = styled.div`
-  display: grid;
-  background-color: ${colors.white};
-  border-radius: 14px;
-  text-align: center;
-  height: max-content;
-  border: 1px solid #0a3d71;
   background-color: #ebfaff;
-  padding: 5%;
-  .title {
-    color: #0a3d71;
-  }
-  .sub-title {
-    color: black;
-  }
+  border: 1.5px solid #0a3d71;
+  border-radius: 12px;
+  padding: 20px 24px;
+  min-height: 56px;
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+
   .warning-info {
     display: flex;
-    align-items: start;
+    align-items: flex-start;
     gap: 1rem;
+    text-align: left;
+  }
+
+  .title {
+    color: #0a3d71;
+    margin: 0;
+  }
+
+  /* Perbaikan Utama untuk Kondisi 3 */
+  .checkin-result-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    
+    p {
+      margin: 0;
+      line-height: 1;
+    }
+
+    .gate-text {
+      color: #333333;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .seat-text {
+      color: #1a467b;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
   }
 `;
 
@@ -162,38 +192,64 @@ export const DressCodeWrapper = styled.div`
   }
 `;
 
+// export const RulesWrapper = styled.div`
+//   background-color: ${colors.white};
+//   border-radius: 14px;
+//   overflow: hidden; /* Ensure content like the image is clipped within the border */
+//   position: relative; /* Positioning for absolute children if necessary */
+//   .section-rundown {
+//     padding: 5%;
+//   }
+//   .title {
+//     padding: 5%;
+//     font-size: 24px;
+//     font-style: normal;
+//     font-weight: 300;
+//     line-height: 35px;
+//   }
+//   .listing {
+//     padding: 5%;
+//   }
+//   .accordion {
+//     cursor: pointer;
+//     display: flex;
+//     flex-direction: row;
+//     justify-content: space-between;
+//     padding: 5%;
+//     background-color: ${colors.lightGrey};
+//     transition: background-color 0.3s;
+
+//     &:hover {
+//       background-color: ${colors.grey};
+//     }
+//   }
+// `;
+
 export const RulesWrapper = styled.div`
   background-color: ${colors.white};
   border-radius: 14px;
-  overflow: hidden; /* Ensure content like the image is clipped within the border */
-  position: relative; /* Positioning for absolute children if necessary */
-  .section-rundown {
-    padding: 5%;
-  }
+  padding: 5%;
+
   .title {
-    padding: 5%;
     font-size: 24px;
     font-style: normal;
     font-weight: 300;
     line-height: 35px;
+    margin-bottom: 16px;
   }
-  .listing {
-    padding: 5%;
-  }
-  .accordion {
-    cursor: pointer;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 5%;
-    background-color: ${colors.lightGrey};
-    transition: background-color 0.3s;
 
-    &:hover {
-      background-color: ${colors.grey};
-    }
+  .rules-list {
+    padding-left: 20px;
+    margin: 0;
+  }
+
+  .rules-list li {
+    line-height: 1.6;
+    font-family: Avenir;
+    margin-bottom: 12px;
   }
 `;
+
 
 export const StyledDrawer = styled(Drawer)`
   .MuiDrawer-paper {

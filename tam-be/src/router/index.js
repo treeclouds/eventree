@@ -6,8 +6,10 @@ const { getFile } = require('../config/get_file');
 const { uploadFile } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
+const exportToExcel = require('../utils/exportExcel');
 const { generateQr } = require('../config/generate_qr');
 const souvenirStatsRouter = require('./souvenir_stats');
+const { getAllRoles, getUserRoles, getUserPermissions, assignRolesToUser } = require('../config/role_helpers');
 
 router.post('/upload-file', async (req, res) => {
     const { image } = req.files;
@@ -100,6 +102,40 @@ router.get('/', dashboardMiddleware, async (req, res) => {
             FROM tbl_users
         `);
 
+        /**
+         * Invite Summary
+         */
+        const inviteSummary = await connect.query(`
+            SELECT
+                COUNT(*) FILTER (WHERE is_invited = TRUE) AS total_invited,
+                COUNT(*) FILTER (
+                    WHERE is_invited = TRUE AND login = TRUE
+                ) AS invited_logged_in
+            FROM tbl_users;
+        `);
+
+        /**
+         * Confirmation Summary
+         */
+        const confirmedLoggedIn = await connect.query(`
+            SELECT COUNT(id) AS total
+            FROM tbl_users
+            WHERE login = TRUE
+            AND is_confirmation = TRUE
+        `);
+
+
+        /**
+         * User invited 
+         */
+
+        const user_invited = await connect.query(`
+            SELECT COUNT(DISTINCT u.id) AS total_users_with_program
+            FROM tbl_users u
+            INNER JOIN tbl_user_program up ON u.id = up.user_id;  
+        `);
+
+
         res.render('index', {
             user: req.user, data: {
                 check_in_total: userProgram.rows[0].total_user_program,
@@ -113,7 +149,11 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 loggedin_user: loggedinUser.rows[0].total ?? 0,
                 not_loggedin_user: notLoggedinUser.rows[0].total ?? 0,
                 logged_in_types: loggedInByType.rows[0],
-                meal_preferences_types: mealPreferencesByType.rows[0]
+                meal_preferences_types: mealPreferencesByType.rows[0],
+                total_invited: inviteSummary.rows[0].total_invited ?? 0,
+                invited_logged_in: inviteSummary.rows[0].invited_logged_in ?? 0,
+                confirmed_logged_in: confirmedLoggedIn.rows[0].total ?? 0,
+                users_with_program: user_invited.rows[0].total_users_with_program ?? 0,
             }
         });
     } catch (e) {
@@ -182,10 +222,33 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
         `, [id]);
 
         const souvenirList = await connect.query(`
-            SELECT * FROM tbl_souvenir     
+            SELECT * FROM tbl_souvenir
         `);
 
-        res.render('master-users/forms', { user: req.user, listUser: users.rows, accommodation: accommodation.rows, userAccommodation: userAccommodation.rows[0] ?? null, userData: user.rows[0] ?? null, data: user.rows[0], parentUser: userParent.rows, userSouvenir: userSouvenir.rows[0] ?? null, souvenir: souvenirList.rows, is_edit: 1, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        // Get roles and permissions data
+        const [allRoles, userRoles, userPermissions] = await Promise.all([
+            getAllRoles(),
+            getUserRoles(id),
+            getUserPermissions(id)
+        ]);
+
+        res.render('master-users/forms', {
+            user: req.user,
+            listUser: users.rows,
+            accommodation: accommodation.rows,
+            userAccommodation: userAccommodation.rows[0] ?? null,
+            userData: user.rows[0] ?? null,
+            data: user.rows[0],
+            parentUser: userParent.rows,
+            userSouvenir: userSouvenir.rows[0] ?? null,
+            souvenir: souvenirList.rows,
+            allRoles: allRoles,
+            userRoles: userRoles,
+            userPermissions: userPermissions,
+            is_edit: 1,
+            successMessage: req.flash('success')[0] ?? null,
+            failureMessage: req.flash('failure')[0] ?? null
+        });
     } catch (e) {
         req.flash('failure', e);
         console.log(e);
@@ -216,10 +279,28 @@ router.get('/users/add', dashboardMiddleware, async (req, res) => {
         `);
 
         const souvenirList = await connect.query(`
-            SELECT * FROM tbl_souvenir    
+            SELECT * FROM tbl_souvenir
         `);
 
-        res.render('master-users/forms', { user: req.user, listUser: null, accommodation: accommodation.rows, parentUser: user.rows, is_edit: 0, userSouvenir: null, souvenir: souvenirList.rows, userData: null, userAccommodation: null, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        // Get all roles for new user
+        const allRoles = await getAllRoles();
+
+        res.render('master-users/forms', {
+            user: req.user,
+            listUser: null,
+            accommodation: accommodation.rows,
+            parentUser: user.rows,
+            is_edit: 0,
+            userSouvenir: null,
+            souvenir: souvenirList.rows,
+            userData: null,
+            userAccommodation: null,
+            allRoles: allRoles,
+            userRoles: [],
+            userPermissions: [],
+            successMessage: req.flash('success')[0] ?? null,
+            failureMessage: req.flash('failure')[0] ?? null
+        });
     } catch (e) {
         console.log(e);
         req.flash('failure', e);
@@ -280,6 +361,113 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
         }
     } catch (e) {
         console.log(e);
+    } finally {
+        await connect.release();
+    }
+});
+
+
+// Route Manual Check-In
+router.get('/manual-checkin', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const manualCheckinUsers = await connect.query(`
+            SELECT 
+                up.id AS user_program_id,
+                u.id AS user_id,
+                u.fullname AS user_name,
+                p.id AS program_id,
+                p.title_en AS program_name,
+                up.checkin_date,
+                up.venue_gate,
+                up.venue_seat,
+                CASE 
+                    WHEN up.checkin_date IS NULL THEN 'Awaiting Check-In'
+                    ELSE 'Check-In'
+                END AS checkin_status
+            FROM tbl_user_program up
+            JOIN tbl_users u ON u.id = up.user_id
+            JOIN tbl_programs p ON p.id = up.program_id
+            WHERE u.category = 'VIP'
+            ORDER BY u.fullname, p.title_en
+        `);
+
+        // Kirim data ke view
+        return res.render('manual_checkin/index', { 
+            user: req.user,
+            users: manualCheckinUsers.rows,
+            successMessage: req.flash('success')[0] ?? null
+        });
+    } catch (e) {
+        console.error(e);
+        req.flash('failure', 'Gagal memuat data manual check-in');
+        return res.redirect('/dashboard');
+    } finally {
+        await connect.release();
+    }
+});
+
+
+router.post('/manual-checkin/checkin/:id', dashboardMiddleware, async (req, res) => {
+    const { id } = req.params;
+    const { checkin_date } = req.body;
+
+    const connect = await pool.connect();
+    try {
+        await connect.query('BEGIN');
+
+        // Ambil program_id dan user_id dari tbl_user_program
+        const userProgram = await connect.query(`
+            SELECT program_id, user_id 
+            FROM tbl_user_program 
+            WHERE id = $1
+        `, [id]);
+
+        if (userProgram.rowCount === 0) {
+            await connect.query('ROLLBACK');
+            return res.status(404).json({ success: false, message: 'User program not found' });
+        }
+
+        const { program_id: programId, user_id: userId } = userProgram.rows[0];
+
+        // Update checkin_date
+        await connect.query(`
+            UPDATE tbl_user_program
+            SET checkin_date = $1
+            WHERE id = $2
+        `, [checkin_date, id]);
+
+        // Cek survey user
+        const checkUserSurvey = await connect.query(`
+            SELECT 
+                tbl_user_survey.id
+            FROM 
+                tbl_user_survey
+            LEFT JOIN
+                tbl_survey 
+            ON tbl_survey.id = tbl_user_survey.survey_id
+            WHERE
+                tbl_user_survey.user_id = $1
+            AND
+                tbl_survey.program_id = $2
+            FOR UPDATE
+        `, [userId, programId]);
+
+        if (checkUserSurvey.rowCount > 0) {
+            await connect.query(`
+                UPDATE tbl_user_survey
+                SET status = 'AVAILABLE'
+                WHERE id = $1
+            `, [checkUserSurvey.rows[0].id]);
+        }
+
+        await connect.query('COMMIT');
+
+        return res.json({ success: true });
+    } catch (err) {
+        await connect.query('ROLLBACK');
+        console.error(err);
+        return res.json({ success: false, message: 'Failed to save check-in' });
     } finally {
         await connect.release();
     }
@@ -411,7 +599,7 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
             SELECT * FROM tbl_users ORDER BY created_at DESC    
         `);
 
-        res.render('program/detail', { detail: detail.rows[0], id, user: req.user, user: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
+        res.render('program/detail', { detail: detail.rows[0], id, user: req.user, userProgram: userProgram.rows, addUsersList: addUsersList.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         console.log(e);
     } finally {
@@ -451,6 +639,7 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
         connect.release();
     }
 });
+
 
 router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
@@ -596,20 +785,21 @@ router.get('/news_gallery/edit/:id', dashboardMiddleware, async (req, res, next)
         `, [id]);
 
         const newsGalleryCategory = await connect.query(`
-            SELECT 
+            SELECT
                 tbl_news_gallery_category.id as id,
                 tbl_news_gallery_category.name as category,
-                ARRAY_AGG(tbl_news_gallery_image.image) AS image_list,
-                ARRAY_AGG(tbl_news_gallery_image.id) AS image_id_list
-             FROM 
-                tbl_news_gallery_category 
-            LEFT JOIN 
+                COALESCE(ARRAY_AGG(tbl_news_gallery_image.image) FILTER (WHERE tbl_news_gallery_image.image IS NOT NULL), ARRAY[]::text[]) AS image_list,
+                COALESCE(ARRAY_AGG(tbl_news_gallery_image.thumbnail) FILTER (WHERE tbl_news_gallery_image.thumbnail IS NOT NULL), ARRAY[]::text[]) AS thumbnail_list,
+                COALESCE(ARRAY_AGG(tbl_news_gallery_image.id) FILTER (WHERE tbl_news_gallery_image.id IS NOT NULL), ARRAY[]::uuid[]) AS image_id_list
+             FROM
+                tbl_news_gallery_category
+            LEFT JOIN
                 tbl_news_gallery_image
             ON
                 tbl_news_gallery_image.category_id=tbl_news_gallery_category.id
-            WHERE 
-                tbl_news_gallery_category.ng_id = $1  
-            GROUP BY 
+            WHERE
+                tbl_news_gallery_category.ng_id = $1
+            GROUP BY
                 tbl_news_gallery_category.id
         `, [id]);
 
@@ -817,6 +1007,59 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
+router.get('/report/checkin/data', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        // Data untuk tabel
+        const dataResult = await connect.query(`
+            SELECT
+                tbl_user_program.id AS id,
+                TO_CHAR(tbl_user_program.checkin_date, 'Dy, DD Mon YYYY HH24:MI') AS date,
+                tbl_users.fullname AS user_fullname,
+                tbl_programs.title_en AS program_name,
+                tbl_user_program.venue_gate AS gate,
+                tbl_user_program.venue_seat AS seat
+            FROM 
+                tbl_user_program
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id = tbl_user_program.user_id
+            LEFT JOIN
+                tbl_programs
+            ON
+                tbl_programs.id = tbl_user_program.program_id
+            WHERE 
+                tbl_user_program.checkin_date IS NOT NULL
+        `);
+        
+        // Data untuk chart
+        const chartDataResult = await connect.query(`
+            SELECT
+                tp.title_en,
+                SUM(CASE WHEN tup.checkin_date IS NOT NULL THEN 1 ELSE 0 END) AS checked_in,
+                SUM(CASE WHEN tup.checkin_date IS NULL THEN 1 ELSE 0 END) AS not_checked_in,
+                COUNT(tup.*) AS total
+            FROM tbl_user_program tup
+            LEFT JOIN tbl_programs tp ON tp.id = tup.program_id
+            LEFT JOIN tbl_users u ON u.id = tup.user_id
+            WHERE u.type != 'PANITIA'
+            GROUP BY tp.title_en
+        `);
+        
+        res.json({
+            data: dataResult.rows,
+            chartData: chartDataResult.rows
+        });
+        
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'Failed to fetch data' });
+    } finally {
+        connect.release();
+    }
+});
+
 router.get('/report/subsurvey', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
@@ -939,6 +1182,52 @@ router.get('/report/svnr-redemption', dashboardMiddleware, async (req, res, next
     }
 });
 
+router.get('/report/svnr-redemption/data', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        // Data table
+        const dataResult = await connect.query(`
+            SELECT 
+                tbl_users.fullname AS user_fullname,
+                tbl_souvenir.name AS souvenir_name,
+                tbl_user_souvenir.location AS souvenir_location,
+                TO_CHAR(tbl_user_souvenir.date, 'Dy, DD Mon YYYY HH24:MI') AS souvenir_date
+            FROM 
+                tbl_user_souvenir 
+            LEFT JOIN 
+                tbl_users ON tbl_users.id = tbl_user_souvenir.user_id
+            LEFT JOIN
+                tbl_souvenir ON tbl_souvenir.id = tbl_user_souvenir.souvenir_id
+            WHERE tbl_user_souvenir.claimed IS NOT NULL
+        `);
+
+        // Stats untuk chart
+        const statsResult = await connect.query(`
+            SELECT 
+                ts.name,
+                SUM(CASE WHEN tus.claimed = true THEN 1 ELSE 0 END) AS claimed,
+                SUM(CASE WHEN tus.claimed = false THEN 1 ELSE 0 END) AS not_claimed
+            FROM tbl_user_souvenir tus
+            LEFT JOIN tbl_souvenir ts ON ts.id = tus.souvenir_id
+            LEFT JOIN tbl_users tu ON tu.id = tus.user_id
+            WHERE tu."type" != 'PANITIA'
+            GROUP BY ts.name
+        `);
+
+        res.json({
+            data: dataResult.rows,
+            souvenirStats: statsResult.rows
+        });
+
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'Failed to fetch data' });
+    } finally {
+        connect.release();
+    }
+});
+
+
 router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next) => {
     const connect = await pool.connect();
     try {
@@ -965,6 +1254,187 @@ router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next)
         await connect.release();
     }
 });
+
+
+/**
+ * Expoert Routers
+ */
+
+// Export Check-in Report
+router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
+    const conn = await pool.connect();
+    try {
+        const { rows } = await conn.query(`
+            SELECT
+                TO_CHAR(tup.checkin_date, 'Dy, DD Mon YYYY HH:mm') AS checkin_date,
+                u.fullname AS participant_name,
+                tp.title_en AS program_name,
+                tup.venue_gate AS gate,
+                tup.venue_seat AS seat
+            FROM tbl_user_program tup
+            LEFT JOIN tbl_users u ON u.id = tup.user_id
+            LEFT JOIN tbl_programs tp ON tp.id = tup.program_id
+            WHERE tup.checkin_date IS NOT NULL
+            ORDER BY tup.checkin_date ASC
+        `);
+
+        if (!rows.length) {
+            req.flash('failure', 'No check-in data to export');
+            return res.redirect('/report/checkin');
+        }
+
+        const exportRows = rows.map((item, index) => ({
+            No: index + 1,
+            Program: item.program_name,
+            User: item.participant_name,
+            'Check-in Date': item.checkin_date,
+            Gate: item.gate,
+            Seat: item.seat
+        }));
+
+        exportToExcel(res, {
+            rows: exportRows,
+            sheetName: 'Check-in Report',
+            fileName: 'report_checkin.xlsx',
+            header: [
+                'No',
+                'Program',
+                'User',
+                'Check-in Date',
+                'Gate',
+                'Seat'
+            ]
+        });
+    } catch (err) {
+        console.error(err);
+        req.flash('failure', 'Failed to export check-in report');
+        res.redirect('/report/checkin');
+    } finally {
+        conn.release();
+    }
+});
+
+router.get('/report/svnr-redemption/export', dashboardMiddleware, async (req, res) => {
+    const conn = await pool.connect();
+    try {
+        const { rows } = await conn.query(`
+            SELECT 
+                tbl_users.fullname AS user_name,
+                tbl_souvenir.name AS souvenir_name,
+                tbl_user_souvenir.location,
+                TO_CHAR(tbl_user_souvenir.date, 'Dy, DD Mon YYYY HH:mm') AS redeemed_at
+            FROM tbl_user_souvenir
+            LEFT JOIN tbl_users ON tbl_users.id = tbl_user_souvenir.user_id
+            LEFT JOIN tbl_souvenir ON tbl_souvenir.id = tbl_user_souvenir.souvenir_id
+            WHERE tbl_user_souvenir.claimed IS NOT NULL
+            ORDER BY tbl_user_souvenir.date ASC
+        `);
+
+        if (!rows.length) {
+            req.flash('failure', 'No souvenir redemption data to export');
+            return res.redirect('/report/svnr-redemption');
+        }
+
+        const exportRows = rows.map((item, index) => ({
+            No: index + 1,
+            Souvenir: item.souvenir_name,
+            User: item.user_name,
+            Location: item.location,
+            'Sead/Gate': item.redeemed_at
+        }));
+
+        exportToExcel(res, {
+            rows: exportRows,
+            sheetName: 'Souvenir Redemption',
+            fileName: 'souvenir_redemption.xlsx',
+            header: [
+                'No',
+                'Souvenir',
+                'User',
+                'Location',
+                'Sead/Gate'
+            ]
+        });
+    } catch (err) {
+        console.error(err);
+        req.flash('failure', 'Failed to export souvenir redemption');
+        res.redirect('/report/svnr-redemption');
+    } finally {
+        conn.release();
+    }
+});
+
+// Export Survey Submission Report
+router.get('/report/subsurvey/export', dashboardMiddleware, async (req, res) => {
+    const conn = await pool.connect();
+    try {
+        const result = await conn.query(`
+            SELECT 
+                tbl_user_survey.id AS id,
+                tbl_users.fullname AS fullname,
+                tbl_user_survey.status AS survey_status,
+                tbl_programs.title_en AS program_name,
+                tbl_survey.is_required AS mandatory,
+                tbl_survey_answer.created_at AS answer_at
+            FROM 
+                tbl_user_survey
+            LEFT JOIN
+                tbl_users
+            ON
+                tbl_users.id=tbl_user_survey.user_id
+            LEFT JOIN 
+                tbl_survey
+            ON
+                tbl_survey.id=tbl_user_survey.survey_id
+            LEFT JOIN
+                tbl_programs
+            ON
+                tbl_survey.program_id=tbl_programs.id
+            LEFT JOIN
+                tbl_survey_answer
+            ON
+                tbl_survey_answer.survey_id=tbl_survey.id
+            WHERE 
+                tbl_user_survey.status = 'COMPLETED'
+            AND
+                tbl_survey_answer.user_id=tbl_users.id
+        `);
+        if (!result.rows.length) {
+            req.flash('failure', 'No survey submission to export');
+            return res.redirect('/report/subsurvey');
+        }
+
+        const rows = result.rows.map((r, i) => ({
+            No: i + 1,
+            'User Name': r.fullname,
+            'Survey Status': r.survey_status,
+            'Program': r.program_name,
+            'Date': r.answer_at,
+            'Mandatory': r.mandatory ? 'Yes' : 'No'
+        }));
+
+        exportToExcel(res, {
+            rows,
+            sheetName: 'Survey Submission',
+            fileName: 'survey_submission.xlsx',
+            header: [
+                'No',
+                'User Name',
+                'Survey Status',
+                'Program',
+                'Date',
+                'Mandatory'
+            ]
+        });
+    } catch (err) {
+        console.error(err);
+        req.flash('failure', 'Failed to export survey report');
+        res.redirect('/report/subsurvey');
+    } finally {
+        conn.release();
+    }
+});
+
 
 router.use('/souvenir-stats', souvenirStatsRouter);
 

@@ -15,16 +15,20 @@ import {
   StyledDrawerTab,
   SuccessCheckinWrapper,
 } from "./element";
+import { useTranslation } from "next-i18next";
 import Button from "../Button";
 import NeedHelp from "../NeedHelp";
 import QrScanner from "react-qr-scanner";
+import Cookies from "universal-cookie";
 import TextField from "@mui/material/TextField";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
 import { getScanQRCode, IMAGE_URL_BASE } from "@/services/api";
 import moment from "moment";
-import i18n from "i18next";
 import DOMPurify from "dompurify";
 import Accordion from "./accordion";
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+
 const ProgramDetail = (data) => {
   const {
     data: result = null,
@@ -32,17 +36,21 @@ const ProgramDetail = (data) => {
     rules = null,
     rundown = null,
   } = data?.data || {};
+  const { t } = useTranslation("common");
 
   const [activeDrawer, setActiveDrawer] = useState(null);
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
 
+  const cookies = new Cookies();
   const [value, setValue] = useState("");
   const [successCheckin, setSuccessCheckin] = useState(false);
   const [error, setError] = useState(null);
   const [QRLoading, setQRLoading] = useState(false);
+  const [selectedValue, setSelectedValue] = useState(
+    cookies.get("NEXT_LOCALE") || locale || "id"
+  );
 
   const [errorMessage, setErrorMessage] = useState("");
-  const { t } = i18n;
 
   const [qrMessage, setQrMessage] = useState("");
 
@@ -64,6 +72,12 @@ const ProgramDetail = (data) => {
 
     const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
 
+    if (response) {
+      setActiveDrawer(null);
+      setSuccessCheckin(true);
+      setQRLoading(false);
+    }
+
     if (!response) {
       console.error("Failed to scan QR Code or no data found.");
       setQrMessage("Invalid QR Code data.");
@@ -78,13 +92,6 @@ const ProgramDetail = (data) => {
     setErrorMessage(""); // Clear any error message
     setQrMessage("");
 
-    // Delay before executing the next part
-    setTimeout(() => {
-      // Second delay before reload
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000); // 2 second delay before reload
-    }, 2000); // 2 second delay before starting the reload process
   };
 
   const handleInputCodeManually = async () => {
@@ -103,8 +110,14 @@ const ProgramDetail = (data) => {
       return;
     }
 
-    const response = await getScanQRCode(uppercaseValue); // Call your async function
+    const response = await getScanQRCode(uppercaseValue);
 
+
+    if (response) {
+      setActiveDrawer(null);
+      setSuccessCheckin(true);
+    }
+  
     if (!response) {
       setError(true);
       setSuccessCheckin(false);
@@ -115,8 +128,7 @@ const ProgramDetail = (data) => {
     setActiveDrawer(null);
     setSuccessCheckin(true);
     setError(false);
-    setErrorMessage(""); // Clear any error message
-    window.location.reload();
+    setErrorMessage("");
   };
 
   const handleError = (err) => {
@@ -134,7 +146,7 @@ const ProgramDetail = (data) => {
   };
   const tabs = [
     { id: 1, label: "Scan QR Code" },
-    { id: 2, label: "Input Code" },
+    { id: 2, label: t("programdetail.input-code") },
   ];
 
   const handleClear = () => {
@@ -241,45 +253,49 @@ const ProgramDetail = (data) => {
                   <strong>Scanned Data:</strong> {qrData}
                 </div>
               )} */}
-              {QRLoading &&
-                <img src={"/icons/roll-loading.svg"} alt="roll-loading" style={{position: "absolute"}} />
-              }
+              {QRLoading && (
+                <img
+                  src={"/icons/roll-loading.svg"}
+                  alt="roll-loading"
+                  style={{ position: "absolute" }}
+                />
+              )}
             </div>
           ) : (
             <div style={{ padding: "1rem" }}>
-              <TextField
-                fullWidth
-                label="Program's Code"
-                variant="standard" // Standard variant
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                error={error} // Controls the red outline
-                helperText={
-                  error ? errorMessage : "This is 5-digits code"
-                } // Displays helper or error text
-                focused
-              />
+                <TextField
+                  fullWidth
+                  label={t("programdetail.program-input")}
+                  variant="standard"
+                  value={value}
+                  onChange={(e) => {
+                    setValue(e.target.value.toUpperCase().slice(0, 3));
+                  }}
+                  error={error}
+                  helperText={error ? errorMessage : t("programdetail.code-3-digit-description")}
+                  focused
+                  inputProps={{
+                    maxLength: 3,
+                  }}
+                />
+
               <Gap height="2rem" />
-              <Button onClick={handleInputCodeManually}>Confirm</Button>
+              <Button onClick={handleInputCodeManually}>{t("confirm")}</Button>
             </div>
           )}
         </div>
       </StyledDrawerTab>
 
-      <ContentWrapper>
+      <ContentWrapper title={result?.title}>
         <HeaderWrapper
           isFinished={result?.status_text}
-          backgroundimage={`${IMAGE_URL_BASE}${result?.image}`}
+          backgroundimage={`${IMAGE_URL_BASE}${result?.header_image}`}
         >
           <HeaderBack
             goto="home"
             toggleDrawer={() => toggleDrawer("drawer1")}
           />
           <div className="title-section">
-            <div className="info-data">
-              <img src={"/icons/circle-dot.svg"} alt="circle-dot" />{" "}
-              {result?.status_text}
-            </div>
             <p className="heading-01">{result?.title}</p>
           </div>
         </HeaderWrapper>
@@ -291,7 +307,7 @@ const ProgramDetail = (data) => {
                 <img src={"/icons/location.svg"} alt="place" />
               </div>
               <div>
-                <p className="body-02 color-textSubtle">{result?.location}</p>
+                <p className="body-02 color-textSubtle">{result?.location?.replace(/^[\s\-•]+/, "")}</p>
               </div>
             </div>
             <hr className="hr-naturalSoftest" />
@@ -304,45 +320,49 @@ const ProgramDetail = (data) => {
                   {moment(result?.date).format("ddd, D MMM YYYY")}
                 </p>
                 <p className="body-02 color-textSubtle">
-                  {formatTime(result?.start_time)} - {formatTime(result?.end_time)} WITA
+                  {formatTime(result?.start_time)} -{" "}
+                  {formatTime(result?.end_time)}
                 </p>
               </div>
             </div>
           </LocationWrapper>
           <Gap height="1rem" />
-          <WarningWrapper>
-            {!result?.checkin_date ? (
-              <div className="warning-info">
-                <img src="/icons/info-blue.svg" alt="icon" />
-                <div>
-                  <p className="body-02 color-brandPrimaryBold text-start">
-                    {result?.title === "Service Manager Dinner" 
-                      ? "Check-in by scanning the QR code or Input the program code"
-                      : t("programdetail.checkin-guide")}
-                  </p>
-                  {result?.title !== "Service Manager Dinner" && (
-                    <>
-                      <br></br>
-                      <p className="body-02 color-brandPrimaryBold text-start bold">
-                        {t("programdetail.checkin-guide2")}
-                      </p>
-                    </>
-                  )}
+          {result?.title === "Star Award Dinner" ? null : (
+            <WarningWrapper>
+              {!result?.checkin_date ? (
+                <div className="warning-info">
+                  <img src="/icons/info-blue.svg" alt="icon" />
+                  <div>
+                    <p className="body-02 color-brandPrimaryBold text-start">
+                      {result?.title === "Service Manager Dinner"
+                        ? "Check-in by scanning the QR code or Input the program code"
+                        : t("programdetail.checkin-guide")}
+                    </p>
+                    {result?.title !== "Service Manager Dinner" && (
+                      <>
+                        <br />
+                        <p className="body-02 color-brandPrimaryBold text-start bold">
+                          {t("programdetail.checkin-guide2")}
+                        </p>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ) : !result?.venue_gate && !result?.venue_seat ? (
-              <p className="heading-01 title">Checked-In</p>
-            ) : (
-              <>
-                <p className="body-01 sub-title">
-                  {result?.venue_gate || "-"}{" "}
-                </p>
-                <p className="heading-01 title">
-                  {t("seat")}: {result?.venue_seat || "-"}
-                </p>
-              </>
-            )}
-          </WarningWrapper>
+              ) : !result?.venue_gate && !result?.venue_seat ? (
+                <p className="heading-01 title">Checked-In</p>
+              ) : (
+                <div className="checkin-result-container">
+                  <p className="gate-text">
+                    {result?.venue_gate || "-"}
+                  </p>
+                  <p className="seat-text">
+                    Kursi: {result?.venue_seat || "-"}
+                  </p>
+                </div>
+              )}
+            </WarningWrapper>
+          )}
+
           <Gap height="1rem" />
           {result?.title !== "Star Award Dinner" && (
             <SeatingLayoutWrapper>
@@ -369,13 +389,13 @@ const ProgramDetail = (data) => {
               alt="seating"
             />
             <div className="dress-code-section">
-              <p className="heading-01" style={{ fontWeight: "300" }}>
+              <p className="heading-01" style={{ fontWeight: "300"}}>
                 {t("programdetail.dress-code")}
               </p>
               <div className="body-02 listing">
                 <ul>
                   {dressCode?.dress_rules?.map((val, index) => {
-                    return <li key={index}>{val}</li>;
+                    return <li key={index} style={{ fontSize : '16px'}}>{val}</li>;
                   })}
                 </ul>
               </div>
@@ -385,34 +405,19 @@ const ProgramDetail = (data) => {
 
           <RulesWrapper>
             <p className="heading-01 title">{t("programdetail.houserule")}</p>
-            <Accordion title={t("programdetail.information")}>
-              <div
-                className="body-02"
-                dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(result?.information || "-"),
-                }}
-              />
-            </Accordion>
 
-            <hr style={{ width: "90%", margin: "0 auto" }} />
-
-            <Accordion title={t("programdetail.code")}>
-              <ul>
-                {rules?.map((val, index) => {
-                  return (
-                    <li className="pt-3" key={index}>
-                      {val}
-                    </li>
-                  );
-                })}
-              </ul>
-            </Accordion>
+            <ul className="rules-list">
+              {rules?.map((val, index) => (
+                <li key={index}>{val}</li>
+              ))}
+            </ul>
           </RulesWrapper>
+
           <Gap height="1rem" />
 
           <RulesWrapper>
             <div className="section-rundown">
-              <p className="heading-01">{t("programdetail.rundown")}</p>
+              <p className="heading-01" style={{ fontWeight: "300"}}>{t("programdetail.rundown")}</p>
               <Gap height="2rem" />
               <ScheduleWrapper>
                 {rundown
@@ -427,10 +432,10 @@ const ProgramDetail = (data) => {
                   .map((val, index) => {
                     return (
                       <div key={index} className="item-schedule">
-                        <p className="body-02 subtle">
+                        <p className="body-02 subtle" style={{ fontSize : "16px", marginRight: "16px"}}>
                           {val?.time?.slice(0, 5)}
                         </p>
-                        <p className="semibold body-01 align-right">
+                        <p className="semibold body-01 align-right" style={{ fontSize : "18px"}}>
                           {val?.activity}
                         </p>
                       </div>
@@ -441,32 +446,98 @@ const ProgramDetail = (data) => {
           </RulesWrapper>
         </div>
       </ContentWrapper>
+    
+      {/* Modal Check-in Success */}
+      <Dialog
+        open={successCheckin}
+        onClose={() => {
+          setSuccessCheckin(false);
+          window.location.reload();
+        }}
+        PaperProps={{
+          style: {
+            borderRadius: '14px',
+            padding: '0px',
+            textAlign: 'center',
+            maxWidth: '340px', 
+            width: '90%',
+            margin: 'auto',
+            overflow: 'hidden'
+          },
+        }}
+      >
+        <DialogContent style={{ padding: '36px 20px 24px 20px' }}>
+          {/* Judul dengan font tebal dan hitam pekat */}
+          <h2 style={{ 
+            marginBottom: '14px', 
+            fontWeight: '700', 
+            fontSize: '22px', 
+            color: '#000',
+            letterSpacing: '-0.5px'
+          }}>
+            {
+              selectedValue === "id" 
+                ? "Check-in Berhasil"
+                : "Check-in Successful"
+            }
+          </h2>
+          
+          <div style={{ fontSize: '15px', lineHeight: '1.4' }}>
+            <p style={{ marginBottom: '18px' }}>
+            {
+              selectedValue === "id" 
+                ? "Survei akan muncul setelah program ini selesai."
+                : "The survey will appear after this program ends."
+            }
+            </p>
+            
+            <p style={{margin: '0 auto' }}>
+            {
+              selectedValue === "id" 
+                ? "Mohon isi survei segera setelah program berakhir agar proses pengambilan souvenir lebih lancar."
+                : "Please complete it right after the program for a smoother souvenir pickup."
+            }
+            </p>
+          </div>
+        </DialogContent>
 
-      {successCheckin && (
-        <SuccessCheckinWrapper>
-          <img src="/icons/user-check.svg" alt="icon" />
-          <p className="body-02">
-            Check-in to <strong>{result?.title}</strong>{" "}
-            {t("programdetail.success")} !
-          </p>
-          <CloseIcon
-            fontSize="medium"
-            onClick={() => setSuccessCheckin(false)}
-          />
-        </SuccessCheckinWrapper>
-      )}
-
-      <ButtonWrapper>
-        <Button
-          disabled={
-            result?.checkin_date ||
-            result?.status_text?.toLowerCase() === "finished"
-          }
-          onClick={() => toggleDrawer("drawer4")}
+        <div style={{ width: '100%', height: '1px', backgroundColor: '#E5E5E5' }} />
+        
+        <div 
+          style={{ 
+            padding: '18px', 
+            cursor: 'pointer', 
+            color: '#7F7F7F', 
+            fontSize: '18px',
+            fontWeight: '400',
+            backgroundColor: '#fff',
+            display: 'block'
+          }}
+          onClick={() => {
+            setSuccessCheckin(false);
+            window.location.reload();
+          }}
         >
-          Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}
-        </Button>
-      </ButtonWrapper>
+          {
+            selectedValue === "id" 
+              ? "Ok, mengerti"
+              : "Ok, understand"
+          }
+        </div>
+      </Dialog>
+      {/* End Modal Check-in Success */}
+      {result?.title === "Star Award Dinner" ? null : (
+        <ButtonWrapper>
+          <Button
+            disabled={
+              result?.checkin_date || result?.status_text === "Finished"
+            }
+            onClick={() => toggleDrawer("drawer4")}
+          >
+            Check-in <img src={"/icons/scan-outline.svg"} alt="scan" />{" "}
+          </Button>
+        </ButtonWrapper>
+      )}
     </div>
   );
 };

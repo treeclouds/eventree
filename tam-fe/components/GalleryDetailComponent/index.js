@@ -9,13 +9,14 @@ import {
   CategoryWrapper,
 } from "./element";
 import { useRouter } from "next/router";
-import { fetchGalleryDetail, IMAGE_URL_BASE } from "@/services/api";
+import { fetchGalleryDetail, downloadImageGallery, IMAGE_URL_BASE } from "@/services/api";
 import Slider from "react-slick";
 import Skeleton from "@mui/material/Skeleton";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Modal from "@mui/material/Modal";
 import Box from "@mui/material/Box";
+import { Button } from "../LoginForm/element";
 const GalleryComponent = () => {
   const router = useRouter();
   const idGallery = router.query.slug;
@@ -28,7 +29,9 @@ const GalleryComponent = () => {
   const [categoryList, setCategoryList] = useState([]);
   const [selectImagetoZoom, setSelectImagetoZoom] = useState("");
   const [firstLoading, setFirstLoading] = useState(true);
+  const [totalImage, setTotalImage] = useState(0);
   const skeletonLoop = 8;
+  const totalCategories = categoryList?.filter(val => val !== null).length + 1;
 
   useEffect(() => {
     if (!idGallery) return; // Ensure idGallery exists before making the API call
@@ -42,6 +45,7 @@ const GalleryComponent = () => {
       if (initialResult) {
         setFirstLoading(false);
         setResults(initialResult.result);
+        setTotalImage(initialResult?.pagination?.totalImages);
         setCategoryList(initialResult.category);
         setPage(2); // Prepare for the next page
       }
@@ -49,7 +53,7 @@ const GalleryComponent = () => {
 
     initializeGallery();
   }, [idGallery, selectCategory]);
-  // Scroll event listener
+ // Scroll event listener
   const loadMore = useCallback(async () => {
     if (!hasMore || loading) return;
 
@@ -64,6 +68,10 @@ const GalleryComponent = () => {
             ...results?.result?.images?.filter(
               (image) => !prev.images.find((prevImage) => prevImage === image)
             ),
+          ],
+          thumbnails: [
+            ...(prev.thumbnails || []),
+            ...(results?.result?.thumbnails || [])
           ],
         }));
         setPage((prevPage) => prevPage + 1);
@@ -99,17 +107,15 @@ const GalleryComponent = () => {
     setOpen(false);
     setCurrentSlide(0);
   };
-  const settings = {
-    dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    beforeChange: (current, next) => setCurrentSlide(next),
-    nextArrow: <StyledArrow className="slick-next" />,
-    prevArrow: <StyledArrow className="slick-prev" />,
-  };
 
+  const settings = {
+    dots: false, // Enable dots for navigation
+    infinite: false,
+    speed: 500,
+    slidesToShow: Math.min(3, totalCategories),
+    slidesToScroll: Math.min(3, totalCategories),
+    initialSlide: 0,
+  };
   const style = {
     position: "absolute",
     top: "50%",
@@ -119,42 +125,57 @@ const GalleryComponent = () => {
     p: 4,
   };
 
-  const downloadImage = (url, name) => {
-    // Creating a temporary anchor tag for downloading the image
-    const link = document.createElement("a");
-    link.href = url; // URL of the image
-    link.download = name; // Set a name for the image file
-    link.click(); // Trigger the download
-  };
   return (
     <Wrapper>
       <HeaderBack title="News & Gallery" type="dark" disableHelp={true} />
       <Gap height="1rem" />
       <p className="heading-01 subtle">{results?.title}</p>
 
-      <Gap height="2rem" />
-      <CategoryWrapper>
-        <div
-          className={selectCategory === "" ? "active" : "item"}
-          onClick={() => setSelectCategory("")}
-        >
-          All
+      <Gap height="1rem" />
+      
+      {/* Render kategori dengan kondisi */}
+      {totalCategories <= 1 ? (
+        // Jika hanya ada "All" kategori, render tanpa slider
+        <div className="category-container">
+          <div
+            className={selectCategory === "" ? "active" : "item"}
+            style={{padding : '3px 52px'}}
+            onClick={() => setSelectCategory("")}
+          >
+            All
+          </div>
         </div>
-        {categoryList?.map((val, index) => {
-          return (
-            <div
-              key={index} // You should provide a unique key for each element in a list
-              className={selectCategory === val ? "active" : "item"}
-              onClick={() => setSelectCategory(val)}
-            >
-              {val}
-            </div>
-          );
-        })}
-      </CategoryWrapper>
+      ) : (
+        // Jika ada lebih dari 1 kategori, gunakan slider
+        <Slider {...settings}>
+          <div
+            className={selectCategory === "" ? "active" : "item"}
+            onClick={() => setSelectCategory("")}
+          >
+            All
+          </div>
+          {categoryList
+            ?.filter((val) => val !== null) // Remove null values
+            .map((val, index) => {
+              return (
+                <div
+                  key={index} // You should provide a unique key for each element in a list
+                  className={selectCategory === val ? "active" : "item"}
+                  onClick={() => {
+                    setPage(1);
+                    setSelectCategory(val); // Set the selected category
+                    setHasMore(true); // Trigger setHasMore when a category is selected
+                  }}
+                >
+                  {val}
+                </div>
+              );
+            })}
+        </Slider>
+      )}
 
-      <Gap height="2rem" />
-      <p className="body-02">{results?.total_image || 0} Photos</p>
+      <Gap height="1rem" />
+      <p className="body-02">{totalImage || 0} Photos</p>
 
       <Gap height="1rem" />
       {firstLoading ? (
@@ -173,35 +194,104 @@ const GalleryComponent = () => {
         </ImageListWrapper>
       ) : (
         <ImageListWrapper>
-          {results?.images?.map((val, index) => (
-            <div onClick={handleOpen} key={index}>
-              <Image
-                src={`${IMAGE_URL_BASE}${val}`} // Optimized image URL
-                alt={`Image ${index}`}
-                width={300} // Adjust dimensions based on your layout
-                height={200} // Adjust dimensions based on your layout
-                placeholder="blur" // Optional: Blur effect while loading
-                blurDataURL={`${IMAGE_URL_BASE}${val}?w=10&q=10`} // Low-quality preview
-                quality={75} // Set quality to balance performance and clarity
-                unoptimized
-                onClick={() => setSelectImagetoZoom(`${IMAGE_URL_BASE}${val}`)}
-              />
-            </div>
-          ))}
+          {results?.images?.map((val, index) => {
+            // Use thumbnail if available for the initial view
+            const thumbnailUrl = results?.thumbnails?.[index]
+              ? `${IMAGE_URL_BASE}${results.thumbnails[index]}`
+              : `${IMAGE_URL_BASE}${val}`;
+
+            return (
+              <div onClick={handleOpen} key={index}>
+                <Image
+                  src={thumbnailUrl} // Use thumbnail for grid display
+                  alt={`Image ${index}`}
+                  width={300}
+                  height={200}
+                  placeholder="blur"
+                  blurDataURL={`${thumbnailUrl}?w=10&q=10`} // Use thumbnail for blur placeholder
+                  quality={75}
+                  unoptimized
+                  onClick={() => setSelectImagetoZoom(`${IMAGE_URL_BASE}${val}`)} // Full size for modal
+                />
+              </div>
+            );
+          })}
           {loading && <p>Loading more...</p>}
           {!hasMore && <p>No more data to load.</p>}
         </ImageListWrapper>
       )}
 
       <Gap height="5rem" />
-      <Modal open={open} onClose={handleClose}>
-        <Box sx={style}>
-          <div style={{ position: "relative" }}>
-            <ImageContainer
-              onClick={() => downloadImage(selectImagetoZoom, "Event Image")}
+      <Modal
+        open={open}
+        onClose={handleClose}
+        sx={{
+          '& .MuiModal-backdrop': {
+            backgroundColor: 'rgba(0, 0, 0, 0.95)'
+          }
+        }}
+      >
+        <Box sx={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '90%',
+          height: '90%',
+          maxWidth: '1200px',
+          maxHeight: '800px',
+          bgcolor: 'transparent',
+          p: 0,
+          outline: 'none'
+        }}>
+          <div style={{
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <img
+              src={selectImagetoZoom}
+              alt={`Image ${currentSlide}`}
+              style={{
+                maxWidth: '100%',
+                maxHeight: '100%',
+                objectFit: 'contain'
+              }}
+            />
+
+            <button
+              onClick={handleClose}
+              style={{
+                position: 'absolute',
+                top: '-15px',
+                right: '0',
+                background: 'none',
+                border: 'none',
+                color: 'white',
+                fontSize: '30px',
+                cursor: 'pointer',
+                padding: '0'
+              }}
             >
-              <img src={selectImagetoZoom} alt={`Image ${currentSlide}`} />
-            </ImageContainer>
+              ×
+            </button>
+
+            <Button
+              onClick={() => downloadImageGallery(selectImagetoZoom)}
+              style={{
+                position: 'absolute',
+                bottom: '-10px',
+                right: '0',
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: 'white',
+                border: '1px solid rgba(255, 255, 255, 0.3)'
+              }}
+            >
+              Download
+            </Button>
           </div>
         </Box>
       </Modal>

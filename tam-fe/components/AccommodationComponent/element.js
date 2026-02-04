@@ -5,19 +5,18 @@ import { Drawer } from "@mui/material";
 export const HeaderWrapper = styled.div`
   display: grid;
   padding: 5%;
-  background-image: url("/images/program-bg.png"); /* Use the image from public/images */
+  background-image: url("/images/program-bg.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  height: 250px; /* Adjust as needed */
+  height: 250px;
   color: ${colors.white};
 
-  /* Ensure children are spaced properly and align the title section at the bottom */
-  grid-template-rows: auto 1fr auto; /* Top content, spacer, and bottom content */
-  align-items: end; /* Align items to the bottom of the container */
+  grid-template-rows: auto 1fr auto;
+  align-items: end;
 
   .title-section {
-    align-self: end; /* Push this element to the bottom */
+    align-self: end;
   }
 
   .info-data {
@@ -34,8 +33,8 @@ export const HeaderWrapper = styled.div`
 `;
 
 export const ContentWrapper = styled.div`
-  flex: 1; /* Allows the content to take up remaining space in the layout */
-  overflow-y: auto; /* Adds vertical scrolling if content overflows */
+  flex: 1;
+  overflow-y: auto;
   height: 98vh;
   padding: 5%;
 
@@ -51,10 +50,10 @@ export const ContentWrapper = styled.div`
   }
 
   .rundown-wrapper {
-    display: flex; /* Align elements in a row */
-    justify-content: space-between; /* Space between p and img */
-    align-items: center; /* Align items vertically in the center */
-    width: 100%; /* Ensure it spans the full width of the container */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
     border-bottom: 1px solid ${colors.outlineSoft};
     padding: 5% 0;
   }
@@ -63,10 +62,10 @@ export const ContentWrapper = styled.div`
 export const ButtonWrapper = styled.div`
   position: sticky;
   bottom: 0;
-  z-index: 999; /* Ensures the button stays on top of content */
-  background-color: #fff; /* Matches the app's background */
-  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow above the button */
-  text-align: center; /* Center the button if needed */
+  z-index: 999;
+  background-color: #fff;
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+  text-align: center;
   padding: 5%;
 `;
 
@@ -97,12 +96,12 @@ export const InstructionsWrapper = styled.div`
   font-weight: 300;
 
   ul {
-    list-style-type: disc; /* Keeps bullets as small circles */
-    padding-left: 20px; /* Adds space for bullets */
+    list-style-type: disc;
+    padding-left: 20px;
   }
 
   li {
-    margin: 8px 0; /* Adds spacing between list items */
+    margin: 8px 0;
   }
 `;
 
@@ -111,14 +110,14 @@ export const MapWrapper = styled.div`
   flex-direction: column;
   background-color: ${colors.white};
   border-radius: 14px;
-  overflow: hidden; /* Ensures the border-radius applies to the map */
+  overflow: hidden;
   padding: 0;
   width: 100%;
-  height: 400px; /* Adjust height as needed */
+  height: 400px;
 
   .map-section {
-    flex: 1; /* Occupies half of the container */
-    overflow: hidden; /* Ensures the map respects the border radius */
+    flex: 1;
+    overflow: hidden;
   }
 
   .bottom-section {
@@ -126,7 +125,7 @@ export const MapWrapper = styled.div`
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 8px; /* Adds spacing between items */
+    gap: 8px;
   }
 `;
 
@@ -147,31 +146,31 @@ export const SeatingLayoutWrapper = styled.div`
 export const DressCodeWrapper = styled.div`
   background-color: ${colors.white};
   border-radius: 14px;
-  overflow: hidden; /* Ensure content like the image is clipped within the border */
-  position: relative; /* Positioning for absolute children if necessary */
+  overflow: hidden;
+  position: relative;
 
   img {
-    width: 100%; /* Make the image fit the width of the div */
-    height: auto; /* Maintain aspect ratio */
-    border-radius: 14px 14px 0 0; /* Apply the same border-radius to the image */
+    width: 100%;
+    height: auto;
+    border-radius: 14px 14px 0 0;
   }
   .listing {
     padding: 5%;
   }
   .dress-code-section {
-    padding: 5% 5% 0 5%; /* Add padding to the section */
+    padding: 5% 5% 0 5%;
   }
 
   .dress-code-section li {
-    margin-bottom: 10px; /* Add spacing between the list items */
+    margin-bottom: 10px;
   }
 `;
 
 export const RulesWrapper = styled.div`
   background-color: ${colors.white};
   border-radius: 14px;
-  overflow: hidden; /* Ensure content like the image is clipped within the border */
-  position: relative; /* Positioning for absolute children if necessary */
+  overflow: hidden;
+  position: relative;
 
   padding: 5%;
 
@@ -182,18 +181,18 @@ export const RulesWrapper = styled.div`
 
 export const StyledDrawer = styled(Drawer)`
   .MuiDrawer-paper {
-    border-radius: 20px 20px 0 0; /* Apply border radius to the top corners */
+    border-radius: 20px 20px 0 0;
     height: ${(props) => (props.type === "drawer2" ? "45%" : "30%")};
-    width: 100%; /* Full width */
+    width: 100%;
     position: fixed;
     bottom: 0;
-    box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.2); /* Optional shadow for the drawer */
+    box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.2);
   }
   .content-pic {
     display: flex;
     flex-direction: row;
-    justify-content: space-between; /* Space between first and last element */
-    align-items: center; /* Vertically center-align all items */
+    justify-content: space-between;
+    align-items: center;
     background-color: ${colors.backgroundAlt};
     border-radius: 14px;
     padding: 5%;
@@ -208,6 +207,8 @@ export const ScheduleWrapper = styled.div`
   flex-wrap: wrap;
   gap: 0.8rem;
   justify-content: flex-start;
+  overflow-y: auto;
+
   .item-schedule {
     text-align: center;
     background-color: ${colors.naturalSoftest};
@@ -217,7 +218,43 @@ export const ScheduleWrapper = styled.div`
     white-space: nowrap;
     flex: 0 0 auto;
   }
-  overflow-y: auto;
+`;
+
+// Styling baru untuk Coming Soon label
+export const ComingSoonLabel = styled.span`
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  color: #0369a1;
+  border: 1.5px solid #bae6fd;
+  box-shadow: 0 2px 4px rgba(2, 132, 199, 0.1);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  height: fit-content;
+  margin-top: 4px;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
 `;
 
 export const TabSection = styled.div`
@@ -228,14 +265,14 @@ export const TabSection = styled.div`
   .tab-buttons {
     display: flex;
     flex-direction: row;
-    overflow-x: hidden; /* Hide horizontal scrollbar */
-    scroll-behavior: smooth; /* Enable smooth scrolling */
+    overflow-x: hidden;
+    scroll-behavior: smooth;
     width: 100%;
   }
   .tab-div {
-    flex: 0 0 33.33%; /* Each tab takes 1/3 of the container width */
+    flex: 0 0 33.33%;
     padding: 5%;
-    box-sizing: border-box; /* Ensure padding is included in the width */
+    box-sizing: border-box;
     text-align: center;
     cursor: pointer;
   }
@@ -262,5 +299,12 @@ export const TabSectionWithNavigation = styled(TabSection)`
   }
   .nav-button.right {
     right: 0;
+  }
+
+  .shuttle-info-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
   }
 `;

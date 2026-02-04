@@ -1,159 +1,498 @@
-<%-include("../partials/header.ejs",{ title: "Check In Report" })-%>
+<%- include("../partials/header.ejs", { title: "Check In Report" }) -%>
 
 <div>
-    <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
-    <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-      .dataTables_length select {
-          width: 60px;
-          height: auto;
+  <%- include("../partials/dashboard/navbar.ejs", { user: user }) -%>
+  <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    .dataTables_length select {
+      width: 60px;
+      height: auto;
+    }
+
+    .chart-container {
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .chart-container:hover {
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .chart-container h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .chart-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .chart-wrapper {
+        flex-direction: row;
+        justify-content: center;
       }
-      .chart-container {
-          background: white;
-          border-radius: 8px;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-          padding: 20px;
-          margin-bottom: 20px;
-      }
-     </style>
-    <%-include("../partials/dashboard/sidebar.ejs")-%>
-    <main>
-        <div class="p-4 sm:ml-64">
-            <div class="p-4 mt-14">
-                <div class="flex justify-between pb-5">
-                    <h1 class="font-bold text-xl sm:text-2xl">Check-In Report</h1>
-                </div>
-                
-                <!-- Add Chart Container Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-                    <% chartData.forEach((program, index) => { %>
-                        <div class="chart-container">
-                            <h3 class="text-center font-semibold mb-2"><%= program.title_en %></h3>
-                            <canvas id="checkInChart<%= index %>"></canvas>
-                        </div>
-                    <% }); %>
+    }
+
+    .donut-chart {
+      position: relative;
+      width: 160px;
+      height: 160px;
+    }
+
+    .legend-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-width: 200px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .legend-title {
+      font-weight: 500;
+      color: #374151;
+      font-size: 0.875rem;
+    }
+
+    .legend-value {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .center-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .center-total {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .center-label {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    #refresh-status {
+      margin-top: 15px;
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .swal-confirm-btn {
+      @apply bg-red-600 text-white px-4 py-2 rounded-lg font-medium;
+    }
+
+    .swal-cancel-btn {
+      @apply bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium;
+    }
+
+    .swal2-actions {
+      display: flex !important;
+      gap: 8px;
+    }
+
+    .swal-confirm-btn {
+      background-color: #dc2626;
+      color: #ffffff;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      border: none;
+    }
+
+    .swal-cancel-btn {
+      background-color: #e5e7eb;
+      color: #374151;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      border: none;
+    }
+
+    .swal2-actions {
+      display: flex !important;
+      gap: 8px;
+    }
+
+  </style>
+
+  <%- include("../partials/dashboard/sidebar.ejs") -%>
+
+  <main>
+    <div class="p-4 sm:ml-64">
+      <div class="p-4 mt-14">
+        <div class="flex justify-between pb-5">
+          <h1 class="font-bold text-xl sm:text-2xl">Check-In Report</h1>
+        </div>
+
+        <!-- Chart Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          <% chartData.forEach((program, index) => { 
+            const total = parseInt(program.checked_in) + parseInt(program.not_checked_in);
+            const checkedInPercentage = total > 0 ? ((parseInt(program.checked_in) / total) * 100).toFixed(1) : 0;
+            const notCheckedInPercentage = total > 0 ? ((parseInt(program.not_checked_in) / total) * 100).toFixed(1) : 0;
+          %>
+            <div class="chart-container" id="chartContainer<%= index %>">
+              <h3><%= program.title_en %></h3>
+              <div class="chart-wrapper">
+                <!-- Donut Chart SVG -->
+                <div class="donut-chart">
+                  <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Background circle -->
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#f3f4f6" stroke-width="15" />
+                    
+                    <!-- Checked In segment -->
+                    <% 
+                      const circumference = 2 * Math.PI * 40;
+                      const checkedInStrokeDash = (checkedInPercentage / 100) * circumference;
+                    %>
+                    <circle id="checkedCircle<%= index %>" cx="50" cy="50" r="40" fill="none" stroke="#10b981" stroke-width="15"
+                            stroke-dasharray="<%= checkedInStrokeDash %> <%= circumference %>"
+                            stroke-dashoffset="0"
+                            transform="rotate(-90 50 50)"
+                            class="transition-all duration-500" />
+                    
+                    <!-- Not Checked In segment -->
+                    <% const notCheckedInStrokeDash = (notCheckedInPercentage / 100) * circumference; %>
+                    <circle id="notCheckedCircle<%= index %>" cx="50" cy="50" r="40" fill="none" stroke="#ef4444" stroke-width="15"
+                            stroke-dasharray="<%= notCheckedInStrokeDash %> <%= circumference %>"
+                            stroke-dashoffset="<%= -checkedInStrokeDash %>"
+                            transform="rotate(-90 50 50)"
+                            class="transition-all duration-500" />
+                    
+                    <!-- Center circle for donut effect -->
+                    <circle cx="50" cy="50" r="25" fill="white" />
+                  </svg>
+                  
+                  <!-- Center text -->
+                  <div class="center-text">
+                    <div class="center-total" id="centerTotal<%= index %>"><%= total %></div>
+                    <div class="center-label">Total</div>
+                  </div>
                 </div>
 
-                <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
-                    <label for="table-search" class="sr-only">Search</label>
+                <!-- Legend -->
+                <div class="legend-container">
+                  <!-- Checked In -->
+                  <div class="legend-item">
+                    <div class="legend-color" style="background-color: #10b981;"></div>
+                    <div class="legend-text">
+                      <div class="legend-title">Checked In</div>
+                      <div class="legend-value" id="legendCheckedIn<%= index %>">
+                        <%= program.checked_in %> (<%= checkedInPercentage %>%)
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Not Checked In -->
+                  <div class="legend-item">
+                    <div class="legend-color" style="background-color: #ef4444;"></div>
+                    <div class="legend-text">
+                      <div class="legend-title">Not Checked In</div>
+                      <div class="legend-value" id="legendNotCheckedIn<%= index %>">
+                        <%= program.not_checked_in %> (<%= notCheckedInPercentage %>%)
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
-                    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
-                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                            <tr>
-                                <th scope="col" class="p-4">No</th>
-                                <th scope="col" class="px-6 py-3">Program</th>
-                                <th scope="col" class="px-6 py-3">User</th>
-                                <th scope="col" class="px-6 py-3">Check In Date</th>
-                                <th scope="col" class="px-6 py-3">Seat/Gate</th>
-                                <th scope="col" class="px-6 py-3">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% data.forEach((item, index) => { %>
-                                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 py-5">
-                                    <td class="px-6 py-4"><%= index+1 %>.</td>
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <div><%= item.program_name %></div>
-                                    </th>
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <div><%= item.user_fullname %></div>
-                                    </th>
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <div><%= item.date %></div>
-                                    </th>
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <%= item.gate %>/<%= item.seat %>
-                                    </th>
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <div>
-                                            <a href="/checkin/cancel/<%= item.id %>" type="button" class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900">Cancel Checkin</a>
-                                        </div>
-                                    </th>
-                                </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
-                </div>
+              </div>
             </div>
+          <% }); %>
         </div>
-    </main>
+
+        <!-- Buttons -->
+        <div class="flex justify-end mb-4">
+          <button
+            id="refresh-checkin"
+            type="button"
+            class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800 
+                   focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm 
+                   px-5 py-2.5 text-center dark:border-blue-500 dark:text-blue-500 
+                   dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800 mr-2">
+            Refresh Data
+          </button>
+          <button
+            id="export-checkin"
+            type="button"
+            class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800
+                   focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm
+                   px-5 py-2.5 text-center dark:border-green-500 dark:text-green-500 dark:hover:text-white
+                   dark:hover:bg-green-600 dark:focus:ring-green-800">
+            Export Check-in
+          </button>
+        </div>
+
+        <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
+          <label for="table-search" class="sr-only">Search</label>
+        </div>
+
+        <!-- Refresh Status -->
+        <div
+          id="refresh-status"
+          class="mt-2 text-sm text-gray-600 dark:text-gray-400 mb-3 text-right"
+          style="display: none;"
+        >
+          ✅ Data terakhir dimuat pada <span id="last-refresh-time"></span>
+        </div>
+
+        <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
+          <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th scope="col" class="p-4">No</th>
+                <th scope="col" class="px-6 py-3">Program</th>
+                <th scope="col" class="px-6 py-3">User</th>
+                <th scope="col" class="px-6 py-3">Check In Date</th>
+                <th scope="col" class="px-6 py-3">Seat/Gate</th>
+                <th scope="col" class="px-6 py-3">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Data akan diisi oleh JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
 </div>
 
-<!-- Add Chart Implementation -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const chartData = <%- JSON.stringify(chartData) %>;
-    
-    // Create a chart for each program
-    chartData.forEach((program, index) => {
-        const ctx = document.getElementById(`checkInChart${index}`).getContext('2d');
-        
-        // Calculate total for this program
-        const total = program.total;
-        
-        new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: ['Checked In', 'Not Checked In'],
-                datasets: [{
-                    data: [program.checked_in, program.not_checked_in],
-                    backgroundColor: [
-                        '#4CAF50',  // Green for checked in
-                        '#FF5252'   // Red for not checked in
-                    ],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            generateLabels: function(chart) {
-                                const data = chart.data;
-                                if (data.labels.length && data.datasets.length) {
-                                    return data.labels.map((label, i) => {
-                                        const value = data.datasets[0].data[i];
-                                        const percentage = ((value / total) * 100).toFixed(1);
-                                        return {
-                                            text: `${label} (${value} - ${percentage}%)`,
-                                            fillStyle: data.datasets[0].backgroundColor[i],
-                                            index: i
-                                        };
-                                    });
-                                }
-                                return [];
-                            }
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const label = context.label || '';
-                                const value = context.raw;
-                                const percentage = ((value / total) * 100).toFixed(1);
-                                return `${label}: ${value} (${percentage}%)`;
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    });
-});
-</script>
+  // Variabel global
+  let table = null;
+  let initialData = <%- JSON.stringify(data) %>;
 
-<% if (successMessage) { %>
-    <script>
-     Swal.fire({
-       toast: true,
-       timerProgressBar: true,
-       title: 'Success',
-       text: '<%= successMessage %>',
-       icon: 'success',
-     });
-    </script>
-<% } %>
+  // Update refresh status
+  function updateRefreshStatus() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString();
+    const dateString = now.toLocaleDateString();
+    const refreshStatus = document.getElementById('refresh-status');
+    const lastRefreshTime = document.getElementById('last-refresh-time');
+
+    lastRefreshTime.textContent = `${dateString} ${timeString}`;
+    refreshStatus.style.display = 'block';
+  }
+
+  // Inisialisasi DataTable
+  function initializeDataTable(data) {
+    if (table) table.destroy();
+
+    table = $('#datatables').DataTable({
+      data: data.map((item, index) => [
+        index + 1,
+        item.program_name || '-',
+        item.user_fullname || '-',
+        item.date || '-',
+        `${item.gate || '-'}/${item.seat || '-'}`,
+        `<button onclick="confirmCancel('${item.id}')" 
+          class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 
+          focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg 
+          text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 
+          dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 
+          dark:focus:ring-red-900">
+          Cancel Checkin
+        </button>`
+      ]),
+      columns: [
+        { title: "No" },
+        { title: "Program" },
+        { title: "User" },
+        { title: "Check In Date" },
+        { title: "Seat/Gate" },
+        { title: "Action" }
+      ],
+      order: [[0, 'asc']],
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+    });
+  }
+
+  // Update Chart Data
+  function updateChartData(chartData) {
+    chartData.forEach((program, index) => {
+      const total = parseInt(program.checked_in) + parseInt(program.not_checked_in);
+      const checkedInPercentage = total > 0 ? ((parseInt(program.checked_in) / total) * 100).toFixed(1) : 0;
+      const notCheckedInPercentage = total > 0 ? ((parseInt(program.not_checked_in) / total) * 100).toFixed(1) : 0;
+      
+      // Update center total
+      const centerTotal = document.getElementById(`centerTotal${index}`);
+      if (centerTotal) {
+        centerTotal.textContent = total;
+      }
+      
+      // Update legend values
+      const legendCheckedIn = document.getElementById(`legendCheckedIn${index}`);
+      const legendNotCheckedIn = document.getElementById(`legendNotCheckedIn${index}`);
+      
+      if (legendCheckedIn) {
+        legendCheckedIn.textContent = `${program.checked_in} (${checkedInPercentage}%)`;
+      }
+      
+      if (legendNotCheckedIn) {
+        legendNotCheckedIn.textContent = `${program.not_checked_in} (${notCheckedInPercentage}%)`;
+      }
+      
+      // Update SVG circles
+      const circumference = 2 * Math.PI * 40;
+      const checkedInStrokeDash = (checkedInPercentage / 100) * circumference;
+      const notCheckedInStrokeDash = (notCheckedInPercentage / 100) * circumference;
+      
+      const checkedCircle = document.getElementById(`checkedCircle${index}`);
+      const notCheckedCircle = document.getElementById(`notCheckedCircle${index}`);
+      
+      if (checkedCircle) {
+        checkedCircle.setAttribute('stroke-dasharray', `${checkedInStrokeDash} ${circumference}`);
+      }
+      
+      if (notCheckedCircle) {
+        notCheckedCircle.setAttribute('stroke-dasharray', `${notCheckedInStrokeDash} ${circumference}`);
+        notCheckedCircle.setAttribute('stroke-dashoffset', `-${checkedInStrokeDash}`);
+      }
+    });
+  }
+
+  // Refresh Data
+  function refreshCheckinData() {
+    const refreshBtn = document.getElementById('refresh-checkin');
+    const originalText = refreshBtn.innerHTML;
+    refreshBtn.innerHTML = '🔄 Memuat...';
+    refreshBtn.disabled = true;
+
+    fetch('/report/checkin/data')
+      .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.json();
+      })
+      .then(data => {
+        initializeDataTable(data.data);
+        updateChartData(data.chartData);
+        updateRefreshStatus(); // Panggil ini hanya saat refresh
+
+        refreshBtn.innerHTML = originalText;
+        refreshBtn.disabled = false;
+
+        Swal.fire({
+          toast: true,
+          timer: 3000,
+          timerProgressBar: true,
+          position: 'top-end',
+          title: 'Success',
+          text: 'Data berhasil direfresh',
+          icon: 'success',
+          showConfirmButton: false
+        });
+      })
+      .catch(error => {
+        console.error('Error:', error);
+
+        Swal.fire({
+          toast: true,
+          timer: 3000,
+          timerProgressBar: true,
+          position: 'top-end',
+          title: 'Error',
+          text: 'Gagal memuat data terbaru',
+          icon: 'error',
+          showConfirmButton: false
+        });
+
+        refreshBtn.innerHTML = '⚠️ Gagal';
+        setTimeout(() => {
+          refreshBtn.innerHTML = originalText;
+          refreshBtn.disabled = false;
+        }, 2000);
+      });
+  }
+
+  // Inisialisasi DOM
+  document.addEventListener('DOMContentLoaded', function() {
+    initializeDataTable(initialData);
+    // HAPUS: updateRefreshStatus(); - agar status tidak muncul saat pertama kali
+
+    document.getElementById('refresh-checkin').addEventListener('click', refreshCheckinData);
+    document.getElementById('export-checkin').addEventListener('click', function() {
+      window.location.href = '/report/checkin/export';
+    });
+  });
+
+  // Flash message success
+  <% if (typeof successMessage !== 'undefined' && successMessage && successMessage.length > 0) { %>
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(() => {
+        Swal.fire({
+          toast: true,
+          timer: 3000,
+          timerProgressBar: true,
+          position: 'top-end',
+          title: 'Success',
+          text: '<%= successMessage %>',
+          icon: 'success',
+          showConfirmButton: false
+        });
+      }, 500);
+    });
+  <% } %>
+
+  function confirmCancel(id) {
+    Swal.fire({
+      title: 'Cancel Check-in?',
+      text: 'Apakah kamu yakin ingin membatalkan check-in ini?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, batalkan',
+      cancelButtonText: 'Tidak',
+
+      buttonsStyling: false,
+      reverseButtons: true,
+
+      customClass: {
+        confirmButton: 'swal-confirm-btn',
+        cancelButton: 'swal-cancel-btn'
+      }
+    }).then(result => {
+      if (result.isConfirmed) {
+        window.location.href = `/checkin/cancel/${id}`;
+      }
+    });
+  }
+
+</script>

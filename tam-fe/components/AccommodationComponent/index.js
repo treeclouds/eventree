@@ -9,6 +9,7 @@ import {
   InstructionsWrapper,
   MapWrapper,
   TabSectionWithNavigation,
+  ComingSoonLabel,
 } from "./element";
 import i18n from "i18next";
 import { IMAGE_URL_BASE } from "@/services/api";
@@ -627,7 +628,7 @@ const ProgramDetail = ({ data, loading, error }) => {
         normalize(hotelName).includes(normalize(key))
       );
 
-      setShuttleData(matchedKey ? newStaticData[matchedKey] : []);
+      setShuttleData(data?.shuttle);
     }
 
     const lat = parseFloat(data?.accommodation?.latitude);
@@ -677,7 +678,7 @@ const ProgramDetail = ({ data, loading, error }) => {
   };
 
   const uniqueDates = [
-    ...new Set(shuttleData?.shuttle?.map((tab) => tab.date)),
+    ...new Set(shuttleData?.map((tab) => tab.date)),
   ];
   const shouldHideButtons = uniqueDates.length <= 3;
 
@@ -800,18 +801,37 @@ const ProgramDetail = ({ data, loading, error }) => {
                 className="map-section"
                 style={{ width: "100%", height: "100%" }}
               >
-                <APIProvider
-                  apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
-                >
-                  <Map
-                    defaultCenter={mapCenter}
-                    defaultZoom={15}
-                    gestureHandling={"greedy"}
-                    style={{ width: "100%", height: "100%" }}
+                {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? (
+                  <APIProvider
+                    apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
                   >
-                    <Marker position={mapCenter} />
-                  </Map>
-                </APIProvider>
+                    <Map
+                      defaultCenter={mapCenter}
+                      defaultZoom={15}
+                      gestureHandling={"greedy"}
+                      style={{ width: "100%", height: "100%" }}
+                    >
+                      <Marker position={mapCenter} />
+                    </Map>
+                  </APIProvider>
+                ) : (
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      backgroundColor: "#f5f5f5",
+                      color: "#666"
+                    }}
+                  >
+                    <div style={{ textAlign: "center", padding: "20px" }}>
+                      <p>Google Maps is not configured</p>
+                      <p style={{ fontSize: "14px" }}>Please add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to .env.local</p>
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="bottom-section">
                 <h2 className="heading-01 reg-text">
@@ -827,72 +847,75 @@ const ProgramDetail = ({ data, loading, error }) => {
                 </ButtonOutlined>
               </div>
             </MapWrapper>
-            <Gap height="1rem" />
-            <p className="heading-01"> {t("accommodation.shuttleInfo")}</p>
+    <Gap height="1rem" />
+    <div className="shuttle-info-header">
+      <p className="heading-01">
+        {t("accommodation.shuttleInfo")}
+      </p>
+      {/* <ComingSoonLabel>
+        Coming Soon
+      </ComingSoonLabel> */}
+    </div>
 
-            <TabSectionWithNavigation>
-              {/* Left Button (Hidden if 3 or fewer items) */}
-              {!shouldHideButtons && (
-                <button
-                  className="nav-button left"
-                  onClick={() => handleScroll("left")}
-                  disabled={scrollPosition === 0}
-                >
-                  &lt;
-                </button>
-              )}
 
-              {/* Right Button (Hidden if 3 or fewer items) */}
-              {!shouldHideButtons && (
-                <button
-                  className="nav-button right"
-                  onClick={() => handleScroll("right")}
-                  disabled={
-                    scrollPosition >=
-                    tabButtonsRef.current?.scrollWidth -
-                      tabButtonsRef.current?.offsetWidth
-                  }
-                >
-                  &gt;
-                </button>
-              )}
+    <TabSectionWithNavigation>
+      {!shouldHideButtons && (
+        <button
+          className="nav-button left"
+          onClick={() => handleScroll("left")}
+          disabled={scrollPosition === 0}
+        >
+          &lt;
+        </button>
+      )}
 
-              <div className="tab-buttons" ref={tabButtonsRef}>
-                {[...new Set(shuttleData?.shuttle?.map((tab) => tab.date))].map(
+      {!shouldHideButtons && (
+        <button
+          className="nav-button right"
+          onClick={() => handleScroll("right")}
+          disabled={
+            scrollPosition >=
+            tabButtonsRef.current?.scrollWidth -
+              tabButtonsRef.current?.offsetWidth
+          }
+        >
+          &gt;
+        </button>
+      )}
+
+      <div className="tab-buttons" ref={tabButtonsRef}>
+          {[...new Set(shuttleData?.map((tab) => tab.date))].map(
                   (uniqueDate, index) => {
-                    const day = moment(uniqueDate).format("ddd"); // Get the day (e.g., Thu)
-                    const restOfDate = moment(uniqueDate).format("DD MMM"); // Get the rest of the date
+                    const day = moment(uniqueDate).format("ddd");
+                    const restOfDate = moment(uniqueDate).format("DD MMM");
 
-                    return (
-                      <div
-                        key={index}
-                        className={`tab-div body-02 ${
-                          activeTab === index ? "active" : ""
-                        }`}
-                        onClick={() => setActiveTab(index)}
-                      >
-                        <p>{day}</p>
-                        <p>{restOfDate}</p>
-                      </div>
-                    );
-                  }
-                )}
-              </div>
-            </TabSectionWithNavigation>
-            <Gap height="1rem" />
-
-            <Gap height="1rem" />
-            {shuttleData?.shuttle
-              ?.filter((tab) => tab.date === uniqueDates[activeTab]) // Get all shuttles matching the selected date
+          return (
+            <div
+              key={index}
+              className={`tab-div body-02 ${
+                activeTab === index ? "active" : ""
+              }`}
+              onClick={() => setActiveTab(index)}
+            >
+              <p>{day}</p>
+              <p>{restOfDate}</p>
+            </div>
+          );
+          }
+          )}
+      </div>
+    </TabSectionWithNavigation>
+    <Gap height="1rem" />
+    <Gap height="1rem" />
+            {shuttleData?.filter((tab) => tab.date === uniqueDates[activeTab])
               ?.map((schedule, scheduleIndex) => (
                 <div key={scheduleIndex}>
                   {" "}
-                  {/* Use div instead of fragment for better performance */}
                   <p className="body-01 dim">Destination:</p>
                   <p className="body-01 bold"> From {schedule.title || ""} </p>
                   <br></br>
                   <p className="body-01">
-                    {schedule.shuttleAvailable} {t("accommodation.available")}
+                    {schedule?.shuttleAvailable} {t("accommodation.available")}
                   </p>
                   <Gap height="1rem" />
                   <ScheduleWrapper>

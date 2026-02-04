@@ -64,22 +64,22 @@ module.exports = {
             const { id } = req.user;
 
             const emailCheck = await connect.query(`
-            SELECT * FROM tbl_users WHERE email = '${email}'
-            `);
+                SELECT * FROM tbl_users WHERE email = $1
+            `, [email]);
 
             const phoneCheck = await connect.query(`
-                SELECT * FROM tbl_users WHERE phone = '${phone}'    
-            `);
+                SELECT * FROM tbl_users WHERE phone = $1    
+            `, [phone]);
 
             if (emailCheck.rowCount > 0) {
-                return res.status(403).send({
+                return res.status(400).send({
                     status: false,
                     message: 'Email already taken'
                 });
             }
 
             if (phoneCheck.rowCount > 0) {
-                return res.status(403).send({
+                return res.status(400).send({
                     status: false,
                     message: 'Phone already taken'
                 });
@@ -143,8 +143,8 @@ module.exports = {
             const { gender } = req.body;
 
             await connect.query(`
-                UPDATE tbl_users SET gender = '${gender}' WHERE id::TEXT = '${spouse_id}'
-            `);
+                UPDATE tbl_users SET gender = $1 WHERE id = $2
+            `, [gender, spouse_id]);
 
             return res.status(200).send({
                 status: true,
@@ -177,11 +177,10 @@ module.exports = {
                 WHERE tbl_users.id = $1  
                 GROUP BY tbl_users.id
             `, [id]);
-            console.log(`SELECT * FROM tbl_users WHERE parent_user = '${id}'`);
 
             const spouse = await connect.query(`
-                SELECT * FROM tbl_users WHERE parent_user = '${id}' 
-            `,);
+                SELECT * FROM tbl_users WHERE parent_user = $1 
+            `, [id]);
 
             const additionalInformation = await connect.query(`
                 SELECT * FROM tbl_user_additional_info WHERE user_id::TEXT = $1    
@@ -233,7 +232,8 @@ module.exports = {
                 UPDATE 
                     tbl_users     
                 SET 
-                    meal_preferences = '${preference}'
+                    meal_preferences = '${preference}',
+                    is_confirmation = TRUE
                 WHERE id::TEXT = '${id}'
             `);
 
@@ -286,7 +286,7 @@ module.exports = {
             if (!checkSpouse.rows[0].email) {
                 // Send Email to main USER
 
-                await sendSpouseWithoutMail([data.email], `${checkSpouse.rows[0].fullname ?? ''} Toyota Dealer Convention 2025 Invitation`, data.fullname, `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+                await sendSpouseWithoutMail([data.email], `${checkSpouse.rows[0].fullname ?? ''} Toyota Dealer Convention 2026 Invitation`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
 
                 return res.status(200).send({
                     status: true,
@@ -301,7 +301,7 @@ module.exports = {
             //     token: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
             // });
 
-            await sendSpouseMail([checkSpouse.rows[0].email], `${data.fullname} Toyota Dealer Convention 2025 Invitation`, checkSpouse.rows[0].fullname, data.fullname ?? '-', `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`);
+            await sendSpouseMail([checkSpouse.rows[0].email], `${data.fullname} Toyota Dealer Convention 2026 Invitation`, checkSpouse.rows[0].fullname, data.fullname ?? '-', `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
 
             return res.status(200).send({
                 status: true,
@@ -402,7 +402,7 @@ module.exports = {
                     fullname: user.fullname || '',
                     email: user.email || '',
                     company_branch: user.company_branch || '',
-                    magic_login_url: `https://api.toyotadealerconvention.com/api/v1/authentication/update-login/${token}`
+                    magic_login_url: `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
                 };
             });
 

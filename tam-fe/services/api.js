@@ -4,6 +4,7 @@ import Cookies from "universal-cookie";
 export const IMAGE_URL_BASE =
   "https://d2sohzqkgkge3s.cloudfront.net/";
 
+
 const getStoredToken = () => {
   try {
     return localStorage.getItem("token");
@@ -183,7 +184,7 @@ export const getScanQRCode = async (qrCode) => {
 };
 
 export const getScanQRCodeWinVersion = async (qrCode) => {
-  return await apiClient(`/programs/check-in-upnext/${qrCode}`, {
+  return await apiClient(`/programs/check-in/${qrCode}`, {
     method: "GET",
   });
 };
@@ -245,6 +246,16 @@ export const fetchGalleryDetail = async (id, page = 1,selectCategory) => {
     console.error("Error fetching profile:", error);
     return null;
   }
+};
+
+export const downloadImageGallery = async (url) => {
+    if (!url) return;
+
+  const downloadUrl =
+    `${API_BASE_URL}/news_gallery/download` +
+    `?url=${encodeURIComponent(url)}`;
+
+  window.location.href = downloadUrl;
 };
 
 export const fetchSurveyAvailable = async () => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import {
   Wrapper,
   CardProfile,
@@ -19,7 +19,6 @@ import {
   fetchAccommodation,
   IMAGE_URL_BASE,
   fetchSurveyAvailable,
-  fetchMyProgramDetail,
   fetchUserProfile,
   fetchProgress,
 } from "@/services/api";
@@ -27,36 +26,70 @@ import { useRouter } from "next/router";
 import moment from "moment";
 import QRScanner from "../QRCodeScan";
 import Slider from "react-slick";
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+
 
 const HomeComponent = () => {
   const [buttonText, setButtonText] = useState("See More");
+  const [showArrowDown, setShowArrowDown] = useState(true);
   const wrapperRef = useRef(null);
   const { t } = useTranslation("common");
   const [myProgramData, setMyProgramData] = useState(null);
   const [accommodationData, setAccommodationData] = useState(null);
   const [souvenir, setSouvenir] = useState(null);
-  const [souvenirEligible, setSouvenirEligible] = useState(false)
+  const [souvenirEligible, setSouvenirEligible] = useState(false);
   const [error, setError] = useState(null);
   const [latestIDProgram, setLatestIdProgram] = useState("");
   const router = useRouter();
   const profileDetail = localStorage.getItem("user");
   const user = profileDetail ? JSON.parse(profileDetail) : null;
+  const [showMobileDialog, setShowMobileDialog] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [activeSectionIndex, setActiveSectionIndex] = useState(0);
+
+  useEffect(() => {
+      const checkDevice = () => {
+        const mobile = window.innerWidth <= 768;
+        setIsMobile(mobile);
+
+        if (!mobile) {
+          setShowMobileDialog(true);
+        }
+      };
+
+      checkDevice();
+      window.addEventListener("resize", checkDevice);
+
+      return () => window.removeEventListener("resize", checkDevice);
+  }, []);
+
+
+  const handleCloseMobileDialog = () => {
+    setShowMobileDialog(false);
+  };
+
+
   const getNearestProgramId = (programs) => {
-    const today = moment(); // Get today's date using moment
-    return programs.reduce((nearest, current) =>
+    if (!programs || programs.length === 0) return null; 
+    const today = moment(); 
+    const nearestProgram = programs.reduce((nearest, current) =>
       moment(current.date).isSameOrAfter(today) &&
       moment(current.date).diff(today) < moment(nearest.date).diff(today)
         ? current
         : nearest
-    ).program_id;
+    );
+    return nearestProgram.program_id;
   };
+
   const [accesPass, setAccessPass] = useState("");
   const [welcomeText, setWelcomeText] = useState("");
 
   const [allowAccess, setAllowAccess] = useState(false);
+  const [redirectID, setRedirectID] = useState("");
 
   useEffect(() => {
-    const userPanitia = user.user.type === "PANITIA";
+    const userPanitia = user?.user?.type === "PANITIA";
 
     if (userPanitia) {
       setAllowAccess(true);
@@ -88,41 +121,80 @@ const HomeComponent = () => {
     handleUserRedirect();
   }, []);
 
+  function parseTime(timeString) {
+    const [hours, minutes] = timeString.split(":").map(Number);
+    const now = new Date();
+    now.setHours(hours, minutes, 0, 0);
+    return now;
+  }
+
+  function parseDateTime(dateString, timeString) {
+    const [day, monthName, year] = dateString.split(" ").slice(1);
+    
+    const monthMap = {
+      Jan: 0,
+      Feb: 1,
+      Mar: 2,
+      Apr: 3,
+      May: 4,
+      Jun: 5,
+      Jul: 6,
+      Aug: 7,
+      Sep: 8,
+      Oct: 9,
+      Nov: 10,
+      Dec: 11,
+    };
+    const month = monthMap[monthName];
+
+    const [hours, minutes] = timeString.split(":").map(Number);
+    const date = new Date(year, month, day, hours, minutes);
+
+    return date;
+  }
+
   useEffect(() => {
     const getMyProgramList = async () => {
       try {
         const result = await fetchMyProgramList();
         if (result) {
           const nearestProgramId = getNearestProgramId(result);
-          const today = moment(); // Get today's date using moment
-
-          const nearestProgram = result.reduce((nearest, current) =>
-            moment(current.date).isSameOrAfter(today) &&
-            moment(current.date).diff(today) < moment(nearest.date).diff(today)
-              ? current
-              : nearest
-          );
-
-          const nearestProgramDate = moment(nearestProgram.date);
-          setAccessPass(result?.[0]);
-
-          if (nearestProgramDate.isSame(today, "day")) {
-            setWelcomeText(
-              `Your next program starts at ${nearestProgram.time}`
-            ); // if the program is today
-          } else if (nearestProgramDate.isSame(today.add(1, "days"), "day")) {
-            setWelcomeText("The convention starts tomorrow"); // if the program is tomorrow
-          } else {
-            setWelcomeText(`${t("welcome-user")},\n${user?.user?.fullname}`);
-          }
+          const today = moment();
 
           setLatestIdProgram(nearestProgramId);
-          setMyProgramData(result);
+
+          const currentDateTime = new Date();
+          const sortedPrograms = result
+            ?.map((program) => {
+              const [start, end] = program.time.split(" - ");
+              const startDateTime = parseDateTime(program.date, start);
+              const endDateTime = parseDateTime(program.date, end);
+              return { ...program, startDateTime, endDateTime };
+            })
+            .sort((a, b) => a.startDateTime - b.startDateTime);
+
+          // Separate ongoing and finished programs
+          const ongoingPrograms = sortedPrograms.filter(
+            (program) => currentDateTime <= program?.endDateTime
+          );
+          const finishedPrograms = sortedPrograms.filter(
+            (program) => currentDateTime > program?.endDateTime
+          );
+
+          // Combine ongoing programs first, then finished ones
+          const reorderedPrograms = [...ongoingPrograms, ...finishedPrograms];
+          console.log(reorderedPrograms)
+          setAccessPass(ongoingPrograms?.[0]);
+          setRedirectID(ongoingPrograms[0]?.program_id);
+          setWelcomeText(
+            ongoingPrograms?.[0] 
+              ? `${ongoingPrograms[0]?.program_name} ${t("home.starts-at")} ${ongoingPrograms[0]?.time}`
+              : t("feedback.thankYou")
+          );
+          setMyProgramData(reorderedPrograms);
           setError(null);
         } else {
           setError("Unable to fetch profile data");
-          // Optionally redirect to login if token is invalid
-          // router.push('/login');
         }
       } catch (error) {
         setError(error.message);
@@ -133,21 +205,18 @@ const HomeComponent = () => {
     getMyProgramList();
   }, []);
 
-
   useEffect(() => {
-
     const checkProgress = async () => {
       try {
         const result = await fetchProgress();
         if (result) {
           setSouvenirEligible(result.souvenir_eligible);
-        } 
+        }
       } catch (error) {
         console.error("Error fetching accommodation:", error);
       }
     };
     checkProgress();
-    
   }, []);
 
   useEffect(() => {
@@ -191,12 +260,11 @@ const HomeComponent = () => {
     if (!accommodationData) return null;
 
     let formattedCheckin, formattedCheckout;
-    
+
     if (accommodationData.checkin && accommodationData.checkout) {
       formattedCheckin = moment(accommodationData.checkin).format("D");
       formattedCheckout = moment(accommodationData.checkout).format("D MMM");
     } else {
-      // Default to 6-8 Feb when no dates are provided
       formattedCheckin = "6";
       formattedCheckout = "8 Feb";
     }
@@ -233,84 +301,153 @@ const HomeComponent = () => {
     },
   ];
 
+  // Menggunakan useMemo untuk menentukan sectionIds berdasarkan kondisi accommodationData
+  const sectionIds = useMemo(() => {
+    const ids = ['section-1', 'section-2', 'section-3', 'section-5', 'section-6'];
+    if (accommodationData && accommodationData.length > 0) {
+      // Sisipkan section-4 (accommodation) setelah section-3 (survey/souvenir)
+      ids.splice(3, 0, 'section-4');
+    }
+    return ids;
+  }, [accommodationData]);
+
+  // Mengatur Intersection Observer untuk semua section
+  useEffect(() => {
+    if (!wrapperRef.current) return;
+
+    const sections = sectionIds
+      .map(id => document.getElementById(id))
+      .filter(section => section !== null);
+
+    if (sections.length === 0) return;
+
+    const observers = [];
+    
+    // Untuk setiap section, buat observer
+    sections.forEach((section, index) => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setActiveSectionIndex(index);
+          }
+        });
+      }, {
+        root: wrapperRef.current,
+        threshold: 0.1, // 10% dari section terlihat
+        rootMargin: '0px 0px -80% 0px' // Section dianggap aktif ketika 20% atasnya terlihat
+      });
+
+      observer.observe(section);
+      observers.push(observer);
+    });
+
+    // Observer khusus untuk section terakhir untuk mengubah tombol
+    const lastSection = sections[sections.length - 1];
+    const lastObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setButtonText("Back to top");
+          setShowArrowDown(false);
+        } else {
+          // Hanya ubah ke "See More" jika tidak di paling atas
+          const wrapper = wrapperRef.current;
+          if (wrapper && wrapper.scrollTop > 100) {
+            setButtonText("See More");
+            setShowArrowDown(true);
+          }
+        }
+      });
+    }, {
+      root: wrapperRef.current,
+      threshold: 0.5,
+    });
+
+    if (lastSection) {
+      lastObserver.observe(lastSection);
+      observers.push(lastObserver);
+    }
+
+    // Cleanup observers
+    return () => {
+      observers.forEach(observer => observer.disconnect());
+    };
+  }, [sectionIds]);
+
+  // Handle scroll untuk update button state
   useEffect(() => {
     const handleScroll = () => {
       if (!wrapperRef.current) return;
 
-      const scrollTop = wrapperRef.current.scrollTop; // Scrolled distance in the container
-      const scrollHeight = wrapperRef.current.scrollHeight; // Total scrollable height of the container
-      const clientHeight = wrapperRef.current.clientHeight; // Visible height of the container
-      const scrollPercentage =
-        (scrollTop / (scrollHeight - clientHeight)) * 100; // Calculate percentage scrolled
-
-      // Update button text based on scroll percentage
-      if (scrollPercentage >= 98) {
-        setButtonText("Back to top");
-      } else {
-        setButtonText("See more");
+      const scrollTop = wrapperRef.current.scrollTop;
+      
+      // Reset ke "See More" ketika scroll di atas
+      if (scrollTop < 100 && buttonText !== "See More") {
+        setButtonText("See More");
+        setShowArrowDown(true);
+        setActiveSectionIndex(0);
       }
     };
 
     const wrapperElement = wrapperRef.current;
-
-    // Attach scroll event listener to the Wrapper div
+    
     if (wrapperElement) {
-      wrapperElement.addEventListener("scroll", handleScroll);
+      wrapperElement.addEventListener("scroll", handleScroll, { passive: true });
     }
 
-    // Clean up event listener on component unmount
     return () => {
       if (wrapperElement) {
         wrapperElement.removeEventListener("scroll", handleScroll);
       }
     };
-  }, []);
+  }, [buttonText]);
 
-  const handleClick = () => {
-    // If button text is "Back to top," scroll back to top
+  const handleClick = useCallback(() => {
+    if (!wrapperRef.current) return;
+
+    // Jika button text adalah "Back to top," scroll kembali ke atas
     if (buttonText === "Back to top") {
-      wrapperRef.current.scrollTo({ top: 0, behavior: 'smooth' });
-      setButtonText("See more");
+      wrapperRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      setButtonText("See More");
+      setShowArrowDown(true);
+      setActiveSectionIndex(0);
       return;
     }
 
-    const sections = [
-      document.getElementById("section-1"),
-      document.getElementById("section-2"),
-      document.getElementById("section-3"),
-      document.getElementById("section-4"),
-      document.getElementById("section-5"),
-    ];
+    // Jika button text adalah "See More," scroll ke section berikutnya
+    const sections = sectionIds
+      .map(id => document.getElementById(id))
+      .filter(section => section !== null);
 
-    // Find the current section based on scroll position
-    let currentSectionIndex = -1;
-    for (let i = 0; i < sections.length; i++) {
-      if (
-        sections[i] &&
-        sections[i].getBoundingClientRect().top <= 200
-      ) {
-        currentSectionIndex = i;
+    if (sections.length === 0) return;
+
+    // Scroll ke section berikutnya
+    const nextIndex = activeSectionIndex + 1;
+    
+    if (nextIndex < sections.length) {
+      // Pastikan section berikutnya muncul di bagian atas viewport
+      sections[nextIndex].scrollIntoView({ 
+        behavior: "smooth", 
+        block: "start"
+      });
+      
+      // Update active section index
+      setActiveSectionIndex(nextIndex);
+      
+      // Jika ini adalah section terakhir, ubah tombol
+      if (nextIndex === sections.length - 1) {
+        setTimeout(() => {
+          setButtonText("Back to top");
+          setShowArrowDown(false);
+        }, 300);
       }
     }
-
-    // Scroll to the next section
-    const nextIndex = currentSectionIndex + 1;
-    if (nextIndex < sections.length) {
-      console.log(nextIndex, sections.length);
-      sections[nextIndex].scrollIntoView({ behavior: "smooth" });
-      setButtonText(
-        nextIndex === sections.length - 1
-          ? "Back to top"
-          : "See more"
-      );
-    }
-  };
+  }, [buttonText, sectionIds, activeSectionIndex]);
 
   const [openQR, setOpenQR] = useState(false);
   const openQRScanner = () => {
     setOpenQR(true);
-    // router.push(`/programdetail/${latestIDProgram}`);
   };
+  
   const closeQrScanner = () => {
     setOpenQR(false);
   };
@@ -320,10 +457,10 @@ const HomeComponent = () => {
     infinite: false,
     speed: 500,
     swipeToSlide: true,
-    slidesToShow: 1, // Show one main slide at a time
+    slidesToShow: 1,
     slidesToScroll: 1,
-    centerMode: false, // Enables the centered slide effect
-    focusOnSelect: true, // Allows clicking to select a slide
+    centerMode: false,
+    focusOnSelect: true,
   };
 
   return (
@@ -336,37 +473,48 @@ const HomeComponent = () => {
         </Profile>
         <Gap height="2rem" />
         <CardProfile>
-          <div className="left-card">
-            <div>
-              <p className="body-01 color-white semibold">
-                {user?.user?.gender}
+          <div className="card-content">
+            <div className="profile-info">
+              <p className="profile-name">
                 {user?.user?.fullname}
               </p>
-              <p className="metadata-01 color-disabled">
-                {user?.user?.company_branch}, {user?.user?.company_name}
+              <p className="profile-company">
+                {user?.user?.company_name}
               </p>
             </div>
-            <div>
-              <p className="heading-01 color-white">{t("home.checkin")}</p>
-              <Gap height="2px" />
-              <p className="metadata-01 color-white">{t("home.scanprogram")}</p>
-            </div>
-          </div>
-          <div className="right-card" onClick={openQRScanner}>
-            <Image
-              src={"/icons/logo-scan.svg"}
-              alt="logo-scan.svg"
-              layout="intrinsic" // Automatically calculates dimensions
-              objectFit="cover"
-              width={80}
-              height={80}
-            />
+
+            <button className="checkin-button" onClick={openQRScanner}>
+              <div className="checkin-center">
+                <span className="scan-icon">
+                  <Image
+                    src="/icons/scan.svg"
+                    alt="scan"
+                    width={20}
+                    height={20}
+                  />
+                </span>
+
+                <span className="checkin-text">Check in</span>
+
+                <Image
+                    src="/icons/arrow-right.svg"
+                    alt="scan"
+                    width={18}
+                    height={18}
+                  />
+              </div>
+            </button>
+
           </div>
         </CardProfile>
+
       </Section>
-      <ShowMoreButton onClick={handleClick}>
-        {buttonText}
-        {buttonText == "See more" ? (
+      
+      <ShowMoreButton 
+        onClick={handleClick}
+      >
+        {buttonText}&nbsp;
+        {showArrowDown ? (
           <Image
             src={"/icons/arrow-down.svg"}
             alt="arrow-down.svg"
@@ -385,70 +533,42 @@ const HomeComponent = () => {
         )}
       </ShowMoreButton>
 
-      {/* Section 1 */}
+      {/* Section 2: Program */}
       <Section id="section-2">
         <Gap height="1.3rem" />
         <ContentWrapper className="home-padding">
           <p className="body-02 title">Program</p>
-          <p className="body-02">{t("home.program-sub")}</p>
+          <p className="body-02 desctiption">{t("home.program-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
-          {myProgramData
-            ?.sort((a, b) => {
-              // Determine priority based on "Up Next" status
-              const priorityA =
-                a.status_text?.toLowerCase() === "up next" ? 0 : 1;
-              const priorityB =
-                b.status_text?.toLowerCase() === "up next" ? 0 : 1;
-
-              // If priorities are different, sort by priority
-              if (priorityA !== priorityB) {
-                return priorityA - priorityB;
-              }
-
-              // Convert date and time to milliseconds
-              const parseDateTimeToMillis = (program) => {
-                const combinedDateTime = `${program.date} ${
-                  program.time.split(" - ")[0]
-                }`; // Combine date and start time
-                const momentDate = moment(
-                  combinedDateTime,
-                  "ddd, DD MMM YYYY HH:mm",
-                  true
-                ); // Parse strictly
-                return momentDate.isValid() ? momentDate.valueOf() : Infinity; // Use Infinity for invalid dates
-              };
-
-              const millisA = parseDateTimeToMillis(a);
-              const millisB = parseDateTimeToMillis(b);
-
-              return millisA - millisB;
-            })
-            .map((val, index) => (
-              <Card
-                allowAccess={allowAccess}
-                data={val}
-                key={"program_" + index}
-                maxWidth="265px"
-              />
-            ))}
+          {myProgramData?.map((val, index) => (
+            <Card
+              allowAccess={allowAccess}
+              data={val}
+              key={"program_" + index}
+              indexData={index}
+              maxWidth="300px"
+            />
+          ))}
         </Carousel>
       </Section>
+      
       <QRScanner
-        accessPass={accesPass.access_pass || ""}
-        titleProgram={accesPass.program_name || ""}
+        accessPass={accesPass?.access_pass || ""}
+        titleProgram={accesPass?.program_name || ""}
         openQR={openQR}
         onClose={closeQrScanner}
+        redirectID={redirectID}
       />
 
-      {/* Section 2 */}
-      {accommodationData && (
+      {/* Section 4: Accommodation (Conditional) */}
+      {accommodationData && accommodationData.length > 0 && (
         <Section id="section-3" className="home-padding">
           <Gap height="1.3rem" />
           <ContentWrapper>
             <p className="body-02 title">{t("accommodation.accommodation")}</p>
-            <p className="body-02">{t("home.accommodation-sub")}</p>
+            <p className="body-02 desctiption">{t("home.accommodation-sub")}</p>
           </ContentWrapper>
           <Gap height="1rem" />
           <Slider {...settings}>
@@ -463,25 +583,27 @@ const HomeComponent = () => {
         </Section>
       )}
 
-      {/* Section 3 */}
+      {/* Section 3: Survey/Souvenir */}
       <Section id="section-4" className="home-padding">
         <Gap height="1.3rem" />
         <ContentWrapper>
-          <p className="body-02 title">{souvenirEligible ? "Souvenir": "Survey"}</p>
-          <p className="body-02">{souvenirEligible? t("home.souvenir-sub"):t("home.survey-sub")}  </p>
+          <p className="body-02 title">
+            {souvenirEligible ? "Souvenir" : "Survey"}
+          </p>
+          <p className="body-02 desctiption">
+            {souvenirEligible ? t("home.souvenir-sub") : t("home.survey-sub")}{" "}
+          </p>
         </ContentWrapper>
         <Gap height="1rem" />
-
-        <CardTitleDate 
-        souvenirEligible={souvenirEligible}
-        data={souvenir} />
+        <CardTitleDate souvenirEligible={souvenirEligible} data={souvenir} />
       </Section>
 
+      {/* Section 5: Others */}
       <Section id="section-5">
         <Gap height="1.3rem" />
         <ContentWrapper className="home-padding">
           <p className="body-02 title">{t("others")}</p>
-          <p className="body-02">{t("home.others-sub")}</p>
+          <p className="body-02 desctiption">{t("home.others-sub")}</p>
         </ContentWrapper>
         <Gap height="1rem" />
         <Carousel marginRight="-5.25%">
@@ -493,6 +615,7 @@ const HomeComponent = () => {
         </Carousel>
       </Section>
 
+      {/* Section 6: Footer */}
       <Section id="section-6" $isFooter>
         <Gap height="1.3rem" />
         <ContentWrapper>
@@ -500,7 +623,70 @@ const HomeComponent = () => {
         </ContentWrapper>
       </Section>
 
-      <Gap height="5rem" />
+      <Gap height={isMobile ? "8rem" : "5rem"} />
+
+      <Dialog
+        open={showMobileDialog}
+        onClose={handleCloseMobileDialog}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: "14px",
+            textAlign: "center",
+            overflow: "hidden",
+          },
+        }}
+      >
+        <DialogContent sx={{ padding: '32px 24px 28px' }}>
+          <h2
+            style={{
+              marginBottom: '16px',
+              fontWeight: 700,
+              fontSize: '22px',
+              color: '#000',
+            }}
+          >
+            {t("mobile-dialog.title")}
+          </h2>
+          <div
+            style={{
+              fontSize: '15px',
+              lineHeight: '1.5',
+              color: '#4F4F4F',
+            }}
+          >
+            <p style={{ marginBottom: '16px' }}>
+              {t("mobile-dialog.description1")}
+            </p>
+
+            <p style={{ margin: 0 }}>
+              {t("mobile-dialog.description2")}
+            </p>
+          </div>
+        </DialogContent>
+        <div
+          style={{
+            width: '100%',
+            height: '1px',
+            backgroundColor: '#E5E5E5',
+          }}
+        />
+      <div
+        style={{
+          padding: "18px",
+          cursor: "pointer",
+          fontSize: "18px",
+          fontWeight: 400,
+          color: "#7F7F7F",
+          backgroundColor: "#fff",
+        }}
+        onClick={handleCloseMobileDialog}
+      >
+        {t("mobile-dialog.confirm")}
+      </div>
+    </Dialog>
+
     </Wrapper>
   );
 };

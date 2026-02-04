@@ -2,7 +2,7 @@ const { uploadFile } = require('../config/upload_configuration');
 const path = require('path');
 const { getRandFileName } = require('../config/rand_filename');
 const fs = require('fs');
-const { generateQr } = require('./generate_qr');
+const { generateQrWithText } = require('./generate_qr');
 
 module.exports = {
     normalizeArrayInput: (input) => {
@@ -15,7 +15,8 @@ module.exports = {
         const uploadPaths = {
             program: 'program/',
             setting: 'setting_layout/',
-            dress_code_image: 'dress_code/'
+            dress_code_image: 'dress_code/',
+            header: 'header_image/'
         };
 
         const results = {};
@@ -35,20 +36,27 @@ module.exports = {
 
     updateMainProgram: async (connect, data) => {
         console.log(data);
-        const query = `
-            UPDATE tbl_programs SET 
-                title_id = $1, title_en = $2,
-                description_id = $3, description_en = $4,
-                address = $5, venue = $6,
-                latitude = $7, longitude = $8,
-                date = $9, start_time = $10,
-                end_time = $11, rules_id = $12,
-                rules_en = $13
-                ${data.image ? ', image = $14' : ''}
-                 ${data.setting_layout ? ', setting_layout = $' + (data.image ? '15' : '14') : ''}
-          WHERE id::TEXT = $${data.image && data.setting_layout ? '16' :
-                data.image || data.setting_layout ? '15' : '14'}
-        `;
+
+        // Build update fields dynamically
+        const updateFields = [
+            'title_id = $1',
+            'title_en = $2',
+            'description_id = $3',
+            'description_en = $4',
+            'address = $5',
+            'venue = $6',
+            'latitude = $7',
+            'longitude = $8',
+            'date = $9',
+            'start_time = $10',
+            'end_time = $11',
+            'rules_id = $12',
+            'rules_en = $13'
+        ];
+
+        // Ensure arrays are properly JSON serialized for PostgreSQL JSONB
+        const rulesIdJson = JSON.stringify(data.program_rules.id);
+        const rulesEnJson = JSON.stringify(data.program_rules.en);
 
         const values = [
             data.title_id, data.title_en,
@@ -56,16 +64,39 @@ module.exports = {
             data.address, data.venue,
             data.latitude, data.longitude,
             data.date, data.start_time,
-            data.end_time, data.program_rules.id,
-            data.program_rules.en
+            data.end_time, rulesIdJson,
+            rulesEnJson
         ];
 
+        let paramIndex = 14;
+
+        // Add optional fields
+        if (data.access_pass) {
+            updateFields.push(`access_pass = $${paramIndex}`);
+            values.push(data.access_pass.toUpperCase());
+            paramIndex++;
+        }
+
         if (data.image) {
+            updateFields.push(`image = $${paramIndex}`);
             values.push(data.image);
+            paramIndex++;
         }
+
         if (data.setting_layout) {
+            updateFields.push(`setting_layout = $${paramIndex}`);
             values.push(data.setting_layout);
+            paramIndex++;
         }
+
+        if (data.header_image) {
+            updateFields.push(`header_image = $${paramIndex}`);
+            values.push(data.header_image);
+            paramIndex++;
+        }
+
+        // Add WHERE clause
+        const query = `UPDATE tbl_programs SET ${updateFields.join(', ')} WHERE id::TEXT = $${paramIndex}`;
         values.push(data.id);
 
         await connect.query(query, values);
@@ -99,27 +130,31 @@ module.exports = {
 
         console.log(data.image);
 
+        // Ensure arrays are properly JSON serialized for PostgreSQL JSONB
+        const rulesIdJson = JSON.stringify(data.rules.id);
+        const rulesEnJson = JSON.stringify(data.rules.en);
+
         if (check.rowCount === 0) {
             await connect.query(`
                 INSERT INTO tbl_program_dress_code(
-                    program_id, title_id, title_en, 
+                    program_id, title_id, title_en,
                     image, rules_id, rules_en
                 )
                 VALUES($1, $2, $3, $4, $5, $6)
             `, [
                 data.program_id, data.title_id, data.title_en,
-                data.image, data.rules.id, data.rules.en
+                data.image, rulesIdJson, rulesEnJson
             ]);
         } else {
             await connect.query(`
-                UPDATE tbl_program_dress_code 
+                UPDATE tbl_program_dress_code
                 SET title_id = $1, title_en = $2,
                     rules_id = $3, rules_en = $4
                     ${data.image ? ', image = $5' : ''}
                 WHERE id = $${data.image ? '6' : '5'}
             `, [
                 data.title_id, data.title_en,
-                data.rules.id, data.rules.en,
+                rulesIdJson, rulesEnJson,
                 ...(data.image ? [data.image] : []),
                 check.rows[0].id
             ]);
@@ -178,7 +213,7 @@ module.exports = {
         );
 
         if (checkProgram.rows[0]?.qr_data) {
-            const generatedQR = await generateQr(checkProgram.rows[0].access_pass, programId);
+            const generatedQR = await generateQrWithText(checkProgram.rows[0].access_pass, programId, checkProgram.rows[0].title_en,);
 
 
             try {
@@ -216,35 +251,7 @@ module.exports = {
 
     generateQr: async (accessPass, programId) => {
         try {
-
-            const randomString = crypto.randomBytes(8).toString('hex');
-            const fileName = `qr_${programId}_${randomString}.png`;
-
-
-            const publicPath = path.resolve(__dirname, 'public');
-            const qrPath = path.join(publicPath, fileName);
-
-
-            const qrOptions = {
-                errorCorrectionLevel: 'H',
-                type: 'png',
-                quality: 0.92,
-                margin: 1,
-                width: 300,
-                color: {
-                    dark: '#000000',
-                    light: '#ffffff'
-                }
-            };
-
-            await QRCode.toFile(qrPath, accessPass, qrOptions);
-
-            const storageKey = `qr_codes/${programId}/${fileName}`;
-
-            return {
-                name: fileName,
-                key: storageKey
-            };
+            return await generateQrWithText(accessPass, programId);
         } catch (error) {
             console.error('Error generating QR code:', error);
             throw new Error('Failed to generate QR code');

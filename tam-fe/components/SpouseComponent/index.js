@@ -24,7 +24,7 @@ import { fetchUserProfile, inviteSpouse } from "@/services/api";
 
 const SpouseComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
-  const [selectedValue, setSelectedValue] = React.useState("en");
+  const [selectedValue, setSelectedValue] = React.useState("id");
   const [selectedAttend, setSelectedAttend] = React.useState("attend");
   const [isLoading, setIsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -34,7 +34,6 @@ const SpouseComponent = () => {
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
   const cookie = new Cookies();
-
   const result = JSON.parse(localStorage.getItem("user"));
   const spouseData = result.spouse; //ga ku hapus karena terpakai buat display
 
@@ -211,8 +210,8 @@ const SpouseComponent = () => {
             {isLoading
               ? "Sending..."
               : selectedAttend === "attend"
-              ? "Send Invitation"
-              : "Continue"}
+              ? t("spouse.send-invitation")
+              : t("spouse.continue")}
           </Button>
         </PaperCard>
       </Section>
@@ -362,6 +361,7 @@ const SpouseComponent = () => {
       {attendMessage && (
         <WarningSpouse
           spouseEmail={spouseData?.email}
+          spousePhone={spouseData?.phone}
           handleCancel={handleWarningClose}
           attend={selectedAttend == "attend" ? true : false}
         />

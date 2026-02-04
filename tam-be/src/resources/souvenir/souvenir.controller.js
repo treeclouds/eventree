@@ -6,6 +6,9 @@ module.exports = {
         try {
             const { id } = req.user;
 
+            await connect.query('BEGIN');
+
+            // Lock the user souvenir row to prevent race conditions
             const checkSouvenir = await connect.query(`
                 SELECT 
                     * 
@@ -13,59 +16,64 @@ module.exports = {
                     tbl_user_souvenir    
                 WHERE 
                     user_id = $1
+                FOR UPDATE
             `, [id]);
 
-            if (checkSouvenir.rowCount > 0) {
-
-                const souvenir = await connect.query(`
-                    SELECT * FROM tbl_souvenir WHERE id = $1    
-                `, [checkSouvenir.rows[0].souvenir_id]);
-
-                await connect.query(`
-                    UPDATE tbl_user_souvenir SET claimed = $1 WHERE id = $2    
-                `, [
-                    true,
-                    checkSouvenir.rows[0].id
-                ]);
-
-                await connect.query(`
-                    UPDATE tbl_souvenir SET total_claim = $1 WHERE id = $2    
-                `, [
-                    souvenir.rows[0].total_claim++,
-                    souvenir.rows[0].id
-                ]);
-
-                const userSouvenir = await connect.query(`
-                    SELECT * FROM tbl_user_souvenir WHERE user_id = $1  AND souvenir_id = $2    
-                `, [
-                    id,
-                    souvenir.rows[0].id
-                ]);
-
-                const user = await connect.query(`
-                    SELECT * FROM tbl_users WHERE id = $1    
-                `, [id]);
-
-                return res.status(200).send({
-                    status: true,
-                    message: 'SUCCESS',
-                    result: {
-                        counter_location: userSouvenir.rows[0] ? userSouvenir.rows[0].location : null,
-                        user: {
-                            fullname: user.rows[0].fullname,
-                            email: user.rows[0].email,
-                            phone: user.rows[0].phone,
-                            company: user.rows[0].company_name,
-                        }
-                    }
-                });
-            } else {
+            if (checkSouvenir.rowCount === 0) {
+                await connect.query('ROLLBACK');
                 return res.status(403).send({
                     status: false,
                     message: 'You dont registered to any souvenir!',
                 });
             }
+
+            // Check if already claimed
+            if (checkSouvenir.rows[0].claimed) {
+                await connect.query('ROLLBACK');
+                return res.status(400).send({
+                    status: false,
+                    message: 'Souvenir already claimed!',
+                });
+            }
+
+            // Lock the souvenir row
+            const souvenir = await connect.query(`
+                SELECT * FROM tbl_souvenir WHERE id = $1 FOR UPDATE    
+            `, [checkSouvenir.rows[0].souvenir_id]);
+
+            // Update user souvenir claim status
+            await connect.query(`
+                UPDATE tbl_user_souvenir SET claimed = $1 WHERE id = $2    
+            `, [true, checkSouvenir.rows[0].id]);
+
+            // Increment total claim counter atomically
+            await connect.query(`
+                UPDATE tbl_souvenir SET total_claim = total_claim + 1 WHERE id = $1    
+            `, [souvenir.rows[0].id]);
+
+            // Get user info
+            const user = await connect.query(`
+                SELECT * FROM tbl_users WHERE id = $1    
+            `, [id]);
+
+            await connect.query('COMMIT');
+
+            return res.status(200).send({
+                status: true,
+                message: 'SUCCESS',
+                result: {
+                    counter_location: checkSouvenir.rows[0].location || null,
+                    user: {
+                        fullname: user.rows[0].fullname,
+                        email: user.rows[0].email,
+                        phone: user.rows[0].phone,
+                        company: user.rows[0].company_name,
+                    }
+                }
+            });
         } catch (e) {
+            await connect.query('ROLLBACK').catch(() => {});
+            console.error('Error in claim_souvenir:', e);
             return res.status(500).send({
                 status: false,
                 message: 'Server failure!',

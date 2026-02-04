@@ -129,8 +129,8 @@ module.exports = {
             }
 
             const check = await connect.query(`
-                SELECT * FROM tbl_programs WHERE id::TEXT = '${id}'    
-            `);
+                SELECT * FROM tbl_programs WHERE id = $1    
+            `, [id]);
 
             if (check.rowCount == 0) {
                 return res.status(403).send({
@@ -182,8 +182,8 @@ module.exports = {
             const { user_id, venue_gate, venue_seat } = req.body;
 
             const checkUser = await connect.query(`
-                SELECT * FROM tbl_users WHERE id::TEXT = '${user_id}'    
-            `);
+                SELECT * FROM tbl_users WHERE id = $1    
+            `, [user_id]);
 
             if (checkUser.rowCount == 0) {
                 return res.status(403).send({
@@ -570,6 +570,7 @@ LIMIT $2 OFFSET $3;
                     tbl_programs.end_time AS end_time,
                     tbl_programs.setting_layout AS setting_layout,
                     tbl_programs.image AS image, 
+                    tbl_programs.header_image AS header_image, 
                     tbl_programs.created_at AS created_at,
                     tbl_programs.access_pass AS access_pass,
                     tbl_programs.qr_data AS qr_data,

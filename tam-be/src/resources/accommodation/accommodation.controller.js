@@ -13,11 +13,13 @@ module.exports = {
             `, [id]);
 
             let where_query = ``;
+            let queryParams = [];
 
             if (user.rows[0].type == 'PANITIA') {
 
             } else {
-                where_query = `WHERE user_id::TEXT = '${id}'`;
+                where_query = `WHERE user_id = $1`;
+                queryParams = [id];
             }
 
             if (lang == 'id') {
@@ -74,7 +76,7 @@ module.exports = {
                 ON 
                     tbl_accommodation_information.accommodation_id=tbl_accommodation.id
                 ${where_query}
-            `,);
+            `, queryParams);
 
             return res.status(200).send({
                 status: true,
@@ -180,16 +182,20 @@ module.exports = {
             `, [id_accommodation]);
 
             const accommodationShuttle = await connect.query(`
-                SELECT 
-                    tbl_accommodation_shuttle.date AS date,
-                    json_agg(TO_CHAR(time, 'HH24:MI:SS')) AS times
-                FROM tbl_accommodation_shuttle
-                WHERE accommodation_id = $1    
-                GROUP BY 
-                    date
-                ORDER BY 
-                    date ASC
-            `, [id_accommodation]);
+                SELECT
+                    s.id,
+                    s.date,
+                    s.title,
+                    s.shuttle_available AS "shuttleAvailable",
+                    (
+                        SELECT json_agg(t.value ORDER BY t.value)
+                        FROM json_array_elements_text(s."time"::json) AS t(value)
+                    ) AS times
+                FROM tbl_accommodation_shuttle s
+                WHERE s.accommodation_id = $1
+                ORDER BY s.date ASC, s.created_at ASC;
+
+                `, [id_accommodation]);
 
 
             return res.status(200).send({

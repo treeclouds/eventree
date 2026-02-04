@@ -1,4 +1,5 @@
 const pool = require('../../config/connect');
+const axios = require('axios');
 
 module.exports = {
     get: async (req, res, next) => {
@@ -24,7 +25,8 @@ module.exports = {
                 SELECT 
                     tbl_news_gallery.id AS id,
                     ${lang_query}
-                    COALESCE(ARRAY_AGG(tbl_news_gallery_image.image) FILTER (WHERE tbl_news_gallery_image.image IS NOT NULL), ARRAY[]::text[]) AS images
+                    COALESCE(ARRAY_AGG(tbl_news_gallery_image.image) FILTER (WHERE tbl_news_gallery_image.image IS NOT NULL), ARRAY[]::text[]) AS images,
+                    COALESCE(ARRAY_AGG(tbl_news_gallery_image.thumbnail) FILTER (WHERE tbl_news_gallery_image.thumbnail IS NOT NULL), ARRAY[]::text[]) AS thumbnails
                 FROM 
                     tbl_user_program
                 INNER JOIN
@@ -94,7 +96,7 @@ module.exports = {
             `, [id]);
 
             const detail = await connect.query(`
-                SELECT 
+                SELECT
                     ${lang_query}
                     COUNT(tbl_news_gallery_image.id) AS total_image,
                     ARRAY(
@@ -103,8 +105,15 @@ module.exports = {
                         WHERE tbl_news_gallery_image.ng_id = tbl_news_gallery.id
                          ${category_query}
                         LIMIT $2 OFFSET $3
-                    ) AS images
-                FROM 
+                    ) AS images,
+                    ARRAY(
+                        SELECT thumbnail
+                        FROM tbl_news_gallery_image
+                        WHERE tbl_news_gallery_image.ng_id = tbl_news_gallery.id
+                         ${category_query}
+                        LIMIT $2 OFFSET $3
+                    ) AS thumbnails
+                FROM
                     tbl_news_gallery
                 LEFT JOIN tbl_news_gallery_image
                     ON tbl_news_gallery_image.ng_id = tbl_news_gallery.id
@@ -146,5 +155,34 @@ module.exports = {
             connect.release();
         }
     },
+    download: async (req, res) => {
+        try {
+            const { url } = req.query;
 
+            if (!url) {
+                return res.status(400).send("Image URL is required");
+            }
+
+            if (!url.startsWith('https://d2sohzqkgkge3s.cloudfront.net')) {
+                return res.status(403).send("Forbidden");
+            }
+
+            const response = await axios.get(url, {
+                responseType: 'arraybuffer',
+            });
+
+            const filename = url.split('/').pop() || 'image.jpg';
+
+            res.setHeader('Content-Type', response.headers['content-type'] || 'application/octet-stream');
+            res.setHeader(
+                'Content-Disposition',
+                `attachment; filename="${filename}"`
+            );
+
+            return res.send(response.data);
+        } catch (error) {
+            console.error("Download error:", error.message);
+            return res.status(500).send("Download failed");
+        }
+    }
 };
