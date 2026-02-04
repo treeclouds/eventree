@@ -3,276 +3,598 @@
 <div>
     <%-include("../partials/dashboard/navbar.ejs",{user:user})-%>
     <%-include("../partials/dashboard/sidebar.ejs")-%>
+    <style>
+        /* Shuttle Modal Styles */
+        .custom-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1050;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-modal-overlay.active {
+            display: flex;
+        }
+
+        .custom-modal {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .custom-modal-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .custom-modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+            line-height: 1;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .custom-modal-close:hover {
+            background-color: #f8f9fa;
+            color: #495057;
+        }
+
+        .custom-modal-body {
+            padding: 1.5rem;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .custom-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e9ecef;
+            gap: 0.5rem;
+        }
+
+        .custom-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .custom-btn-primary:hover {
+            background-color: #2563eb;
+        }
+
+        .custom-btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .custom-btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .custom-btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .datetime-input-group {
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+
+        .datetime-input-group i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            color: #6c757d;
+        }
+
+        .datetime-input-group input {
+            width: 100%;
+            padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            transition: border-color 0.2s;
+        }
+
+        .datetime-input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-text {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .text-danger {
+            color: #dc2626;
+        }
+        
+        /* Map Container */
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+        }
+    </style>
     <main>
-    <div class="p-4 sm:ml-64">
-      <div class="p-4 mt-14 ">
-          <div class="flex justify-between pb-5">
-              <h1 class="font-bold text-xl sm:text-2xl">Accommodation</h1>
-          </div>
-          
+        <!-- Shuttle Modal -->
+        <div id="shuttleModalOverlay" class="custom-modal-overlay">
+            <div class="custom-modal">
+                <div class="custom-modal-header">
+                    <h5 class="custom-modal-title" id="shuttleModalTitle">Add Shuttle</h5>
+                    <button type="button" class="custom-modal-close" onclick="closeShuttleModal()">&times;</button>
+                </div>
+                <div class="custom-modal-body">
+                    <input type="hidden" id="shuttle_edit_index" value="-1">
+                    
+                    <div class="mb-4">
+                        <label class="form-label" for="modal_shuttle_date">Date <span class="text-danger">*</span></label>
+                        <div class="datetime-input-group">
+                            <i class="fas fa-calendar-alt"></i>
+                            <input type="date" id="modal_shuttle_date" class="form-control" required>
+                        </div>
+                    </div>
 
-          <div class="w-full max-w-full p-4 bg-white rounded-lg  shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
-            <% if(data && id ) { %>
-          <form class="mx-auto" method="POST" onsubmit="updateAccommodation(event)" enctype="multipart/form-data" id="accommodation-forms">
-           <% } else { %>
-            <form class="mx-auto" method="POST" onsubmit="submitAccommodation(event)" enctype="multipart/form-data" id="accommodation-forms">
-            <% } %>
-            <div class="mb-5">
-                <label for="name" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Name<p class="text-red-500">*</p></label>
-                <input type="text" value="<%= data ? data.hotel_name : '' %>" name="name" id="name" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
-            </div>
-            <div class="mb-5">
-                <label for="address" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Address</label>
-                <input id="search-box" type="text" placeholder="Search for a location" class="mb-5 block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
-                <div id="map" class="mb-5"></div>
-                <input type="hidden" id="latitude" name="latitude" value="<%= data && id ? data.latitude : '' %>">
-                <input type="hidden" id="longitude" name="longitude" value="<%= data && id ? data.longitude : '' %>">
-            </div>
-            <div class="mb-5">
-                <textarea id="address"  rows="4" name="address" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with accommodation detailed address"><%= data && id  ? data.address : '' %></textarea>
-            </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="modal_shuttle_title">Route / Title <span class="text-danger">*</span></label>
+                        <input type="text" id="modal_shuttle_title" class="form-control" required>
+                    </div>
 
-            <div class="mb-5 flex">
-                <div class="w-2/3 mr-5">
-                    <label for="check_in" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check In</label>
-                    <div class="relative">
-                       
-                            <input type="datetime-local" id="check_in" name="check_in" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
-                            value="<%= data && id && data.check_in ? 
-                            (() => {
-                                const date = new Date(data.check_in);
-                                const pad = (num) => String(num).padStart(2, '0');
-                                return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-                            })() 
-                            : '00:00' 
-                        %>" required />
+                    <div class="mb-4">
+                        <label class="form-label" for="modal_shuttle_times">Times <span class="text-danger">*</span></label>
+                        <textarea id="modal_shuttle_times" rows="3" class="form-control" required
+                            placeholder="09:00&#10;09:45&#10;10:30 atau 17:20 - 17:35"></textarea>
+                        <div class="form-text">Enter one time per line or separate with commas. For time ranges, use format: "HH:MM - HH:MM"</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="modal_shuttle_available">Capacity <span class="text-danger">*</span></label>
+                        <input type="number" id="modal_shuttle_available" min="1" class="form-control" required>
                     </div>
                 </div>
-                <div class="w-2/3 ml-5">
-                    <label for="end-time" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check Out</label>
-                    <div class="relative">
-
-                            <input type="datetime-local" id="check_out" name="check_out" class="bg-gray-50 border leading-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" min="00:00" max="23:59" 
-                            value="<%= data && id && data.check_out ? 
-                            (() => {
-                                const date = new Date(data.check_out);
-                                const pad = (num) => String(num).padStart(2, '0');
-                                return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-                            })() 
-                            : '' 
-                        %>" required />
-                    </div>
-                </div>
-            </div>
-     
-            <div class="mb-5">
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="setting-layout">Image</label>
-                <input  name="images" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" id="images" type="file" multiple>
-                <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
-            </div>
-
-            <% if(data && data.image){ %>
-                <img src="/media?key=<%= data.image %>" alt="" class="w-20 h-20 mb-5">
-            <% } %>
-
-            <div id="accordion-collapse" data-accordion="collapse" class="pb-5">
-                <h2 id="accordion-collapse-heading-1">
-                  <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 rounded-t-xl focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-1" aria-expanded="true" aria-controls="accordion-collapse-body-1">
-                    <span>Notes & Instruction</span>
-                    <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
-                    </svg>
-                  </button>
-                </h2>
-                <div id="accordion-collapse-body-1" class="hidden" aria-labelledby="accordion-collapse-heading-1">
-                  <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700 dark:bg-gray-900">
-                    <div class="flex justify-between">
-                        <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Notes & Instructions</label>
-                        <button onclick="addNotes()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
-                    </div>
-                    <div class="mb-5">
-                        <label for="title_id" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title ID</label>
-                        <input type="text" name="title_id" id="title_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                    </div>
-        
-                    <div class="mb-5">
-                        <label for="title_en" class=" mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title EN</label>
-                        <input type="text"  name="title_en" id="title_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                    </div>
-        
-                    <div class="mb-5">
-                        <label for="description_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
-                        <textarea id="description_id"  rows="4" name="description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with notes & instruction in bahasa"></textarea>
-                    </div>
-        
-                    <div class="mb-5">
-                        <label for="description_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
-                        <textarea id="description_en"  rows="4" name="description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with notes & instruction in english"></textarea>
-                    </div>
-
-                    <div class="relative overflow-x-auto">
-                        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                <tr>
-                                    <th scope="col" class="px-6 py-3">
-                                        Title ID
-                                    </th>
-                                    <th scope="col" class="px-6 py-3">
-                                        Title EN
-                                    </th>
-                                    <th scope="col" class="px-6 py-3">
-                                        Description ID
-                                    </th>
-                                    <th scope="col" class="px-6 py-3">
-                                        Description EN
-                                    </th>
-                                    <th scope="col" class="px-6 py-3">
-                                        Action
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody id="accommodation-rules">
-                            
-                            </tbody>
-                        </table>
-                    </div>
-                  </div>
-                </div>
-                <h2 id="accordion-collapse-heading-2">
-                  <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-2" aria-expanded="false" aria-controls="accordion-collapse-body-2">
-                    <span>Shuttle Information</span>
-                    <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
-                    </svg>
-                  </button>
-                </h2>
-<div id="accordion-collapse-body-2" class="hidden" aria-labelledby="accordion-collapse-heading-2">
-  <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700">
-    <div class="flex justify-between">
-        <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Shuttle</label>
-        <button onclick="addShuttle()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
-    </div>
-    
-    <div class="mb-5">
-        <label for="shuttle_date" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date</label>
-        <div class="relative">
-            <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
-                <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M20 4a2 2 0 0 0-2-2h-2V1a1 1 0 0 0-2 0v1h-3V1a1 1 0 0 0-2 0v1H6V1a1 1 0 0 0-2 0v1H2a2 2 0 0 0-2 2v2h20V4ZM0 18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8H0v10Zm5-8h10a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z"/>
-                </svg>
-            </div>
-            <input id="shuttle_date" name="shuttle_date" type="date" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select shuttle date">
-        </div>
-    </div>
-    
-    <div class="mb-5">
-        <label for="shuttle_title" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Shuttle Route/Title</label>
-        <input type="text" id="shuttle_title" name="shuttle_title" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="e.g., Airport to Hotel Mulia">
-    </div>
-    
-    <div class="mb-5">
-        <label for="shuttle_times" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Shuttle Times (one per line or comma separated)</label>
-        <textarea id="shuttle_times" rows="4" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Enter times, one per line or comma separated&#10;Example:&#10;09:00&#10;09:45&#10;10:30&#10;Or: 17:20 - 17:35"></textarea>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-300">Enter one time per line or separate with commas. For time ranges, use format: "HH:MM - HH:MM"</p>
-    </div>
-    
-    <div class="mb-5">
-        <label for="shuttle_available" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Shuttle Available (Capacity)</label>
-        <input type="number" id="shuttle_available" name="shuttle_available" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="e.g., 16" min="1">
-    </div>
-    
-    <div class="relative overflow-x-auto mt-5">
-        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                <tr>
-                    <th scope="col" class="px-6 py-3">
-                        Date
-                    </th>
-                    <th scope="col" class="px-6 py-3">
-                        Title/Route
-                    </th>
-                    <th scope="col" class="px-6 py-3">
-                        Times
-                    </th>
-                    <th scope="col" class="px-6 py-3">
-                        Available
-                    </th>
-                    <th scope="col" class="px-6 py-3">
-                        Action
-                    </th>
-                </tr>
-            </thead>
-            <tbody id="shuttle-info">
-                <!-- Shuttle data will be populated here -->
-            </tbody>
-        </table>
-    </div>
-  </div>
-</div>
-                <h2 id="accordion-collapse-heading-3">
-                    <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-3" aria-expanded="true" aria-controls="accordion-collapse-body-3">
-                      <span>Information</span>
-                      <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
-                      </svg>
+                <div class="custom-modal-footer">
+                    <button type="button" class="custom-btn custom-btn-secondary" onclick="closeShuttleModal()">
+                        Cancel
                     </button>
-                  </h2>
-                  <div id="accordion-collapse-body-3" class="hidden" aria-labelledby="accordion-collapse-heading-3">
-                    <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700 dark:bg-gray-900">
-                      <div class="flex justify-between">
-                          <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Accommodation Detailed Information</label>
+                    <button type="button" class="custom-btn custom-btn-primary" onclick="saveShuttle()">
+                        <i class="fas fa-save me-1"></i>
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
 
-                      </div>
-                     
-          
-                      <div class="mb-5">
-                          <label for="information_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
-                          <textarea id="information_id"  rows="4" name="information_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with information in bahasa"><%= info? info.title_id : '' %></textarea>
-                      </div>
-          
-                      <div class="mb-5">
-                          <label for="information_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
-                          <textarea id="information_en"  rows="4" name="information_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with information in english"><%= info ? info.title_en:'' %></textarea>
-                      </div>
-  
-                      
-                    </div>
-                  </div>
-              </div>
+        <div class="p-4 sm:ml-64">
+            <div class="p-4 mt-14 ">
+                <div class="flex justify-between pb-5">
+                    <h1 class="font-bold text-xl sm:text-2xl">Accommodation</h1>
+                </div>
+                
+                <div class="w-full max-w-full p-4 bg-white rounded-lg shadow-lg sm:p-6 md:p-8 dark:bg-gray-800 dark:border-gray-700">
+                    <% if(data && id ) { %>
+                    <form class="mx-auto" method="POST" onsubmit="updateAccommodation(event)" enctype="multipart/form-data" id="accommodation-forms">
+                    <% } else { %>
+                    <form class="mx-auto" method="POST" onsubmit="submitAccommodation(event)" enctype="multipart/form-data" id="accommodation-forms">
+                    <% } %>
+                        <div class="mb-5">
+                            <label for="name" class="mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Name<p class="text-red-500">*</p></label>
+                            <input type="text" value="<%= data ? data.hotel_name : '' %>" name="name" id="name" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required>
+                        </div>
+                        <div class="mb-5">
+                            <label for="address" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Address</label>
+                            <input id="search-box" type="text" placeholder="Search for a location" class="mb-5 block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400">
+                            <div id="map" class="mb-5"></div>
+                            <input type="hidden" id="latitude" name="latitude" value="<%= data && id ? data.latitude : '' %>">
+                            <input type="hidden" id="longitude" name="longitude" value="<%= data && id ? data.longitude : '' %>">
+                        </div>
+                        <div class="mb-5">
+                            <textarea id="address" rows="4" name="address" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with accommodation detailed address"><%= data && id  ? data.address : '' %></textarea>
+                        </div>
 
-            <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
-          </form>
-    
-          </div> 
-      </div>
-    </div>
-  </main>
-  </div>
+                        <div class="mb-5 flex flex-col md:flex-row">
+                            <div class="w-full md:w-1/2 mb-4 md:mb-0 md:mr-2">
+                                <label for="check_in" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check In</label>
+                                <input type="datetime-local" id="check_in" name="check_in" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" 
+                                    value="<%= data && id && data.check_in ? 
+                                        (() => {
+                                            const date = new Date(data.check_in);
+                                            const pad = (num) => String(num).padStart(2, '0');
+                                            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+                                        })() 
+                                        : '' 
+                                    %>" required />
+                            </div>
+                            <div class="w-full md:w-1/2 md:ml-2">
+                                <label for="check_out" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check Out</label>
+                                <input type="datetime-local" id="check_out" name="check_out" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" 
+                                    value="<%= data && id && data.check_out ? 
+                                        (() => {
+                                            const date = new Date(data.check_out);
+                                            const pad = (num) => String(num).padStart(2, '0');
+                                            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+                                        })() 
+                                        : '' 
+                                    %>" required />
+                            </div>
+                        </div>
+                
+                        <div class="mb-5">
+                            <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white" for="setting-layout">Image</label>
+                            <input name="images" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" aria-describedby="setting_layout_help" id="images" type="file" multiple>
+                            <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="setting_layout_help">Supported formats: JPG and PNG.</div>
+                        </div>
 
-  <script>
+                        <% if(data && data.image){ %>
+                            <img src="/media?key=<%= data.image %>" alt="" class="w-20 h-20 mb-5">
+                        <% } %>
+
+                        <div id="accordion-collapse" data-accordion="collapse" class="pb-5">
+                            <h2 id="accordion-collapse-heading-1">
+                                <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 rounded-t-xl focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-1" aria-expanded="true" aria-controls="accordion-collapse-body-1">
+                                    <span>Notes & Instruction</span>
+                                    <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
+                                    </svg>
+                                </button>
+                            </h2>
+                            <div id="accordion-collapse-body-1" class="hidden" aria-labelledby="accordion-collapse-heading-1">
+                                <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700 dark:bg-gray-900">
+                                    <div class="flex justify-between">
+                                        <label for="rules_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Notes & Instructions</label>
+                                        <button onclick="addNotes()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Add +</button>
+                                    </div>
+                                    <div class="mb-5">
+                                        <label for="title_id" class="mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title ID</label>
+                                        <input type="text" name="title_id" id="title_id" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                    </div>
+                    
+                                    <div class="mb-5">
+                                        <label for="title_en" class="mb-2 text-sm font-medium text-gray-900 dark:text-white flex">Title EN</label>
+                                        <input type="text" name="title_en" id="title_en" class="block w-full p-2 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 text-xs focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                    </div>
+                    
+                                    <div class="mb-5">
+                                        <label for="description_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
+                                        <textarea id="description_id" rows="4" name="description_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with notes & instruction in bahasa"></textarea>
+                                    </div>
+                    
+                                    <div class="mb-5">
+                                        <label for="description_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
+                                        <textarea id="description_en" rows="4" name="description_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with notes & instruction in english"></textarea>
+                                    </div>
+
+                                    <div class="relative overflow-x-auto">
+                                        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                                            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                <tr>
+                                                    <th scope="col" class="px-6 py-3">Title ID</th>
+                                                    <th scope="col" class="px-6 py-3">Title EN</th>
+                                                    <th scope="col" class="px-6 py-3">Description ID</th>
+                                                    <th scope="col" class="px-6 py-3">Description EN</th>
+                                                    <th scope="col" class="px-6 py-3">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="accommodation-rules"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h2 id="accordion-collapse-heading-2">
+                                <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-2" aria-expanded="false" aria-controls="accordion-collapse-body-2">
+                                    <span>Shuttle Information</span>
+                                    <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
+                                    </svg>
+                                </button>
+                            </h2>
+                            <div id="accordion-collapse-body-2" class="hidden" aria-labelledby="accordion-collapse-heading-2">
+                                <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700">
+                                    <div class="flex justify-between mb-5">
+                                        <label class="block text-sm font-medium text-gray-900 dark:text-white">Shuttle Schedule</label>
+                                        <button onclick="openAddShuttleModal()" type="button" class="text-white h-10 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+                                            Add Shuttle +
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="relative overflow-x-auto mt-5">
+                                        <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                                            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                <tr>
+                                                    <th scope="col" class="px-6 py-3">Date</th>
+                                                    <th scope="col" class="px-6 py-3">Title/Route</th>
+                                                    <th scope="col" class="px-6 py-3">Times</th>
+                                                    <th scope="col" class="px-6 py-3">Available</th>
+                                                    <th scope="col" class="px-6 py-3">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="shuttle-info"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h2 id="accordion-collapse-heading-3">
+                                <button type="button" class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-gray-500 border border-b-0 border-gray-200 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 dark:border-gray-700 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 gap-3" data-accordion-target="#accordion-collapse-body-3" aria-expanded="true" aria-controls="accordion-collapse-body-3">
+                                    <span>Information</span>
+                                    <svg data-accordion-icon class="w-3 h-3 rotate-180 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5"/>
+                                    </svg>
+                                </button>
+                            </h2>
+                            <div id="accordion-collapse-body-3" class="hidden" aria-labelledby="accordion-collapse-heading-3">
+                                <div class="p-5 border border-b-0 border-gray-200 dark:border-gray-700 dark:bg-gray-900">
+                                    <div class="mb-5">
+                                        <label for="information_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
+                                        <textarea id="information_id" rows="4" name="information_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with information in bahasa"><%= info? info.title_id : '' %></textarea>
+                                    </div>
+                    
+                                    <div class="mb-5">
+                                        <label for="information_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
+                                        <textarea id="information_en" rows="4" name="information_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with information in english"><%= info ? info.title_en:'' %></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Submit</button>
+                    </form>
+                </div> 
+            </div>
+        </div>
+    </main>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script>
     let index = 0;
     let notes = [];
     let shuttle = [];
 
-   async function submitAccommodation(e) {
+    // Modal Functions
+    function openAddShuttleModal() {
+        document.getElementById('shuttleModalTitle').innerText = 'Add Shuttle';
+        document.getElementById('shuttle_edit_index').value = -1;
+        clearShuttleModal();
+        document.getElementById('shuttleModalOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeShuttleModal() {
+        document.getElementById('shuttleModalOverlay').classList.remove('active');
+        document.body.style.overflow = 'auto';
+        clearShuttleModal();
+    }
+
+    function clearShuttleModal() {
+        document.getElementById('modal_shuttle_date').value = '';
+        document.getElementById('modal_shuttle_title').value = '';
+        document.getElementById('modal_shuttle_times').value = '';
+        document.getElementById('modal_shuttle_available').value = '';
+        document.getElementById('shuttle_edit_index').value = -1;
+    }
+
+    function saveShuttle() {
+        const date = document.getElementById('modal_shuttle_date').value;
+        const title = document.getElementById('modal_shuttle_title').value;
+        const timesRaw = document.getElementById('modal_shuttle_times').value;
+        const available = document.getElementById('modal_shuttle_available').value;
+        const editIndex = parseInt(document.getElementById('shuttle_edit_index').value);
+
+        if (!date || !title || !timesRaw || !available) {
+            Swal.fire({
+                toast: true,
+                icon: 'error',
+                title: 'All fields are required',
+                position: 'top-end',
+                timer: 3000,
+                showConfirmButton: false
+            });
+            return;
+        }
+
+        const times = timesRaw.includes('\n')
+            ? timesRaw.split('\n').map(t => t.trim()).filter(Boolean)
+            : timesRaw.split(',').map(t => t.trim()).filter(Boolean);
+
+        const shuttleData = {
+            date,
+            title,
+            times,
+            shuttleAvailable: parseInt(available)
+        };
+
+        if (editIndex >= 0) {
+            shuttle[editIndex] = shuttleData;
+        } else {
+            shuttle.push(shuttleData);
+        }
+
+        renderShuttleTable();
+        closeShuttleModal();
+        
+        Swal.fire({
+            toast: true,
+            icon: 'success',
+            title: editIndex >= 0 ? 'Shuttle updated!' : 'Shuttle added!',
+            position: 'top-end',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    }
+
+    function editShuttle(index) {
+        const s = shuttle[index];
+        document.getElementById('shuttleModalTitle').innerText = 'Edit Shuttle';
+        document.getElementById('shuttle_edit_index').value = index;
+        document.getElementById('modal_shuttle_date').value = s.date;
+        document.getElementById('modal_shuttle_title').value = s.title;
+        document.getElementById('modal_shuttle_times').value = s.times.join('\n');
+        document.getElementById('modal_shuttle_available').value = s.shuttleAvailable;
+        document.getElementById('shuttleModalOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function removeShuttleItem(index) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, remove it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                shuttle.splice(index, 1);
+                renderShuttleTable();
+                Swal.fire(
+                    'Removed!',
+                    'Shuttle has been removed.',
+                    'success'
+                );
+            }
+        });
+    }
+
+    function renderShuttleTable() {
+        const tbody = document.getElementById('shuttle-info');
+        tbody.innerHTML = '';
+        
+        if (shuttle.length === 0) {
+            tbody.innerHTML = `
+                <tr class="bg-white dark:bg-gray-800">
+                    <td colspan="5" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
+                        No shuttle schedules added yet.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        shuttle.forEach((shuttleItem, index) => {
+            const row = document.createElement('tr');
+            row.className = 'bg-white dark:bg-gray-800 border-b dark:border-gray-700';
+            row.innerHTML = `
+                <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                    ${formatDate(shuttleItem.date)}
+                </td>
+                <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                    ${shuttleItem.title}
+                </td>
+                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                    ${shuttleItem.times.map(time => `<div class="mb-1">${time}</div>`).join('')}
+                </td>
+                <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                    ${shuttleItem.shuttleAvailable}
+                </td>
+                <td class="px-6 py-4">
+                    <button type="button" onclick="editShuttle(${index})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
+                    <button type="button" onclick="removeShuttleItem(${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    }
+
+    // Accommodation Functions
+    async function submitAccommodation(e) {
         e.preventDefault();
         try {
             const form = document.getElementById('accommodation-forms');
             const formData = new FormData(form);
             
-            // Validate notes array before adding to form data
-            if (notes && notes.length > 0) {
-                formData.append('notes', JSON.stringify(notes));
-            } else {
-                formData.append('notes', JSON.stringify([]));
-            }
-            
-            // Validate shuttle array before adding to form data
-            if (shuttle && shuttle.length > 0) {
-                formData.append('shuttle', JSON.stringify(shuttle));
-            } else {
-                formData.append('shuttle', JSON.stringify([]));
-            }
+            formData.append('notes', JSON.stringify(notes));
+            formData.append('shuttle', JSON.stringify(shuttle));
 
             const response = await fetch('/accommodation-dash/create',{
                 method:'POST',
@@ -311,68 +633,18 @@
         }
     }
 
-   async function updateAccommodation(e) {
+    async function updateAccommodation(e) {
         e.preventDefault();
         try {
             const form = document.getElementById('accommodation-forms');
             const formData = new FormData(form);
 
-            // Validate required fields
-            const name = formData.get('name');
-            if (!name) {
-                throw new Error('Name is required');
-            }
-
-            // Clear existing arrays before adding current form data
-            notes = [];
-            shuttle = [];
-
-            // Get all note rows from the table
-            const notesTable = document.getElementById('accommodation-rules');
-            const noteRows = notesTable.getElementsByTagName('tr');
-            for (let i = 0; i < noteRows.length; i++) {
-                const cells = noteRows[i].getElementsByTagName('th');
-                if (cells.length >= 4) {
-                    notes.push({
-                        titleId: cells[0].textContent.trim(),
-                        titleEn: cells[1].textContent.trim(),
-                        descriptionId: cells[2].textContent.trim(),
-                        descriptionEn: cells[3].textContent.trim()
-                    });
-                }
-            }
-
-            // Get all shuttle rows from the table - UPDATED FOR NEW FORMAT
-            const shuttleTable = document.getElementById('shuttle-info');
-            const shuttleRows = shuttleTable.getElementsByTagName('tr');
-            for (let i = 0; i < shuttleRows.length; i++) {
-                const cells = shuttleRows[i].getElementsByTagName('th');
-                if (cells.length >= 4) {
-                    const date = cells[0].textContent.trim();
-                    const title = cells[1].textContent.trim();
-                    // Extract times from div elements in the third cell
-                    const timeDivs = cells[2].querySelectorAll('div');
-                    const times = Array.from(timeDivs).map(div => div.textContent.trim());
-                    const shuttleAvailable = parseInt(cells[3].textContent.trim());
-                    
-                    shuttle.push({
-                        date: date,
-                        title: title,
-                        times: times,
-                        shuttleAvailable: shuttleAvailable
-                    });
-                }
-            }
-
-            // Add arrays to formData
             formData.append('notes', JSON.stringify(notes));
             formData.append('shuttle', JSON.stringify(shuttle));
 
-            // Get information fields
             const information_id = formData.get('information_id');
             const information_en = formData.get('information_en');
 
-            // Add information to formData if present
             if (information_id || information_en) {
                 formData.append('information', JSON.stringify({
                     title_id: information_id || '',
@@ -418,217 +690,8 @@
         }
     }
 
-    function addShuttle() {
-        const date = document.getElementById('shuttle_date').value;
-        const title = document.getElementById('shuttle_title').value;
-        const timesInput = document.getElementById('shuttle_times').value;
-        const shuttleAvailable = document.getElementById('shuttle_available').value;
-        
-        // Validate inputs
-        if (!date || !title || !timesInput || !shuttleAvailable) {
-            Swal.fire({
-                toast: true,
-                timerProgressBar: true,
-                title: 'Error',
-                text: 'All shuttle fields are required!',
-                icon: 'error',
-                position: "top-end",
-                showConfirmButton: false,
-                timer: 3000,
-            });
-            return;
-        }
-        
-        // Parse times (split by new lines or commas)
-        let times = [];
-        if (timesInput.includes('\n')) {
-            times = timesInput.split('\n')
-                .map(time => time.trim())
-                .filter(time => time.length > 0);
-        } else if (timesInput.includes(',')) {
-            times = timesInput.split(',')
-                .map(time => time.trim())
-                .filter(time => time.length > 0);
-        } else {
-            times = [timesInput.trim()];
-        }
-        
-        // Create shuttle object
-        const shuttleObj = {
-            date: date,
-            title: title,
-            times: times,
-            shuttleAvailable: parseInt(shuttleAvailable)
-        };
-        
-        // Add to shuttle array
-        shuttle.push(shuttleObj);
-        
-        // Update table
-        renderShuttleTable();
-        
-        // Clear form
-        clearShuttleForm();
-    }
-
-    function clearShuttleForm() {
-        document.getElementById('shuttle_date').value = '';
-        document.getElementById('shuttle_title').value = '';
-        document.getElementById('shuttle_times').value = '';
-        document.getElementById('shuttle_available').value = '';
-    }
-
-    function renderShuttleTable() {
-        const tbody = document.getElementById('shuttle-info');
-        tbody.innerHTML = '';
-        
-        shuttle.forEach((shuttleItem, index) => {
-            const row = document.createElement('tr');
-            row.className = 'bg-white dark:bg-gray-800';
-            row.innerHTML = `
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${formatDate(shuttleItem.date)}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${shuttleItem.title}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 dark:text-white">
-                    ${shuttleItem.times.map(time => `<div class="mb-1">${time}</div>`).join('')}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${shuttleItem.shuttleAvailable}
-                </th>
-                <td class="px-6 py-4">
-                    <button type="button" onclick="editShuttle(${index})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
-                    <button type="button" onclick="removeShuttleItem(${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                </td>
-            `;
-            tbody.appendChild(row);
-        });
-    }
-
-    function formatDate(dateString) {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
-    }
-
-    function editShuttle(index) {
-        const shuttleItem = shuttle[index];
-        
-        // Fill form with shuttle data
-        document.getElementById('shuttle_date').value = shuttleItem.date;
-        document.getElementById('shuttle_title').value = shuttleItem.title;
-        document.getElementById('shuttle_times').value = shuttleItem.times.join('\n');
-        document.getElementById('shuttle_available').value = shuttleItem.shuttleAvailable;
-        
-        // Remove from array
-        shuttle.splice(index, 1);
-        
-        // Update table
-        renderShuttleTable();
-    }
-
-    function removeShuttleItem(index) {
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "You won't be able to revert this!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, remove it!'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                shuttle.splice(index, 1);
-                renderShuttleTable();
-                Swal.fire(
-                    'Removed!',
-                    'Shuttle has been removed.',
-                    'success'
-                );
-            }
-        });
-    }
-
-    // Update getShuttle function to handle new format
-    async function getShuttle() {
-        shuttle = [];
-        
-        const response = await fetch('/accommodation-dash/get-shuttle/<%= data && id ? id : '' %>', {
-            method: 'GET'
-        });
-
-        const responseData = await response.json();
-        const tbody = document.getElementById('shuttle-info');
-        tbody.innerHTML = '';
-
-        if (responseData.result && responseData.result.length > 0) {
-            for (let i = 0; i < responseData.result.length; i++) {
-                const e = responseData.result[i];
-                shuttle.push({
-                    date: e.date,
-                    title: e.title,
-                    times: e.times,
-                    shuttleAvailable: e.shuttleAvailable
-                });
-            }
-        }
-        
-        renderShuttleTable();
-    }
-
-    async function getInstruction() {
-        // Clear existing notes before fetching
-        notes = [];
-        index = 0;
-        
-        const response = await fetch('/accommodation-dash/get-notes-instruction/<%= data && id ? id : '' %>', {
-            method: 'GET'
-        });
-        const responseData = await response.json();
-        const tbody = document.getElementById('accommodation-rules');
-        tbody.innerHTML = ''; // Clear existing table content
-
-        if (responseData.result && responseData.result.length > 0) {
-            for (let i = 0; i < responseData.result.length; i++) {
-                const e = responseData.result[i];
-                notes.push({
-                    titleId: e.title_id,
-                    titleEn: e.title_en,
-                    descriptionId: e.description_id,
-                    descriptionEn: e.description_en
-                });
-                tbody.innerHTML += `<tr class="bg-white dark:bg-gray-800">
-                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${e.title_id}
-                    </th>
-                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${e.title_en}
-                    </th>
-                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${e.description_id}
-                    </th>
-                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${e.description_en}
-                    </th>
-                    <td class="px-6 py-4">
-                        <button type="button" onclick="editNote(${index})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
-                        <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                    </td>
-                </tr>`;
-                index++;
-            }
-        }
-    }
-
-    if('<%-id%>' != '') {
-        getInstruction();
-        getShuttle();
-    }
+    // Notes Functions
+    let editingNoteIndex = -1;
 
     function addNotes() {
         if (editingNoteIndex !== -1) {
@@ -641,7 +704,6 @@
         var descriptionId = $('#description_id').val();
         var descriptionEn = $('#description_en').val();
 
-        // Add validation
         if (!titleId || !titleEn || !descriptionId || !descriptionEn) {
             Swal.fire({
                 toast: true,
@@ -656,7 +718,6 @@
             return;
         }
 
-        // Create the note object
         const note = {
             titleId: titleId.trim(),
             titleEn: titleEn.trim(),
@@ -665,37 +726,13 @@
         };
 
         notes.push(note);
-        const tbody = document.getElementById('accommodation-rules');
+        renderNotesTable();
         
-        tbody.innerHTML += `
-            <tr class="bg-white dark:bg-gray-800">
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${note.titleId}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${note.titleEn}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${note.descriptionId}
-                </th>
-                <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${note.descriptionEn}
-                </th>
-                <td class="px-6 py-4">
-                    <button type="button" onclick="editNote(${notes.length - 1})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
-                    <button type="button" onclick="removeRow(this,${notes.length - 1})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-                </td>
-            </tr>`;
-        
-        index++;
-
-        // Clear the form fields after successful addition
         $('#title_id').val('');
         $('#title_en').val('');
         $('#description_id').val('');
         $('#description_en').val('');
 
-        // Show success message
         Swal.fire({
             toast: true,
             timerProgressBar: true,
@@ -708,24 +745,19 @@
         });
     }
 
-    let editingNoteIndex = -1;
-
     function editNote(index) {
         editingNoteIndex = index;
         const note = notes[index];
         
-        // Fill the form with existing data
         $('#title_id').val(note.titleId);
         $('#title_en').val(note.titleEn);
         $('#description_id').val(note.descriptionId);
         $('#description_en').val(note.descriptionEn);
         
-        // Change the Add button to Update
         const addButton = document.querySelector('button[onclick="addNotes()"]');
         addButton.textContent = 'Update';
         addButton.onclick = function() { updateNote(index); };
         
-        // Show cancel button if not already shown
         if (!document.getElementById('cancelNoteEdit')) {
             const cancelButton = document.createElement('button');
             cancelButton.id = 'cancelNoteEdit';
@@ -740,18 +772,17 @@
     function cancelNoteEdit() {
         editingNoteIndex = -1;
         
-        // Clear form
         $('#title_id').val('');
         $('#title_en').val('');
         $('#description_id').val('');
         $('#description_en').val('');
         
-        // Reset Add button
         const addButton = document.querySelector('button[onclick="updateNote()"]');
-        addButton.textContent = 'Add +';
-        addButton.onclick = addNotes;
+        if (addButton) {
+            addButton.textContent = 'Add +';
+            addButton.onclick = addNotes;
+        }
         
-        // Remove cancel button
         const cancelButton = document.getElementById('cancelNoteEdit');
         if (cancelButton) {
             cancelButton.remove();
@@ -764,7 +795,6 @@
         const descriptionId = $('#description_id').val();
         const descriptionEn = $('#description_en').val();
 
-        // Validate inputs
         if (!titleId || !titleEn || !descriptionId || !descriptionEn) {
             Swal.fire({
                 toast: true,
@@ -779,7 +809,6 @@
             return;
         }
 
-        // Update the note
         notes[index] = {
             titleId: titleId.trim(),
             titleEn: titleEn.trim(),
@@ -787,32 +816,9 @@
             descriptionEn: descriptionEn.trim()
         };
 
-        // Update the table row
-        const tbody = document.getElementById('accommodation-rules');
-        const rows = tbody.getElementsByTagName('tr');
-        rows[index].innerHTML = `
-            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${titleId}
-            </th>
-            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${titleEn}
-            </th>
-            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${descriptionId}
-            </th>
-            <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                ${descriptionEn}
-            </th>
-            <td class="px-6 py-4">
-                <button type="button" onclick="editNote(${index})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
-                <button type="button" onclick="removeRow(this,${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
-            </td>
-        `;
-
-        // Clear form and reset buttons
+        renderNotesTable();
         cancelNoteEdit();
 
-        // Show success message
         Swal.fire({
             toast: true,
             timerProgressBar: true,
@@ -825,31 +831,108 @@
         });
     }
 
-    function removeRow(button, index) {
-        const row = button.parentElement.parentElement;
-        
-        // Remove the item and clean up the array
-        notes = notes.filter((_, i) => i !== index);
-        
-        // Remove the row from the table
-        row.remove();
-        
-        // Update all remaining row indices
-        const tbody = document.getElementById('accommodation-rules');
-        const rows = tbody.getElementsByTagName('tr');
-        for (let i = 0; i < rows.length; i++) {
-            const removeButton = rows[i].querySelector('button');
-            if (removeButton && removeButton.getAttribute('onclick')) {
-                removeButton.setAttribute('onclick', `removeRow(this,${i})`);
+    function removeNote(index) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, remove it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                notes.splice(index, 1);
+                renderNotesTable();
+                Swal.fire(
+                    'Removed!',
+                    'Note has been removed.',
+                    'success'
+                );
             }
-        }
-        
-        index = notes.length;
-        
-        console.log('Removed note at index:', index);
-        console.log('Current notes array:', notes);
+        });
     }
 
+    function renderNotesTable() {
+        const tbody = document.getElementById('accommodation-rules');
+        tbody.innerHTML = '';
+        
+        if (notes.length === 0) {
+            tbody.innerHTML = `
+                <tr class="bg-white dark:bg-gray-800">
+                    <td colspan="5" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
+                        No notes added yet.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        notes.forEach((note, index) => {
+            const row = document.createElement('tr');
+            row.className = 'bg-white dark:bg-gray-800 border-b dark:border-gray-700';
+            row.innerHTML = `
+                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                    ${note.titleId}
+                </td>
+                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                    ${note.titleEn}
+                </td>
+                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                    ${note.descriptionId}
+                </td>
+                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                    ${note.descriptionEn}
+                </td>
+                <td class="px-6 py-4">
+                    <button type="button" onclick="editNote(${index})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>
+                    <button type="button" onclick="removeNote(${index})" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    async function getShuttle() {
+        const response = await fetch('/accommodation-dash/get-shuttle/<%= data && id ? id : '' %>', {
+            method: 'GET'
+        });
+
+        const responseData = await response.json();
+        shuttle = [];
+
+        if (responseData.result && responseData.result.length > 0) {
+            shuttle = responseData.result.map(e => ({
+                date: e.date,
+                title: e.title,
+                times: e.times,
+                shuttleAvailable: e.shuttleAvailable
+            }));
+        }
+        
+        renderShuttleTable();
+    }
+
+    async function getInstruction() {
+        const response = await fetch('/accommodation-dash/get-notes-instruction/<%= data && id ? id : '' %>', {
+            method: 'GET'
+        });
+        const responseData = await response.json();
+        notes = [];
+
+        if (responseData.result && responseData.result.length > 0) {
+            notes = responseData.result.map(e => ({
+                titleId: e.title_id,
+                titleEn: e.title_en,
+                descriptionId: e.description_id,
+                descriptionEn: e.description_en
+            }));
+        }
+        
+        renderNotesTable();
+    }
+
+    // Map Functions (Original from first code - UNCHANGED)
     let map;
     let marker;
     let autocomplete;
@@ -874,13 +957,15 @@
             }
 
             // Update the map and marker with the new location
-            map.setCenter(newLocation);
-            map.setZoom(15);
-            marker.setPosition(newLocation);
+            if (map && marker) {
+                map.setCenter(newLocation);
+                map.setZoom(15);
+                marker.setPosition(newLocation);
 
-            // Initialize hidden inputs with location values
-            document.getElementById('latitude').value = newLocation.lat;
-            document.getElementById('longitude').value = newLocation.lng;
+                // Initialize hidden inputs with location values
+                document.getElementById('latitude').value = newLocation.lat;
+                document.getElementById('longitude').value = newLocation.lng;
+            }
         }, 2000);
 
         // Initialize map
@@ -944,4 +1029,27 @@
     
     // Load the map
     window.onload = initMap;
-  </script>
+
+    // Initialize other functions
+    document.addEventListener('DOMContentLoaded', function() {
+        // Close modal when clicking outside
+        document.getElementById('shuttleModalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeShuttleModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('shuttleModalOverlay').classList.contains('active')) {
+                closeShuttleModal();
+            }
+        });
+
+        // Load data if editing
+        if('<%-id%>' != '') {
+            getInstruction();
+            getShuttle();
+        }
+    });
+</script>
