@@ -317,6 +317,43 @@ module.exports = {
             connect.release();
         }
     },
+    updateSpouseConfirmation: async (req, res, next) => {
+        const connect = await pool.connect();
+        try {
+            const { spouse_id, confirmation_spouse } = req.body;
+            const { id } = req.user;
+
+            const checkSpouse = await connect.query(`
+                SELECT * FROM tbl_users WHERE id::TEXT = $1 AND parent_user::TEXT = $2
+            `, [spouse_id, id]);
+
+            if (checkSpouse.rowCount == 0) {
+                return res.status(403).send({
+                    status: false,
+                    message: "Spouse not found or does not belong to you!",
+                });
+            }
+
+            await connect.query(`
+                UPDATE tbl_users
+                SET confirmation_spouse = $1
+                WHERE id::TEXT = $2
+            `, [confirmation_spouse, id]);
+
+            return res.status(200).send({
+                status: true,
+                message: "Spouse confirmation updated successfully",
+            });
+        } catch (e) {
+            console.log(e);
+            return res.status(500).send({
+                status: false,
+                message: "Server failure!",
+            });
+        } finally {
+            connect.release();
+        }
+    },
     getHomeOthers: async (req, res, next) => {
         const connect = await pool.connect();
         try {

@@ -20,7 +20,7 @@ import { useRouter } from "next/router";
 import Button from "@/components/Button";
 import WarningSpouse from "../WarningSpouse";
 import Cookies from "universal-cookie";
-import { fetchUserProfile, inviteSpouse } from "@/services/api";
+import { fetchUserProfile, inviteSpouse, updateSpouseConfirmation } from "@/services/api";
 
 const SpouseComponent = () => {
   const [activeDrawer, setActiveDrawer] = useState(null);
@@ -100,19 +100,20 @@ const SpouseComponent = () => {
   };
 
   const handleSendInvitation = async () => {
-    if (selectedAttend === "attend") {
-      try {
-        setIsLoading(true);
+    try {
+      setIsLoading(true);
+      const confirmationSpouse = selectedAttend === "attend" ? "Yes" : "No";
+      await updateSpouseConfirmation(spouseData?.id, confirmationSpouse);
+      if (selectedAttend === "attend") {
         await inviteSpouse(spouseData?.id);
         setAttendMessage(true);
-      } catch (error) {
-        console.error("Error sending invitation:", error);
-      } finally {
-        setIsLoading(false);
+      } else {
+        router.push("/mealplan");
       }
-    } else {
-      // If not attending, just continue to meal plan
-      router.push("/mealplan");
+    } catch (error) {
+      console.error("Error processing spouse confirmation:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
   const handleWhatapp = () => {

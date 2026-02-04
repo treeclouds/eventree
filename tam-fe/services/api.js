@@ -155,6 +155,24 @@ export const inviteSpouse = async (spouseId) => {
   }
 };
 
+export const updateSpouseConfirmation = async (spouseId, confirmationSpouse) => {
+  try {
+    return await apiClient("/user/update-spouse-confirmation", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        spouse_id: spouseId,
+        confirmation_spouse: confirmationSpouse,
+      }),
+    });
+  } catch (error) {
+    console.error("Error updating spouse confirmation:", error);
+    throw error;
+  }
+};
+
 export const fetchMyProgramList = async () => {
   try {
     return await apiClient("/programs/my-program", {
