@@ -11,7 +11,7 @@ export const WrapperCard = styled.div`
   cursor: pointer;
   overflow: hidden;
 
-  /* IMAGE */
+  /* IMAGE BASE */
   background-image: url(${({ bgImage }) => bgImage});
   background-size: cover;
   background-position: center;
@@ -20,7 +20,7 @@ export const WrapperCard = styled.div`
   flex-direction: column;
   justify-content: space-between;
 
-  /* ===== FULL VIGNETTE (NO INSET, NO GAP) ===== */
+  /* ===== LAYER 1: VIGNETTE DARK (BAWAH) ===== */
   &::after {
     content: "";
     position: absolute;
@@ -28,37 +28,15 @@ export const WrapperCard = styled.div`
     border-radius: inherit;
     pointer-events: none;
     z-index: 1;
-
-    background:
-      radial-gradient(
-        circle at center,
-        rgba(0, 0, 0, 0) 40%,
-        rgba(0, 0, 0, 0.55) 100%
-      ),
-      linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0.25) 0%,
-        rgba(0, 0, 0, 0.45) 45%,
-        rgba(0, 0, 0, 0.8) 100%
-      );
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 30%,
+      rgba(0, 0, 0, 0.4) 60%,
+      rgba(0, 0, 0, 0.8) 100%
+    );
   }
 
-
-
-    &.finished {
-    cursor: default;
-
-    /* Abu-abuin image */
-    filter: grayscale(100%) brightness(1);
-
-    /* Badge finished tetap jelas */
-    .badge-finished {
-      background: rgba(0, 0, 0, 0.2);
-    }
-  }
-
-
-  /* ===== TOP-LEFT CORNER SEPARATOR (SMOOTH BROKEN) ===== */
+  /* ===== LAYER 2: WHITE OVERLAY (TOP-LEFT) - SESUAI FIGMA ===== */
   &::before {
     content: "";
     position: absolute;
@@ -66,42 +44,33 @@ export const WrapperCard = styled.div`
     border-radius: inherit;
     pointer-events: none;
     z-index: 2;
-
     background: linear-gradient(
       135deg,
-      rgba(255,255,255,0.18) 0%,
-      rgba(255,255,255,0.10) 5%,
-      rgba(255,255,255,0.1) 70%,
-      rgba(255,255,255,0.1) 100%
+      rgba(255, 255, 255, 0.6) 0%,
+      rgba(255, 255, 255, 0.2) 25%,
+      rgba(255, 255, 255, 0) 60%
     );
-
-    clip-path: polygon(
-      29% 0,
-      100% 0,
-      100% 20%,
-      100% 80%,
-      100% 100%,
-      0 100%,
-      0% 80%,
-      0 45%
-    );
-
-    filter: blur(6px);
-    opacity: 0.8;
+    mix-blend-mode: overlay; 
   }
 
   &.no-clip::before {
-    clip-path: none;
-    filter: none;      /* optional: biar clean */
-    opacity: 0;        /* optional: ilang total */
+    opacity: 0;
   }
-
-
 
   /* CONTENT ABOVE EFFECT */
   > * {
     position: relative;
     z-index: 3;
+  }
+
+  /* STATUS: FINISHED */
+  &.finished {
+    cursor: default;
+    filter: grayscale(100%) brightness(1); /* Sesuai kode awal Anda */
+
+    .badge-finished {
+      background: rgba(0, 0, 0, 0.2); /* Sesuai kode awal Anda */
+    }
   }
 
   &.disabled {
@@ -130,32 +99,8 @@ export const WrapperCard = styled.div`
     }
   }
 
-  /* CONTENT */
-  .content {
-    margin-top: auto;
-    margin-bottom: 14px;
-  }
-
-
-  .title {
-    font-size: 24px;
-    font-weight: 300;
-    line-height: 1.2;
-    margin-bottom: 8px;
-  }
-
-  .location {
-    font-size: 14px;
-    opacity: 0.9;
-
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-
-    width: 100%;
-  }
-    
-.badge-finished {
+  /* BADGE FINISHED (KODE AWAL ANDA - TIDAK DIRUBAH) */
+  .badge-finished {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -175,14 +120,34 @@ export const WrapperCard = styled.div`
     }
   }
 
+  /* CONTENT AREA */
+  .content {
+    margin-top: auto;
+    margin-bottom: 14px;
+  }
 
-  /* FOOTER */
+  .title {
+    font-size: 24px;
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .location {
+    font-size: 14px;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  /* FOOTER BOX (TANPA BLUR) */
   .footer {
     font-family: Avenir;
     padding: 14px 8px;
     background: rgba(255, 255, 255, 0.25);
     color: #fff;
-    backdrop-filter: blur(0.5px);
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -190,18 +155,16 @@ export const WrapperCard = styled.div`
     gap: 16px;
     font-size: 14px;
     font-weight: 400;
+
     .divider {
       width: 1px;
       height: 30px;
       background: rgba(255, 255, 255, 0.3);
     }
-    .date {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1.2;
+    
+    span {
+      white-space: pre-line;
+      text-align: center;
     }
-
   }
-
 `;
