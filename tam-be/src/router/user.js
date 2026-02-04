@@ -43,16 +43,9 @@ router.post('/import-user', async (req, res, next) => {
 
 
         let listProgram = [];
-        let spouseProgram = null;
         for (const sheetName of workbook.SheetNames) {
             const sheet = workbook.Sheets[sheetName];
             const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
-
-            const spProgD = await dbConnection.query(
-                'SELECT * FROM tbl_programs WHERE access_pass = $1',
-                [data[2][13]]
-            );
-            spouseProgram = spProgD.rows[0] ?? null;
 
             for (let i = 0; i < Math.min(5, data.length); i++) {
                 if (data[i] && data[i].length > 12) {
@@ -109,12 +102,15 @@ router.post('/import-user', async (req, res, next) => {
                 if (!mainUser) return;
 
 
+                // Process spouse, accommodation, souvenir in parallel
                 await Promise.all([
-                    processSpouse(dbConnection, e, mainUser, passBcrypted, spouseProgram),
+                    processSpouse(dbConnection, e, mainUser, passBcrypted, programMap),
                     processAccommodation(dbConnection, e, mainUser),
                     processSouvenir(dbConnection, e, mainUser),
-                    processPrograms(dbConnection, mainUser, e, programMap)
                 ]);
+
+                // Process programs (already awaits all promises internally)
+                await processPrograms(dbConnection, mainUser, e, programMap);
             }));
         }
 
