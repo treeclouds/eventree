@@ -51,8 +51,8 @@ const SpouseComponent = () => {
         
         // Only proceed with redirection if we have valid user data
         if (userData?.user) {
-          const { meal_preferences, is_eligible_spouse } = userData.user;
-          if (meal_preferences !== null) {
+          const { meal_preferences, is_eligible_spouse, confirmation_spouse } = userData.user;
+          if (meal_preferences !== null && confirmation_spouse !== null) {
             router.push("/home");
           } else if (is_eligible_spouse) {
             setLoading(false);
