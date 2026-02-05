@@ -15,61 +15,64 @@
             <div class="p-4 mt-14 ">
                 <div class="flex justify-between pb-5">
                     <h1 class="font-bold text-xl sm:text-2xl">Confirm Spouse</h1>
+                    <a href="/report/confirm-spouse/export" class="text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-5 py-2.5">
+                        Export Excel
+                    </a>
                 </div>
                 <div class="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center pb-4">
-              
+
                     <label for="table-search" class="sr-only">Search</label>
                 </div>
                 <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-3">
-                   
+
                     <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 p-3" id="datatables">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                             <tr>
-                                <th scope="col" class="p-4">
-                                    No
-                                </th>
-                                <th scope="col" class="px-6 py-3">
-                                    Main User
-                                </th>
-                                <th scope="col" class="px-6 py-3">
-                                   Spouse User
-                                </th>
-                                <!-- <th scope="col" class="px-6 py-3">
-                                    Location
-                                </th>
-                                <th scope="col" class="px-6 py-3">
-                                    Seat/Gate
-                                </th> -->
+                                <th scope="col" class="p-4">No</th>
+                                <th scope="col" class="px-6 py-3">TDC ID</th>
+                                <th scope="col" class="px-6 py-3">Main User</th>
+                                <th scope="col" class="px-6 py-3">Main Email</th>
+                                <th scope="col" class="px-6 py-3">Main Meal Conf</th>
+                                <th scope="col" class="px-6 py-3">Confirmation Spouse</th>
+                                <th scope="col" class="px-6 py-3">Spouse User</th>
+                                <th scope="col" class="px-6 py-3">Spouse Email</th>
+                                <th scope="col" class="px-6 py-3">Spouse Meal Conf</th>
                             </tr>
                         </thead>
                         <tbody>
                             <% data.forEach((item, index) => { %>
                                 <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                    <td class="px-6 py-4">
-                                        <%= index+1 %>.
+                                    <td class="px-6 py-4"><%= index+1 %>.</td>
+                                    <td class="px-6 py-4"><%= item.tdc_id || '-' %></td>
+                                    <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                        <%= item.main_fullname %>
                                     </td>
-                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <div>
-                                          <%= item.main_fullname  %>
-                                        </div>
-                                      </th>
-                                      <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <div>
-                                          <%= item.spouse_fullname  %>
-                                        </div>
-                                      </th>
-                                      <!-- <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <div>
-                                          <%= item.souvenir_location  %>
-                                        </div>
-                                      </th>
-                                      <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                        <div>
-                                          <%= item.souvenir_date  %> 
-                                        </div>
-                                      </th> -->
+                                    <td class="px-6 py-4"><%= item.email || '-' %></td>
+                                    <td class="px-6 py-4">
+                                        <span class="<%= item.main_meal_confirmation ? 'text-green-600' : 'text-red-600' %>">
+                                            <%= item.main_meal_confirmation ? 'Confirmed' : 'Not Confirmed' %>
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <% if (item.confirmation_spouse === 'Yes') { %>
+                                            <span class="text-green-600">Yes</span>
+                                        <% } else if (item.confirmation_spouse === 'No') { %>
+                                            <span class="text-red-600">No</span>
+                                        <% } else { %>
+                                            <span class="text-gray-400">-</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                        <%= item.spouse_fullname %>
+                                    </td>
+                                    <td class="px-6 py-4"><%= item.spouse_email || '-' %></td>
+                                    <td class="px-6 py-4">
+                                        <span class="<%= item.spouse_meal_confirmation ? 'text-green-600' : 'text-red-600' %>">
+                                            <%= item.spouse_meal_confirmation ? 'Confirmed' : 'Not Confirmed' %>
+                                        </span>
+                                    </td>
                                 </tr>
-                               
+
                             <% }) %>
                         </tbody>
                     </table>

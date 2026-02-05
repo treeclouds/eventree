@@ -1283,18 +1283,24 @@ router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next)
     const connect = await pool.connect();
     try {
         const data = await connect.query(`
-            SELECT 
-                tbl_users.fullname AS main_fullname, 
-                s_user.fullname AS spouse_fullname
-            FROM 
-                tbl_users  
+            SELECT
+                tbl_users.tdc_id,
+                tbl_users.fullname AS main_fullname,
+                tbl_users.email,
+                tbl_users.is_confirmation AS main_meal_confirmation,
+                s_user.fullname AS spouse_fullname,
+                s_user.email AS spouse_email,
+                tbl_users.confirmation_spouse,
+                s_user.is_confirmation AS spouse_meal_confirmation
+            FROM
+                tbl_users
             LEFT JOIN
                 tbl_users s_user
             ON
                  s_user.parent_user=tbl_users.id::TEXT
             WHERE
                  tbl_users.type = $1
-            AND 
+            AND
                 s_user.fullname IS NOT NULL
         `, ['MAIN']);
         return res.render('report/confirm-spouse', { user: req.user, data: data.rows });
@@ -1303,6 +1309,75 @@ router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next)
         return res.redirect('/');
     } finally {
         await connect.release();
+    }
+});
+
+// Export Confirm Spouse Report
+router.get('/report/confirm-spouse/export', dashboardMiddleware, async (req, res) => {
+    const conn = await pool.connect();
+    try {
+        const { rows } = await conn.query(`
+            SELECT
+                tbl_users.tdc_id,
+                tbl_users.fullname AS main_fullname,
+                tbl_users.email,
+                tbl_users.is_confirmation AS main_meal_confirmation,
+                s_user.fullname AS spouse_fullname,
+                s_user.email AS spouse_email,
+                tbl_users.confirmation_spouse,
+                s_user.is_confirmation AS spouse_meal_confirmation
+            FROM
+                tbl_users
+            LEFT JOIN
+                tbl_users s_user
+            ON
+                s_user.parent_user = tbl_users.id::TEXT
+            WHERE
+                tbl_users.type = 'MAIN'
+            AND
+                s_user.fullname IS NOT NULL
+            ORDER BY tbl_users.fullname ASC
+        `);
+
+        if (!rows.length) {
+            req.flash('failure', 'No confirm spouse data to export');
+            return res.redirect('/report/confirm-spouse');
+        }
+
+        const exportRows = rows.map((item, index) => ({
+            No: index + 1,
+            'TDC ID': item.tdc_id || '',
+            'Main User': item.main_fullname,
+            'Main Email': item.email || '',
+            'Main Meal Confirmation': item.main_meal_confirmation ? 'Confirmed' : 'Not Confirmed',
+            'Confirmation Spouse': item.confirmation_spouse || 'Not Answered',
+            'Spouse User': item.spouse_fullname,
+            'Spouse Email': item.spouse_email || '',
+            'Spouse Meal Confirmation': item.spouse_meal_confirmation ? 'Confirmed' : 'Not Confirmed'
+        }));
+
+        exportToExcel(res, {
+            rows: exportRows,
+            sheetName: 'Confirm Spouse',
+            fileName: 'confirm_spouse.xlsx',
+            header: [
+                'No',
+                'TDC ID',
+                'Main User',
+                'Main Email',
+                'Main Meal Confirmation',
+                'Confirmation Spouse',
+                'Spouse User',
+                'Spouse Email',
+                'Spouse Meal Confirmation'
+            ]
+        });
+    } catch (err) {
+        console.error(err);
+        req.flash('failure', 'Failed to export confirm spouse report');
+        res.redirect('/report/confirm-spouse');
+    } finally {
+        conn.release();
     }
 });
 
