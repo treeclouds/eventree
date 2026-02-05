@@ -984,6 +984,7 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
 
         const chartDataQuery = await connect.query(`
             SELECT
+                tp.id,
                 tp.title_en,
                 SUM(CASE WHEN tup.checkin_date IS NOT NULL THEN 1 ELSE 0 END) AS checked_in,
                 SUM(case when tup.checkin_date is null then 1 else 0 end) as not_checked_in,
@@ -992,7 +993,7 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
             LEFT JOIN tbl_programs tp ON tp.id = tup.program_id
             LEFT JOIN tbl_users u ON u.id = tup.user_id
             WHERE u.type != 'PANITIA'
-            GROUP BY tp.title_en
+            GROUP BY tp.id, tp.title_en
         `);
 
         const programs = await connect.query(`
@@ -1010,6 +1011,35 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
         console.log(e);
         req.flash('failure', e.error);
         return res.redirect('/');
+    } finally {
+        connect.release();
+    }
+});
+
+router.get('/report/checkin/check-data', dashboardMiddleware, async (req, res, next) => {
+    const connect = await pool.connect();
+    try {
+        const { program_id } = req.query;
+
+        let query = `
+            SELECT COUNT(*) as total
+            FROM tbl_user_program
+            WHERE checkin_date IS NOT NULL
+        `;
+
+        let params = [];
+        if (program_id) {
+            query += ` AND program_id = $1`;
+            params.push(program_id);
+        }
+
+        const result = await connect.query(query, params);
+        const hasData = parseInt(result.rows[0].total) > 0;
+
+        res.json({ hasData });
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'Failed to check data' });
     } finally {
         connect.release();
     }

@@ -171,7 +171,17 @@
             const notCheckedInPercentage = total > 0 ? ((parseInt(program.not_checked_in) / total) * 100).toFixed(1) : 0;
           %>
             <div class="chart-container" id="chartContainer<%= index %>">
-              <h3><%= program.title_en %></h3>
+              <div class="flex justify-between items-center mb-3">
+                <h3 class="text-lg font-semibold"><%= program.title_en %></h3>
+                <button
+                  onclick="exportProgram('<%= program.id %>', '<%= program.title_en %>')"
+                  class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800
+                         focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-xs
+                         px-3 py-1.5 text-center dark:border-green-500 dark:text-green-500 dark:hover:text-white
+                         dark:hover:bg-green-600 dark:focus:ring-green-800">
+                  Export
+                </button>
+              </div>
               <div class="chart-wrapper">
                 <!-- Donut Chart SVG -->
                 <div class="donut-chart">
@@ -467,7 +477,33 @@
     document.getElementById('refresh-checkin').addEventListener('click', refreshCheckinData);
     document.getElementById('export-checkin').addEventListener('click', function() {
       const programFilter = document.getElementById('program-filter').value;
-      window.location.href = '/report/checkin/export' + (programFilter ? `?program_id=${programFilter}` : '');
+
+      // Cek data sebelum export
+      fetch('/report/checkin/check-data' + (programFilter ? `?program_id=${programFilter}` : ''))
+        .then(response => response.json())
+        .then(data => {
+          if (data.hasData) {
+            window.location.href = '/report/checkin/export' + (programFilter ? `?program_id=${programFilter}` : '');
+          } else {
+            Swal.fire({
+              title: 'No Data',
+              text: 'There is no check-in data to export.',
+              icon: 'info',
+              confirmButtonText: 'OK',
+              confirmButtonColor: '#3b82f6'
+            });
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          Swal.fire({
+            title: 'Error',
+            text: 'Failed to verify data',
+            icon: 'error',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#ef4444'
+          });
+        });
     });
 
     // Program filter change event
@@ -533,6 +569,36 @@
       }, 500);
     });
   <% } %>
+
+  // Export by program
+  function exportProgram(programId, programName) {
+    // Cek apakah ada data checkin untuk program ini
+    fetch(`/report/checkin/check-data?program_id=${programId}`)
+      .then(response => response.json())
+      .then(data => {
+        if (data.hasData) {
+          window.location.href = `/report/checkin/export?program_id=${programId}`;
+        } else {
+          Swal.fire({
+            title: 'No Data',
+            text: `There is no check-in data for the "${programName}"`,
+            icon: 'info',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#3b82f6 !important'
+          });
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        Swal.fire({
+          title: 'Error',
+          text: 'Gagal memeriksa data',
+          icon: 'error',
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#ef4444'
+        });
+      });
+  }
 
   function confirmCancel(id) {
     Swal.fire({
