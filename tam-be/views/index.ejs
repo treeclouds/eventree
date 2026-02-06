@@ -686,10 +686,10 @@
                 <tr class="border-b hover:bg-gray-50">
                   <td class="px-4 py-3 font-medium text-gray-900">Not Confirmed Meal Preference</td>
                   <td class="px-4 py-3 text-center text-red-600">
-                    <%= stats.main_non_confirmed_meal || 0 %>
+                    <%= (stats.main_invited_non_bod - stats.main_confirmed_meal) || 0 %>
                   </td>
                   <td class="px-4 py-3 text-center text-red-600">
-                    <%= stats.spouse_non_confirmed_meal || 0 %>
+                    <%= (stats.spouse_invited_non_bod - stats.spouse_confirmed_meal) || 0 %>
                   </td>
                 </tr>
               </tbody>
