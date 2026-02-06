@@ -618,7 +618,7 @@
             Main Participant & Spouse Statistics
           </h3>
           <p class="text-xs sm:text-sm text-gray-500 mb-4">
-            Breakdown by BOD (Board of Directors) position
+            Breakdown Statistics
           </p>
 
           <div class="overflow-x-auto">
@@ -654,7 +654,7 @@
                 </tr>
                 <!-- Invitation Non BOD -->
                 <tr class="border-b hover:bg-gray-50 bg-gray-50">
-                  <td class="px-4 py-3 font-medium text-gray-900 pl-6">Invitation Non BOD</td>
+                  <td class="px-4 py-3 font-medium text-gray-900 pl-6">Invitation (Non BOD)</td>
                   <td class="px-4 py-3 text-center">
                     <%= stats.main_invited_non_bod || 0 %>
                   </td>
@@ -664,7 +664,7 @@
                 </tr>
                 <!-- Login -->
                 <tr class="border-b hover:bg-gray-50">
-                  <td class="px-4 py-3 font-medium text-gray-900">Login</td>
+                  <td class="px-4 py-3 font-medium text-gray-900">Login (Non BOD)</td>
                   <td class="px-4 py-3 text-center text-green-600 font-semibold">
                     <%= stats.main_logged_in || 0 %>
                   </td>
@@ -674,7 +674,7 @@
                 </tr>
                 <!-- Confirmed Meal Preference -->
                 <tr class="border-b hover:bg-gray-50">
-                  <td class="px-4 py-3 font-medium text-gray-900">Confirmed Meal Preference</td>
+                  <td class="px-4 py-3 font-medium text-gray-900">Confirmed Meal Preference (Non BOD)</td>
                   <td class="px-4 py-3 text-center text-blue-600">
                     <%= stats.main_confirmed_meal || 0 %>
                   </td>
@@ -684,7 +684,7 @@
                 </tr>
                 <!-- Not Confirmed Meal Preference -->
                 <tr class="border-b hover:bg-gray-50">
-                  <td class="px-4 py-3 font-medium text-gray-900">Not Confirmed Meal Preference</td>
+                  <td class="px-4 py-3 font-medium text-gray-900">Not Confirmed Meal Preference (Non BOD)</td>
                   <td class="px-4 py-3 text-center text-red-600">
                     <%= (stats.main_invited_non_bod - stats.main_confirmed_meal) || 0 %>
                   </td>
