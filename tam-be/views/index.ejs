@@ -610,6 +610,93 @@
   </div>
 </div>
       </div>
+
+      <!-- Main Participant & Spouse Statistics Table -->
+      <div class="mt-6 sm:mt-8">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">
+            Main Participant & Spouse Statistics
+          </h3>
+          <p class="text-xs sm:text-sm text-gray-500 mb-4">
+            Breakdown by BOD (Board of Directors) position
+          </p>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 border-b">Category</th>
+                  <th class="px-4 py-3 border-b text-center">Main Participant</th>
+                  <th class="px-4 py-3 border-b text-center">Spouse</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% const stats = data.main_spouse_stats || {}; %>
+                <!-- Invitation -->
+                <tr class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900">Invitation</td>
+                  <td class="px-4 py-3 text-center">
+                    <%= stats.main_invited || 0 %>
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <%= stats.spouse_invited || 0 %>
+                  </td>
+                </tr>
+                <!-- BOD -->
+                <tr class="border-b hover:bg-gray-50 bg-blue-50">
+                  <td class="px-4 py-3 font-medium text-gray-900 pl-6">BOD</td>
+                  <td class="px-4 py-3 text-center">
+                    <%= stats.main_invited_bod || 0 %>
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <%= stats.spouse_invited_bod || 0 %>
+                  </td>
+                </tr>
+                <!-- Invitation Non BOD -->
+                <tr class="border-b hover:bg-gray-50 bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900 pl-6">Invitation Non BOD</td>
+                  <td class="px-4 py-3 text-center">
+                    <%= stats.main_invited_non_bod || 0 %>
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <%= stats.spouse_invited_non_bod || 0 %>
+                  </td>
+                </tr>
+                <!-- Login -->
+                <tr class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900">Login</td>
+                  <td class="px-4 py-3 text-center text-green-600 font-semibold">
+                    <%= stats.main_logged_in || 0 %>
+                  </td>
+                  <td class="px-4 py-3 text-center text-green-600 font-semibold">
+                    <%= stats.spouse_logged_in || 0 %>
+                  </td>
+                </tr>
+                <!-- Confirmed Meal Preference -->
+                <tr class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900">Confirmed Meal Preference</td>
+                  <td class="px-4 py-3 text-center text-blue-600">
+                    <%= stats.main_confirmed_meal || 0 %>
+                  </td>
+                  <td class="px-4 py-3 text-center text-blue-600">
+                    <%= stats.spouse_confirmed_meal || 0 %>
+                  </td>
+                </tr>
+                <!-- Not Confirmed Meal Preference -->
+                <tr class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900">Not Confirmed Meal Preference</td>
+                  <td class="px-4 py-3 text-center text-red-600">
+                    <%= stats.main_non_confirmed_meal || 0 %>
+                  </td>
+                  <td class="px-4 py-3 text-center text-red-600">
+                    <%= stats.spouse_non_confirmed_meal || 0 %>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 </div>

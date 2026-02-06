@@ -126,15 +126,37 @@ router.get('/', dashboardMiddleware, async (req, res) => {
 
 
         /**
-         * User invited 
+         * User invited
          */
 
         const user_invited = await connect.query(`
             SELECT COUNT(DISTINCT u.id) AS total_users_with_program
             FROM tbl_users u
-            INNER JOIN tbl_user_program up ON u.id = up.user_id;  
+            INNER JOIN tbl_user_program up ON u.id = up.user_id;
         `);
 
+        /**
+         * Main Participant & Spouse Statistics by BOD (position)
+         */
+        const mainSpouseStats = await connect.query(`
+            SELECT
+                -- Main Participant Stats
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.is_invited = TRUE THEN 1 END) AS main_invited,
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.position = 'BOD' AND u.is_invited = TRUE THEN 1 END) AS main_invited_bod,
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.position != 'BOD' AND u.is_invited = TRUE THEN 1 END) AS main_invited_non_bod,
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.login = TRUE THEN 1 END) AS main_logged_in,
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.login = TRUE AND u.is_confirmation = TRUE THEN 1 END) AS main_confirmed_meal,
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.login = TRUE AND (u.is_confirmation = FALSE OR u.is_confirmation IS NULL) THEN 1 END) AS main_non_confirmed_meal,
+                -- Spouse Stats (based on parent's position)
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND u.is_invited = TRUE THEN 1 END) AS spouse_invited,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND p.position = 'BOD' AND u.is_invited = TRUE THEN 1 END) AS spouse_invited_bod,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND (p.position != 'BOD' OR p.position IS NULL) AND u.is_invited = TRUE THEN 1 END) AS spouse_invited_non_bod,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND u.login = TRUE THEN 1 END) AS spouse_logged_in,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND u.login = TRUE AND u.is_confirmation = TRUE THEN 1 END) AS spouse_confirmed_meal,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND u.login = TRUE AND (u.is_confirmation = FALSE OR u.is_confirmation IS NULL) THEN 1 END) AS spouse_non_confirmed_meal
+            FROM tbl_users u
+            LEFT JOIN tbl_users p ON p.id::TEXT = u.parent_user::TEXT
+        `);
 
         res.render('index', {
             user: req.user, data: {
@@ -154,6 +176,7 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 invited_logged_in: inviteSummary.rows[0].invited_logged_in ?? 0,
                 confirmed_logged_in: confirmedLoggedIn.rows[0].total ?? 0,
                 users_with_program: user_invited.rows[0].total_users_with_program ?? 0,
+                main_spouse_stats: mainSpouseStats.rows[0],
             }
         });
     } catch (e) {
