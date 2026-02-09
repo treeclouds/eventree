@@ -915,7 +915,7 @@ const ProgramDetail = ({ data, loading, error }) => {
                   <p className="body-01 bold"> From {schedule.title || ""} </p>
                   <br></br>
                   <p className="body-01">
-                    {schedule?.shuttleAvailable} {t("accommodation.available")}
+                    {t("accommodation.available")}: {schedule?.times?.length ?? 0}
                   </p>
                   <Gap height="1rem" />
                   <ScheduleWrapper>

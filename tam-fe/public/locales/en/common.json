@@ -119,7 +119,7 @@
     "loading": "Loading accommodation details...",
     "checkin": "Check In",
     "checkout": "Check Out",
-    "available": "Available",
+    "available": "Total available",
     "getDirection": "Get Directions",
     "shuttleInfo": "Shuttle Information",
     "noShuttle": "No Schedule Available",
