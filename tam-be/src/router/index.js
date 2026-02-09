@@ -989,7 +989,7 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
                 tbl_user_program.venue_gate AS gate,
                 tbl_user_program.venue_seat AS seat,
                 tbl_users.category AS category,
-                tbl_users.position AS position,
+                tbl_users.position_2 AS position,
                 tbl_users.company_name AS company_name,
                 tbl_users.company_branch AS company_branch
             FROM
@@ -1084,7 +1084,7 @@ router.get('/report/checkin/data', dashboardMiddleware, async (req, res, next) =
                 tbl_user_program.venue_gate AS gate,
                 tbl_user_program.venue_seat AS seat,
                 tbl_users.category AS category,
-                tbl_users.position AS position,
+                tbl_users.position_2 AS position,
                 tbl_users.company_name AS company_name,
                 tbl_users.company_branch AS company_branch
             FROM
@@ -1425,7 +1425,7 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
                 tup.venue_gate AS gate,
                 tup.venue_seat AS seat,
                 u.category AS category,
-                u.position AS position,
+                u.position_2 AS position,
                 u.company_name AS company_name,
                 u.company_branch AS company_branch
             FROM tbl_user_program tup
