@@ -53,6 +53,7 @@ const ProgramDetail = (data) => {
   const [errorMessage, setErrorMessage] = useState("");
 
   const [qrMessage, setQrMessage] = useState("");
+  const [checkinClosed, setCheckinClosed] = useState(false);
 
   const handleScan = async (data) => {
     if (!data?.text) {
@@ -72,24 +73,36 @@ const ProgramDetail = (data) => {
 
     const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
 
-    if (response) {
-      setActiveDrawer(null);
-      setSuccessCheckin(true);
-      setQRLoading(false);
-    }
-
     if (!response) {
       console.error("Failed to scan QR Code or no data found.");
       setQrMessage("Invalid QR Code data.");
       setSuccessCheckin(false);
+      setQRLoading(false);
       return;
     }
 
+    // Check if program is closed
+    if (response?.status === false && response?.message?.toLowerCase().includes("closed")) {
+      setCheckinClosed(true);
+      setQRLoading(false);
+      setActiveDrawer(null);
+      return;
+    }
+
+    // Check if response has error
+    if (response?.status === false) {
+      setQrMessage(response?.message || "Invalid QR Code data.");
+      setSuccessCheckin(false);
+      setQRLoading(false);
+      return;
+    }
+
+    // Success check-in
     setActiveDrawer(null);
     setSuccessCheckin(true);
-    setQRLoading(true);
+    setQRLoading(false);
     setError(false);
-    setErrorMessage(""); // Clear any error message
+    setErrorMessage("");
     setQrMessage("");
 
   };
@@ -112,12 +125,6 @@ const ProgramDetail = (data) => {
 
     const response = await getScanQRCode(uppercaseValue);
 
-
-    if (response) {
-      setActiveDrawer(null);
-      setSuccessCheckin(true);
-    }
-  
     if (!response) {
       setError(true);
       setSuccessCheckin(false);
@@ -125,6 +132,22 @@ const ProgramDetail = (data) => {
       return;
     }
 
+    // Check if program is closed
+    if (response?.status === false && response?.message?.toLowerCase().includes("closed")) {
+      setCheckinClosed(true);
+      setActiveDrawer(null);
+      return;
+    }
+
+    // Check if response has error
+    if (response?.status === false) {
+      setError(true);
+      setSuccessCheckin(false);
+      setErrorMessage(response?.message || "Failed to scan QR Code");
+      return;
+    }
+
+    // Success check-in
     setActiveDrawer(null);
     setSuccessCheckin(true);
     setError(false);
@@ -519,13 +542,91 @@ const ProgramDetail = (data) => {
           }}
         >
           {
-            selectedValue === "id" 
+            selectedValue === "id"
               ? "Ok, mengerti"
               : "Ok, understand"
           }
         </div>
       </Dialog>
       {/* End Modal Check-in Success */}
+
+      {/* Modal Check-in Closed */}
+      <Dialog
+        open={checkinClosed}
+        onClose={() => setCheckinClosed(false)}
+        PaperProps={{
+          style: {
+            borderRadius: '14px',
+            padding: '0px',
+            textAlign: 'center',
+            maxWidth: '340px',
+            width: '90%',
+            margin: 'auto',
+            overflow: 'hidden'
+          },
+        }}
+      >
+        <DialogContent style={{ padding: '36px 20px 24px 20px' }}>
+          <h2 style={{
+            marginBottom: '14px',
+            fontWeight: '700',
+            fontSize: '22px',
+            color: '#000',
+            letterSpacing: '-0.5px'
+          }}>
+            {
+              selectedValue === "id"
+                ? "Check-in Ditutup"
+                : "Check-in Closed"
+            }
+          </h2>
+
+          <div style={{ fontSize: '15px', lineHeight: '1.4' }}>
+            <p>
+            {
+              selectedValue === "id"
+                ? "Periode check-in untuk program ini telah berakhir, dan sesi sedang berlangsung."
+                : "The check-in period for this program has ended and the session is in progress."
+            }
+            </p>
+
+            <p style={{ marginTop: '12px', marginBottom: '0' }}>
+            {
+              selectedValue === "id"
+                ? "Jika Anda memiliki pertanyaan, silakan hubungi panitia terdekat atau kontak berikut:"
+                : "If you have any questions, please contact the nearest committee or the following:"
+            }
+            </p>
+
+            <p style={{ marginTop: '8px', fontWeight: '600', color: '#000' }}>
+              081234567890
+            </p>
+          </div>
+        </DialogContent>
+
+        <div style={{ width: '100%', height: '1px', backgroundColor: '#E5E5E5' }} />
+
+        <div
+          style={{
+            padding: '18px',
+            cursor: 'pointer',
+            color: '#7F7F7F',
+            fontSize: '18px',
+            fontWeight: '400',
+            backgroundColor: '#fff',
+            display: 'block'
+          }}
+          onClick={() => setCheckinClosed(false)}
+        >
+          {
+            selectedValue === "id"
+              ? "Ok, mengerti"
+              : "Ok, understand"
+          }
+        </div>
+      </Dialog>
+      {/* End Modal Check-in Closed */}
+
       {result?.title === "Star Award Dinner" ? null : (
         <ButtonWrapper>
           <Button

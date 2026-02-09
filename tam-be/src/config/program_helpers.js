@@ -95,6 +95,11 @@ module.exports = {
             paramIndex++;
         }
 
+        // Add is_closed field (always include, default FALSE if not provided)
+        updateFields.push(`is_closed = $${paramIndex}`);
+        values.push(data.is_closed === 'true' || data.is_closed === true || data.is_closed === 'on' ? true : false);
+        paramIndex++;
+
         // Add WHERE clause
         const query = `UPDATE tbl_programs SET ${updateFields.join(', ')} WHERE id::TEXT = $${paramIndex}`;
         values.push(data.id);
