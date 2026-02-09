@@ -126,15 +126,37 @@ router.get('/', dashboardMiddleware, async (req, res) => {
 
 
         /**
-         * User invited 
+         * User invited
          */
 
         const user_invited = await connect.query(`
             SELECT COUNT(DISTINCT u.id) AS total_users_with_program
             FROM tbl_users u
-            INNER JOIN tbl_user_program up ON u.id = up.user_id;  
+            INNER JOIN tbl_user_program up ON u.id = up.user_id;
         `);
 
+        /**
+         * Main Participant & Spouse Statistics by BOD (position)
+         */
+        const mainSpouseStats = await connect.query(`
+            SELECT
+                -- Main Participant Stats
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.is_invited = TRUE THEN 1 END) AS main_invited,
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.category in ('VIP', 'VVIP') AND u.is_invited = TRUE THEN 1 END) AS main_invited_bod,
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.category not in ('VIP', 'VVIP') AND u.is_invited = TRUE THEN 1 END) AS main_invited_non_bod,
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.category not in ('VIP', 'VVIP') AND u.login = TRUE THEN 1 END) AS main_logged_in,
+                COUNT(CASE WHEN u.type = 'MAIN' AND u.category not in ('VIP', 'VVIP') AND u.is_confirmation = TRUE THEN 1 END) AS main_confirmed_meal,
+                COUNT(CASE WHEN u.type = 'MAIN' AND (u.is_confirmation = FALSE OR u.is_confirmation IS NULL) THEN 1 END) AS main_non_confirmed_meal,
+                -- Spouse Stats (based on parent's position)
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND u.is_invited = TRUE THEN 1 END) AS spouse_invited,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND p.category in ('VIP', 'VVIP') AND u.is_invited = TRUE THEN 1 END) AS spouse_invited_bod,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND p.category not in ('VIP', 'VVIP') AND u.is_invited = TRUE THEN 1 END) AS spouse_invited_non_bod,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND p.category not in ('VIP', 'VVIP') AND u.login = TRUE THEN 1 END) AS spouse_logged_in,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND p.category not in ('VIP', 'VVIP') AND u.is_confirmation = TRUE THEN 1 END) AS spouse_confirmed_meal,
+                COUNT(CASE WHEN u.type = 'SPOUSE' AND (u.is_confirmation = FALSE OR u.is_confirmation IS NULL) THEN 1 END) AS spouse_non_confirmed_meal
+            FROM tbl_users u
+            LEFT JOIN tbl_users p ON p.id::TEXT = u.parent_user::TEXT
+        `);
 
         res.render('index', {
             user: req.user, data: {
@@ -154,6 +176,7 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 invited_logged_in: inviteSummary.rows[0].invited_logged_in ?? 0,
                 confirmed_logged_in: confirmedLoggedIn.rows[0].total ?? 0,
                 users_with_program: user_invited.rows[0].total_users_with_program ?? 0,
+                main_spouse_stats: mainSpouseStats.rows[0],
             }
         });
     } catch (e) {
@@ -1283,18 +1306,24 @@ router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next)
     const connect = await pool.connect();
     try {
         const data = await connect.query(`
-            SELECT 
-                tbl_users.fullname AS main_fullname, 
-                s_user.fullname AS spouse_fullname
-            FROM 
-                tbl_users  
+            SELECT
+                tbl_users.tdc_id,
+                tbl_users.fullname AS main_fullname,
+                tbl_users.email,
+                tbl_users.is_confirmation AS main_meal_confirmation,
+                s_user.fullname AS spouse_fullname,
+                s_user.email AS spouse_email,
+                tbl_users.confirmation_spouse,
+                s_user.is_confirmation AS spouse_meal_confirmation
+            FROM
+                tbl_users
             LEFT JOIN
                 tbl_users s_user
             ON
                  s_user.parent_user=tbl_users.id::TEXT
             WHERE
                  tbl_users.type = $1
-            AND 
+            AND
                 s_user.fullname IS NOT NULL
         `, ['MAIN']);
         return res.render('report/confirm-spouse', { user: req.user, data: data.rows });
@@ -1303,6 +1332,75 @@ router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next)
         return res.redirect('/');
     } finally {
         await connect.release();
+    }
+});
+
+// Export Confirm Spouse Report
+router.get('/report/confirm-spouse/export', dashboardMiddleware, async (req, res) => {
+    const conn = await pool.connect();
+    try {
+        const { rows } = await conn.query(`
+            SELECT
+                tbl_users.tdc_id,
+                tbl_users.fullname AS main_fullname,
+                tbl_users.email,
+                tbl_users.is_confirmation AS main_meal_confirmation,
+                s_user.fullname AS spouse_fullname,
+                s_user.email AS spouse_email,
+                tbl_users.confirmation_spouse,
+                s_user.is_confirmation AS spouse_meal_confirmation
+            FROM
+                tbl_users
+            LEFT JOIN
+                tbl_users s_user
+            ON
+                s_user.parent_user = tbl_users.id::TEXT
+            WHERE
+                tbl_users.type = 'MAIN'
+            AND
+                s_user.fullname IS NOT NULL
+            ORDER BY tbl_users.fullname ASC
+        `);
+
+        if (!rows.length) {
+            req.flash('failure', 'No confirm spouse data to export');
+            return res.redirect('/report/confirm-spouse');
+        }
+
+        const exportRows = rows.map((item, index) => ({
+            No: index + 1,
+            'TDC ID': item.tdc_id || '',
+            'Main User': item.main_fullname,
+            'Main Email': item.email || '',
+            'Main Meal Confirmation': item.main_meal_confirmation ? 'Confirmed' : 'Not Confirmed',
+            'Confirmation Spouse': item.confirmation_spouse || 'Not Answered',
+            'Spouse User': item.spouse_fullname,
+            'Spouse Email': item.spouse_email || '',
+            'Spouse Meal Confirmation': item.spouse_meal_confirmation ? 'Confirmed' : 'Not Confirmed'
+        }));
+
+        exportToExcel(res, {
+            rows: exportRows,
+            sheetName: 'Confirm Spouse',
+            fileName: 'confirm_spouse.xlsx',
+            header: [
+                'No',
+                'TDC ID',
+                'Main User',
+                'Main Email',
+                'Main Meal Confirmation',
+                'Confirmation Spouse',
+                'Spouse User',
+                'Spouse Email',
+                'Spouse Meal Confirmation'
+            ]
+        });
+    } catch (err) {
+        console.error(err);
+        req.flash('failure', 'Failed to export confirm spouse report');
+        res.redirect('/report/confirm-spouse');
+    } finally {
+        conn.release();
     }
 });
 

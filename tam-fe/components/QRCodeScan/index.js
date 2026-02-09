@@ -11,12 +11,18 @@ import { debounce } from "lodash";
 import CloseIcon from "@mui/icons-material/Close";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next";
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import Cookies from "universal-cookie";
 
 
 
 const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => {
       const { t } = useTranslation("common");
+  const cookie = new Cookies();
+  const currentLanguage = cookie.get("NEXT_LOCALE");
 
+  console.log("currentLanguage ", currentLanguage)
   const tabs = [
     { id: 1, label: "Scan QR Code" },
     { id: 2, label: t("programdetail.input-code") },
@@ -32,6 +38,10 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
   const [error, setError] = useState(null);
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
   const [QRLoading, setQRLoading] = useState(false);
+  const [checkinClosed, setCheckinClosed] = useState(false);
+  const [selectedValue, setSelectedValue] = useState(
+    currentLanguage || "id"
+  );
   const handleError = (err) => {
     console.error("Error scanning QR code: ", err);
   };
@@ -56,6 +66,20 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
     }
 
     const response = await getScanQRCodeWinVersion(data.text); // Fetch data using the scanned QR code
+
+    if (!response) {
+      console.error("Failed to scan QR Code or no data found.");
+      setQrMessage("Access Code Wrong");
+      setSuccessCheckin(false);
+      return;
+    }
+
+    // Check if program is closed
+    if (response?.status === false && response?.message?.toLowerCase().includes("closed")) {
+      setCheckinClosed(true);
+      setQRLoading(false);
+      return;
+    }
 
     if (!response.status) {
       console.error("Failed to scan QR Code or no data found.");
@@ -104,6 +128,19 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
       return;
     }
 
+    // Check if program is closed
+    if (response?.status === false && response?.message?.toLowerCase().includes("closed")) {
+      setCheckinClosed(true);
+      return;
+    }
+
+    if (!response.status) {
+      setError(true);
+      setSuccessCheckin(false);
+      setErrorMessage(response?.message || "Failed to scan QR Code");
+      return;
+    }
+
     setSuccessCheckin(true);
     setError(false);
     setErrorMessage(""); // Clear any error message
@@ -126,6 +163,84 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
           />
         </SuccessCheckinWrapper>
       )}
+
+      {/* Modal Check-in Closed */}
+      <Dialog
+        open={checkinClosed}
+        onClose={() => setCheckinClosed(false)}
+        PaperProps={{
+          style: {
+            borderRadius: '14px',
+            padding: '0px',
+            textAlign: 'center',
+            maxWidth: '340px',
+            width: '90%',
+            margin: 'auto',
+            overflow: 'hidden'
+          },
+        }}
+      >
+        <DialogContent style={{ padding: '36px 20px 24px 20px' }}>
+          <h2 style={{
+            marginBottom: '14px',
+            fontWeight: '700',
+            fontSize: '22px',
+            color: '#000',
+            letterSpacing: '-0.5px'
+          }}>
+            {
+              selectedValue === "id"
+                ? "Check-in Ditutup"
+                : "Check-in Closed"
+            }
+          </h2>
+
+          <div style={{ fontSize: '15px', lineHeight: '1.4' }}>
+            <p>
+            {
+              selectedValue === "id"
+                ? "Periode check-in untuk program ini telah berakhir, dan sesi sedang berlangsung."
+                : "The check-in period for this program has ended, and the session is currently in progress."
+            }
+            </p>
+
+            <p style={{ marginTop: '12px', marginBottom: '0' }}>
+            {
+              selectedValue === "id"
+                ? "Jika Anda memiliki pertanyaan, silakan hubungi panitia terdekat atau kontak berikut:"
+                : "If you have any questions, please contact the nearest event staff or reach us at:"
+            }
+            </p>
+
+            <p style={{ marginTop: '8px', fontWeight: '600', color: '#000' }}>
+              081234567890
+            </p>
+          </div>
+        </DialogContent>
+
+        <div style={{ width: '100%', height: '1px', backgroundColor: '#E5E5E5' }} />
+
+        <div
+          style={{
+            padding: '18px',
+            cursor: 'pointer',
+            color: '#7F7F7F',
+            fontSize: '18px',
+            fontWeight: '400',
+            backgroundColor: '#fff',
+            display: 'block'
+          }}
+          onClick={() => setCheckinClosed(false)}
+        >
+          {
+            selectedValue === "id"
+              ? "Ok, mengerti"
+              : "Ok, understand"
+          }
+        </div>
+      </Dialog>
+      {/* End Modal Check-in Closed */}
+
       <StyledDrawerTab anchor="bottom" open={openQR} onClose={onClose}>
         <div
           style={{

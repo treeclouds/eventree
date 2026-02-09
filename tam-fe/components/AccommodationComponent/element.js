@@ -214,7 +214,7 @@ export const ScheduleWrapper = styled.div`
     background-color: ${colors.naturalSoftest};
     border: 1px solid ${colors.outlineBold};
     padding: 0.8rem 1.2rem;
-    border-radius: 12px;
+    border-radius: 22px;
     white-space: nowrap;
     flex: 0 0 auto;
   }

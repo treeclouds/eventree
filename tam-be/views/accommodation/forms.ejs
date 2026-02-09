@@ -228,10 +228,10 @@
                         <div class="form-text">Enter one time per line or separate with commas. For time ranges, use format: "HH:MM - HH:MM"</div>
                     </div>
 
-                    <div class="mb-4">
+                    <!-- <div class="mb-4">
                         <label class="form-label" for="modal_shuttle_available">Capacity <span class="text-danger">*</span></label>
                         <input type="number" id="modal_shuttle_available" min="1" class="form-control" required>
-                    </div>
+                    </div> -->
                 </div>
                 <div class="custom-modal-footer">
                     <button type="button" class="custom-btn custom-btn-secondary" onclick="closeShuttleModal()">
@@ -385,7 +385,7 @@
                                                     <th scope="col" class="px-6 py-3">Date</th>
                                                     <th scope="col" class="px-6 py-3">Title/Route</th>
                                                     <th scope="col" class="px-6 py-3">Times</th>
-                                                    <th scope="col" class="px-6 py-3">Available</th>
+                                                    <!-- <th scope="col" class="px-6 py-3">Available</th> -->
                                                     <th scope="col" class="px-6 py-3">Action</th>
                                                 </tr>
                                             </thead>
@@ -450,7 +450,7 @@
         document.getElementById('modal_shuttle_date').value = '';
         document.getElementById('modal_shuttle_title').value = '';
         document.getElementById('modal_shuttle_times').value = '';
-        document.getElementById('modal_shuttle_available').value = '';
+        // document.getElementById('modal_shuttle_available').value = '';
         document.getElementById('shuttle_edit_index').value = -1;
     }
 
@@ -458,10 +458,10 @@
         const date = document.getElementById('modal_shuttle_date').value;
         const title = document.getElementById('modal_shuttle_title').value;
         const timesRaw = document.getElementById('modal_shuttle_times').value;
-        const available = document.getElementById('modal_shuttle_available').value;
+        // const available = document.getElementById('modal_shuttle_available').value;
         const editIndex = parseInt(document.getElementById('shuttle_edit_index').value);
 
-        if (!date || !title || !timesRaw || !available) {
+        if (!date || !title || !timesRaw ) {
             Swal.fire({
                 toast: true,
                 icon: 'error',
@@ -481,7 +481,7 @@
             date,
             title,
             times,
-            shuttleAvailable: parseInt(available)
+            // shuttleAvailable: parseInt(available)
         };
 
         if (editIndex >= 0) {
@@ -564,9 +564,6 @@
                 </td>
                 <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
                     ${shuttleItem.times.map(time => `<div class="mb-1">${time}</div>`).join('')}
-                </td>
-                <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    ${shuttleItem.shuttleAvailable}
                 </td>
                 <td class="px-6 py-4">
                     <button type="button" onclick="editShuttle(${index})" class="focus:outline-none text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2">Edit</button>

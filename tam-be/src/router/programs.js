@@ -34,7 +34,7 @@ router.post('/update/:id', async (req, res) => {
             start_time, end_time, dress_code_description_id,
             dress_code_description_en, rules, program_id,
             information_id, information_en, dc_rules_id,
-            dc_rules_en, program_rules_id, program_rules_en, access_pass
+            dc_rules_en, program_rules_id, program_rules_en, access_pass, is_closed
         } = req.body;
 
 
@@ -58,7 +58,8 @@ router.post('/update/:id', async (req, res) => {
             image: uploadedFiles.programImage,
             setting_layout: uploadedFiles.settingImage,
             header_image: uploadedFiles.headerImage,
-            access_pass: access_pass ? access_pass.trim() : null
+            access_pass: access_pass ? access_pass.trim() : null,
+            is_closed: is_closed
         });
 
 
@@ -131,7 +132,7 @@ router.post('/create', async (req, res, next) => {
         var dresscodePublic = 'dress_code/';
         var headerPublic = 'header_image/';
         
-        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_id, program_rules_en, access_pass } = req.body;
+        const { title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, dress_code_description_id, dress_code_description_en, rules, rundown, dress_code_rules, information_id, information_en, dc_rules_id, dc_rules_en, program_rules_id, program_rules_en, access_pass, is_closed } = req.body;
         const activity_id = req.body['activity_id[]'];
         const activity_en = req.body['activity_en[]'];
         const rundown_time = req.body['rundown_time'];
@@ -188,8 +189,8 @@ router.post('/create', async (req, res, next) => {
         const rulesEnJson = JSON.stringify(program_rules_en_arr);
 
         const insertProgram = await connect.query(`
-            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, header_image, access_pass, rules_id, rules_en)
-            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+            INSERT INTO tbl_programs(title_id, title_en, description_id, description_en, address, venue, latitude, longitude, date, start_time, end_time, setting_layout, image, header_image, access_pass, rules_id, rules_en, is_closed)
+            VALUES($1, $2, $3, $4, $5, $6, NULLIF($7, '')::DOUBLE PRECISION, NULLIF($8, '')::DOUBLE PRECISION, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
             RETURNING id
         `, [
             title_id,
@@ -208,7 +209,8 @@ router.post('/create', async (req, res, next) => {
             headerImage,
             accessPass,
             rulesIdJson,
-            rulesEnJson
+            rulesEnJson,
+            is_closed === 'true' || is_closed === true || is_closed === 'on' ? true : false
         ]);
 
         if (information_id && information_en) {

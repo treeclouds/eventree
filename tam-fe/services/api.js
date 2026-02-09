@@ -196,15 +196,67 @@ export const fetchMyProgramDetail = async (id) => {
 };
 
 export const getScanQRCode = async (qrCode) => {
-  return await apiClient(`/programs/check-in/${qrCode}`, {
-    method: "GET",
-  });
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  try {
+    const token = getStoredToken();
+    if (!token) {
+      handleUnauthorized();
+      return null;
+    }
+
+    const endpoint = `/programs/check-in/${qrCode}`;
+
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    const data = await response.json();
+
+    // Return the full response including status field
+    return data;
+  } catch (error) {
+    console.error("Error scanning QR code:", error);
+    return null;
+  }
 };
 
 export const getScanQRCodeWinVersion = async (qrCode) => {
-  return await apiClient(`/programs/check-in/${qrCode}`, {
-    method: "GET",
-  });
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  try {
+    const token = getStoredToken();
+    if (!token) {
+      handleUnauthorized();
+      return null;
+    }
+
+    const endpoint = `/programs/check-in/${qrCode}`;
+
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    const data = await response.json();
+
+    // Return the full response including status field
+    return data;
+  } catch (error) {
+    console.error("Error scanning QR code:", error);
+    return null;
+  }
 };
 
 

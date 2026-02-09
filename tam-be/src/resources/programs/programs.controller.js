@@ -346,7 +346,7 @@ LIMIT $2 OFFSET $3;
 
 
             const checkResult = await connect.query(`
-                SELECT id FROM tbl_programs 
+                SELECT id, is_closed FROM tbl_programs
                 WHERE access_pass = $1
                 FOR UPDATE
             `, [qr_result]);
@@ -356,6 +356,15 @@ LIMIT $2 OFFSET $3;
                 return res.status(200).json({
                     status: false,
                     message: "Access pass not registered!"
+                });
+            }
+
+            // Check if program is closed
+            if (checkResult.rows[0].is_closed) {
+                await connect.query('ROLLBACK');
+                return res.status(403).json({
+                    status: false,
+                    message: "Program is currently closed for check-in!"
                 });
             }
 
