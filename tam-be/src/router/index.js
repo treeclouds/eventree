@@ -988,6 +988,7 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
                 tbl_programs.title_en AS program_name,
                 tbl_user_program.venue_gate AS gate,
                 tbl_user_program.venue_seat AS seat,
+                tbl_users.category AS category,
                 tbl_users.position AS position,
                 tbl_users.company_name AS company_name,
                 tbl_users.company_branch AS company_branch
@@ -1082,6 +1083,7 @@ router.get('/report/checkin/data', dashboardMiddleware, async (req, res, next) =
                 tbl_programs.title_en AS program_name,
                 tbl_user_program.venue_gate AS gate,
                 tbl_user_program.venue_seat AS seat,
+                tbl_users.category AS category,
                 tbl_users.position AS position,
                 tbl_users.company_name AS company_name,
                 tbl_users.company_branch AS company_branch
@@ -1422,6 +1424,7 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
                 tp.title_en AS program_name,
                 tup.venue_gate AS gate,
                 tup.venue_seat AS seat,
+                u.category AS category,
                 u.position AS position,
                 u.company_name AS company_name,
                 u.company_branch AS company_branch
@@ -1453,9 +1456,10 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
             'Check-in Date': item.checkin_date,
             Gate: item.gate,
             Seat: item.seat,
-            Position: item.position,
-            'Company Name': item.company_name,
-            'Company Branch': item.company_branch
+            Category: item.category || '-',
+            Position: item.position || '-',
+            'Company Name': item.company_name || '-',
+            'Company Branch': item.company_branch || '-'
         }));
 
         exportToExcel(res, {
@@ -1469,6 +1473,7 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
                 'Check-in Date',
                 'Gate',
                 'Seat',
+                'Category',
                 'Position',
                 'Company Name',
                 'Company Branch'
