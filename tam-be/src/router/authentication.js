@@ -7,11 +7,82 @@ const bcrypt = require('bcryptjs');
 const { getUserPermissions, getUserRoles } = require('../config/role_helpers');
 
 router.post('/login', (req, res, next) => {
-    passport.authenticate('local', {
-        successRedirect: '/',
-        failureRedirect: '/login',
-        failureMessage: true,
-    })(req, res, next)
+    passport.authenticate('local', (err, user, info) => {
+        if (err) {
+            return next(err);
+        }
+        if (!user) {
+            // Set flash message for failed login
+            req.flash('failure', info?.message || 'Invalid email or password');
+            return res.redirect('/login');
+        }
+
+        req.logIn(user, async (err) => {
+            if (err) {
+                return next(err);
+            }
+
+            // Load user permissions to determine redirect
+            try {
+                const [permissions, userRoles] = await Promise.all([
+                    getUserPermissions(user.id),
+                    getUserRoles(user.id)
+                ]);
+
+                const permissionsSlugs = permissions.map(p => p.slug);
+                const isSuperAdmin = permissionsSlugs.includes('edit-settings') ||
+                                     permissionsSlugs.includes('manage-system-settings') ||
+                                     permissionsSlugs.includes('delete-users');
+
+                // Attach permissions to user session
+                req.user.permissions = permissions;
+                req.user.permissionsSlugs = permissionsSlugs;
+                req.user.isSuperAdmin = isSuperAdmin;
+                req.user.roles = userRoles;
+
+                // Determine redirect based on role
+                if (isSuperAdmin) {
+                    // Super Admin goes to dashboard/onboarding
+                    return res.redirect('/');
+                } else if (permissionsSlugs.length > 0) {
+                    // User with permissions goes to first accessible page
+                    // Check priority order for redirect
+                    if (permissionsSlugs.includes('view-users')) {
+                        return res.redirect('/users');
+                    } else if (permissionsSlugs.includes('view-roles')) {
+                        return res.redirect('/roles');
+                    } else if (permissionsSlugs.includes('view-programs')) {
+                        return res.redirect('/program');
+                    } else if (permissionsSlugs.includes('view-manual-checkin')) {
+                        return res.redirect('/manual-checkin');
+                    } else if (permissionsSlugs.includes('view-surveys')) {
+                        return res.redirect('/survey');
+                    } else if (permissionsSlugs.includes('view-news-gallery')) {
+                        return res.redirect('/news_gallery');
+                    } else if (permissionsSlugs.includes('view-accommodation')) {
+                        return res.redirect('/accommodation');
+                    } else if (permissionsSlugs.includes('view-souvenir')) {
+                        return res.redirect('/souvenir');
+                    } else if (permissionsSlugs.includes('view-reports') ||
+                               permissionsSlugs.includes('view-checkin-reports') ||
+                               permissionsSlugs.includes('view-souvenir-reports') ||
+                               permissionsSlugs.includes('view-confirm-spause-reports') ||
+                               permissionsSlugs.includes('view-survey-reports')) {
+                        return res.redirect('/report/checkin');
+                    }
+                }
+
+                // Default: if no specific permissions, go to login with message
+                req.flash('failure', 'You do not have permission to access the dashboard');
+                return res.redirect('/login');
+
+            } catch (permError) {
+                console.error('Error loading user permissions:', permError);
+                req.flash('failure', 'Error loading permissions');
+                return res.redirect('/login');
+            }
+        });
+    })(req, res, next);
 });
 
 router.post('/logout', function (req, res, next) {

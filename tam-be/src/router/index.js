@@ -33,7 +33,13 @@ router.post('/upload-file', async (req, res) => {
 //     }
 // });
 
-router.get('/', dashboardMiddleware, async (req, res) => {
+router.get('/', dashboardMiddleware, async (req, res, next) => {
+    // Only Super Admin can access dashboard
+    if (!req.user.isSuperAdmin) {
+        req.flash('failure', 'You do not have permission to access this page');
+        return res.redirect('/login');
+    }
+
     const connect = await pool.connect();
     try {
         const userProgram = await connect.query(`
@@ -871,7 +877,14 @@ router.get('/news_gallery/add', dashboardMiddleware, async (req, res, next) => {
 
 router.get('/login', (req, res) => {
     if (!req.user) {
-        res.render('login/index');
+        const failureMsg = req.flash('failure');
+        const errorMsg = req.flash('error');
+        const messages = failureMsg[0] || errorMsg[0] || null;
+
+        res.render('login/index', {
+            messages: messages,
+            hasMessages: messages !== null
+        });
     } else {
         res.redirect('/');
     }
