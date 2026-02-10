@@ -590,17 +590,20 @@ const ProgramDetail = (data) => {
             }
             </p>
 
-            <p style={{ marginTop: '12px', marginBottom: '0' }}>
+            <p style={{ marginTop: '12px', marginBottom: '12px' }}>
             {
               selectedValue === "id"
-                ? "Jika Anda memiliki pertanyaan, silakan hubungi panitia terdekat atau kontak berikut:"
-                : "If you have any questions, please contact the nearest committee or the following:"
+                ? "Jika Anda memiliki pertanyaan, silakan hubungi panitia atau kontak berikut:"
+                : "If you have any questions, please contact the committee or the following:"
             }
             </p>
 
-            <p style={{ marginTop: '8px', fontWeight: '600', color: '#000' }}>
-              081234567890
-            </p>
+            <a
+              href="tel:081906601922"
+              style={{ marginTop: '8px', fontWeight: '600', color: '#000', textDecoration: 'none' }}
+            >
+              081906601922
+            </a>
           </div>
         </DialogContent>
 
