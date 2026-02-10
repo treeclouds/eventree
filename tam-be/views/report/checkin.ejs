@@ -173,14 +173,16 @@
             <div class="chart-container" id="chartContainer<%= index %>">
               <div class="flex justify-between items-center mb-3">
                 <h3 class="text-lg font-semibold"><%= program.title_en %></h3>
-                <button
-                  onclick="exportProgram('<%= program.id %>', '<%= program.title_en %>')"
-                  class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800
-                         focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-xs
-                         px-3 py-1.5 text-center dark:border-green-500 dark:text-green-500 dark:hover:text-white
-                         dark:hover:bg-green-600 dark:focus:ring-green-800">
-                  Export
-                </button>
+                <% if (user.isSuperAdmin || (user.permissionsSlugs && user.permissionsSlugs.includes('export-reports'))) { %>
+                  <button
+                    onclick="exportProgram('<%= program.id %>', '<%= program.title_en %>')"
+                    class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800
+                           focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-xs
+                           px-3 py-1.5 text-center dark:border-green-500 dark:text-green-500 dark:hover:text-white
+                           dark:hover:bg-green-600 dark:focus:ring-green-800">
+                    Export
+                  </button>
+                <% } %>
               </div>
               <div class="chart-wrapper">
                 <!-- Donut Chart SVG -->
@@ -248,6 +250,8 @@
           <% }); %>
         </div>
 
+        <% if (user.isSuperAdmin || (user.permissionsSlugs && user.permissionsSlugs.includes('view-table-checkin-reports'))) { %>
+
         <!-- Buttons -->
         <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
           <div class="flex items-center gap-4">
@@ -269,15 +273,17 @@
                      dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
               Refresh Data
             </button>
-            <button
-              id="export-checkin"
-              type="button"
-              class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800
-                     focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm
-                     px-5 py-2.5 text-center dark:border-green-500 dark:text-green-500 dark:hover:text-white
-                     dark:hover:bg-green-600 dark:focus:ring-green-800">
-              Export Check-in
-            </button>
+            <% if (user.isSuperAdmin || (user.permissionsSlugs && user.permissionsSlugs.includes('export-reports'))) { %>
+              <button
+                id="export-checkin"
+                type="button"
+                class="text-green-700 hover:text-white border border-green-700 hover:bg-green-800
+                       focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm
+                       px-5 py-2.5 text-center dark:border-green-500 dark:text-green-500 dark:hover:text-white
+                       dark:hover:bg-green-600 dark:focus:ring-green-800">
+                Export Check-in
+              </button>
+            <% } %>
           </div>
         </div>
 
@@ -303,7 +309,9 @@
                 <th scope="col" class="px-6 py-3">Company Branch</th>
                 <th scope="col" class="px-6 py-3">Check In Date</th>
                 <th scope="col" class="px-6 py-3">Seat/Gate</th>
-                <th scope="col" class="px-6 py-3">Action</th>
+                <% if (user.isSuperAdmin) { %>
+                  <th scope="col" class="px-6 py-3">Action</th>
+                <% } %>
               </tr>
             </thead>
             <tbody>
@@ -311,6 +319,8 @@
             </tbody>
           </table>
         </div>
+
+        <% }; %>
       </div>
     </div>
   </main>
@@ -333,12 +343,34 @@
     refreshStatus.style.display = 'block';
   }
 
+  // Variabel untuk Super Admin
+  const isSuperAdmin = <%- user.isSuperAdmin ? 'true' : 'false' %>;
+
   // Inisialisasi DataTable
   function initializeDataTable(data) {
     if (table) table.destroy();
 
-    table = $('#datatables').DataTable({
-      data: data.map((item, index) => [
+    // Define base columns (without Action)
+    let columns = [
+      { title: "No" },
+      { title: "Program" },
+      { title: "User" },
+      { title: "Category" },
+      { title: "Position" },
+      { title: "Company Name" },
+      { title: "Company Branch" },
+      { title: "Check In Date" },
+      { title: "Seat/Gate" }
+    ];
+
+    // Add Action column only for Super Admin
+    if (isSuperAdmin) {
+      columns.push({ title: "Action" });
+    }
+
+    // Map data based on role
+    const tableData = data.map((item, index) => {
+      const row = [
         index + 1,
         item.program_name || '-',
         item.user_fullname || '-',
@@ -347,28 +379,27 @@
         item.company_name || '-',
         item.company_branch || '-',
         item.date || '-',
-        `${item.gate || '-'}/${item.seat || '-'}`,
-        `<button onclick="confirmCancel('${item.id}')}"
+        `${item.gate || '-'}/${item.seat || '-'}`
+      ];
+
+      // Add Action button only for Super Admin
+      if (isSuperAdmin) {
+        row.push(`<button onclick="confirmCancel('${item.id}')}"
           class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800
           focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg
           text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500
           dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600
           dark:focus:ring-red-900">
           Cancel Checkin
-        </button>`
-      ]),
-      columns: [
-        { title: "No" },
-        { title: "Program" },
-        { title: "User" },
-        { title: "Category" },
-        { title: "Position" },
-        { title: "Company Name" },
-        { title: "Company Branch" },
-        { title: "Check In Date" },
-        { title: "Seat/Gate" },
-        { title: "Action" }
-      ],
+        </button>`);
+      }
+
+      return row;
+    });
+
+    table = $('#datatables').DataTable({
+      data: tableData,
+      columns: columns,
       order: [[0, 'asc']],
       pageLength: 10,
       lengthMenu: [10, 25, 50, 100],
@@ -478,36 +509,41 @@
     // HAPUS: updateRefreshStatus(); - agar status tidak muncul saat pertama kali
 
     document.getElementById('refresh-checkin').addEventListener('click', refreshCheckinData);
-    document.getElementById('export-checkin').addEventListener('click', function() {
-      const programFilter = document.getElementById('program-filter').value;
 
-      // Cek data sebelum export
-      fetch('/report/checkin/check-data' + (programFilter ? `?program_id=${programFilter}` : ''))
-        .then(response => response.json())
-        .then(data => {
-          if (data.hasData) {
-            window.location.href = '/report/checkin/export' + (programFilter ? `?program_id=${programFilter}` : '');
-          } else {
+    // Export checkin button - hanya ada jika user punya permission export-reports
+    const exportCheckinBtn = document.getElementById('export-checkin');
+    if (exportCheckinBtn) {
+      exportCheckinBtn.addEventListener('click', function() {
+        const programFilter = document.getElementById('program-filter').value;
+
+        // Cek data sebelum export
+        fetch('/report/checkin/check-data' + (programFilter ? `?program_id=${programFilter}` : ''))
+          .then(response => response.json())
+          .then(data => {
+            if (data.hasData) {
+              window.location.href = '/report/checkin/export' + (programFilter ? `?program_id=${programFilter}` : '');
+            } else {
+              Swal.fire({
+                title: 'No Data',
+                text: 'There is no check-in data to export.',
+                icon: 'info',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#3b82f6'
+              });
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
             Swal.fire({
-              title: 'No Data',
-              text: 'There is no check-in data to export.',
-              icon: 'info',
+              title: 'Error',
+              text: 'Failed to verify data',
+              icon: 'error',
               confirmButtonText: 'OK',
-              confirmButtonColor: '#3b82f6'
+              confirmButtonColor: '#ef4444'
             });
-          }
-        })
-        .catch(error => {
-          console.error('Error:', error);
-          Swal.fire({
-            title: 'Error',
-            text: 'Failed to verify data',
-            icon: 'error',
-            confirmButtonText: 'OK',
-            confirmButtonColor: '#ef4444'
           });
-        });
-    });
+      });
+    }
 
     // Program filter change event
     document.getElementById('program-filter').addEventListener('change', function() {
