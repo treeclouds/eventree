@@ -444,7 +444,7 @@ router.get('/manual-checkin', dashboardMiddleware, async (req, res, next) => {
             FROM tbl_user_program up
             JOIN tbl_users u ON u.id = up.user_id
             JOIN tbl_programs p ON p.id = up.program_id
-            WHERE u.category = 'VIP'
+            WHERE u.category = 'VIP' or u.category = 'VVIP'
             ORDER BY u.fullname, p.title_en
         `);
 
