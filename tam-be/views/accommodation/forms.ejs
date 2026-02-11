@@ -440,6 +440,18 @@
         document.body.style.overflow = 'hidden';
     }
 
+    function editShuttle(index) {
+        const s = shuttle[index];
+        document.getElementById('shuttleModalTitle').innerText = 'Edit Shuttle';
+        document.getElementById('shuttle_edit_index').value = index;
+        document.getElementById('modal_shuttle_date').value = s.date;
+        document.getElementById('modal_shuttle_title').value = s.title;
+        document.getElementById('modal_shuttle_times').value = Array.isArray(s.times) ? s.times.join('\n') : s.times;
+        // document.getElementById('modal_shuttle_available').value = s.shuttleAvailable;
+        document.getElementById('shuttleModalOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
     function closeShuttleModal() {
         document.getElementById('shuttleModalOverlay').classList.remove('active');
         document.body.style.overflow = 'auto';
@@ -900,13 +912,14 @@
 
         if (responseData.result && responseData.result.length > 0) {
             shuttle = responseData.result.map(e => ({
+                id: e.id, // Keep the original ID for reference
                 date: e.date,
                 title: e.title,
-                times: e.times,
+                times: Array.isArray(e.times) ? e.times : (typeof e.times === 'string' ? JSON.parse(e.times || '[]') : []),
                 shuttleAvailable: e.shuttleAvailable
             }));
         }
-        
+
         renderShuttleTable();
     }
 
