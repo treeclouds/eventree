@@ -59,5 +59,24 @@ module.exports = {
             });
 
         return mg;
-    }
+    },
+    sendProgramReminderMail: async (to, subject, name, token, program_name) => {
+        const mailgun = new Mailgun(formData);
+
+        const mg = mailgun.client({ username: 'api', key: process.env.MAIL_TOKEN, host: "smtp.mailgun.org", domain: "toyotadealerconvention.com" });
+
+        mg.messages.create('mg.toyotadealerconvention.com', {
+            from: "No Reply <tdc2026@mg.toyotadealerconvention.com>",
+            to: to,
+            subject: subject,
+            template: "reminder_program",
+            'h:X-Mailgun-Variables': { fullname: name, token: token, program_name : program_name}
+        })
+            .then(msg => console.log(msg))
+            .catch((err) => {
+                console.error(err);
+            });
+
+        return mg;
+    },
 }
