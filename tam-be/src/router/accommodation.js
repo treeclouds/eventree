@@ -168,12 +168,12 @@ if (shuttle) {
         const e = shuttle_parse[i];
         await connect.query(`
             INSERT INTO tbl_accommodation_shuttle(date, title, time, shuttle_available, accommodation_id)
-            VALUES($1, $2, $3, $4, $5)   
+            VALUES($1, $2, $3, $4, $5)
         `, [
             e.date,
             e.title,
-            JSON.stringify(e.times),
-            e.shuttleAvailable,
+            JSON.stringify(e.times || []),
+            e.shuttleAvailable !== undefined ? e.shuttleAvailable : null,
             id
         ]);
     }
@@ -242,25 +242,27 @@ if (shuttle) {
 router.get('/get-shuttle/:id', async (req, res, next) => {
     const { id } = req.params;
     const connect = await pool.connect();
-    
+
     try {
+        // Use TO_CHAR to get date as string directly from PostgreSQL, avoiding timezone conversion
         const result = await connect.query(`
-            SELECT date, title, time as times, shuttle_available as "shuttleAvailable"
-            FROM tbl_accommodation_shuttle 
+            SELECT id, TO_CHAR(date, 'YYYY-MM-DD') as date, title, time as times, shuttle_available as "shuttleAvailable"
+            FROM tbl_accommodation_shuttle
             WHERE accommodation_id = $1
             ORDER BY date
         `, [id]);
-        
+
         // Parse JSON times if stored as JSON
         const shuttles = result.rows.map(row => {
             return {
-                date: row.date,
+                id: row.id,
+                date: row.date,  // Already formatted as YYYY-MM-DD string from PostgreSQL
                 title: row.title,
                 times: typeof row.times === 'string' ? JSON.parse(row.times) : row.times,
                 shuttleAvailable: row.shuttleAvailable
             };
         });
-        
+
         return res.status(200).send({
             status: true,
             result: shuttles

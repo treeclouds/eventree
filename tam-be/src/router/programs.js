@@ -8,7 +8,7 @@ const moveFile = require('../config/upload_file');
 const { generateImportRequest } = require('../config/helpers');
 var xlsx = require('xlsx');
 const { v4: uuidv4 } = require('uuid');
-const { sendMail } = require('../config/mailgun_helpers');
+const { sendMail, sendProgramReminderMail } = require('../config/mailgun_helpers');
 const jwt = require('jsonwebtoken');
 const { user } = require('pg/lib/defaults');
 const ejs = require('ejs');
@@ -441,19 +441,8 @@ router.get('/invite-all/:id', async (req, res, next) => {
             `, [program_id]);
 
             const program_row = programs.rows[0];
-
-            const html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
-                fullname: userProgram.rows[0].fullname,
-                program_name: program_row.title_en,
-                location: program_row.address,
-                venue: program_row.venue,
-                date: new Date(program_row.date),
-                start_time: program_row.start_time,
-                end_time: program_row.end_time,
-                token: `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
-            });
-
-            await sendMail([e.email], 'Berhasil invite!', 'YOURE INVITED!', html);
+            const subject = `Reminder: Acara ${program_row.title_en} Dimulai dalam 1 Jam | Reminder: The Event ${program_row.title_en} Will Begin in 1 Hour (TDC)`;
+            await sendProgramReminderMail([e.email], subject, e.fullname, token, program_row.title_en);
         }
         req.flash('success', 'Invitation has been sent!');
         return res.redirect('/program/detail/' + id);

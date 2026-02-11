@@ -33,7 +33,13 @@ router.post('/upload-file', async (req, res) => {
 //     }
 // });
 
-router.get('/', dashboardMiddleware, async (req, res) => {
+router.get('/', dashboardMiddleware, async (req, res, next) => {
+    // Only Super Admin can access dashboard
+    if (!req.user.isSuperAdmin) {
+        req.flash('failure', 'You do not have permission to access this page');
+        return res.redirect('/login');
+    }
+
     const connect = await pool.connect();
     try {
         const userProgram = await connect.query(`
@@ -57,7 +63,7 @@ router.get('/', dashboardMiddleware, async (req, res) => {
         `, [false]);
 
         const spouse = await connect.query(`
-            SELECT COUNT(tbl_users.id) AS total FROM tbl_users WHERE type = $1    
+            SELECT COUNT(tbl_users.id) AS total FROM tbl_users WHERE type = $1 AND is_invited = TRUE
         `, ['SPOUSE']);
 
         const unconfirmedSpouse = await connect.query(`
@@ -76,12 +82,21 @@ router.get('/', dashboardMiddleware, async (req, res) => {
         `, ['SPOUSE']);
 
         const mealPreferenceEmpty = await connect.query(`
-            SELECT COUNT(tbl_users.id) AS total FROM tbl_users WHERE meal_preferences IS NULL    
+            SELECT COUNT(id) AS total
+            FROM tbl_users
+            WHERE is_invited = TRUE
+            AND (
+                    meal_preferences IS NULL
+                    OR meal_preferences NOT IN ('VEGAN', 'NON-VEGAN')
+                );
         `);
 
         const loggedinUser = await connect.query(`
-                SELECT COUNT(id) AS total FROM tbl_users WHERE login = $1    
-            `, [true]);
+              SELECT
+                    COUNT(*) FILTER (WHERE is_invited = TRUE AND login = TRUE) AS total
+                FROM tbl_users;
+        `);
+
 
         const notLoggedinUser = await connect.query(`
                       SELECT COUNT(id) AS total FROM tbl_users WHERE login = $1    
@@ -99,7 +114,7 @@ router.get('/', dashboardMiddleware, async (req, res) => {
             SELECT 
                 SUM(CASE WHEN "meal_preferences" = 'VEGAN' THEN 1 ELSE 0 END) AS vegan,
                 SUM(CASE WHEN "meal_preferences" = 'NON-VEGAN' THEN 1 ELSE 0 END) AS non_vegan
-            FROM tbl_users
+            FROM tbl_users WHERE is_invited = TRUE
         `);
 
         /**
@@ -130,9 +145,10 @@ router.get('/', dashboardMiddleware, async (req, res) => {
          */
 
         const user_invited = await connect.query(`
-            SELECT COUNT(DISTINCT u.id) AS total_users_with_program
-            FROM tbl_users u
-            INNER JOIN tbl_user_program up ON u.id = up.user_id;
+            SELECT
+                SUM(CASE WHEN type = 'MAIN' AND is_invited = TRUE THEN 1 ELSE 0 END) +
+                SUM(CASE WHEN type = 'SPOUSE' AND is_invited = TRUE THEN 1 ELSE 0 END) AS total_users_with_program
+            FROM tbl_users;
         `);
 
         /**
@@ -158,6 +174,22 @@ router.get('/', dashboardMiddleware, async (req, res) => {
             LEFT JOIN tbl_users p ON p.id::TEXT = u.parent_user::TEXT
         `);
 
+        /**
+         * Invite by type
+         */
+        const invitedByType = await connect.query(`
+            SELECT type, COUNT(type) AS total
+            FROM "tbl_users"
+            WHERE is_invited = TRUE
+            GROUP BY type;
+        `);
+
+        const invitedByTypeObj = invitedByType.rows.reduce((acc, row) => {
+            acc[row.type] = parseInt(row.total, 10);
+            return acc;
+        }, {});
+
+
         res.render('index', {
             user: req.user, data: {
                 check_in_total: userProgram.rows[0].total_user_program,
@@ -177,6 +209,7 @@ router.get('/', dashboardMiddleware, async (req, res) => {
                 confirmed_logged_in: confirmedLoggedIn.rows[0].total ?? 0,
                 users_with_program: user_invited.rows[0].total_users_with_program ?? 0,
                 main_spouse_stats: mainSpouseStats.rows[0],
+                invited_by_type: invitedByTypeObj
             }
         });
     } catch (e) {
@@ -871,7 +904,14 @@ router.get('/news_gallery/add', dashboardMiddleware, async (req, res, next) => {
 
 router.get('/login', (req, res) => {
     if (!req.user) {
-        res.render('login/index');
+        const failureMsg = req.flash('failure');
+        const errorMsg = req.flash('error');
+        const messages = failureMsg[0] || errorMsg[0] || null;
+
+        res.render('login/index', {
+            messages: messages,
+            hasMessages: messages !== null
+        });
     } else {
         res.redirect('/');
     }

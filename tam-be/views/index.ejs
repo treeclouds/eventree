@@ -3,6 +3,26 @@
 <div class="min-h-screen bg-gray-50">
   <%-include("./partials/dashboard/navbar.ejs",{user:user})-%>
   <%-include("./partials/dashboard/sidebar.ejs")-%>
+  <%
+    const localStats = data.main_spouse_stats || {};
+
+    const totalUsersWithProgram = Number(data.users_with_program) || 0;
+    const totalLoggedIn  = data.loggedin_user || 0;
+    const loggedInUsers  = totalLoggedIn;
+
+    const mainConfirmed   = Number(localStats.main_confirmed_meal) || 0;
+    const spouseConfirmed = Number(localStats.spouse_confirmed_meal) || 0;
+    const confirmedLoggedIn = mainConfirmed + spouseConfirmed;
+
+    const loginPercentage = totalUsersWithProgram > 0 
+      ? ((totalLoggedIn / totalUsersWithProgram) * 100).toFixed(2)
+      : 0;
+
+    const confirmationPercentage = totalLoggedIn > 0
+      ? ((data.confirmed_logged_in / totalLoggedIn) * 100).toFixed(2)
+      : 0;
+  %>
+
 
   <main class="p-3 sm:p-4 sm:ml-64">
     <div class="p-3 sm:p-4 mt-14">
@@ -416,7 +436,7 @@
                 </div>
                 <div>
                   <div class="text-xl sm:text-2xl font-bold text-gray-900">
-                    <%= mainUsers %>
+                    <%= data.invited_by_type.MAIN || 0 %>
                   </div>
                   <div class="text-xs sm:text-sm text-gray-600">Main Users</div>
                 </div>
@@ -447,7 +467,7 @@
                 </div>
                 <div>
                   <div class="text-xl sm:text-2xl font-bold text-gray-900">
-                    <%= spouseUsers %>
+                    <%= data.invited_by_type.SPOUSE || 0 %>
                   </div>
                   <div class="text-xs sm:text-sm text-gray-600">
                     Spouse Users
@@ -474,13 +494,6 @@
           </div>
 
           <div class="space-y-4 sm:space-y-6 p-3 sm:p-5">
-            <% 
-              const totalUsersWithProgram = Number(data.users_with_program) || 0;
-              const loggedInUsers = Number(data.loggedin_user) || 0;
-              const loginPercentage = totalUsersWithProgram > 0 
-                  ? ((loggedInUsers / totalUsersWithProgram) * 100).toFixed(2) 
-                  : 0; 
-            %>
             <!-- Main Percentage Display -->
             <div class="text-center">
               <div class="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">
@@ -546,12 +559,6 @@
   </div>
 
   <div class="space-y-4 sm:space-y-6 p-3 sm:p-5">
-    <% 
-    const totalLoggedIn = Number(data.loggedin_user) || 0; 
-    const confirmedLoggedIn = Number(data.confirmed_logged_in) || 0; 
-    const confirmationPercentage = totalLoggedIn > 0 ? ((confirmedLoggedIn / totalLoggedIn) * 100).toFixed(2) : 0; 
-    %>
-
     <!-- Main Percentage Display -->
     <div class="text-center">
       <div class="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">
@@ -585,7 +592,7 @@
         class="text-center p-2 sm:p-3 border border-gray-100 rounded-lg"
       >
         <div class="text-xl sm:text-2xl font-bold text-gray-900">
-          <%= confirmedLoggedIn %>
+          <%= data.confirmed_logged_in || 0 %>
         </div>
         <div class="text-xs sm:text-sm text-gray-600">Confirmed</div>
       </div>
