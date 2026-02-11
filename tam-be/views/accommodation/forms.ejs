@@ -489,22 +489,28 @@
             ? timesRaw.split('\n').map(t => t.trim()).filter(Boolean)
             : timesRaw.split(',').map(t => t.trim()).filter(Boolean);
 
-        const shuttleData = {
-            date,
-            title,
-            times,
-            // shuttleAvailable: parseInt(available)
-        };
+        // Create a new object to avoid reference issues
+        const shuttleData = Object.assign({}, {
+            id: editIndex >= 0 && shuttle[editIndex] ? shuttle[editIndex].id : null,
+            date: date,
+            title: title,
+            times: times,
+            shuttleAvailable: editIndex >= 0 && shuttle[editIndex] ? shuttle[editIndex].shuttleAvailable : null
+        });
 
         if (editIndex >= 0) {
+            // Replace the object at the specific index
             shuttle[editIndex] = shuttleData;
+            console.log('Updated shuttle at index', editIndex, ':', shuttleData);
+            console.log('Current shuttle array:', shuttle.map(s => ({ id: s.id, date: s.date, title: s.title })));
         } else {
             shuttle.push(shuttleData);
+            console.log('Added new shuttle:', shuttleData);
         }
 
         renderShuttleTable();
         closeShuttleModal();
-        
+
         Swal.fire({
             toast: true,
             icon: 'success',
@@ -519,9 +525,11 @@
         const s = shuttle[index];
         document.getElementById('shuttleModalTitle').innerText = 'Edit Shuttle';
         document.getElementById('shuttle_edit_index').value = index;
+
+        // Date is already in YYYY-MM-DD format from getShuttle()
         document.getElementById('modal_shuttle_date').value = s.date;
         document.getElementById('modal_shuttle_title').value = s.title;
-        document.getElementById('modal_shuttle_times').value = s.times.join('\n');
+        document.getElementById('modal_shuttle_times').value = Array.isArray(s.times) ? s.times.join('\n') : s.times;
         // document.getElementById('modal_shuttle_available').value = s.shuttleAvailable;
         document.getElementById('shuttleModalOverlay').classList.add('active');
         document.body.style.overflow = 'hidden';
@@ -587,6 +595,20 @@
     }
 
     function formatDate(dateString) {
+        // If date is in YYYY-MM-DD format, parse it manually to avoid timezone issues
+        if (dateString && dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            const parts = dateString.split('-');
+            const year = parseInt(parts[0]);
+            const month = parseInt(parts[1]);
+            const day = parseInt(parts[2]);
+
+            // Month names array
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthName = monthNames[month - 1];
+
+            return `${monthName} ${day}, ${year}`;
+        }
+        // Fallback for other date formats
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', {
             year: 'numeric',
@@ -647,6 +669,9 @@
         try {
             const form = document.getElementById('accommodation-forms');
             const formData = new FormData(form);
+
+            // Debug: log shuttle data before sending
+            console.log('Shuttle data being sent:', JSON.stringify(shuttle, null, 2));
 
             formData.append('notes', JSON.stringify(notes));
             formData.append('shuttle', JSON.stringify(shuttle));
@@ -911,13 +936,23 @@
         shuttle = [];
 
         if (responseData.result && responseData.result.length > 0) {
-            shuttle = responseData.result.map(e => ({
-                id: e.id, // Keep the original ID for reference
-                date: e.date,
-                title: e.title,
-                times: Array.isArray(e.times) ? e.times : (typeof e.times === 'string' ? JSON.parse(e.times || '[]') : []),
-                shuttleAvailable: e.shuttleAvailable
-            }));
+            shuttle = responseData.result.map(e => {
+                // Extract only YYYY-MM-DD portion to avoid timezone issues
+                let dateOnly = e.date;
+                if (dateOnly && typeof dateOnly === 'string') {
+                    const dateMatch = dateOnly.match(/(\d{4}-\d{2}-\d{2})/);
+                    if (dateMatch) {
+                        dateOnly = dateMatch[1];
+                    }
+                }
+                return {
+                    id: e.id, // Keep the original ID for reference
+                    date: dateOnly,
+                    title: e.title,
+                    times: Array.isArray(e.times) ? e.times : (typeof e.times === 'string' ? JSON.parse(e.times || '[]') : []),
+                    shuttleAvailable: e.shuttleAvailable
+                };
+            });
         }
 
         renderShuttleTable();

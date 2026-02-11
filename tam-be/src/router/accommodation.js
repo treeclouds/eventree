@@ -244,8 +244,9 @@ router.get('/get-shuttle/:id', async (req, res, next) => {
     const connect = await pool.connect();
 
     try {
+        // Use TO_CHAR to get date as string directly from PostgreSQL, avoiding timezone conversion
         const result = await connect.query(`
-            SELECT id, date, title, time as times, shuttle_available as "shuttleAvailable"
+            SELECT id, TO_CHAR(date, 'YYYY-MM-DD') as date, title, time as times, shuttle_available as "shuttleAvailable"
             FROM tbl_accommodation_shuttle
             WHERE accommodation_id = $1
             ORDER BY date
@@ -255,7 +256,7 @@ router.get('/get-shuttle/:id', async (req, res, next) => {
         const shuttles = result.rows.map(row => {
             return {
                 id: row.id,
-                date: row.date,
+                date: row.date,  // Already formatted as YYYY-MM-DD string from PostgreSQL
                 title: row.title,
                 times: typeof row.times === 'string' ? JSON.parse(row.times) : row.times,
                 shuttleAvailable: row.shuttleAvailable
