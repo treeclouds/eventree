@@ -374,9 +374,9 @@ const ProgramDetail = (data) => {
               ) : !result?.venue_gate && !result?.venue_seat ? (
                 <p className="heading-01 title">Checked-In</p>
               ) : (
-                <div className="checkin-result-container">
+                <div className={`checkin-result-container${!result?.venue_gate ? " centered" : ""}`}>
                   <p className="gate-text">
-                    {result?.venue_gate || "-"}
+                    {result?.venue_gate}
                   </p>
                   <p className="seat-text">
                     Kursi: {result?.venue_seat || "-"}

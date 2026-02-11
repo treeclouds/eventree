@@ -132,7 +132,7 @@ export const WarningWrapper = styled.div`
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    
+
     p {
       margin: 0;
       line-height: 1;
@@ -140,14 +140,19 @@ export const WarningWrapper = styled.div`
 
     .gate-text {
       color: #333333;
-      font-size: 1.1rem;
-      font-weight: 600;
+      font-size: 1.3rem;
+      font-weight: 500;
     }
 
     .seat-text {
       color: #1a467b;
-      font-size: 1.4rem;
+      font-size: 1.5rem;
       font-weight: 800;
+    }
+
+    /* Centered when gate is empty */
+    &.centered {
+      justify-content: center;
     }
   }
 `;
