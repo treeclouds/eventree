@@ -1457,9 +1457,10 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
     try {
         const { program_id } = req.query;
 
+        // Gunakan query yang identik dengan endpoint /report/checkin/data
         let query = `
             SELECT
-                TO_CHAR(tup.checkin_date, 'Dy, DD Mon YYYY HH:mm') AS checkin_date,
+                TO_CHAR(tup.checkin_date, 'Dy, DD Mon YYYY HH24:MI') AS checkin_date,
                 u.fullname AS participant_name,
                 tp.title_en AS program_name,
                 tup.venue_gate AS gate,
@@ -1471,7 +1472,6 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
             FROM tbl_user_program tup
             LEFT JOIN tbl_users u ON u.id = tup.user_id
             LEFT JOIN tbl_programs tp ON tp.id = tup.program_id
-            WHERE tup.checkin_date IS NOT NULL
         `;
 
         let params = [];
@@ -1480,7 +1480,7 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
             params.push(program_id);
         }
 
-        query += ` ORDER BY tup.checkin_date ASC`;
+        query += ` ORDER BY tup.checkin_date ASC`; // urutan sama dengan frontend
 
         const { rows } = await conn.query(query, params);
 
@@ -1493,7 +1493,7 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
             No: index + 1,
             Program: item.program_name,
             User: item.participant_name,
-            'Check-in Date': item.checkin_date,
+            'Check-in Date': item.checkin_date, // format sudah HH24:MI
             Gate: item.gate,
             Seat: item.seat,
             Category: item.category || '-',
