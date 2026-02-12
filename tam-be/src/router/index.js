@@ -1023,7 +1023,7 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
         const data = await connect.query(`
             SELECT
                 tbl_user_program.id AS id,
-                TO_CHAR( tbl_user_program.checkin_date, 'Dy, DD Mon YYYY HH:mm') AS date,
+                TO_CHAR(tbl_user_program.checkin_date AT TIME ZONE 'Asia/Makassar', 'Dy, DD Mon YYYY HH24:MI') AS date,
                 tbl_users.fullname AS user_fullname,
                 tbl_programs.title_en AS program_name,
                 tbl_user_program.venue_gate AS gate,
@@ -1118,7 +1118,7 @@ router.get('/report/checkin/data', dashboardMiddleware, async (req, res, next) =
         let query = `
             SELECT
                 tbl_user_program.id AS id,
-                TO_CHAR(tbl_user_program.checkin_date, 'Dy, DD Mon YYYY HH24:MI') AS date,
+                TO_CHAR(tbl_user_program.checkin_date AT TIME ZONE 'Asia/Makassar', 'Dy, DD Mon YYYY HH24:MI') AS date,
                 tbl_users.fullname AS user_fullname,
                 tbl_programs.title_en AS program_name,
                 tbl_user_program.venue_gate AS gate,
@@ -1460,7 +1460,7 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
         // Gunakan query yang identik dengan endpoint /report/checkin/data
         let query = `
             SELECT
-                TO_CHAR(tup.checkin_date, 'Dy, DD Mon YYYY HH24:MI') AS checkin_date,
+                TO_CHAR(tup.checkin_date AT TIME ZONE 'Asia/Makassar', 'Dy, DD Mon YYYY HH24:MI') AS checkin_date,
                 u.fullname AS participant_name,
                 tp.title_en AS program_name,
                 tup.venue_gate AS gate,
@@ -1476,7 +1476,7 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
 
         let params = [];
         if (program_id) {
-            query += ` AND tp.id = $1`;
+            query += `WHERE tp.id = $1`;
             params.push(program_id);
         }
 
