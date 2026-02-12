@@ -264,7 +264,7 @@
             </select>
           </div>
           <div class="flex gap-2">
-            <button
+            <!-- <button
               id="refresh-checkin"
               type="button"
               class="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-800
@@ -272,7 +272,7 @@
                      px-5 py-2.5 text-center dark:border-blue-500 dark:text-blue-500
                      dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800">
               Refresh Data
-            </button>
+            </button> -->
             <% if (user.isSuperAdmin || (user.permissionsSlugs && user.permissionsSlugs.includes('export-reports'))) { %>
               <button
                 id="export-checkin"
@@ -408,128 +408,101 @@
 
   // Update Chart Data
   function updateChartData(chartData) {
-      if (!Array.isArray(chartData)) return;
+    chartData.forEach((program, index) => {
+      const total = parseInt(program.checked_in) + parseInt(program.not_checked_in);
+      const checkedInPercentage = total > 0 ? ((parseInt(program.checked_in) / total) * 100).toFixed(1) : 0;
+      const notCheckedInPercentage = total > 0 ? ((parseInt(program.not_checked_in) / total) * 100).toFixed(1) : 0;
       
-      chartData.forEach((program, index) => {
-          const total = parseInt(program.checked_in) + parseInt(program.not_checked_in);
-          const checkedInPercentage = total > 0 ? ((parseInt(program.checked_in) / total) * 100).toFixed(1) : 0;
-          const notCheckedInPercentage = total > 0 ? ((parseInt(program.not_checked_in) / total) * 100).toFixed(1) : 0;
-          
-          // Cek elemen sebelum mengubah
-          const centerTotal = document.getElementById(`centerTotal${index}`);
-          if (centerTotal) centerTotal.textContent = total;
-          
-          const legendCheckedIn = document.getElementById(`legendCheckedIn${index}`);
-          if (legendCheckedIn) {
-              legendCheckedIn.textContent = `${program.checked_in} (${checkedInPercentage}%)`;
-          }
-          
-          const legendNotCheckedIn = document.getElementById(`legendNotCheckedIn${index}`);
-          if (legendNotCheckedIn) {
-              legendNotCheckedIn.textContent = `${program.not_checked_in} (${notCheckedInPercentage}%)`;
-          }
-          
-          const checkedCircle = document.getElementById(`checkedCircle${index}`);
-          const notCheckedCircle = document.getElementById(`notCheckedCircle${index}`);
-          
-          if (checkedCircle && notCheckedCircle) {
-              const circumference = 2 * Math.PI * 40;
-              const checkedInStrokeDash = (checkedInPercentage / 100) * circumference;
-              const notCheckedInStrokeDash = (notCheckedInPercentage / 100) * circumference;
-              
-              checkedCircle.setAttribute('stroke-dasharray', `${checkedInStrokeDash} ${circumference}`);
-              notCheckedCircle.setAttribute('stroke-dasharray', `${notCheckedInStrokeDash} ${circumference}`);
-              notCheckedCircle.setAttribute('stroke-dashoffset', `-${checkedInStrokeDash}`);
-          }
-      });
+      // Update center total
+      const centerTotal = document.getElementById(`centerTotal${index}`);
+      if (centerTotal) {
+        centerTotal.textContent = total;
+      }
+      
+      // Update legend values
+      const legendCheckedIn = document.getElementById(`legendCheckedIn${index}`);
+      const legendNotCheckedIn = document.getElementById(`legendNotCheckedIn${index}`);
+      
+      if (legendCheckedIn) {
+        legendCheckedIn.textContent = `${program.checked_in} (${checkedInPercentage}%)`;
+      }
+      
+      if (legendNotCheckedIn) {
+        legendNotCheckedIn.textContent = `${program.not_checked_in} (${notCheckedInPercentage}%)`;
+      }
+      
+      // Update SVG circles
+      const circumference = 2 * Math.PI * 40;
+      const checkedInStrokeDash = (checkedInPercentage / 100) * circumference;
+      const notCheckedInStrokeDash = (notCheckedInPercentage / 100) * circumference;
+      
+      const checkedCircle = document.getElementById(`checkedCircle${index}`);
+      const notCheckedCircle = document.getElementById(`notCheckedCircle${index}`);
+      
+      if (checkedCircle) {
+        checkedCircle.setAttribute('stroke-dasharray', `${checkedInStrokeDash} ${circumference}`);
+      }
+      
+      if (notCheckedCircle) {
+        notCheckedCircle.setAttribute('stroke-dasharray', `${notCheckedInStrokeDash} ${circumference}`);
+        notCheckedCircle.setAttribute('stroke-dashoffset', `-${checkedInStrokeDash}`);
+      }
+    });
   }
-  document.addEventListener('DOMContentLoaded', function() {
-  initializeDataTable(initialData);
-
-  // AUTO REFRESH TANPA TOAST
-  refreshCheckinData(false);
-
-  document.getElementById('refresh-checkin')
-    .addEventListener('click', () => refreshCheckinData(true));
-});
-
 
   // Refresh Data
-function refreshCheckinData(showToast = true) {
+  function refreshCheckinData() {
     const refreshBtn = document.getElementById('refresh-checkin');
     const originalText = refreshBtn.innerHTML;
-
-    if (showToast) {
-        refreshBtn.innerHTML = '🔄 Memuat...';
-        refreshBtn.disabled = true;
-    }
+    refreshBtn.innerHTML = '🔄 Memuat...';
+    refreshBtn.disabled = true;
 
     fetch('/report/checkin/data')
-        .then(response => {
-            if (!response.ok) throw new Error('Network response was not ok');
-            return response.json();
-        })
-        .then(data => {
-            try {
-                initializeDataTable(data.data || []);
-                updateChartData(data.chartData || []);
-            } catch (uiError) {
-                console.error('Error updating UI:', uiError);
-                if (showToast) {
-                    Swal.fire({
-                        toast: true,
-                        timer: 3000,
-                        position: 'top-end',
-                        title: 'Gagal memperbarui tampilan',
-                        text: 'Silakan muat ulang halaman',
-                        icon: 'warning',
-                        showConfirmButton: false
-                    });
-                }
-            }
+      .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.json();
+      })
+      .then(data => {
+        initializeDataTable(data.data);
+        updateChartData(data.chartData);
+        updateRefreshStatus(); // Panggil ini hanya saat refresh
 
-            if (showToast) {
-                updateRefreshStatus();
-                Swal.fire({
-                    toast: true,
-                    timer: 3000,
-                    timerProgressBar: true,
-                    position: 'top-end',
-                    title: 'Success',
-                    text: 'Data berhasil direfresh',
-                    icon: 'success',
-                    showConfirmButton: false
-                });
+        refreshBtn.innerHTML = originalText;
+        refreshBtn.disabled = false;
 
-                refreshBtn.innerHTML = originalText;
-                refreshBtn.disabled = false;
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-
-            if (showToast) {
-                Swal.fire({
-                    toast: true,
-                    timer: 3000,
-                    position: 'top-end',
-                    title: 'Error',
-                    text: 'Gagal memuat data terbaru',
-                    icon: 'error',
-                    showConfirmButton: false
-                });
-
-                refreshBtn.innerHTML = '⚠️ Gagal';
-                setTimeout(() => {
-                    refreshBtn.innerHTML = originalText;
-                    refreshBtn.disabled = false;
-                }, 2000);
-            }
-        }).finally(() => {
-          refreshBtn.innerHTML = 'Refresh Data';
-          refreshBtn.disabled = false;
+        Swal.fire({
+          toast: true,
+          timer: 3000,
+          timerProgressBar: true,
+          position: 'top-end',
+          title: 'Success',
+          text: 'Data berhasil direfresh',
+          icon: 'success',
+          showConfirmButton: false
         });
-}
+      })
+      .catch(error => {
+        console.error('Error:', error);
+
+        Swal.fire({
+          toast: true,
+          timer: 3000,
+          timerProgressBar: true,
+          position: 'top-end',
+          title: 'Error',
+          text: 'Gagal memuat data terbaru',
+          icon: 'error',
+          showConfirmButton: false
+        });
+
+        refreshBtn.innerHTML = '⚠️ Gagal';
+        setTimeout(() => {
+          refreshBtn.innerHTML = originalText;
+          refreshBtn.disabled = false;
+        }, 2000);
+      });
+  }
+
   // Inisialisasi DOM
   document.addEventListener('DOMContentLoaded', function() {
     initializeDataTable(initialData);
@@ -615,7 +588,7 @@ function refreshCheckinData(showToast = true) {
           refreshBtn.innerHTML = originalText;
           refreshBtn.disabled = false;
         }, 2000);
-      })
+      });
   }
 
   // Flash message success

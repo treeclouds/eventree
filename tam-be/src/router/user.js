@@ -582,10 +582,24 @@ router.post('/invite-bulk', async (req, res) => {
 router.post('/invite-all-spouse', async (req, res, next) => {
     const dbConnection = await pool.connect();
     try {
+        // const users = await dbConnection.query(`
+        //     SELECT * FROM tbl_users
+        //     WHERE type = $1 AND login = false
+        // `, ['SPOUSE']);
         const users = await dbConnection.query(`
-            SELECT * FROM tbl_users
-            WHERE type = $1 AND login = false
-        `, ['SPOUSE']);
+            SELECT
+                s.*
+            FROM
+                tbl_users u
+            LEFT JOIN
+                tbl_users s
+            ON
+                s.parent_user=u.id::TEXT
+            WHERE
+                u.type = 'MAIN'
+            AND 
+                s.fullname IS NOT null and (u.confirmation_spouse != 'No' OR u.confirmation_spouse IS NULL)
+        `);
 
         let invitedUserIds = []; // list UserID
 
