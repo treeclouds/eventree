@@ -433,7 +433,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
 
         for (let i = 0; i < userProgram.rows.length; i++) {
             const e = userProgram.rows[i];
-            var token = jwt.sign({ id: e.id }, process.env.SECRET_KEY);
+            var token = jwt.sign({ id: e.user_id }, process.env.SECRET_KEY);
 
             const program_id = e.program_id;
             const programs = await connect.query(`
@@ -442,7 +442,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
 
             const program_row = programs.rows[0];
             const subject = `Reminder: Acara ${program_row.title_en} Dimulai dalam 1 Jam | Reminder: The Event ${program_row.title_en} Will Begin in 1 Hour (TDC)`;
-            await sendProgramReminderMail([e.email], subject, e.fullname, token, program_row.title_en);
+            await sendProgramReminderMail([e.email], subject, e.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`, program_row.title_en);
         }
         req.flash('success', 'Invitation has been sent!');
         return res.redirect('/program/detail/' + id);
