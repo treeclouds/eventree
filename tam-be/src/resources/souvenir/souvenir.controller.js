@@ -28,13 +28,13 @@ module.exports = {
             }
 
             // Check if already claimed
-            if (checkSouvenir.rows[0].claimed) {
-                await connect.query('ROLLBACK');
-                return res.status(400).send({
-                    status: false,
-                    message: 'Souvenir already claimed!',
-                });
-            }
+            // if (checkSouvenir.rows[0].claimed) {
+            //     await connect.query('ROLLBACK');
+            //     return res.status(400).send({
+            //         status: false,
+            //         message: 'Souvenir already claimed!',
+            //     });
+            // }
 
             // Lock the souvenir row
             const souvenir = await connect.query(`
@@ -63,6 +63,10 @@ module.exports = {
                 message: 'SUCCESS',
                 result: {
                     counter_location: checkSouvenir.rows[0].location || null,
+                    start_time: checkSouvenir.rows[0].start_time || null,
+                    end_time: checkSouvenir.rows[0].end_time || null,
+                    table_no: checkSouvenir.rows[0].table_no || null,
+                    date: checkSouvenir.rows[0].date || null,
                     user: {
                         fullname: user.rows[0].fullname,
                         email: user.rows[0].email,

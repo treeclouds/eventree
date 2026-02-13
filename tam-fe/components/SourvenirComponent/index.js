@@ -168,22 +168,18 @@ const Souvenir = () => {
     try {
       const result = await claimSouvenir();
       if (result) {
-        if (result && result.counter_location) {
-          let dataInformation = result?.counter_location.split("/n") || [];
-          // Ensure the data array has all the necessary fields
-          const formattedData = [
-            {
-              location: dataInformation[0] || "Unknown Location",
-              date: dataInformation[1] || "Unknown Date",
-              time: dataInformation[2] || "Unknown Time",
-              counter_number: dataInformation[3] || "Unknown Counter",
-            },
-          ];
-          setInformationSouvenir(formattedData);
-        }
-        console.log(result)
+        // Format the information data from API response
+        const formattedData = [
+          {
+            location: result?.counter_location || "Unknown Location",
+            date: result?.date ? new Date(result.date).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : "Unknown Date",
+            start_time: result?.start_time || null,
+            end_time: result?.end_time || null,
+            table_no: result?.table_no || null,
+          },
+        ];
+        setInformationSouvenir(formattedData);
         setDetailClaim(result);
-
       }
     } catch (error) {
       console.error("Error claiming souvenir:", error.message);
@@ -234,11 +230,19 @@ const Souvenir = () => {
                       <div className="bold">Date</div>
                       <div>{val.date}</div>
 
-                      <div className="bold">Time</div>
-                      <div>{val.time}</div>
+                      {val.start_time && val.end_time && (
+                        <>
+                          <div className="bold">Time</div>
+                          <div>{val.start_time.slice(0, -3)} - {val.end_time.slice(0, -3)}</div>
+                        </>
+                      )}
 
-                      <div className="bold">Counter</div>
-                      <div>{val.counter_number}</div>
+                      {val.table_no && (
+                        <>
+                          <div className="bold">Counter</div>
+                          <div>{val.table_no}</div>
+                        </>
+                      )}
                     </WrapperInformationSouvenir>
                   ))
                 ) : (
