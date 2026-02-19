@@ -1,50 +1,63 @@
 // element.js (styling tambahan)
 import { colors } from "@/utils/colors";
 import styled from "styled-components";
-
 export const Wrapper = styled.div`
   padding: 0 5%;
 
   p {
     color: ${colors.textSubtle};
   }
-  
+
   .category-container {
     display: flex;
-    justify-content: flex-start;
     align-items: center;
-  }
-  
-  .item{
-    display: flex;
-    align-items: center;
-    text-align: center;
-    padding: 4% 4% !important;
-    border: 1px solid black;
-    border-radius: 30px;
-    cursor: pointer;
-    margin-right: 0.5rem;
-  }
-  
-  .active{
-    background-color: ${colors.brandPrimaryBold};
-    color: white;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    padding: 3% 3%;
-    border: 1px solid black;
-    border-radius: 30px;
-    cursor: pointer;
-    margin-right: 0.5rem;
-  }
-  
-  .slick-track{
-    display: flex;
-    align-items: center;
-    gap: .1rem;
+    margin-right: 8px;
   }
 
+  /* ===== CATEGORY BUTTON ===== */
+  .item,
+  .active {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 36px;
+    padding: 8px 16px 5px 20px; 
+    border-radius: 30px;
+    border: 1px solid black;
+    cursor: pointer;
+    margin-right: 8px;
+
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .slick-track {
+   gap: 5px; /* INI JARAK KIRI KANAN */
+  }
+
+  .active {
+    background-color: ${colors.brandPrimaryBold};
+    color: white;
+  }
+
+  /* ===== SLICK FIX ===== */
+  .slick-slider {
+    width: 100%;
+  }
+
+  .slick-list {
+    overflow: hidden;
+  }
+
+  .slick-track {
+    display: flex !important;
+    align-items: center;
+  }
+
+  .slick-slide {
+    width: auto !important;
+  }
 `;
 
 export const ImageListWrapper = styled.div`

@@ -108,14 +108,15 @@ const GalleryComponent = () => {
     setCurrentSlide(0);
   };
 
-  const settings = {
-    dots: false, // Enable dots for navigation
-    infinite: false,
-    speed: 500,
-    slidesToShow: Math.min(3, totalCategories),
-    slidesToScroll: Math.min(3, totalCategories),
-    initialSlide: 0,
-  };
+const settings = {
+  dots: false,
+  infinite: false,
+  speed: 500,
+  slidesToShow: 1,
+  slidesToScroll: 1,
+  variableWidth: true,
+};
+
   const style = {
     position: "absolute",
     top: "50%",
