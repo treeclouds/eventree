@@ -7,8 +7,8 @@ describe('Accommodation Controller', () => {
   beforeEach(() => {
     ({ mockPool, mockConnection: mockConnect } = global.createMockPool());
     
-    jest.mock('../../src/config/connect', () => mockPool);
     jest.resetModules();
+    jest.doMock('../src/config/connect', () => mockPool);
     accommodationController = require('../src/resources/accommodation/accommodation.controller');
 
     req = {
@@ -235,8 +235,8 @@ describe('FAQ Controller', () => {
   beforeEach(() => {
     ({ mockPool, mockConnection: mockConnect } = global.createMockPool());
     
-    jest.mock('../../src/config/connect', () => mockPool);
     jest.resetModules();
+    jest.doMock('../src/config/connect', () => mockPool);
     faqController = require('../src/resources/faq/faq.controller');
 
     req = { body: {}, params: {}, query: {} };
@@ -301,8 +301,8 @@ describe('News Gallery Controller', () => {
   beforeEach(() => {
     ({ mockPool, mockConnection: mockConnect } = global.createMockPool());
     
-    jest.mock('../../src/config/connect', () => mockPool);
     jest.resetModules();
+    jest.doMock('../src/config/connect', () => mockPool);
     newsController = require('../src/resources/news_gallery/news_gallery.controller');
 
     req = {

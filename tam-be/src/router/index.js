@@ -553,7 +553,7 @@ router.get('/getRundown/:id', canPrograms, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const rules = await connect.query(`
-            SELECT * FROM tbl_program_rundown WHERE program_id = $1
+            SELECT * FROM tbl_program_rundown WHERE program_id = $1 ORDER BY start_time ASC NULLS LAST
         `, [id]);
         return res.json({ data: rules.rows });
     } catch (e) {
@@ -600,7 +600,7 @@ router.get('/program/editData/:id', canPrograms, async (req, res) => {
         `, [id]);
 
         const rundown = await connect.query(`
-            SELECT * FROM tbl_program_rundown WHERE program_id = $1    
+            SELECT * FROM tbl_program_rundown WHERE program_id = $1 ORDER BY start_time ASC NULLS LAST
         `, [id]);
 
         const dressCode = await connect.query(`
@@ -1192,7 +1192,7 @@ router.get('/report/subsurvey', canSurveyReport, async (req, res, next) => {
                 tbl_user_survey.status AS survey_status,
                 tbl_programs.title_en AS program_name,
                 tbl_survey.is_required AS mandatory,
-                tbl_survey_answer.created_at AS answer_at
+                submission.answered_at AS answer_at
             FROM 
                 tbl_user_survey
             LEFT JOIN
@@ -1207,14 +1207,17 @@ router.get('/report/subsurvey', canSurveyReport, async (req, res, next) => {
                 tbl_programs
             ON
                 tbl_survey.program_id=tbl_programs.id
-            LEFT JOIN
-                tbl_survey_answer
-            ON
-                tbl_survey_answer.survey_id=tbl_survey.id
+            -- One row per submission: joining every answer repeated each
+            -- participant once per question.
+            JOIN LATERAL (
+                SELECT MIN(a.created_at) AS answered_at
+                FROM tbl_survey_answer a
+                WHERE a.survey_id = tbl_user_survey.survey_id
+                  AND a.user_id = tbl_user_survey.user_id
+            ) submission ON submission.answered_at IS NOT NULL
             WHERE 
                 tbl_user_survey.status = 'COMPLETED'
-            AND
-                tbl_survey_answer.user_id=tbl_users.id
+            ORDER BY submission.answered_at DESC
         `);
 
         return res.render('report/survey', { user: req.user, data: reportSurvey.rows, });
@@ -1226,21 +1229,39 @@ router.get('/report/subsurvey', canSurveyReport, async (req, res, next) => {
     }
 });
 
-router.get('/checkin/cancel/:id', requireDashboardAccess(['view-table-checkin-reports', 'view-reports', 'view-manual-checkin']), async (req, res, next) => {
+router.post('/checkin/cancel/:id', requireDashboardAccess(['view-table-checkin-reports', 'view-reports', 'view-manual-checkin']), async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
 
-        await connect.query(`
-            UPDATE tbl_user_program SET checkin_date = $1 WHERE id = $2    
-        `, [null, id]);
+        await connect.query('BEGIN');
+        const userProgram = await connect.query(`
+            UPDATE tbl_user_program SET checkin_date = NULL WHERE id = $1
+            RETURNING user_id, program_id
+        `, [id]);
+
+        // Undo what check-in opened: surveys go back to PENDING unless the
+        // participant already submitted them.
+        if (userProgram.rowCount > 0) {
+            await connect.query(`
+                UPDATE tbl_user_survey
+                SET status = 'PENDING', updated_at = NOW()
+                FROM tbl_survey
+                WHERE tbl_survey.id = tbl_user_survey.survey_id
+                  AND tbl_user_survey.user_id = $1
+                  AND tbl_survey.program_id = $2
+                  AND tbl_user_survey.status = 'AVAILABLE'
+            `, [userProgram.rows[0].user_id, userProgram.rows[0].program_id]);
+        }
+        await connect.query('COMMIT');
 
         req.flash('success', 'Checkin canceled successfully!');
         return res.redirect('/report/checkin');
     } catch (e) {
+        await connect.query('ROLLBACK').catch(() => {});
         console.log(e);
-        req.flash('failure', e.error);
-        return res.redirect('/');
+        req.flash('failure', 'Failed to cancel check-in');
+        return res.redirect('/report/checkin');
     } finally {
         connect.release();
     }
@@ -1595,7 +1616,7 @@ router.get('/report/subsurvey/export', canSurveyReport, async (req, res) => {
                 tbl_user_survey.status AS survey_status,
                 tbl_programs.title_en AS program_name,
                 tbl_survey.is_required AS mandatory,
-                tbl_survey_answer.created_at AS answer_at
+                submission.answered_at AS answer_at
             FROM 
                 tbl_user_survey
             LEFT JOIN
@@ -1610,14 +1631,17 @@ router.get('/report/subsurvey/export', canSurveyReport, async (req, res) => {
                 tbl_programs
             ON
                 tbl_survey.program_id=tbl_programs.id
-            LEFT JOIN
-                tbl_survey_answer
-            ON
-                tbl_survey_answer.survey_id=tbl_survey.id
+            -- One row per submission: joining every answer repeated each
+            -- participant once per question.
+            JOIN LATERAL (
+                SELECT MIN(a.created_at) AS answered_at
+                FROM tbl_survey_answer a
+                WHERE a.survey_id = tbl_user_survey.survey_id
+                  AND a.user_id = tbl_user_survey.user_id
+            ) submission ON submission.answered_at IS NOT NULL
             WHERE 
                 tbl_user_survey.status = 'COMPLETED'
-            AND
-                tbl_survey_answer.user_id=tbl_users.id
+            ORDER BY submission.answered_at DESC
         `);
         if (!result.rows.length) {
             req.flash('failure', 'No survey submission to export');

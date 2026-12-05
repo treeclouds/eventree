@@ -245,6 +245,8 @@ module.exports = {
         TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || 
         TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,
         CONCAT(tbl_programs.address, ' - ', tbl_programs.venue) AS location,
+        tbl_programs.date AS sort_date,
+        tbl_programs.start_time AS sort_time,
         tbl_user_program.*,
         ROW_NUMBER() OVER (
             ORDER BY tbl_programs.date ASC, tbl_programs.start_time ASC
@@ -269,7 +271,9 @@ SELECT
     location,
     *
 FROM ranked_programs
-ORDER BY date DESC
+-- Sort on the real date/time: "date" above is formatted text ('Thu, ...'),
+-- which sorted alphabetically by weekday name.
+ORDER BY sort_date ASC NULLS LAST, sort_time ASC NULLS LAST
 LIMIT $2 OFFSET $3;
 `;
 
@@ -612,7 +616,8 @@ LIMIT $2 OFFSET $3;
                     ${lang == 'id' ? 'tbl_program_rundown.activity_id' : 'tbl_program_rundown.activity_en'} AS activity 
                 FROM 
                     tbl_program_rundown
-                WHERE program_id = $1    
+                WHERE program_id = $1
+                ORDER BY tbl_program_rundown.start_time ASC NULLS LAST
             `, [id]);
 
 
@@ -624,9 +629,10 @@ LIMIT $2 OFFSET $3;
                 dress_code: {
                     dress_code_image: dressCode.rows[0] ? dressCode.rows[0].dress_code_image : null,
                     title: dressCode.rows[0] ? dressCode.rows[0].title : null,
-                    dress_rules: dressCodeRules.rows[0].rules
+                    // A program without dress code used to throw here (500).
+                    dress_rules: dressCodeRules.rows[0] ? dressCodeRules.rows[0].rules : null
                 },
-                rules: rules.rows[0].rules,
+                rules: rules.rows[0] ? rules.rows[0].rules : null,
                 rundown: rundown.rows,
             });
         } catch (e) {

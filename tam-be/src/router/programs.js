@@ -474,38 +474,23 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
             WHERE user_id = $1   AND tbl_user_program.program_id = $2
         `, [id, id_program]);
 
-        const program_id = userProgram.rows[0].program_id;
-        const programs = await connect.query(`
-            SELECT * FROM tbl_programs WHERE id::TEXT = $1    
-        `, [program_id]);
+        if (userProgram.rowCount === 0) {
+            req.flash('failure', 'Participant not found in this program');
+            return res.redirect('/program/detail/' + id_program);
+        }
 
-        const program_row = programs.rows[0];
         var token = signMagicToken(userProgram.rows[0].user_id);
 
-        const html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
-            fullname: userProgram.rows[0].fullname,
-            program_name: program_row.title_en,
-            location: program_row.address,
-            venue: program_row.venue,
-            date: new Date(program_row.date),
-            start_time: program_row.start_time,
-            end_time: program_row.end_time,
-            token: `https://tam-stg.vercel.app/login/magic/${token}`
-        });
-
-        // return res.render(html);
-        // res.render('partials/invitation_mail', {
-        //     fullname: userProgram.rows[0].fullname,
-        //     program_name: program_row.title_en,
-        //     location: program_row.address,
-        //     venue: program_row.venue,
-        //     date: new Date(program_row.date),
-        //     start_time: program_row.start_time,
-        //     end_time: program_row.end_time,
-        //     token: `http://tam-stg.vercel.app/login/magic/${token}`
-        // });
-
-        await sendMail([userProgram.rows[0].email], 'YOURE INVITED!', 'YOURE INVITED!', html);
+        const user = userProgram.rows[0];
+        // Same magic link and template as the other invitations. This used to
+        // link to the staging site (tam-stg.vercel.app) and pass the rendered
+        // HTML where the template expects the link.
+        await sendMail(
+            [user.email],
+            `${user.fullname} Toyota Dealer Convention 2026 Invitation (TDC)`,
+            user.fullname,
+            `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
+        );
 
         req.flash('success', 'Invitation has been sent!');
         return res.redirect('/program/detail/' + id_program);

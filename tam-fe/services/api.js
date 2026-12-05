@@ -1,8 +1,23 @@
-// const API_BASE_URL = 'https://dev.toyotadealerconvention.com/api/v1';
-const API_BASE_URL = "https://api.toyotadealerconvention.com/api/v1";
 import Cookies from "universal-cookie";
+
+// Set per environment in .env.local / the hosting provider, e.g.
+//   NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1
+//   NEXT_PUBLIC_CDN_URL=https://d2sohzqkgkge3s.cloudfront.net/
+// The fallbacks keep the current production values.
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "https://api.toyotadealerconvention.com/api/v1";
 export const IMAGE_URL_BASE =
-  "https://d2sohzqkgkge3s.cloudfront.net/";
+  process.env.NEXT_PUBLIC_CDN_URL || "https://d2sohzqkgkge3s.cloudfront.net/";
+
+// Carries the server's message so callers can show it to the user.
+export class ApiError extends Error {
+  constructor(message, status, data) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.data = data;
+  }
+}
 
 
 const getStoredToken = () => {
@@ -83,11 +98,12 @@ const apiClient = async (endpoint, options = {}, pageFor="") => {
         return null;
       }
       const errorData = await response.json().catch(() => ({}));
-      console.error(
-        "API request failed:",
-        errorData.message || response.statusText
+      // Previously this returned null and the server's message was lost.
+      throw new ApiError(
+        errorData.message || response.statusText || "Request failed",
+        response.status,
+        errorData
       );
-      return null;
     }
 
     // Return the response data
@@ -97,6 +113,9 @@ const apiClient = async (endpoint, options = {}, pageFor="") => {
     }
     return data.result !== undefined ? data.result : data;
   } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
     console.error("API request error:", error);
     if (
       error.name === "TypeError" &&
@@ -207,7 +226,8 @@ export const getScanQRCode = async (qrCode) => {
       return null;
     }
 
-    const endpoint = `/programs/check-in/${qrCode}`;
+    // QR content is arbitrary text: encode it so '/', '?' or '#' stay in the path segment.
+    const endpoint = `/programs/check-in/${encodeURIComponent(qrCode)}`;
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       method: "GET",
@@ -227,37 +247,8 @@ export const getScanQRCode = async (qrCode) => {
   }
 };
 
-export const getScanQRCodeWinVersion = async (qrCode) => {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const token = getStoredToken();
-    if (!token) {
-      handleUnauthorized();
-      return null;
-    }
-
-    const endpoint = `/programs/check-in/${qrCode}`;
-
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
-
-    const data = await response.json();
-
-    // Return the full response including status field
-    return data;
-  } catch (error) {
-    console.error("Error scanning QR code:", error);
-    return null;
-  }
-};
+// Kept for existing callers; identical to getScanQRCode.
+export const getScanQRCodeWinVersion = (qrCode) => getScanQRCode(qrCode);
 
 
 export const fetchAccommodation = async () => {
@@ -367,8 +358,8 @@ export const postSurvey = async (id, payload) => {
       body: JSON.stringify(payload),
     });
   } catch (error) {
-    console.error("Error fetching profile:", error);
-    return null;
+    console.error("Error submitting survey:", error);
+    throw error;
   }
 };
 export const fetchProgress = async () => {

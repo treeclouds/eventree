@@ -2,6 +2,9 @@ var express = require('express');
 var router = express.Router();
 const pool = require('../config/connect');
 
+// A checked box posts "true"; an unchecked one posts nothing.
+const isChecked = (value) => value === true || value === 'true' || value === 'on';
+
 const splitOptions = (value) => (value ? String(value).split(',').map(item => item.trim()) : []);
 
 const insertQuestion = (connect, surveyId, e, sortOrder) => connect.query(`
@@ -27,7 +30,7 @@ router.post('/create', async (req, res, next) => {
             finished_message_en,
             finished_description_id,
             finished_description_en,
-            is_required ?? false,
+            isChecked(is_required),
             survey_code
         ]);
 
@@ -90,7 +93,7 @@ router.post('/update/:id', async (req, res, next) => {
             code = $6,
             updated_at = NOW()
             WHERE id = $7 
-        `, [finished_message_id, finished_message_en, finished_description_id, finished_description_en, is_required, survey_code, id]);
+        `, [finished_message_id, finished_message_en, finished_description_id, finished_description_en, isChecked(is_required), survey_code, id]);
 
         // Questions are updated in place (keeping their id) instead of being
         // deleted and recreated, so existing answers keep their question.

@@ -657,7 +657,12 @@
       }
     }).then(result => {
       if (result.isConfirmed) {
-        window.location.href = `/checkin/cancel/${id}`;
+        // POST (not a GET link) so another site cannot trigger a cancel.
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/checkin/cancel/${encodeURIComponent(id)}`;
+        document.body.appendChild(form);
+        form.submit();
       }
     });
   }

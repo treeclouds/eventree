@@ -95,7 +95,12 @@ const Survey = () => {
       alert("Failed to submit the survey. Please try again.");
     } catch (error) {
       console.error("Error submitting survey:", error);
-      alert("Failed to submit the survey. Please try again.");
+      if (error?.status === 409) {
+        // Already submitted (e.g. from another tab): nothing left to do here.
+        router.push("/souvenir");
+        return;
+      }
+      alert(error?.message || "Failed to submit the survey. Please try again.");
     }
     setIsSubmitting(false);
   };

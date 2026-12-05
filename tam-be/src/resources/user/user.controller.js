@@ -228,7 +228,7 @@ module.exports = {
                 result: {
                     user: sanitizeUser(user.rows[0]) ?? null,
                     spouse: sanitizeUser(spouse.rows[0]) ?? null,
-                    additionalInformation: additionalInformation[0] ?? null,
+                    additionalInformation: additionalInformation.rows[0] ?? null,
                     accommodation: accommodation.rows[0] ?? null,
                 }
             });

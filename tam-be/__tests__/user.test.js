@@ -1,3 +1,10 @@
+const mockSendSpouseMail = jest.fn().mockResolvedValue(true);
+jest.mock('../src/config/mailgun_helpers', () => ({
+  sendMail: jest.fn().mockResolvedValue(true),
+  sendSpouseMail: (...args) => mockSendSpouseMail(...args),
+  sendSpouseWithoutMail: jest.fn().mockResolvedValue(true),
+}));
+
 const bcrypt = require('bcryptjs');
 
 describe('User Controller', () => {
@@ -9,8 +16,8 @@ describe('User Controller', () => {
   beforeEach(() => {
     ({ mockPool, mockConnection: mockConnect } = global.createMockPool());
     
-    jest.mock('../../src/config/connect', () => mockPool);
     jest.resetModules();
+    jest.doMock('../src/config/connect', () => mockPool);
     userController = require('../src/resources/user/user.controller');
 
     req = {
@@ -39,9 +46,13 @@ describe('User Controller', () => {
       mockConnect.query
         .mockResolvedValueOnce({ rowCount: 0 }) // Email check
         .mockResolvedValueOnce({ rowCount: 0 }) // Phone check
+        .mockResolvedValueOnce({ rowCount: 1, rows: [{ category: 'DEALER' }] }) // Parent category
         .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: 2 }] }); // Insert
 
       await userController.addSpouse(req, res, next);
+
+      // The category comes from the parent row in the DB, not from the token.
+      expect(mockConnect.query.mock.calls[3][1]).toContain('DEALER');
 
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.send).toHaveBeenCalledWith({
@@ -128,9 +139,10 @@ describe('User Controller', () => {
 
       await userController.updateSpouseGender(req, res, next);
 
+      // Scoped to the caller's own spouse (IDOR fix).
       expect(mockConnect.query).toHaveBeenCalledWith(
-        expect.stringContaining('UPDATE tbl_users SET gender = $1 WHERE id = $2'),
-        ['FEMALE', '123']
+        expect.stringContaining('WHERE id::TEXT = $2 AND parent_user::TEXT = $3'),
+        ['FEMALE', '123', req.user.id]
       );
       expect(res.status).toHaveBeenCalledWith(200);
       expect(mockConnect.release).toHaveBeenCalled();
@@ -272,13 +284,12 @@ describe('User Controller', () => {
         .mockResolvedValueOnce({ rowCount: 1, rows: [mockSpouse] }) // Spouse check
         .mockResolvedValueOnce({ rowCount: 1, rows: [mockMainUser] }); // Main user
 
-      // Mock sendSpouseMail function
-      const sendSpouseMail = jest.fn().mockResolvedValue(true);
-      jest.mock('../../config/mailgun_helpers', () => ({
-        sendSpouseMail
-      }));
-
       await userController.sendSpouseInvitation(req, res, next);
+
+      // Only the caller's own spouse may be looked up (IDOR fix).
+      expect(mockConnect.query.mock.calls[0][0]).toContain('parent_user::TEXT = $2');
+      expect(mockConnect.query.mock.calls[0][1]).toEqual(['123', req.user.id]);
+      expect(mockSendSpouseMail).toHaveBeenCalled();
 
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.send).toHaveBeenCalledWith({

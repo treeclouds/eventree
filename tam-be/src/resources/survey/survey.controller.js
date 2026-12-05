@@ -269,38 +269,26 @@ module.exports = {
                 SELECT * FROM tbl_user_souvenir WHERE user_id = $1    
             `, [id]);
 
-            const mandatorySurvey = await connect.query(`
+            // Count only mandatory surveys on both sides, as integers: COUNT()
+            // comes back as a string, and "10" <= "9" is true.
+            const progress = await connect.query(`
                 SELECT
-                    COUNT(*) as total_survey
+                    COUNT(*)::int AS total_mandatory,
+                    COUNT(*) FILTER (WHERE tbl_user_survey.status = 'COMPLETED')::int AS total_completed
                 FROM
                     tbl_user_survey
-                LEFT JOIN
+                JOIN
                     tbl_survey
                 ON
-                    tbl_survey.id=tbl_user_survey.survey_id
+                    tbl_survey.id = tbl_user_survey.survey_id
                 WHERE
                     tbl_user_survey.user_id = $1
                 AND
-                    tbl_survey.is_required = $2
-            `, [id, true]);
+                    tbl_survey.is_required = TRUE
+            `, [id]);
 
-            const completedSurvey = await connect.query(`
-                SELECT
-                    COUNT(tbl_user_survey.id) AS total_survey
-                FROM
-                    tbl_user_survey
-                LEFT JOIN
-                    tbl_survey
-                ON
-                    tbl_survey.id=tbl_user_survey.survey_id
-                WHERE
-                    tbl_user_survey.user_id = $1
-                AND
-                    tbl_user_survey.status = $2
-            `, [id, 'COMPLETED']);
-
-            var total_mandatory = mandatorySurvey.rows[0] ? mandatorySurvey.rows[0].total_survey : 0;
-            var total_completed = completedSurvey.rows[0] ? completedSurvey.rows[0].total_survey : 0;
+            var total_mandatory = progress.rows[0].total_mandatory;
+            var total_completed = progress.rows[0].total_completed;
 
             return res.status(200).send({
                 status: true,

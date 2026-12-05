@@ -12,10 +12,9 @@ describe('Authentication Controller', () => {
     ({ mockPool, mockConnection: mockConnect } = global.createMockPool());
     
     // Mock the pool module
-    jest.mock('../../src/config/connect', () => mockPool);
-    
-    // Re-require the controller to get fresh instance with mocks
     jest.resetModules();
+    
+    jest.doMock('../src/config/connect', () => mockPool);
     authController = require('../src/resources/authentication/authentication.controller');
 
     // Setup request, response, and next mocks
@@ -64,9 +63,15 @@ describe('Authentication Controller', () => {
           status: true,
           message: 'success',
           token: expect.any(String),
-          user: mockUser
+          // The password hash is never returned.
+          user: { id: 1, email: username, fullname: 'Test User' }
         })
       );
+      // The token carries only the user id and expires.
+      const sent = res.send.mock.calls[0][0];
+      const payload = jwt.decode(sent.token);
+      expect(Object.keys(payload).sort()).toEqual(['exp', 'iat', 'id']);
+      expect(payload.id).toBe(1);
       expect(mockConnect.release).toHaveBeenCalled();
     });
 
@@ -279,9 +284,14 @@ describe('Authentication Controller', () => {
         expect.stringContaining('UPDATE tbl_users'),
         [true, userId]
       );
-      expect(res.redirect).toHaveBeenCalledWith(
-        expect.stringContaining('toyotadealerconvention.com')
-      );
+      // The magic token is exchanged for an expiring session token.
+      const redirectUrl = res.redirect.mock.calls[0][0];
+      expect(redirectUrl).toContain('/login/magic/');
+      const sessionToken = redirectUrl.split('/login/magic/')[1];
+      expect(sessionToken).not.toBe(token);
+      const payload = jwt.verify(sessionToken, process.env.SECRET_KEY);
+      expect(payload.id).toBe(userId);
+      expect(payload.exp).toBeDefined();
       expect(mockConnect.release).toHaveBeenCalled();
     });
 

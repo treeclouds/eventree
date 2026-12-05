@@ -107,7 +107,9 @@ const MealPlan = () => {
       }
       await router.push("/home");
     } catch (error) {
+      // Stay on the page: the preference was not saved.
       console.error("Error:", error);
+      alert(error?.message || "Failed to save your meal preference. Please try again.");
     } finally {
       setLoading(false);
     }

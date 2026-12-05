@@ -14,6 +14,11 @@ function MyApp({ Component, pageProps }) {
   const router = useRouter();
 
   useEffect(() => {
+    // On dynamic routes (e.g. /login/magic/[token]) the query is empty until
+    // the router is ready; replacing before that throws the "href interpolation
+    // failed" error overlay on the magic-link page.
+    if (!router.isReady) return;
+
     const cookies = new Cookies(); // Instantiate Cookies class
     const storedLocale = cookies.get("NEXT_LOCALE"); // Get locale from cookies
     
@@ -36,7 +41,8 @@ function MyApp({ Component, pageProps }) {
         { locale: storedLocale }
       );
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.isReady]);
 
   return (
     <AuthGuard>
