@@ -539,43 +539,33 @@ router.post('/delete-program/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-        await connect.query(`
-            DELETE FROM tbl_programs WHERE id::TEXT = $1    
-        `, [id]);
 
-        await connect.query(`
-            DELETE FROM tbl_user_program WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_survey WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_rundown WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_rules WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_dress_code_rules WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_dress_code WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            UPDATE FROM tbl_program_information WHERE program_id = $1
-        `);
+        // One transaction, children first. The old version ran the deletes
+        // without a transaction and ended in invalid SQL (UPDATE FROM ...),
+        // leaving surveys, questions and answers of the program behind.
+        await connect.query('BEGIN');
+        const surveyFilter = `IN (SELECT id FROM tbl_survey WHERE program_id::TEXT = $1)`;
+        await connect.query(`DELETE FROM tbl_survey_answer WHERE survey_id ${surveyFilter}`, [id]);
+        await connect.query(`DELETE FROM tbl_survey_question WHERE survey_id ${surveyFilter}`, [id]);
+        await connect.query(`DELETE FROM tbl_user_survey WHERE survey_id ${surveyFilter}`, [id]);
+        await connect.query(`DELETE FROM tbl_survey WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_user_program WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_rundown WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_rules WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_dress_code_rules WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_dress_code WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_information WHERE program_id::TEXT = $1`, [id]);
+        // Gallery albums stay; they just lose the link to the program.
+        await connect.query(`UPDATE tbl_news_gallery SET program_id = NULL WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_programs WHERE id::TEXT = $1`, [id]);
+        await connect.query('COMMIT');
 
         req.flash('success', 'Program has been deleted!');
         return res.redirect('/program');
     } catch (e) {
+        await connect.query('ROLLBACK').catch(() => {});
         console.log(e);
-        req.flash('failure', e);
+        req.flash('failure', 'Failed to delete program');
         return res.redirect('/program');
     } finally {
         connect.release();

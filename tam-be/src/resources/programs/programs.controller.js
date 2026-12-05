@@ -1,4 +1,5 @@
 const pool = require('../../config/connect');
+const { makeProgramSurveysAvailable } = require('../../config/survey_helpers');
 const path = require('path');
 const { getRandFileName } = require('../../config/rand_filename');
 const { v4: uuidv4 } = require('uuid');
@@ -392,29 +393,7 @@ LIMIT $2 OFFSET $3;
                 WHERE program_id = $1 AND user_id = $2
             `, [programId, id]);
 
-            const checkUserSurvey = await connect.query(`
-                SELECT 
-                    tbl_user_survey.id 
-                FROM
-                    tbl_user_survey 
-                LEFT JOIN
-                    tbl_survey
-                ON
-                    tbl_survey.id = tbl_user_survey.survey_id
-                WHERE 
-                    tbl_user_survey.user_id = $1 
-                AND 
-                    tbl_survey.program_id = $2
-                FOR UPDATE
-            `, [id, programId]);
-
-            if (checkUserSurvey.rowCount > 0) {
-                await connect.query(`
-                    UPDATE tbl_user_survey 
-                    SET status = 'AVAILABLE' 
-                    WHERE id = $1
-                `, [checkUserSurvey.rows[0].id]);
-            }
+            await makeProgramSurveysAvailable(connect, id, programId);
 
             await connect.query('COMMIT');
 
@@ -446,23 +425,34 @@ LIMIT $2 OFFSET $3;
             const { qr_result } = req.params;
             const { id } = req.user;
 
-            // 1. First check if program exists with this access pass and get the next up_next program
-            const checkResult = await connect.query(`
-                WITH current_program AS (
-                    SELECT id 
-                    FROM tbl_programs 
-                    WHERE access_pass = $1
-                ),
-                next_program AS (
-                    SELECT p.id
-                    FROM tbl_programs p
-                    WHERE p.date > NOW()
-                    ORDER BY p.date ASC, p.start_time ASC
-                    LIMIT 1
-                )
-                SELECT id FROM next_program
-                FOR UPDATE
+            // 1. The scanned QR must be a real program; the user is checked in
+            //    to their own next program that starts after the scanned one.
+            const currentProgram = await connect.query(`
+                SELECT id, date, start_time FROM tbl_programs
+                WHERE access_pass = $1 AND deleted_at IS NULL
             `, [qr_result]);
+
+            if (currentProgram.rowCount === 0) {
+                await connect.query('ROLLBACK');
+                return res.status(200).send({
+                    status: false,
+                    message: "Access pass not registered!"
+                });
+            }
+
+            const current = currentProgram.rows[0];
+            const checkResult = await connect.query(`
+                SELECT p.id
+                FROM tbl_programs p
+                JOIN tbl_user_program up ON up.program_id = p.id AND up.user_id = $1
+                WHERE p.deleted_at IS NULL
+                  AND p.id <> $2
+                  AND (p.date, COALESCE(p.start_time, '00:00'::timetz)) >
+                      ($3::date, COALESCE($4::timetz, '00:00'::timetz))
+                  AND COALESCE(p.is_closed, false) = false
+                ORDER BY p.date ASC, p.start_time ASC NULLS LAST
+                LIMIT 1
+            `, [id, current.id, current.date, current.start_time]);
 
             if (checkResult.rowCount === 0) {
                 await connect.query('ROLLBACK');
@@ -496,20 +486,8 @@ LIMIT $2 OFFSET $3;
                 WHERE program_id = $1 AND user_id = $2
             `, [programId, id]);
 
-            // 4. Handle survey status update if needed
-            const checkUserSurvey = await connect.query(`
-                SELECT id FROM tbl_user_survey 
-                WHERE user_id = $1 
-                FOR UPDATE
-            `, [id]);
-
-            if (checkUserSurvey.rowCount > 0) {
-                await connect.query(`
-                    UPDATE tbl_user_survey 
-                    SET status = 'AVAILABLE' 
-                    WHERE id = $1
-                `, [checkUserSurvey.rows[0].id]);
-            }
+            // 4. Open the next program's surveys (never re-open COMPLETED ones)
+            await makeProgramSurveysAvailable(connect, id, programId);
 
             await connect.query('COMMIT');
 

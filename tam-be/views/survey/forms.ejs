@@ -162,7 +162,7 @@
 
    <script>
     let listQuestion = [];
-    let index = 0;
+    let nextKey = 0;
     const checkbox = document.getElementById("answer-type");
     const surveyForms = document.getElementById("survey-forms");
 
@@ -199,6 +199,7 @@
       const questionArr = <%- JSON.stringify(question) %>;
 
       questionArr.forEach(e => {
+        const key = nextKey++;
         $('#question-tb').append(`
           <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
               <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
@@ -217,18 +218,19 @@
               ${e.option_question_en}
               </td>
               <td class="px-6 py-4">
-                    <button type="button" onclick="removeQuestion(this,${index})" class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 focus:outline-none dark:focus:ring-red-800">Remove</button>
+                    <button type="button" onclick="removeQuestion(this,${key})" class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 focus:outline-none dark:focus:ring-red-800">Remove</button>
               </td>
           </tr>
       `);
         listQuestion.push({
+          key: key,
+          id: e.id,
           questionID: e.question_id,
           questionEN: e.question_en,
           type: e.type,
-          answerID: e.option_question_id.join(','),
-          answerEN: e.option_question_en.join(','),
+          answerID: (e.option_question_id || []).join(','),
+          answerEN: (e.option_question_en || []).join(','),
         });
-        index++;
       });
     }
 
@@ -243,6 +245,7 @@
       if(questionID == '' && questionEN == '') {
         alert('question cant be empty!');
       } else {
+        const key = nextKey++;
 
         $('#question-tb').append(`
           <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
@@ -262,11 +265,12 @@
               ${answerEN}
               </td>
               <td class="px-6 py-4">
-                    <button type="button" onclick="removeQuestion(this,${index})" class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 focus:outline-none dark:focus:ring-red-800">Remove</button>
+                    <button type="button" onclick="removeQuestion(this,${key})" class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 focus:outline-none dark:focus:ring-red-800">Remove</button>
               </td>
           </tr>
       `);
       listQuestion.push({
+        key: key,
         questionID: questionID,
         questionEN: questionEN,
         type: checkBoxVal ? 'free_text' : 'select_option',
@@ -275,16 +279,61 @@
       });
       $('#question_id').val('');
       $('#question_en').val('');
-      index++;
       }
 
     }
 
-    function removeQuestion(button,index) {
+    // Remove by a stable key: the old code spliced by the row's original
+    // position, which went stale after the first removal and deleted the
+    // wrong question (or none).
+    function removeQuestion(button, key) {
       const row = button.parentElement.parentElement;
       row.remove();
-      listQuestion.splice(index,1);
-      index--;
+      listQuestion = listQuestion.filter(q => q.key !== key);
+    }
+
+    function questionPayload() {
+      return JSON.stringify(listQuestion.map(({ key, ...q }) => q));
+    }
+
+    // fetch() only rejects on network errors; a 4xx/5xx must be checked here,
+    // otherwise the form reported "Success" while the server failed.
+    async function sendSurvey(url, formData) {
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          body: formData,
+          headers: { 'Accept': 'application/json' },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.status === false) {
+          throw new Error(data.message || ('Request failed (' + response.status + ')'));
+        }
+        uploadModal.hide();
+        await Swal.fire({
+          toast: true,
+          timerProgressBar: true,
+          title: 'Success',
+          text: data.message,
+          icon: 'success',
+          position: "top-end",
+          showConfirmButton: false,
+          timer: 3000,
+        });
+        window.location.href = '/survey';
+      } catch (error) {
+        uploadModal.hide();
+        Swal.fire({
+          toast: true,
+          timerProgressBar: true,
+          title: 'Failure',
+          text: error.message,
+          icon: 'error',
+          position: "top-end",
+          showConfirmButton: false,
+          timer: 3000,
+        });
+      }
     }
 
    async function submitForm(event) {
@@ -292,78 +341,17 @@
       const form = document.getElementById('survey-forms');
       const formData = new FormData(form);
       uploadModal.show();
-
-      formData.append('question',JSON.stringify(listQuestion));
-
-      const response = await fetch('/survey-dash/create', {
-                method: 'POST',
-                body: formData, 
-            }) .then((data) => {
-    Swal.fire({
-       toast: true,
-       timerProgressBar: true,
-       title: 'Success',
-       text: data.message,
-       icon: 'success',
-       position: "top-end",
-       showConfirmButton: false,
-       timer: 3000,
-     }).then((e) => {
-        window.location.href = '/survey';
-     });
-   
-    }).catch((error) => {
-        // Handle errors (network errors or the above throw)
-        Swal.fire({
-            toast: true,
-            timerProgressBar: true,
-            title: 'Failure',
-            text:  error.message,
-            icon: 'error',
-            position: "top-end",
-            showConfirmButton: false,
-            timer: 3000,
-        });
-    });
+      formData.append('question', questionPayload());
+      await sendSurvey('/survey-dash/create', formData);
     }
 
     async function updateForm(event) {
       event.preventDefault();
       const form = document.getElementById('survey-forms');
       const formData = new FormData(form);
-
-      formData.append('question',JSON.stringify(listQuestion));
-
-      const response = await fetch('/survey-dash/update/<%= id %>', {
-                method: 'POST',
-                body: formData, 
-            }) .then((data) => {
-    Swal.fire({
-       toast: true,
-       timerProgressBar: true,
-       title: 'Success',
-       text: data.message,
-       icon: 'success',
-       position: "top-end",
-       showConfirmButton: false,
-       timer: 3000,
-     }).then((e) => {
-        window.location.href = '/survey';
-     });
-   
-    }).catch((error) => {
-        // Handle errors (network errors or the above throw)
-        Swal.fire({
-            toast: true,
-            timerProgressBar: true,
-            title: 'Failure',
-            text:  error.message,
-            icon: 'error',
-            position: "top-end",
-            showConfirmButton: false,
-            timer: 3000,
-        });
-    });
+      uploadModal.show();
+      formData.append('question', questionPayload());
+      await sendSurvey('/survey-dash/update/<%= id %>', formData);
     }
 
    </script>

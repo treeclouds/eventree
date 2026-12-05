@@ -27,29 +27,18 @@ module.exports = {
                 });
             }
 
-            // Check if already claimed
-            // if (checkSouvenir.rows[0].claimed) {
-            //     await connect.query('ROLLBACK');
-            //     return res.status(400).send({
-            //         status: false,
-            //         message: 'Souvenir already claimed!',
-            //     });
-            // }
+            // Claiming again is allowed (the app shows the claim details to the
+            // usher) but only the first claim may increase the counter. With the
+            // check commented out, total_claim grew on every tap.
+            if (!checkSouvenir.rows[0].claimed) {
+                await connect.query(`
+                    UPDATE tbl_user_souvenir SET claimed = $1, updated_at = NOW() WHERE id = $2
+                `, [true, checkSouvenir.rows[0].id]);
 
-            // Lock the souvenir row
-            const souvenir = await connect.query(`
-                SELECT * FROM tbl_souvenir WHERE id = $1 FOR UPDATE    
-            `, [checkSouvenir.rows[0].souvenir_id]);
-
-            // Update user souvenir claim status
-            await connect.query(`
-                UPDATE tbl_user_souvenir SET claimed = $1 WHERE id = $2    
-            `, [true, checkSouvenir.rows[0].id]);
-
-            // Increment total claim counter atomically
-            await connect.query(`
-                UPDATE tbl_souvenir SET total_claim = total_claim + 1 WHERE id = $1    
-            `, [souvenir.rows[0].id]);
+                await connect.query(`
+                    UPDATE tbl_souvenir SET total_claim = COALESCE(total_claim, 0) + 1 WHERE id = $1
+                `, [checkSouvenir.rows[0].souvenir_id]);
+            }
 
             // Get user info
             const user = await connect.query(`

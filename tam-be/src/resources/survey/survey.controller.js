@@ -140,7 +140,8 @@ module.exports = {
                 FROM
                     tbl_survey_question
                 WHERE 
-                    survey_id = $1
+                    survey_id = $1 AND deleted_at IS NULL
+                ORDER BY sort_order NULLS LAST, created_at, id
             `, [id]);
 
             return res.status(200).send({
@@ -179,11 +180,35 @@ module.exports = {
 
             await connect.query('BEGIN');
 
+            // Lock the user's survey row so two submits cannot both pass the
+            // check below (this produced duplicate answers in prod).
+            const userSurvey = await connect.query(`
+                SELECT id, status FROM tbl_user_survey
+                WHERE survey_id = $1 AND user_id = $2
+                FOR UPDATE
+            `, [id, req.user.id]);
+
+            if (userSurvey.rowCount === 0) {
+                await connect.query('ROLLBACK');
+                return res.status(403).send({
+                    status: false,
+                    message: 'Survey is not assigned to this user',
+                });
+            }
+
+            if (userSurvey.rows.some(r => r.status === 'COMPLETED')) {
+                await connect.query('ROLLBACK');
+                return res.status(409).send({
+                    status: false,
+                    message: 'Survey already submitted',
+                });
+            }
+
             // Validate all questions exist first
             const questionIds = answer.map(a => a.id);
             const validQuestions = await connect.query(`
                 SELECT id FROM tbl_survey_question 
-                WHERE id = ANY($1) AND survey_id = $2
+                WHERE id = ANY($1) AND survey_id = $2 AND deleted_at IS NULL
             `, [questionIds, id]);
 
             if (validQuestions.rowCount !== answer.length) {
@@ -199,7 +224,7 @@ module.exports = {
                 const e = answer[i];
                 
                 // Validate answer value exists
-                if (!e.value || e.value.trim() === '') {
+                if (typeof e.value !== 'string' || e.value.trim() === '') {
                     await connect.query('ROLLBACK');
                     return res.status(400).send({
                         status: false,

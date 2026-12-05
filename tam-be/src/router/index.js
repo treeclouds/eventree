@@ -17,6 +17,7 @@ const canSpouseReport = requireDashboardAccess(['view-reports', 'view-confirm-sp
 const canSurveyReport = requireDashboardAccess(['view-reports', 'view-survey-reports']);
 var router = express.Router();
 const pool = require('../config/connect');
+const { makeProgramSurveysAvailable } = require('../config/survey_helpers');
 const { getFile } = require('../config/get_file');
 const { uploadFile } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
@@ -517,29 +518,8 @@ router.post('/manual-checkin/checkin/:id', canManualCheckin, async (req, res) =>
             WHERE id = $2
         `, [checkin_date, id]);
 
-        // Cek survey user
-        const checkUserSurvey = await connect.query(`
-            SELECT 
-                tbl_user_survey.id
-            FROM 
-                tbl_user_survey
-            LEFT JOIN
-                tbl_survey 
-            ON tbl_survey.id = tbl_user_survey.survey_id
-            WHERE
-                tbl_user_survey.user_id = $1
-            AND
-                tbl_survey.program_id = $2
-            FOR UPDATE
-        `, [userId, programId]);
-
-        if (checkUserSurvey.rowCount > 0) {
-            await connect.query(`
-                UPDATE tbl_user_survey
-                SET status = 'AVAILABLE'
-                WHERE id = $1
-            `, [checkUserSurvey.rows[0].id]);
-        }
+        // Open the program's surveys (never re-open COMPLETED ones)
+        await makeProgramSurveysAvailable(connect, userId, programId);
 
         await connect.query('COMMIT');
 
@@ -703,7 +683,7 @@ router.get('/survey', canSurveys, async (req, res, next) => {
                 LEFT JOIN
                     tbl_survey_question
                 ON 
-                    tbl_survey_question.survey_id=tbl_survey.id
+                    tbl_survey_question.survey_id=tbl_survey.id AND tbl_survey_question.deleted_at IS NULL
                 LEFT JOIN
                     tbl_programs
                 ON
@@ -766,7 +746,9 @@ router.get('/survey/edit/:id', canSurveys, async (req, res, next) => {
         `, [id]);
 
         const question = await connect.query(`
-            SELECT * FROM tbl_survey_question WHERE survey_id = $1    
+            SELECT * FROM tbl_survey_question
+            WHERE survey_id = $1 AND deleted_at IS NULL
+            ORDER BY sort_order NULLS LAST, created_at, id
         `, [id]);
 
         return res.render('survey/forms', { user: req.user, data: data.rows[0] ?? null, id: id, programs: programs.rows, question: question.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, });

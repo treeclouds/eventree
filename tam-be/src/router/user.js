@@ -423,27 +423,38 @@ router.post('/delete-user/:id', async (req, res, next) => {
     try {
         const { id } = req.params;
 
-        await dbConnection.query(`
-            DELETE FROM tbl_users WHERE id::TEXT = $1    
+        // Delete the user, their spouse account(s) and every row that points
+        // at them, in one transaction. The old version left souvenirs, survey
+        // answers, additional info and the spouse account behind.
+        await dbConnection.query('BEGIN');
+        const target = await dbConnection.query(`
+            SELECT id FROM tbl_users WHERE id::TEXT = $1 OR parent_user::TEXT = $1
         `, [id]);
+        const userIds = target.rows.map(r => r.id);
 
-        await dbConnection.query(`
-            DELETE FROM tbl_user_survey WHERE user_id = $1    
-        `, [id]);
-
-        await dbConnection.query(`
-            DELETE FROM tbl_user_program WHERE user_id = $1    
-        `, [id]);
-
-        await dbConnection.query(`
-            DELETE FROM tbl_user_accommodation WHERE user_id = $1    
-        `, [id]);
+        if (userIds.length > 0) {
+            for (const table of [
+                'tbl_survey_answer',
+                'tbl_user_survey',
+                'tbl_user_program',
+                'tbl_user_accommodation',
+                'tbl_user_souvenir',
+                'tbl_user_additional_info',
+                'tbl_user_roles',
+            ]) {
+                await dbConnection.query(`DELETE FROM ${table} WHERE user_id = ANY($1::uuid[])`, [userIds]);
+            }
+            await dbConnection.query(`UPDATE tbl_user_roles SET assigned_by = NULL WHERE assigned_by = ANY($1::uuid[])`, [userIds]);
+            await dbConnection.query(`DELETE FROM tbl_users WHERE id = ANY($1::uuid[])`, [userIds]);
+        }
+        await dbConnection.query('COMMIT');
 
         req.flash('success', 'User deleted successfully!');
         return res.redirect('/users');
     } catch (e) {
+        await dbConnection.query('ROLLBACK').catch(() => {});
         console.log(e);
-        req.flash('failure', e.error);
+        req.flash('failure', 'Failed to delete user');
         return res.redirect('/users');
     } finally {
         dbConnection.release();

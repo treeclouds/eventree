@@ -285,37 +285,43 @@ module.exports = {
 
         if (!e[souvenirIndex]) return;
 
-        // Insert or update souvenir
-        const result = await connect.query(`
-            WITH deleted AS (
-                DELETE FROM tbl_user_souvenir
-                WHERE user_id = $2
-                RETURNING *
-            ), inserted_souvenir AS (
-                INSERT INTO tbl_souvenir(name, image, total_claim)
-                VALUES($1, null, 0)
-                ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
-                RETURNING id
-            )
-            INSERT INTO tbl_user_souvenir(
-                user_id, souvenir_id, date, start_time, 
-                end_time, location, claimed
-            )
-            SELECT $2, id, $3, $4, null, $5, false
-            FROM inserted_souvenir
-        `, [
-            e[souvenirIndex],
-            userId,
-            e[dateIndex] ?? null,
-            e[timeIndex] ?? null,
-            e[locationIndex]
-        ]);
+        const souvenir = await connect.query(`
+            INSERT INTO tbl_souvenir(name, image, total_claim)
+            VALUES($1, null, 0)
+            ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+            RETURNING id
+        `, [e[souvenirIndex]]);
+        const souvenirId = souvenir.rows[0].id;
+
+        // Update the existing assignment in place: deleting and re-inserting
+        // it with claimed=false reset every claim on each re-import.
+        const existing = await connect.query(`
+            SELECT id FROM tbl_user_souvenir WHERE user_id = $1 ORDER BY claimed DESC NULLS LAST, created_at ASC
+        `, [userId]);
+
+        if (existing.rowCount > 0) {
+            await connect.query(`
+                UPDATE tbl_user_souvenir SET
+                    souvenir_id = $1,
+                    date = $2,
+                    start_time = $3,
+                    location = $4,
+                    updated_at = NOW()
+                WHERE id = $5
+            `, [souvenirId, e[dateIndex] ?? null, e[timeIndex] ?? null, e[locationIndex], existing.rows[0].id]);
+        } else {
+            await connect.query(`
+                INSERT INTO tbl_user_souvenir(
+                    user_id, souvenir_id, date, start_time,
+                    end_time, location, claimed
+                ) VALUES($1, $2, $3, $4, null, $5, false)
+            `, [userId, souvenirId, e[dateIndex] ?? null, e[timeIndex] ?? null, e[locationIndex]]);
+        }
     },
 
+    // Awaited sequentially: this used to return an array of un-awaited
+    // promises, so queries could run after COMMIT and errors crashed the server.
     processPrograms: async (connect, mainUser, e, programMap) => {
-        console.log('Processing programs for user:', mainUser);
-        console.log('Program Map:', programMap);
-
         const programData = [
             { seatIndex: null, gate: null, participant: 8 },
             { seatIndex: 27, gate: null, participant: 9 },
@@ -324,97 +330,62 @@ module.exports = {
             { seatIndex: 31, gate: 30, participant: 12 }
         ];
 
-
-        return [...programMap.entries()].map(([programName, programId]) => {
-            console.log(`Processing program: ${programName} with ID: ${programId}`);
-
-            const index = Array.from(programMap.keys()).indexOf(programName);
+        const programNames = Array.from(programMap.keys());
+        for (let index = 0; index < programNames.length; index++) {
+            const programId = programMap.get(programNames[index]);
             const data = programData[index];
 
             if (!data) {
                 console.warn(`No program data found for index ${index}`);
-                return Promise.resolve();
+                continue;
             }
 
             const seat = data.seatIndex ? e[data.seatIndex] : null;
             const gate = data.gate ? e[data.gate] : null;
             const isParticipant = e[data.participant] === 'O';
 
+            const existingProgram = await connect.query(
+                'SELECT id, checkin_date FROM tbl_user_program WHERE user_id = $1 AND program_id = $2',
+                [mainUser, programId]
+            );
 
-            console.log(`Inserting program with seat: ${seat}, gate: ${gate}`);
-
-            if (isParticipant) {
-                return connect.query(
-                    'SELECT id FROM tbl_user_program WHERE user_id = $1 AND program_id = $2',
-                    [mainUser, programId]
-                )
-                    .then(async (existingProgram) => {
-                        if (existingProgram.rowCount === 0) {
-
-                            await connect.query(`
-                        INSERT INTO tbl_user_program(
-                            user_id, 
-                            program_id, 
-                            venue_gate, 
-                            venue_seat, 
-                            checkin_date
-                        )
-                        VALUES($1, $2, $3, $4, null)
-                        RETURNING id
-                    `, [mainUser, programId, gate, seat]);
-                        } else {
-                            await connect.query(`
-                                UPDATE tbl_user_program SET 
-                                venue_gate = $1,
-                                venue_seat = $2
-                                WHERE 
-                                    id = $3
-                            `, [gate, seat, existingProgram.rows[0].id]);
-                        }
-                        return existingProgram;
-                    })
-                    .then(async (result) => {
-                        const surveyCheck = await connect.query(`
-                        SELECT * FROM tbl_survey WHERE program_id = $1    
-                    `, [programId]);
-
-                        if (surveyCheck.rowCount > 0) {
-                            var mandatory = false;
-                            if (e[64] && surveyCheck.rows[0].code && e[64].includes(surveyCheck.rows[0].code)) {
-                                mandatory = true;
-                            }
-                            await connect.query(`
-                            INSERT INTO tbl_user_survey(survey_id, user_id, status, is_required)
-                            VALUES($1, $2, $3, $4)
-                            ON CONFLICT (survey_id, user_id) 
-                            DO UPDATE SET 
-                            is_required = EXCLUDED.is_required
-                            RETURNING id
-                        `, [surveyCheck.rows[0].id, mainUser, 'PENDING', mandatory]);
-                        }
-                        console.log(`Program insertion/check result:`, result.rows);
-                        return result;
-                    })
-                    .catch(error => {
-                        console.error(`Error processing program:`, error);
-                        throw error;
-                    });
-            } else {
-                return connect.query(
-                    'SELECT id FROM tbl_user_program WHERE user_id = $1 AND program_id = $2',
-                    [mainUser, programId]
-                )
-                    .then(async (existingProgram) => {
-                        if (existingProgram.rowCount > 0) {
-                            await connect.query(`
-                                DELETE FROM tbl_user_program WHERE id = $1    
-                            `, [existingProgram.rows[0].id]);
-                        }
-
-                        return existingProgram;
-                    });
+            if (!isParticipant) {
+                // Never drop a row that already holds a check-in.
+                if (existingProgram.rowCount > 0 && !existingProgram.rows[0].checkin_date) {
+                    await connect.query(`
+                        DELETE FROM tbl_user_program WHERE id = $1
+                    `, [existingProgram.rows[0].id]);
+                } else if (existingProgram.rowCount > 0) {
+                    console.warn(`Import: keeping checked-in program ${programId} for user ${mainUser}`);
+                }
+                continue;
             }
 
-        });
+            if (existingProgram.rowCount === 0) {
+                await connect.query(`
+                    INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat, checkin_date)
+                    VALUES($1, $2, $3, $4, null)
+                `, [mainUser, programId, gate, seat]);
+            } else {
+                await connect.query(`
+                    UPDATE tbl_user_program SET venue_gate = $1, venue_seat = $2 WHERE id = $3
+                `, [gate, seat, existingProgram.rows[0].id]);
+            }
+
+            const surveyCheck = await connect.query(`
+                SELECT * FROM tbl_survey WHERE program_id = $1
+            `, [programId]);
+
+            if (surveyCheck.rowCount > 0) {
+                const mandatory = !!(e[64] && surveyCheck.rows[0].code && e[64].includes(surveyCheck.rows[0].code));
+                // Requires the unique index on tbl_user_survey(survey_id, user_id).
+                await connect.query(`
+                    INSERT INTO tbl_user_survey(survey_id, user_id, status, is_required)
+                    VALUES($1, $2, $3, $4)
+                    ON CONFLICT (survey_id, user_id)
+                    DO UPDATE SET is_required = EXCLUDED.is_required
+                `, [surveyCheck.rows[0].id, mainUser, 'PENDING', mandatory]);
+            }
+        }
     }
 }

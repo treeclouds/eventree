@@ -430,6 +430,10 @@
     let index = 0;
     let notes = [];
     let shuttle = [];
+    // On the edit page shuttle and notes are fetched after load. Saving before
+    // they arrive (or after a failed fetch) would overwrite them with [].
+    let shuttleLoaded = false;
+    let notesLoaded = false;
 
     // Modal Functions
     function openAddShuttleModal() {
@@ -672,6 +676,10 @@
 
             // Debug: log shuttle data before sending
             console.log('Shuttle data being sent:', JSON.stringify(shuttle, null, 2));
+
+            if (!shuttleLoaded || !notesLoaded) {
+                throw new Error('Shuttle and notes are still loading or failed to load. Reload the page before saving.');
+            }
 
             formData.append('notes', JSON.stringify(notes));
             formData.append('shuttle', JSON.stringify(shuttle));
@@ -929,8 +937,13 @@
 
     async function getShuttle() {
         const response = await fetch('/accommodation-dash/get-shuttle/<%= data && id ? id : '' %>', {
-            method: 'GET'
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
         });
+        if (!response.ok) {
+            console.error('Failed to load shuttle:', response.status);
+            return;
+        }
 
         const responseData = await response.json();
         shuttle = [];
@@ -955,13 +968,19 @@
             });
         }
 
+        shuttleLoaded = true;
         renderShuttleTable();
     }
 
     async function getInstruction() {
         const response = await fetch('/accommodation-dash/get-notes-instruction/<%= data && id ? id : '' %>', {
-            method: 'GET'
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
         });
+        if (!response.ok) {
+            console.error('Failed to load notes:', response.status);
+            return;
+        }
         const responseData = await response.json();
         notes = [];
 
@@ -973,7 +992,8 @@
                 descriptionEn: e.description_en
             }));
         }
-        
+
+        notesLoaded = true;
         renderNotesTable();
     }
 
