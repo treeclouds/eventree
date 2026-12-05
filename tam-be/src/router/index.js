@@ -543,6 +543,7 @@ router.get('/getRules/:id', canPrograms, async (req, res) => {
         return res.json({ data: rules.rows });
     } catch (e) {
         console.log(e);
+        return res.status(500).json({ status: false, message: 'Server failure!' });
     } finally {
         await connect.release();
     }
@@ -558,6 +559,7 @@ router.get('/getRundown/:id', canPrograms, async (req, res, next) => {
         return res.json({ data: rules.rows });
     } catch (e) {
         console.log(e);
+        return res.status(500).json({ status: false, message: 'Server failure!' });
     } finally {
         await connect.release();
     }

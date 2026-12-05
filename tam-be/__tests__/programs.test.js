@@ -142,6 +142,14 @@ describe('Programs Controller', () => {
       expect(res.status).toHaveBeenCalledWith(200);
     });
 
+    it('does not send the venue access pass to the phone', async () => {
+      req.query = { lang: 'en' };
+
+      await programsController.myProgram(req, res, next);
+
+      expect(programSql()).not.toContain('tbl_programs.access_pass');
+    });
+
     it('sorts by the real date and time, not the formatted text', async () => {
       req.query = { lang: 'id' };
 
@@ -189,6 +197,31 @@ describe('Programs Controller', () => {
       expect(mockConnect.query).toHaveBeenCalledWith('ROLLBACK');
       expect(res.json).toHaveBeenCalledWith({ status: false, message: 'Access pass not registered!' });
       expect(mockConnect.release).toHaveBeenCalled();
+    });
+
+    it('rejects a QR of another program than the one on screen', async () => {
+      req.params = { qr_result: 'PASS123' };
+      req.query = { program_id: '99' };
+      route();
+
+      await programsController.checkinProgram(req, res);
+
+      expect(res.json).toHaveBeenCalledWith({ status: false, message: 'QR Code is not valid.' });
+      expect(mockConnect.query.mock.calls.some(([sql]) => sql.includes('SET checkin_date'))).toBe(false);
+    });
+
+    it('accepts the QR of the program on screen, keeps the first check-in time and does not lock the program row', async () => {
+      req.params = { qr_result: 'PASS123' };
+      req.query = { program_id: '10' };
+      route();
+
+      await programsController.checkinProgram(req, res);
+
+      const programSql = mockConnect.query.mock.calls.find(([sql]) => sql.includes('FROM tbl_programs'))[0];
+      expect(programSql).not.toContain('FOR UPDATE');
+      const checkin = mockConnect.query.mock.calls.find(([sql]) => sql.includes('SET checkin_date'))[0];
+      expect(checkin).toContain('COALESCE(checkin_date, NOW())');
+      expect(res.json).toHaveBeenCalledWith({ status: true, message: 'SUCCESS' });
     });
 
     it('rejects a closed program', async () => {

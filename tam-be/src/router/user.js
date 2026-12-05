@@ -386,7 +386,12 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
             WHERE id::TEXT = $1
         `, [id_user]);
 
-        if (user.rowCount > 0) {
+        if (user.rowCount === 0) {
+            req.flash('failure', 'User not found');
+            return res.redirect('/users');
+        }
+
+        {
             var token = signMagicToken(user.rows[0].id);
             var data = user.rows[0];
 
@@ -411,7 +416,8 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
         req.flash('success', user.rows[0].fullname + ' invitation has been sent!');
         return res.redirect('/users');
     } catch (e) {
-        req.flash('failure', e.error);
+        console.error('[INVITE-USER]', e);
+        req.flash('failure', e.message || 'Failed to send invitation');
         return res.redirect('/users');
     } finally {
         dbConnection.release();
@@ -615,6 +621,9 @@ router.post('/invite-all-spouse', async (req, res, next) => {
                 u.type = 'MAIN'
             AND 
                 s.fullname IS NOT null and (u.confirmation_spouse != 'No' OR u.confirmation_spouse IS NULL)
+            AND
+                -- Spouses who already opened their magic link don't need it again.
+                COALESCE(s.login, false) = false
         `);
 
         let invitedUserIds = []; // list UserID

@@ -238,7 +238,6 @@ module.exports = {
         tbl_programs.title_${lang} AS program_name,
         tbl_programs.description_${lang} AS program_description,
         tbl_programs.image AS program_image,
-        tbl_programs.access_pass AS access_pass,
         tbl_programs.status_text as status_text,
         true AS status,
         TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
@@ -350,12 +349,15 @@ LIMIT $2 OFFSET $3;
 
             const { qr_result } = req.params;
             const { id } = req.user;
+            // The app sends the program the participant is checking in to; the
+            // access pass itself is never sent to the phone.
+            const expectedProgramId = req.query.program_id ? String(req.query.program_id) : null;
 
-
+            // No lock on the program row: every check-in for the venue used to
+            // queue behind it. Only the user's own tbl_user_program row is locked.
             const checkResult = await connect.query(`
                 SELECT id, is_closed FROM tbl_programs
-                WHERE access_pass = $1
-                FOR UPDATE
+                WHERE access_pass = $1 AND deleted_at IS NULL
             `, [qr_result]);
 
             if (checkResult.rowCount === 0) {
@@ -363,6 +365,15 @@ LIMIT $2 OFFSET $3;
                 return res.status(200).json({
                     status: false,
                     message: "Access pass not registered!"
+                });
+            }
+
+            // A real QR, but of another program than the one on screen.
+            if (expectedProgramId && String(checkResult.rows[0].id) !== expectedProgramId) {
+                await connect.query('ROLLBACK');
+                return res.status(200).json({
+                    status: false,
+                    message: "QR Code is not valid."
                 });
             }
 
@@ -392,8 +403,9 @@ LIMIT $2 OFFSET $3;
             }
 
             await connect.query(`
-                UPDATE tbl_user_program 
-                SET checkin_date = NOW() 
+                UPDATE tbl_user_program
+                -- Keep the first check-in time when the participant scans again.
+                SET checkin_date = COALESCE(checkin_date, NOW())
                 WHERE program_id = $1 AND user_id = $2
             `, [programId, id]);
 
@@ -485,8 +497,9 @@ LIMIT $2 OFFSET $3;
 
             // 3. Update check-in status
             await connect.query(`
-                UPDATE tbl_user_program 
-                SET checkin_date = NOW() 
+                UPDATE tbl_user_program
+                -- Keep the first check-in time when the participant scans again.
+                SET checkin_date = COALESCE(checkin_date, NOW())
                 WHERE program_id = $1 AND user_id = $2
             `, [programId, id]);
 
@@ -565,8 +578,6 @@ LIMIT $2 OFFSET $3;
                     tbl_programs.image AS image, 
                     tbl_programs.header_image AS header_image, 
                     tbl_programs.created_at AS created_at,
-                    tbl_programs.access_pass AS access_pass,
-                    tbl_programs.qr_data AS qr_data,
                     tbl_programs.status_text AS status_text,
                     TO_CHAR(tbl_programs.date, 'Dy, DD Mon YYYY') AS date,
                     TO_CHAR(tbl_programs.start_time::time, 'HH24:MI') || ' - ' || TO_CHAR(tbl_programs.end_time::time, 'HH24:MI') AS time,

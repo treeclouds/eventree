@@ -5,8 +5,9 @@ var router = express.Router();
 var pool = require('../config/connect');
 const bcrypt = require('bcryptjs');
 const { getUserPermissions, getUserRoles } = require('../config/role_helpers');
+const { dashboardLoginLimiter } = require('../config/login_limiter');
 
-router.post('/login', (req, res, next) => {
+router.post('/login', dashboardLoginLimiter, (req, res, next) => {
     passport.authenticate('local', (err, user, info) => {
         if (err) {
             return next(err);

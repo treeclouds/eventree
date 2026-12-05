@@ -143,6 +143,9 @@ router.post('/create', async (req, res) => {
 // Update route with image deletion and replacement support
 router.post('/update/:id', async (req, res, next) => {
     const connect = await pool.connect();
+    // All DB changes of one update run in a single transaction: if an upload or
+    // query fails half-way, deleted images and categories come back.
+    let inTransaction = false;
 
     // Set up event handlers for the response
     res.on('error', (error) => {
@@ -182,7 +185,10 @@ router.post('/update/:id', async (req, res, next) => {
             throw new Error('Invalid array data provided');
         }
 
-        // Handle deletion of specific images - do this BEFORE the main transaction
+        await connect.query('BEGIN');
+        inTransaction = true;
+
+        // Handle deletion of specific images
         console.log('req.body.deleted_images:', req.body.deleted_images);
         console.log('typeof req.body.deleted_images:', typeof req.body.deleted_images);
 
@@ -253,29 +259,26 @@ router.post('/update/:id', async (req, res, next) => {
                         });
                     }
                 } catch (error) {
-                    console.error('Error deleting image:', error);
-                    // Continue with other deletions even if one fails
+                    // A failed statement aborts the transaction: stop here and roll back.
+                    throw new Error(`Failed to delete image ${imageId}: ${error.message}`);
                 }
             }
         }
 
-        // Handle removal of existing items with transaction
+        // Handle removal of existing categories (inside the update transaction)
         if (removed_existing?.length) {
-            await connect.query('BEGIN');
             try {
                 for (const e of removed_existing) {
-                    await connect.query(
-                        'DELETE FROM tbl_news_gallery_category WHERE id = $1',
-                        [e]
-                    );
                     await connect.query(
                         'DELETE FROM tbl_news_gallery_image WHERE category_id = $1',
                         [e]
                     );
+                    await connect.query(
+                        'DELETE FROM tbl_news_gallery_category WHERE id = $1',
+                        [e]
+                    );
                 }
-                await connect.query('COMMIT');
             } catch (err) {
-                await connect.query('ROLLBACK');
                 throw new Error(`Failed to remove existing items: ${err.message}`);
             }
         }
@@ -399,8 +402,7 @@ router.post('/update/:id', async (req, res, next) => {
                             console.error(`No image found with ID: ${imageId}`);
                         }
                     } catch (err) {
-                        console.error(`Failed to replace image: ${err.message}`);
-                        // Continue with other images even if one fails
+                        throw new Error(`Failed to replace image ${replaceFile.name}: ${err.message}`);
                     }
                 } else {
                     // If we don't have either the image ID or we've reached the end of the list
@@ -418,6 +420,9 @@ router.post('/update/:id', async (req, res, next) => {
             }
         }
 
+        await connect.query('COMMIT');
+        inTransaction = false;
+
         // Send final success response
         res.write(JSON.stringify({
             type: 'complete',
@@ -429,6 +434,13 @@ router.post('/update/:id', async (req, res, next) => {
 
     } catch (error) {
         console.error('Operation failed:', error);
+        if (inTransaction) {
+            try {
+                await connect.query('ROLLBACK');
+            } catch (rollbackError) {
+                console.error('Rollback failed:', rollbackError);
+            }
+        }
 
         // Send error response
         const errorResponse = {
@@ -452,12 +464,6 @@ router.post('/update/:id', async (req, res, next) => {
             await connect.release();
         }
     }
-});
-
-router.get('/progress', (req, res) => {
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-open');
 });
 
 module.exports = router;

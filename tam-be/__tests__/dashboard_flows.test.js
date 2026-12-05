@@ -191,3 +191,40 @@ describe('index router: check-in cancel and manual check-in', () => {
     expect(reportSql).toContain('MIN(a.created_at)');
   });
 });
+
+describe('news gallery dashboard: update', () => {
+  const body = {
+    program_id: 'p1', title_id: 't', title_en: 't', description_id: 'd', description_en: 'd',
+    categories: 'Day 1', category_id: 'c1', deleted_images: JSON.stringify(['img1']),
+  };
+
+  it('rolls back deleted images when a later step fails', async () => {
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const conn = makeConnection((sql) => (sql.startsWith('UPDATE tbl_news_gallery_category') ? new Error('boom') : undefined));
+    const app = buildApp('../src/router/news_gallery', '/news_gallery', conn);
+
+    const res = await request(app).post('/news_gallery/update/g1').send(body);
+
+    const sqls = conn.calls.map(([sql]) => sql);
+    expect(sqls.indexOf('BEGIN')).toBeLessThan(sqls.findIndex((sql) => sql.startsWith('DELETE FROM tbl_news_gallery_image')));
+    expect(sqls).toContain('ROLLBACK');
+    expect(sqls).not.toContain('COMMIT');
+    expect(res.status).toBe(500);
+    expect(conn.release).toHaveBeenCalled();
+  });
+
+  it('commits everything once at the end', async () => {
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    const conn = makeConnection();
+    const app = buildApp('../src/router/news_gallery', '/news_gallery', conn);
+
+    const res = await request(app).post('/news_gallery/update/g1').send(body);
+
+    const sqls = conn.calls.map(([sql]) => sql);
+    expect(sqls.filter((sql) => sql === 'BEGIN')).toHaveLength(1);
+    expect(sqls.filter((sql) => sql === 'COMMIT')).toHaveLength(1);
+    expect(sqls[sqls.length - 1]).toBe('COMMIT');
+    expect(res.text).toContain('"type":"complete"');
+  });
+});

@@ -555,7 +555,6 @@ const HomeComponent = () => {
       </Section>
       
       <QRScanner
-        accessPass={accesPass?.access_pass || ""}
         titleProgram={accesPass?.program_name || ""}
         openQR={openQR}
         onClose={closeQrScanner}

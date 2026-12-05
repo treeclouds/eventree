@@ -243,8 +243,11 @@ module.exports = {
         const accommodationResult = await connect.query(`
             INSERT INTO tbl_accommodation(hotel_name, check_in, check_out)
             VALUES($1, $2::date, $3::date)
-            ON CONFLICT (hotel_name) DO UPDATE 
-            SET check_in = EXCLUDED.check_in, check_out = EXCLUDED.check_out
+            ON CONFLICT (hotel_name) DO UPDATE
+            -- One row per hotel, many guests: keep the earliest check-in and the
+            -- latest check-out instead of whatever the last Excel row had.
+            SET check_in = LEAST(tbl_accommodation.check_in, EXCLUDED.check_in),
+                check_out = GREATEST(tbl_accommodation.check_out, EXCLUDED.check_out)
             RETURNING id
         `, [e[37], checkIn, checkOut]);
 

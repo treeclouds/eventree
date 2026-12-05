@@ -214,7 +214,7 @@ export const fetchMyProgramDetail = async (id) => {
   }
 };
 
-export const getScanQRCode = async (qrCode) => {
+export const getScanQRCode = async (qrCode, programId) => {
   if (typeof window === "undefined") {
     return null;
   }
@@ -227,7 +227,10 @@ export const getScanQRCode = async (qrCode) => {
     }
 
     // QR content is arbitrary text: encode it so '/', '?' or '#' stay in the path segment.
-    const endpoint = `/programs/check-in/${encodeURIComponent(qrCode)}`;
+    // programId lets the server reject a QR from another program; the access
+    // pass itself is no longer sent to the app.
+    const query = programId ? `?program_id=${encodeURIComponent(programId)}` : "";
+    const endpoint = `/programs/check-in/${encodeURIComponent(qrCode)}${query}`;
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       method: "GET",
@@ -248,7 +251,7 @@ export const getScanQRCode = async (qrCode) => {
 };
 
 // Kept for existing callers; identical to getScanQRCode.
-export const getScanQRCodeWinVersion = (qrCode) => getScanQRCode(qrCode);
+export const getScanQRCodeWinVersion = (qrCode, programId) => getScanQRCode(qrCode, programId);
 
 
 export const fetchAccommodation = async () => {

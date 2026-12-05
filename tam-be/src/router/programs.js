@@ -342,9 +342,12 @@ router.post('/import-participant/:id', async (req, res, next) => {
             var phone = e['9'] ?? '';
             console.log(email);
 
+            // An empty email or phone must not match users whose value is also empty.
             var checkUser = await connect.query(`
-                SELECT * FROM tbl_users WHERE email = $1 OR phone = $2  
-            `, [email, phone]);
+                SELECT * FROM tbl_users
+                WHERE (NULLIF($1, '') IS NOT NULL AND email = $1)
+                   OR (NULLIF($2, '') IS NOT NULL AND phone = $2)
+            `, [String(email).trim(), String(phone).trim()]);
 
             if (checkUser.rowCount == 0) {
                 const insert = await connect.query(`
