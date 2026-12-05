@@ -16,7 +16,7 @@ router.post('/create', async (req, res, next) => {
                 var randName = getRandFileName();
                 var extension = path.extname(image.name);
                 souvenirImage = souvenir + randName + extension;
-                uploadFile(image, souvenir);
+                await uploadFile(image, souvenirImage);
             }
         }
 
@@ -53,7 +53,7 @@ router.post('/update/:id', async (req, res, next) => {
                 var randName = getRandFileName();
                 var extension = path.extname(image.name);
                 souvenirImage = souvenir + randName + extension;
-                uploadFile(image, souvenir);
+                await uploadFile(image, souvenirImage);
             }
             console.log(souvenirImage);
         }
@@ -92,6 +92,8 @@ router.post('/delete/:id', async (req, res, next) => {
     } catch (e) {
         req.flash('failure', e.error);
         res.redirect('/souvenir');
+    } finally {
+        connect.release();
     }
 });
 

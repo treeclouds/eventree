@@ -17,6 +17,8 @@ router.post('/create', async (req, res, next) => {
     } catch (e) {
         req.flash('failure', 'Failed created!');
         return res.redirect('/faq');
+    } finally {
+        connect.release();
     }
 });
 

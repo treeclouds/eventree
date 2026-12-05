@@ -1,4 +1,7 @@
 const express = require('express');
+require('./src/config/async_errors');
+const { errorHandler } = require('./src/config/async_errors');
+const { requireDashboardAccess } = require('./src/config/dashboard_middleware');
 const path = require('path');
 const bodyParser = require('body-parser');
 const dotenv = require('dotenv');
@@ -39,12 +42,14 @@ app.use(session({
         pool: pool,
         tableName: 'session',
     }),
-    secret: process.env.SECRET_KEY,
+    // Separate from the JWT secret (see src/config/jwt.js).
+    secret: process.env.SESSION_SECRET || process.env.SECRET_KEY,
     resave: false,
     saveUninitialized: false,
     cookie: {
         secure: false,
         httpOnly: true,
+        sameSite: 'lax',
     },
 }));
 app.use(passport.initialize());
@@ -66,7 +71,7 @@ app.use(function (req, res, next) {
 
 
 var indexRouter = require('./src/router/index');
-var registrationRouter = require('./src/resources/registration/registration.router');
+// var registrationRouter = require('./src/resources/registration/registration.router');
 var userRouter = require('./src/resources/user/user.router');
 var authenticationRouter = require('./src/resources/authentication/authenticaton.router');
 var programsRouter = require('./src/resources/programs/programs.router');
@@ -88,21 +93,23 @@ var rolesRouter = require('./src/router/roles');
 
 // DASHBOARD ROUTER
 app.use('/', indexRouter);
-app.use('/programs-dash', programDashboardRouter);
-app.use('/survey-dash', surveyDashboardRouter);
+app.use('/programs-dash', requireDashboardAccess(['create-programs', 'edit-programs', 'delete-programs', 'manage-program-participants', 'generate-qr-codes']), programDashboardRouter);
+app.use('/survey-dash', requireDashboardAccess(['create-surveys', 'edit-surveys', 'delete-surveys']), surveyDashboardRouter);
 app.use('/authentication', authenticationDashboardRouter);
-app.use('/faq-dash', faqDashboardRouter);
-app.use('/news_gallery', newsGallery);
-app.use('/user-dash', userDashRouter);
-app.use('/accommodation-dash', accommodationDashRouter);
-app.use('/souvenir-dash', souvenirDashRouter);
+app.use('/faq-dash', requireDashboardAccess(['edit-settings', 'create-programs', 'create-news-gallery']), faqDashboardRouter);
+app.use('/news_gallery', requireDashboardAccess(['create-news-gallery', 'edit-news-gallery', 'delete-news-gallery']), newsGallery);
+app.use('/user-dash', requireDashboardAccess(['view-users', 'create-users', 'edit-users', 'delete-users', 'manage-user-roles']), userDashRouter);
+app.use('/accommodation-dash', requireDashboardAccess(['create-accommodation', 'edit-accommodation', 'delete-accommodation']), accommodationDashRouter);
+app.use('/souvenir-dash', requireDashboardAccess(['create-souvenir', 'edit-souvenir', 'delete-souvenir']), souvenirDashRouter);
 app.use('/roles', rolesRouter);
 
 // MEDIA ROUTER
 app.use('/media', mediaRouter);
 
 // API ROUTER
-app.use(process.env.BASE_URL + '/registration', registrationRouter);
+// /registration is not used by the frontend and allowed anyone to create
+// an account with any category (e.g. SUPERADMIN). Kept unmounted.
+// app.use(process.env.BASE_URL + '/registration', registrationRouter);
 app.use(process.env.BASE_URL + '/user', userRouter);
 app.use(process.env.BASE_URL + '/authentication', authenticationRouter);
 app.use(process.env.BASE_URL + '/programs', programsRouter);
@@ -111,6 +118,14 @@ app.use(process.env.BASE_URL + '/accommodation', accommodaitonRouter);
 app.use(process.env.BASE_URL + '/news_gallery', newsGalleryResourceReouter);
 app.use(process.env.BASE_URL + '/survey', surveyRouter);
 app.use(process.env.BASE_URL + '/souvenir', souvenirRouter);
+
+app.use(errorHandler);
+
+// Last resort: log instead of letting Node 15+ kill the process on a stray
+// rejected promise (e.g. a background upload or email).
+process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled promise rejection:', reason);
+});
 
 // Start the server
 app.listen(process.env.PORT, () => {

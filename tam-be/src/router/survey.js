@@ -65,6 +65,8 @@ router.post('/create', async (req, res, next) => {
             status: false,
             message: "Server failure!",
         });
+    } finally {
+        connect.release();
     }
 });
 
@@ -143,6 +145,8 @@ router.post('/delete-survey/:id', async (req, res, next) => {
     } catch (e) {
         req.flash('failure', e);
         res.redirect('/survey');
+    } finally {
+        connect.release();
     }
 });
 

@@ -8,7 +8,8 @@ module.exports = {
     list: async (req, res, next) => {
         const connect = await pool.connect();
         try {
-            await connect.query(`BEGIN`);
+            // Read-only query: no transaction needed (a failed BEGIN without
+            // ROLLBACK used to return a broken connection to the pool).
             const data = await connect.query(`
                 SELECT 
                     tbl_programs.*,
@@ -23,8 +24,6 @@ module.exports = {
                     tbl_program_dress_code.program_id=tbl_programs.id
                 WHERE tbl_programs.deleted_at IS NULL  
             `);
-
-            await connect.query(`COMMIT`);
 
             return res.status(200).send({
                 status: true,
@@ -225,10 +224,13 @@ module.exports = {
             await connect.query('BEGIN');  // Start transaction
 
             const { id } = req.user;
-            const { lang = 'en', page = 1, limit = 20 } = req.query;  // Add pagination
+            // lang is interpolated into a column name, so it must come from a whitelist.
+            const lang = req.query.lang === 'id' ? 'id' : 'en';
+            const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+            const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
             const offset = (page - 1) * limit;
 
-            // Use parameterized query instead of string interpolation
+            // Values are parameterized; only the whitelisted lang is interpolated.
             const baseQuery = `
               WITH ranked_programs AS (
     SELECT 

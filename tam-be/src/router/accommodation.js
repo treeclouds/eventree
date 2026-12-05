@@ -20,7 +20,7 @@ router.post('/create', async (req, res, next) => {
             var extension = await path.extname(images.name);
             fileExName = basePath + filename + extension;
 
-            uploadFile(images, fileExName);
+            await uploadFile(images, fileExName);
         }
 
         await connect.query(`BEGIN`);
@@ -80,6 +80,7 @@ if (shuttle) {
             message: 'Accommodation created successfully!'
         });
     } catch (e) {
+        await connect.query('ROLLBACK').catch(() => {});
         console.log(e);
         return res.status(500).send({
             status: false,
@@ -113,12 +114,13 @@ router.post('/delete/:id', async (req, res, next) => {
 
         await connect.query(`
             DELETE FROM tbl_accommodation_instruction WHERE accommodation_id = $1    
-        `, [IDBCursorWithValue]);
+        `, [id]);
         await connect.query(`COMMIT`);
 
         req.flash('success', 'Accommodation deleted successfully!');
         res.redirect('/accommodation');
     } catch (e) {
+        await connect.query('ROLLBACK').catch(() => {});
         req.flash('failure', e.error);
         res.redirect('/accommodation');
     } finally {
@@ -138,7 +140,7 @@ router.post('/update/:id', async (req, res, next) => {
             var extension = await path.extname(images.name);
             fileExName = basePath + filename + extension;
 
-            uploadFile(images, fileExName);
+            await uploadFile(images, fileExName);
         }
 
         await connect.query(`BEGIN`);
@@ -229,6 +231,7 @@ if (shuttle) {
             message: 'Accommodation updated successfully!',
         });
     } catch (e) {
+        await connect.query('ROLLBACK').catch(() => {});
         console.log(e);
         return res.status(500).send({
             status: false,
@@ -296,6 +299,8 @@ router.get('/get-notes-instruction/:id', async (req, res, next) => {
             status: false,
             message: e.error,
         });
+    } finally {
+        connect.release();
     }
 });
 

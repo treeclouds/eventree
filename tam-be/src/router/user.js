@@ -8,6 +8,7 @@ const path = require('path');
 var xlsx = require('xlsx');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { signMagicToken } = require('../config/jwt');
 const ejs = require('ejs');
 const { generateImportRequest } = require('../config/helpers');
 const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../config/mailgun_helpers');
@@ -386,7 +387,7 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
         `, [id_user]);
 
         if (user.rowCount > 0) {
-            var token = jwt.sign({ id: user.rows[0].id }, process.env.SECRET_KEY);
+            var token = signMagicToken(user.rows[0].id);
             var data = user.rows[0];
 
             // Send Email
@@ -412,6 +413,8 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
     } catch (e) {
         req.flash('failure', e.error);
         return res.redirect('/users');
+    } finally {
+        dbConnection.release();
     }
 });
 
@@ -442,6 +445,8 @@ router.post('/delete-user/:id', async (req, res, next) => {
         console.log(e);
         req.flash('failure', e.error);
         return res.redirect('/users');
+    } finally {
+        dbConnection.release();
     }
 });
 // router.post('/invite-bulk', async (req, res, next) => {
@@ -536,7 +541,7 @@ router.post('/invite-bulk', async (req, res) => {
         // ================================
         for (const user of users.rows) {
             try {
-                const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+                const token = signMagicToken(user.id);
 
                 await sendMail(
                     [user.email],
@@ -608,7 +613,7 @@ router.post('/invite-all-spouse', async (req, res, next) => {
         // ================================
         for (const user of users.rows) {
             try {
-                const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+                const token = signMagicToken(user.id);
 
                 // Get main user for spouse
                 const mainUser = await dbConnection.query(`

@@ -1,6 +1,7 @@
 const pool = require('../../config/connect');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { signMagicToken, verifyToken, sanitizeUser } = require('../../config/jwt');
 const ejs = require('ejs');
 const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../../config/mailgun_helpers');
 
@@ -11,7 +12,7 @@ module.exports = {
             let token = '';
             token = await req.headers.authorization.split(" ")[1];
 
-            const decodeToken = jwt.verify(token, process.env.SECRET_KEY, { ignoreExpiration: true });
+            const decodeToken = verifyToken(token);
             if (decodeToken.id) {
                 // req.user = decodeToken;
 
@@ -27,8 +28,7 @@ module.exports = {
             }
 
         } catch (e) {
-            console.log(e);
-            return res.status(500).send({
+            return res.status(401).send({
                 status: false,
                 message: 'Invalid Token Credentials!',
             });
@@ -40,7 +40,7 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const data = await connect.query(`
-                SELECT * FROM tbl_users    
+                SELECT id, fullname, category, type FROM tbl_users
             `);
 
             return res.status(200).send({
@@ -85,6 +85,17 @@ module.exports = {
                 });
             }
 
+            const parentUser = await connect.query(`
+                SELECT category FROM tbl_users WHERE id = $1
+            `, [id]);
+
+            if (parentUser.rowCount == 0) {
+                return res.status(404).send({
+                    status: false,
+                    message: 'User not found'
+                });
+            }
+
             var passBcrypted = await bcrypt.hash('12345678', 10);
 
             const insertSpouse = await connect.query(`
@@ -113,7 +124,7 @@ module.exports = {
                 null,
                 null,
                 id,
-                req.user.category,
+                parentUser.rows[0].category,
                 null,
                 null,
                 null,
@@ -141,10 +152,19 @@ module.exports = {
         try {
             const { spouse_id } = req.params;
             const { gender } = req.body;
+            const { id } = req.user;
 
-            await connect.query(`
-                UPDATE tbl_users SET gender = $1 WHERE id = $2
-            `, [gender, spouse_id]);
+            // Only the spouse that belongs to the logged-in user may be updated.
+            const updated = await connect.query(`
+                UPDATE tbl_users SET gender = $1 WHERE id::TEXT = $2 AND parent_user::TEXT = $3
+            `, [gender, spouse_id, id]);
+
+            if (updated.rowCount == 0) {
+                return res.status(404).send({
+                    status: false,
+                    message: 'Spouse not found!',
+                });
+            }
 
             return res.status(200).send({
                 status: true,
@@ -152,7 +172,7 @@ module.exports = {
             });
         } catch (e) {
             return res.status(500).send({
-                status: true,
+                status: false,
                 message: 'Server failure!',
             });
         } finally {
@@ -206,8 +226,8 @@ module.exports = {
                 status: false,
                 message: 'SUCCESS',
                 result: {
-                    user: user.rows[0] ?? null,
-                    spouse: spouse.rows[0] ?? null,
+                    user: sanitizeUser(user.rows[0]) ?? null,
+                    spouse: sanitizeUser(spouse.rows[0]) ?? null,
                     additionalInformation: additionalInformation[0] ?? null,
                     accommodation: accommodation.rows[0] ?? null,
                 }
@@ -229,13 +249,13 @@ module.exports = {
             const { preference } = req.body;
 
             await connect.query(`
-                UPDATE 
-                    tbl_users     
-                SET 
-                    meal_preferences = '${preference}',
+                UPDATE
+                    tbl_users
+                SET
+                    meal_preferences = $1,
                     is_confirmation = TRUE
-                WHERE id::TEXT = '${id}'
-            `);
+                WHERE id::TEXT = $2
+            `, [preference, id]);
 
             return res.status(200).send({
                 status: true,
@@ -254,11 +274,12 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { spouse_id } = req.body;
-            console.log('kesini');
+            const { id } = req.user;
 
+            // Only the logged-in user's own spouse may be invited.
             const checkSpouse = await connect.query(`
-                SELECT * FROM tbl_users WHERE id::TEXT = $1
-            `, [spouse_id]);
+                SELECT * FROM tbl_users WHERE id::TEXT = $1 AND parent_user::TEXT = $2
+            `, [spouse_id, id]);
 
             if (checkSpouse.rowCount == 0) {
                 return res.status(403).send({
@@ -281,7 +302,7 @@ module.exports = {
                 });
             }
 
-            var token = jwt.sign({ id: checkSpouse.rows[0].id }, process.env.SECRET_KEY);
+            var token = signMagicToken(checkSpouse.rows[0].id);
 
             if (!checkSpouse.rows[0].email) {
                 // Send Email to main USER
@@ -432,7 +453,7 @@ module.exports = {
             // Transform data to include magic login URL
             const excelData = users.map(user => {
                 // Generate JWT token
-                const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+                const token = signMagicToken(user.id);
                 
                 return {
                     tdc_id: user.tdc_id || '',

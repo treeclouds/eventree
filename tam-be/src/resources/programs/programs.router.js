@@ -3,11 +3,9 @@ const { create, list, addParticipantImportToPrograms, addRules, addParticipant, 
 const { tokenValidation } = require('../../config/token_validation');
 
 routes.get('/list', tokenValidation, list);
-routes.post('/', tokenValidation, create);
+// Old admin endpoints (create, add-rules, add-participant, add-participant-import)
+// were callable with any participant token. Admin work goes through /programs-dash.
 routes.get('/detail/:id', tokenValidation, detail);
-routes.post('/add-participant-import/:id', tokenValidation, addParticipantImportToPrograms);
-routes.post('/add-rules/:id', tokenValidation, addRules);
-routes.post('/add-participant/:id', tokenValidation, addParticipant);
 routes.get('/my-program', tokenValidation, myProgram);
 routes.get('/check-in/:qr_result', tokenValidation, checkinProgram);
 routes.get('/check-in-upnext/:qr_result', tokenValidation, checkinUpnextProgram);

@@ -10,6 +10,7 @@ var xlsx = require('xlsx');
 const { v4: uuidv4 } = require('uuid');
 const { sendMail, sendProgramReminderMail } = require('../config/mailgun_helpers');
 const jwt = require('jsonwebtoken');
+const { signMagicToken } = require('../config/jwt');
 const { user } = require('pg/lib/defaults');
 const ejs = require('ejs');
 const QRCode = require('qrcode');
@@ -149,25 +150,25 @@ router.post('/create', async (req, res, next) => {
                 var randName = getRandFileName();
                 var extension = path.extname(program.name);
                 programImage = programPublic + randName + extension;
-                uploadFile(program, programImage);
+                await uploadFile(program, programImage);
             }
             if (setting) {
                 var randName = getRandFileName();
                 var extension = path.extname(setting.name);
                 settingImage = settingPublic + randName + extension;
-                uploadFile(setting, settingImage);
+                await uploadFile(setting, settingImage);
             }
             if (dress_code_image) {
                 var randName = getRandFileName();
                 var extension = path.extname(dress_code_image.name);
                 dressCodeImage = dresscodePublic + randName + extension;
-                uploadFile(dress_code_image, dressCodeImage);
+                await uploadFile(dress_code_image, dressCodeImage);
             }
             if (header) {
                 var randName = getRandFileName();
                 var extension = path.extname(header.name);
                 headerImage = headerPublic + randName + extension;
-                uploadFile(header, headerImage);
+                await uploadFile(header, headerImage);
             }
         }
 
@@ -433,7 +434,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
 
         for (let i = 0; i < userProgram.rows.length; i++) {
             const e = userProgram.rows[i];
-            var token = jwt.sign({ id: e.user_id }, process.env.SECRET_KEY);
+            var token = signMagicToken(e.user_id);
 
             const program_id = e.program_id;
             const programs = await connect.query(`
@@ -479,7 +480,7 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
         `, [program_id]);
 
         const program_row = programs.rows[0];
-        var token = jwt.sign({ id: userProgram.rows[0].user_id }, process.env.SECRET_KEY);
+        var token = signMagicToken(userProgram.rows[0].user_id);
 
         const html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
             fullname: userProgram.rows[0].fullname,
@@ -644,19 +645,22 @@ router.post('/re-generate/:id', async (req, res, next) => {
             // var generatedQR = await generateQrWithText(checkProgram.rows[0].title_en, id);
 
             setTimeout((async () => {
-                const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
-                const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
-                console.log(data);
-                console.log(fileBuffer);
-                var file = {
-                    data: fileBuffer,
-                    mimetype: 'image/png',
-                };
-                uploadFile(file, generatedQR.key);
-                await connect.query(`
-                    UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
-                `, [generatedQR.key, id]);
-                fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
+                // Runs after the request finished and `connect` was released,
+                // so use the pool directly and never let an error escape.
+                try {
+                    const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
+                    var file = {
+                        data: fileBuffer,
+                        mimetype: 'image/png',
+                    };
+                    await uploadFile(file, generatedQR.key);
+                    await pool.query(`
+                        UPDATE tbl_programs SET qr_data = $1 WHERE id = $2
+                    `, [generatedQR.key, id]);
+                    fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
+                } catch (err) {
+                    console.error('QR re-generate failed:', err);
+                }
             }), 3000);
         }
 
@@ -666,7 +670,7 @@ router.post('/re-generate/:id', async (req, res, next) => {
         }, 3000);
     } catch (e) {
         req.flash('failure', e.error);
-        return res.redirect('/program/detail/', +id);
+        return res.redirect('/program/detail/' + req.params.id);
     } finally {
         connect.release();
     }
