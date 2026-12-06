@@ -26,6 +26,7 @@ const exportToExcel = require('../utils/exportExcel');
 const { generateQr } = require('../config/generate_qr');
 const souvenirStatsRouter = require('./souvenir_stats');
 const { getAllRoles, getUserRoles, getUserPermissions, assignRolesToUser } = require('../config/role_helpers');
+const { listToLines } = require('../config/list_input');
 
 router.post('/upload-file', requireSuperAdmin, async (req, res) => {
     const image = req.files && req.files.image;
@@ -619,7 +620,8 @@ router.get('/program/editData/:id', canPrograms, async (req, res) => {
             rundown: rundown.rows,
             dressCode: dressCode.rows[0] ?? null,
             info: programInfo.rows[0] ?? null,
-            is_edit: 1
+            is_edit: 1,
+            listToLines,
         });
     } catch (e) {
         console.log(e);
@@ -630,7 +632,7 @@ router.get('/program/editData/:id', canPrograms, async (req, res) => {
 });
 
 router.get('/program/add', canPrograms, (req, res) => {
-    res.render('program/forms', { user: req.user, is_edit: 0, program: null, info: null, dressCode: null, });
+    res.render('program/forms', { user: req.user, is_edit: 0, program: null, info: null, dressCode: null, listToLines });
 });
 
 router.get('/program/detail/:id', canPrograms, async (req, res) => {
@@ -772,19 +774,19 @@ router.get('/faq', canFaq, async (req, res, next) => {
         const offset = (page - 1) * limit;
         if (query.search != null) {
             params = await connect.query(`
-                SELECT * FROM tbl_faq WHERE title ILIKE '%' || $1 || '%'
-            `, [`%${query.search}%`]);
+                SELECT * FROM tbl_faq WHERE deleted_at IS NULL AND title ILIKE '%' || $1 || '%'
+            `, [query.search]);
 
             return res.json({ data: params.rows });
         } else if (query.page >= 1) {
             params = await connect.query(`
-                SELECT * FROM tbl_faq ORDER BY created_at DESC LIMIT $1 OFFSET $2
+                SELECT * FROM tbl_faq WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT $1 OFFSET $2
             `, [limit, offset]);
 
             return res.json({ data: params.rows });
         } else {
             var faq = await connect.query(`
-                SELECT * FROM tbl_faq ORDER BY created_at DESC    
+                SELECT * FROM tbl_faq WHERE deleted_at IS NULL ORDER BY created_at DESC
             `);
             res.render('faq/index', { user: req.user, faq: faq.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, });
         }
@@ -799,10 +801,22 @@ router.get('/faq', canFaq, async (req, res, next) => {
 router.get('/faq/add', canFaq, async (req, res, next) => {
 
     try {
-        res.render('faq/forms', { user: req.user });
+        res.render('faq/forms', { user: req.user, faq: null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         res.redirect('/');
     }
+});
+
+router.get('/faq/edit/:id', canFaq, async (req, res) => {
+    const result = await pool.query(
+        'SELECT * FROM tbl_faq WHERE id::TEXT = $1 AND deleted_at IS NULL',
+        [req.params.id]
+    );
+    if (result.rowCount === 0) {
+        req.flash('failure', 'FAQ not found');
+        return res.redirect('/faq');
+    }
+    return res.render('faq/forms', { user: req.user, faq: result.rows[0], failureMessage: req.flash('failure')[0] ?? null });
 });
 
 router.get('/news_gallery', canNewsGallery, async (req, res, next) => {

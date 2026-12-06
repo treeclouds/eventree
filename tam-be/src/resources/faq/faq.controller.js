@@ -5,7 +5,8 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const data = await connect.query(`
-                SELECT * FROM tbl_faq    
+                SELECT * FROM tbl_faq
+                WHERE deleted_at IS NULL
                 ORDER BY created_at DESC
             `);
 

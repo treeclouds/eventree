@@ -485,12 +485,12 @@
         </div>
         <div class="mb-5">
             <label for="dc_rules_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">DC Rules ID</label>
-            <textarea id="dc_rules_id" rows="4" name="dc_rules_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code rules in Bahasa"><%=dressCode ? dressCode.rules_id : '' %></textarea>
+            <textarea id="dc_rules_id" rows="4" name="dc_rules_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="One rule per line (Bahasa)"><%= dressCode ? listToLines(dressCode.rules_id) : '' %></textarea>
 
         </div>
         <div class="mb-5">
             <label for="dc_rules_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">DC Rules EN</label>
-            <textarea id="dc_rules_en" rows="4" name="dc_rules_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with dress code description in English"><%=dressCode ? dressCode.rules_en : '' %></textarea>
+            <textarea id="dc_rules_en" rows="4" name="dc_rules_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="One rule per line (English)"><%= dressCode ? listToLines(dressCode.rules_en) : '' %></textarea>
         </div>
       </div>
     </div>
@@ -507,12 +507,12 @@
         <div class="mb-5 w-full">
             <div class="mb-5">
                 <label for="program_rules_id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description ID</label>
-                <textarea id="program_rules_id" rows="4" name="program_rules_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program rules in Bahasa"><%=program ? program.rules_id : '' %></textarea>
+                <textarea id="program_rules_id" rows="4" name="program_rules_id" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="One rule per line (Bahasa)"><%= program ? listToLines(program.rules_id) : '' %></textarea>
     
             </div>
             <div class="mb-5">
                 <label for="program_rules_en" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description EN</label>
-                <textarea id="program_rules_en" rows="4" name="program_rules_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Fill with program rules in English"><%=program ? program.rules_en : '' %></textarea>
+                <textarea id="program_rules_en" rows="4" name="program_rules_en" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="One rule per line (English)"><%= program ? listToLines(program.rules_en) : '' %></textarea>
             </div>
         </div>
       </div>

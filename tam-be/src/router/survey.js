@@ -1,11 +1,13 @@
 var express = require('express');
 var router = express.Router();
 const pool = require('../config/connect');
+const { optionsToList } = require('../config/list_input');
 
 // A checked box posts "true"; an unchecked one posts nothing.
 const isChecked = (value) => value === true || value === 'true' || value === 'on';
 
-const splitOptions = (value) => (value ? String(value).split(',').map(item => item.trim()) : []);
+// The form sends option arrays; see list_input.js for older comma strings.
+const splitOptions = optionsToList;
 
 const insertQuestion = (connect, surveyId, e, sortOrder) => connect.query(`
     INSERT INTO tbl_survey_question(survey_id, question_id, question_en, type, option_question_id, option_question_en, sort_order)

@@ -1,6 +1,7 @@
 var express = require('express');
 var router = express.Router();
 const pool = require('../config/connect');
+const { linesToList } = require('../config/list_input');
 const path = require('path');
 const { getRandFileName } = require('../config/rand_filename');
 const checkFileIsExcel = require('../config/validate_excel');
@@ -48,8 +49,8 @@ router.post('/update/:id', async (req, res) => {
 
 
         const program_rules = {
-            id: program_rules_id.split(',').map(item => item.trim()).filter(item => item !== ''),
-            en: program_rules_en.split(',').map(item => item.trim()).filter(item => item !== '')
+            id: linesToList(program_rules_id),
+            en: linesToList(program_rules_en)
         };
 
         await updateMainProgram(connect, {
@@ -75,8 +76,8 @@ router.post('/update/:id', async (req, res) => {
 
 
         const dc_rules = {
-            id: dc_rules_id.split(',').map(item => item.trim()).filter(item => item !== ''),
-            en: dc_rules_en.split(',').map(item => item.trim()).filter(item => item !== '')
+            id: linesToList(dc_rules_id),
+            en: linesToList(dc_rules_en)
         };
         console.log(uploadedFiles);
         await upsertProgramDressCode(connect, {
@@ -182,8 +183,8 @@ router.post('/create', async (req, res, next) => {
               .map(c => String.fromCharCode(65 + (parseInt(c, 16) % 26)))
               .join('');
           })();
-        const program_rules_id_arr = program_rules_id.split(", ").map(item => item.trim()).filter(item => item !== '');
-        const program_rules_en_arr = program_rules_en.split(", ").map(item => item.trim()).filter(item => item !== '');
+        const program_rules_id_arr = linesToList(program_rules_id);
+        const program_rules_en_arr = linesToList(program_rules_en);
 
         // Convert arrays to JSON strings for PostgreSQL JSONB
         const rulesIdJson = JSON.stringify(program_rules_id_arr);
@@ -228,8 +229,8 @@ router.post('/create', async (req, res, next) => {
         `, [generatedQR.key, insertProgram.rows[0].id]);
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
-            const dc_rules_id_arr = dc_rules_id.split(", ").map(item => item.trim()).filter(item => item !== '');
-            const dc_rules_en_arr = dc_rules_en.split(", ").map(item => item.trim()).filter(item => item !== '');
+            const dc_rules_id_arr = linesToList(dc_rules_id);
+            const dc_rules_en_arr = linesToList(dc_rules_en);
 
             // Convert arrays to JSON strings for PostgreSQL JSONB
             const dcRulesIdJson = JSON.stringify(dc_rules_id_arr);
