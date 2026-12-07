@@ -1,5 +1,6 @@
 const pool = require('../../config/connect');
 const bcrypt = require('bcryptjs');
+const { randomPasswordHash } = require('../../config/password');
 const jwt = require('jsonwebtoken');
 const { signMagicToken, verifyToken, sanitizeUser } = require('../../config/jwt');
 const ejs = require('ejs');
@@ -96,7 +97,7 @@ module.exports = {
                 });
             }
 
-            var passBcrypted = await bcrypt.hash('12345678', 10);
+            var passBcrypted = await randomPasswordHash();
 
             const insertSpouse = await connect.query(`
                 INSERT INTO tbl_users(

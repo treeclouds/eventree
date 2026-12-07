@@ -52,6 +52,9 @@ app.use(session({
         sameSite: 'lax',
     },
 }));
+// Reject cross-site form posts to the cookie-based dashboard (JSON API excluded).
+const { csrfGuard } = require('./src/config/csrf_guard');
+app.use(csrfGuard({ skipPrefixes: [process.env.BASE_URL] }));
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(flash());
@@ -128,6 +131,7 @@ process.on('unhandledRejection', (reason) => {
 });
 
 // Start the server
+require('./src/config/secret_check').warnOnWeakSecrets();
 app.listen(process.env.PORT, () => {
     console.log('port: ' + process.env.PORT);
 });

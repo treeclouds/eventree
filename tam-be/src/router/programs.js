@@ -6,7 +6,8 @@ const path = require('path');
 const { getRandFileName } = require('../config/rand_filename');
 const checkFileIsExcel = require('../config/validate_excel');
 const moveFile = require('../config/upload_file');
-const { generateImportRequest } = require('../config/helpers');
+const { readImportWorkbook, buildProgramMap, processMainUser, processPrograms } = require('../config/helpers');
+const { randomPasswordHash } = require('../config/password');
 var xlsx = require('xlsx');
 const { v4: uuidv4 } = require('uuid');
 const { sendMail, sendProgramReminderMail } = require('../config/mailgun_helpers');
@@ -290,128 +291,75 @@ router.post('/create', async (req, res, next) => {
     }
 });
 
+// Import participants for one program. Uses the same Excel file as
+// "Import User" (Users page): the program is found by its access_pass in the
+// file's program header, and only that program's column (participant mark,
+// gate, seat) is applied. Main user data is created/updated the same way.
 router.post('/import-participant/:id', async (req, res, next) => {
+    const { id } = req.params;
     const connect = await pool.connect();
+    let inTransaction = false;
     try {
-        const { id } = req.params;
-        const uploadPath = 'public/document/';
-        let data = [];
-        let idUser;
-        if (!req.files) {
+        if (!req.files || !req.files.file) {
             req.flash('failure', 'No file uploaded!');
             return res.redirect('/program/detail/' + id);
         }
 
         const { file } = req.files;
-
-        var checkExtension = checkFileIsExcel(file.mimetype);
-
-        if (!checkExtension) {
+        if (!checkFileIsExcel(file.mimetype)) {
             req.flash('failure', 'File extension is not allowed!');
             return res.redirect('/program/detail/' + id);
         }
 
-        const program = await connect.query(`
-            SELECT * FROM tbl_programs WHERE id::TEXT = $1    
-        `, [id]);
+        const program = await connect.query(
+            'SELECT id, title FROM tbl_programs WHERE id::TEXT = $1',
+            [id]
+        );
+        if (program.rowCount === 0) {
+            req.flash('failure', 'Program not found!');
+            return res.redirect('/program');
+        }
 
-        var randName = getRandFileName();
-        var extension = path.extname(file.name);
-        var fileImport = randName + extension;
+        const uploadPath = 'public/document/';
+        const fileImport = getRandFileName() + path.extname(file.name);
         await moveFile(file, uploadPath + fileImport);
 
-        var workbook = xlsx.readFile(uploadPath + fileImport);
-        var sheet_name_list = workbook.SheetNames;
+        const workbook = xlsx.readFile(uploadPath + fileImport);
+        const { listProgram, listUser } = readImportWorkbook(workbook);
 
-        for (let i = 0; i < sheet_name_list.length; i++) {
-            const e = sheet_name_list[i];
-            var datas = xlsx.utils.sheet_to_json(
-                workbook.Sheets[e]);
-
-            for (let idx = 0; idx < datas.length; idx++) {
-                const e = datas[idx];
-                if (idx > 1 && e.__EMPTY_4 != null) {
-                    data.push(e);
-                }
-            }
+        const programQueries = await Promise.all(listProgram.map((accessPass) =>
+            connect.query('SELECT id FROM tbl_programs WHERE access_pass = $1', [accessPass])
+        ));
+        const programMap = buildProgramMap(listProgram, programQueries);
+        const programId = program.rows[0].id;
+        if (![...programMap.values()].some((pid) => String(pid) === String(programId))) {
+            req.flash('failure', 'This program is not one of the programs in the file header.');
+            return res.redirect('/program/detail/' + id);
         }
 
-        for (let i = 0; i < data.length; i++) {
-            const e = data[i];
-            var fields = await generateImportRequest(e);
-            var email = e['10'] ?? '';
-            var phone = e['9'] ?? '';
-            console.log(email);
+        const passBcrypted = await randomPasswordHash();
+        let imported = 0;
 
-            // An empty email or phone must not match users whose value is also empty.
-            var checkUser = await connect.query(`
-                SELECT * FROM tbl_users
-                WHERE (NULLIF($1, '') IS NOT NULL AND email = $1)
-                   OR (NULLIF($2, '') IS NOT NULL AND phone = $2)
-            `, [String(email).trim(), String(phone).trim()]);
-
-            if (checkUser.rowCount == 0) {
-                const insert = await connect.query(`
-                    INSERT INTO tbl_users(
-                        fullname,
-                        email,
-                        phone,
-                        password,
-                        city,
-                        meal_preferences,
-                        parent_user,
-                        category,
-                        gender,
-                        company_name,
-                        company_branch,
-                        position,
-                        type,
-                        is_eligible_spouse)
-                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)  
-                    ON CONFLICT (email, phone) 
-                    DO UPDATE SET 
-                        fullname = EXCLUDED.fullname,
-                        city = EXCLUDED.city,
-                        category = EXCLUDED.category
-                        RETURNING *
-                `, fields);
-                idUser = insert.rows[0].id;
-
-                await connect.query(`
-                        INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat)
-                        VALUES($1, $2, $3, $4)    
-                    `, [
-                    insert.rows[0].id,
-                    id,
-                    e.__EMPTY_27 ?? '',
-                    e.__EMPTY_29 ?? '',
-                ]);
-            } else {
-                const checkProgram = await connect.query(`
-                    SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
-                `, [
-                    checkUser.rows[0].id,
-                    id
-                ]);
-
-                if (checkProgram.rowCount == 0) {
-                    await connect.query(`
-                        INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat)
-                        VALUES($1, $2, $3, $4)    
-                    `, [
-                        checkUser.rows[0].id,
-                        id,
-                        e.__EMPTY_27 ?? '',
-                        e.__EMPTY_29 ?? '',
-                    ]);
-                }
-            }
+        await connect.query('BEGIN');
+        inTransaction = true;
+        // One row at a time on one connection: a transaction cannot run queries in parallel.
+        for (const row of listUser) {
+            if (!row[5]) continue;
+            const userId = await processMainUser(connect, row, passBcrypted);
+            if (!userId) continue;
+            await processPrograms(connect, userId, row, programMap, programId);
+            imported++;
         }
+        await connect.query('COMMIT');
+        inTransaction = false;
 
-        req.flash('success', 'Participat for program ' + program.rows[0].title + ' successfully imported!');
+        req.flash('success', `${imported} participant rows imported for program ${program.rows[0].title}.`);
         return res.redirect('/program/detail/' + id);
     } catch (e) {
-        next(e);
+        if (inTransaction) await connect.query('ROLLBACK').catch(() => {});
+        console.error('Import participant error:', e);
+        req.flash('failure', e.message);
+        return res.redirect('/program/detail/' + id);
     } finally {
         connect.release();
     }

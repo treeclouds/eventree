@@ -7,6 +7,7 @@ const moveFile = require('../config/upload_file');
 const path = require('path');
 var xlsx = require('xlsx');
 const bcrypt = require('bcryptjs');
+const { randomPasswordHash } = require('../config/password');
 const jwt = require('jsonwebtoken');
 const { signMagicToken } = require('../config/jwt');
 const ejs = require('ejs');
@@ -14,7 +15,7 @@ const { generateImportRequest } = require('../config/helpers');
 const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../config/mailgun_helpers');
 const { sendWhatsAppInvite, formatPhoneNumber } = require('../config/whatsapp_helpers');
 const { connect } = require('http2');
-const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms } = require('../config/helpers');
+const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms, readImportWorkbook, buildProgramMap } = require('../config/helpers');
 const userController = require('../resources/user/user.controller.js'); // Assuming this is where the getLoggedInUsersByType function is defined
 const { assignRolesToUser } = require('../config/role_helpers');
 
@@ -43,48 +44,15 @@ router.post('/import-user', async (req, res, next) => {
         const workbook = xlsx.readFile(uploadPath + fileImport);
 
 
-        let listProgram = [];
-        let spouseProgram = null;
-        for (const sheetName of workbook.SheetNames) {
-            const sheet = workbook.Sheets[sheetName];
-            const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
+        const { listProgram, listUser, spouseAccessPass } = readImportWorkbook(workbook);
 
-            const spProgD = await dbConnection.query(
-                'SELECT * FROM tbl_programs WHERE access_pass = $1',
-                [data[2][13]]
-            );
-            spouseProgram = spProgD.rows[0] ?? null;
+        const spProgD = await dbConnection.query(
+            'SELECT * FROM tbl_programs WHERE access_pass = $1',
+            [spouseAccessPass]
+        );
+        const spouseProgram = spProgD.rows[0] ?? null;
 
-            for (let i = 0; i < Math.min(5, data.length); i++) {
-                if (data[i] && data[i].length > 12) {
-                    const tempProgram = [];
-                    for (let j = 8; j <= 12; j++) {
-                        if (data[i][j] !== undefined && data[i][j] !== null && data[i][j] !== '') {
-                            tempProgram.push(data[i][j]);
-                        }
-                    }
-                    if (tempProgram.length === 5) {
-                        listProgram = tempProgram;
-                        break;
-                    }
-                }
-            }
-            if (listProgram.length === 5) break;
-        }
-
-        if (listProgram.length !== 5) {
-            throw new Error('Could not find valid program list in Excel file');
-        }
-
-        let listUser = [];
-        for (const sheetName of workbook.SheetNames) {
-            const sheet = workbook.Sheets[sheetName];
-            const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
-            const users = data.slice(4).filter(row => row && row.length > 0);
-            listUser = listUser.concat(users);
-        }
-
-        const passBcrypted = await bcrypt.hash('P4ssw0rd', 10);
+        const passBcrypted = await randomPasswordHash();
 
         await dbConnection.query('BEGIN');
 
@@ -93,11 +61,7 @@ router.post('/import-user', async (req, res, next) => {
                 dbConnection.query('SELECT id FROM tbl_programs WHERE access_pass = $1', [program])
             )
         );
-        const programMap = new Map(
-            programQueries
-                .map((result, index) => result.rows[0] ? [listProgram[index], result.rows[0].id] : null)
-                .filter(Boolean)
-        );
+        const programMap = buildProgramMap(listProgram, programQueries);
 
         // Process users in batches
         const BATCH_SIZE = 50;

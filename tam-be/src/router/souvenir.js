@@ -79,18 +79,17 @@ router.post('/delete/:id', async (req, res, next) => {
     try {
         const { id } = req.params;
 
-        await connect.query(`
-            DELETE FROM tbl_souvenir WHERE id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_user_souvenir WHERE souvenir_id = $1    
-        `, [id]);
+        await connect.query('BEGIN');
+        // Claims first, so a failure never leaves claims pointing at a deleted souvenir.
+        await connect.query('DELETE FROM tbl_user_souvenir WHERE souvenir_id = $1', [id]);
+        await connect.query('DELETE FROM tbl_souvenir WHERE id = $1', [id]);
+        await connect.query('COMMIT');
 
         req.flash('success', 'Souvenir deleted successfully!');
         res.redirect('/souvenir');
     } catch (e) {
-        req.flash('failure', e.error);
+        await connect.query('ROLLBACK').catch(() => {});
+        req.flash('failure', e.message);
         res.redirect('/souvenir');
     } finally {
         connect.release();

@@ -1,7 +1,7 @@
 var express = require('express');
 var router = express.Router();
 const pool = require('../config/connect');
-const { uploadWithThumbnail } = require('../config/upload_configuration');
+const { uploadWithThumbnail, deleteFilesQuietly } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
 const path = require('path');
 
@@ -146,6 +146,10 @@ router.post('/update/:id', async (req, res, next) => {
     // All DB changes of one update run in a single transaction: if an upload or
     // query fails half-way, deleted images and categories come back.
     let inTransaction = false;
+    // Storage keys: removed from S3 only after COMMIT (staleKeys), or, when the
+    // update fails, the files uploaded during it (uploadedKeys).
+    const staleKeys = [];
+    const uploadedKeys = [];
 
     // Set up event handlers for the response
     res.on('error', (error) => {
@@ -246,9 +250,12 @@ router.post('/update/:id', async (req, res, next) => {
 
                     // Delete the specific image from database
                     const deleteResult = await connect.query(
-                        'DELETE FROM tbl_news_gallery_image WHERE id = $1',
-                        [imageId]
+                        'DELETE FROM tbl_news_gallery_image WHERE id = $1 AND ng_id = $2',
+                        [imageId, id]
                     );
+                    if (deleteResult.rowCount > 0 && imageInfo.rows.length > 0) {
+                        staleKeys.push(imageInfo.rows[0].image, imageInfo.rows[0].thumbnail);
+                    }
 
                     console.log(`Delete result: ${deleteResult.rowCount} rows deleted`);
 
@@ -269,10 +276,11 @@ router.post('/update/:id', async (req, res, next) => {
         if (removed_existing?.length) {
             try {
                 for (const e of removed_existing) {
-                    await connect.query(
-                        'DELETE FROM tbl_news_gallery_image WHERE category_id = $1',
-                        [e]
+                    const removed = await connect.query(
+                        'DELETE FROM tbl_news_gallery_image WHERE category_id = $1 AND ng_id = $2 RETURNING image, thumbnail',
+                        [e, id]
                     );
+                    removed.rows.forEach((row) => staleKeys.push(row.image, row.thumbnail));
                     await connect.query(
                         'DELETE FROM tbl_news_gallery_category WHERE id = $1',
                         [e]
@@ -335,6 +343,7 @@ router.post('/update/:id', async (req, res, next) => {
 
                         // Upload with thumbnail
                         const uploadResult = await uploadWithThumbnail(file, imageName);
+                        uploadedKeys.push(imageName, uploadResult.thumbnail);
 
                         await connect.query(`
                             INSERT INTO tbl_news_gallery_image(image, thumbnail, ng_id, category_id, category)
@@ -389,6 +398,8 @@ router.post('/update/:id', async (req, res, next) => {
 
                             // Upload new image with thumbnail
                             const uploadResult = await uploadWithThumbnail(replaceFile, imageName);
+                            uploadedKeys.push(imageName, uploadResult.thumbnail);
+                            staleKeys.push(originalPath, originalImageQuery.rows[0].thumbnail);
 
                             // Update database with new image paths
                             const updateResult = await connect.query(
@@ -423,6 +434,9 @@ router.post('/update/:id', async (req, res, next) => {
         await connect.query('COMMIT');
         inTransaction = false;
 
+        // The rows are gone for good now: remove their files from storage.
+        await deleteFilesQuietly(staleKeys);
+
         // Send final success response
         res.write(JSON.stringify({
             type: 'complete',
@@ -441,6 +455,8 @@ router.post('/update/:id', async (req, res, next) => {
                 console.error('Rollback failed:', rollbackError);
             }
         }
+        // Nothing points at the files uploaded during the failed update.
+        await deleteFilesQuietly(uploadedKeys);
 
         // Send error response
         const errorResponse = {

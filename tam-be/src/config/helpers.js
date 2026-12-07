@@ -1,4 +1,5 @@
-const bcrypt = require('bcryptjs');
+const xlsx = require('xlsx');
+const { randomPasswordHash } = require('./password');
 
 module.exports = {
     splitId: (data) => {
@@ -20,7 +21,7 @@ module.exports = {
         var email = data['10'] ?? '';
         var phone = data['9'] ?? '';
         var company_branch = data.__EMPTY_15 ?? '';
-        var passBcrypted = await bcrypt.hash('12345678', 10);
+        var passBcrypted = await randomPasswordHash();
         var position = data.__EMPTY_7;
         var gender = data['6'];
 
@@ -55,6 +56,53 @@ module.exports = {
         }
         return result + '@g.toyotadealerconvention.com';
     },
+    // Reads the participant import workbook (the format used by "Import User"):
+    // - within the first 5 rows, columns 8..12 hold the access_pass of the 5 programs;
+    // - row 3, column 13 holds the access_pass of the spouse program;
+    // - participant rows start at row 5 (index 4), one array per row.
+    readImportWorkbook: (workbook) => {
+        let listProgram = [];
+        let spouseAccessPass = null;
+        let listUser = [];
+
+        for (const sheetName of workbook.SheetNames) {
+            const data = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+
+            if (listProgram.length !== 5) {
+                spouseAccessPass = data[2]?.[13] ?? null;
+                for (let i = 0; i < Math.min(5, data.length); i++) {
+                    if (data[i] && data[i].length > 12) {
+                        const tempProgram = [];
+                        for (let j = 8; j <= 12; j++) {
+                            if (data[i][j] !== undefined && data[i][j] !== null && data[i][j] !== '') {
+                                tempProgram.push(data[i][j]);
+                            }
+                        }
+                        if (tempProgram.length === 5) {
+                            listProgram = tempProgram;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            listUser = listUser.concat(data.slice(4).filter((row) => row && row.length > 0));
+        }
+
+        if (listProgram.length !== 5) {
+            throw new Error('Could not find valid program list in Excel file');
+        }
+
+        return { listProgram, listUser, spouseAccessPass };
+    },
+
+    // access_pass -> program id, in file column order. A program missing from
+    // the DB keeps its slot (id null) so the columns of the programs after it
+    // still line up with processPrograms' column table.
+    buildProgramMap: (listProgram, programQueries) => new Map(
+        listProgram.map((program, index) => [program, programQueries[index]?.rows[0]?.id ?? null])
+    ),
+
     processMainUser: async (connect, e, passBcrypted) => {
         if (!e[4] || e[4].length <= 1) return null;
 
@@ -324,7 +372,9 @@ module.exports = {
 
     // Awaited sequentially: this used to return an array of un-awaited
     // promises, so queries could run after COMMIT and errors crashed the server.
-    processPrograms: async (connect, mainUser, e, programMap) => {
+    // onlyProgramId: when set (per-program import), the other programs in the
+    // file are left untouched.
+    processPrograms: async (connect, mainUser, e, programMap, onlyProgramId = null) => {
         const programData = [
             { seatIndex: null, gate: null, participant: 8 },
             { seatIndex: 27, gate: null, participant: 9 },
@@ -337,6 +387,9 @@ module.exports = {
         for (let index = 0; index < programNames.length; index++) {
             const programId = programMap.get(programNames[index]);
             const data = programData[index];
+
+            if (!programId) continue;
+            if (onlyProgramId && String(programId) !== String(onlyProgramId)) continue;
 
             if (!data) {
                 console.warn(`No program data found for index ${index}`);

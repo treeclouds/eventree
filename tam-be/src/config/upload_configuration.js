@@ -1,4 +1,4 @@
-const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+const { DeleteObjectsCommand } = require('@aws-sdk/client-s3');
 const { Upload } = require('@aws-sdk/lib-storage');
 const s3 = require('../config/s3_config');
 const jimp = require('jimp');
@@ -47,6 +47,33 @@ const uploadFile = (file, name, progressCallback) => {
     });
 };
 
+// Remove objects from the bucket. Only keys this app writes (news_gallery/...,
+// thumbnails/..., souvenir/...) are deleted; full URLs or anything else are
+// skipped, so a bad row can never point the delete at another object.
+const DELETABLE_PREFIXES = ['news_gallery/', 'thumbnails/', 'souvenir/'];
+
+const deleteFiles = async (keys) => {
+    const objects = [...new Set((keys || []).filter((key) => typeof key === 'string'
+        && !key.includes('..')
+        && DELETABLE_PREFIXES.some((prefix) => key.startsWith(prefix))))]
+        .map((Key) => ({ Key }));
+    if (objects.length === 0) return 0;
+
+    // DeleteObjects takes at most 1000 keys per call.
+    for (let i = 0; i < objects.length; i += 1000) {
+        await s3.send(new DeleteObjectsCommand({
+            Bucket: process.env.S3_BUCKET_NAME,
+            Delete: { Objects: objects.slice(i, i + 1000), Quiet: true },
+        }));
+    }
+    return objects.length;
+};
+
+// Storage cleanup must never fail the request that triggered it.
+const deleteFilesQuietly = (keys) => deleteFiles(keys).catch((error) => {
+    console.error('Failed to delete files from storage:', error.message);
+});
+
 // Generate thumbnail from image buffer
 const generateThumbnail = async (imageBuffer, originalName) => {
     try {
@@ -91,6 +118,8 @@ const generateThumbnail = async (imageBuffer, originalName) => {
 
 module.exports = {
     uploadFile,
+    deleteFiles,
+    deleteFilesQuietly,
     generateThumbnail,
     // Upload both original and thumbnail
     uploadWithThumbnail: async (file, name, progressCallback) => {
