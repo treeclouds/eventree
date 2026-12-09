@@ -32,6 +32,18 @@ describe('dashboard middleware', () => {
     expect(res.status).toHaveBeenCalledWith(401);
   });
 
+  it('sends a logged-out page visit to /login without a failure toast', () => {
+    const req = { ...makeReq(undefined), headers: { accept: 'text/html' } };
+    const res = makeRes();
+    const next = jest.fn();
+
+    dashboardMiddleware(req, res, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(res.redirect).toHaveBeenCalledWith('/login');
+    expect(req.flash).not.toHaveBeenCalled();
+  });
+
   it('rejects and logs out a participant session (no permissions)', () => {
     const req = makeReq({ id: 'u1', permissionsSlugs: [] });
     const res = makeRes();

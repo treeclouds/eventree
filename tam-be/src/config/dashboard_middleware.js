@@ -16,7 +16,10 @@ const isDashboardUser = (user) =>
 
 const dashboardMiddleware = (req, res, next) => {
     if (!req.user) {
-        return deny(req, res, 401, 'Please login to access this page', '/login');
+        // Not logged in yet: just show the login page. A "Login failure!"
+        // toast here would greet everyone who simply opens the dashboard.
+        if (wantsJson(req)) return deny(req, res, 401, 'Please login to access this page', '/login');
+        return res.redirect('/login');
     }
     if (!isDashboardUser(req.user)) {
         // Drop the session of a participant that somehow holds one.
