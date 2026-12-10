@@ -12,9 +12,15 @@ const signAuthToken = (userId) => jwt.sign(
     { expiresIn: process.env.JWT_EXPIRES_IN || '30d' }
 );
 
-// Token embedded in magic-login links sent by email/WhatsApp. It is
-// exchanged for an expiring auth token at /authentication/update-login.
-const signMagicToken = (userId) => jwt.sign({ id: userId }, getJwtSecret());
+// Token embedded in magic-login links sent by email/WhatsApp. Each user has
+// exactly one link: there is no expiry, and noTimestamp leaves out `iat` so the
+// same user id always signs to the same token. Changing the secret, or deleting
+// and re-creating the user (new id), is what changes the link.
+const signMagicToken = (userId) => jwt.sign(
+    { id: String(userId) },
+    getJwtSecret(),
+    { algorithm: 'HS256', noTimestamp: true }
+);
 
 const verifyToken = (token) => jwt.verify(token, getJwtSecret());
 

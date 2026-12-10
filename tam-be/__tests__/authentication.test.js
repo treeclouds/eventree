@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { signAuthToken, signMagicToken } = require('../src/config/jwt');
 
 describe('Authentication Controller', () => {
   let authController;
@@ -284,15 +285,39 @@ describe('Authentication Controller', () => {
         expect.stringContaining('UPDATE tbl_users'),
         [true, userId]
       );
-      // The magic token is exchanged for an expiring session token.
+      // Lands on the user's one permanent link token.
       const redirectUrl = res.redirect.mock.calls[0][0];
       expect(redirectUrl).toContain('/login/magic/');
       const sessionToken = redirectUrl.split('/login/magic/')[1];
-      expect(sessionToken).not.toBe(token);
+      expect(sessionToken).toBe(signMagicToken(userId));
       const payload = jwt.verify(sessionToken, process.env.SECRET_KEY);
-      expect(payload.id).toBe(userId);
-      expect(payload.exp).toBeDefined();
+      expect(payload.id).toBe(String(userId));
+      expect(payload.exp).toBeUndefined();
       expect(mockConnect.release).toHaveBeenCalled();
+    });
+
+    it('never upgrades an expiring session token to a permanent one', async () => {
+      const token = signAuthToken('u1');
+      req.params = { token };
+      mockConnect.query.mockResolvedValueOnce({ rowCount: 1 });
+
+      await authController.updateLogin(req, res, next);
+
+      expect(res.redirect.mock.calls[0][0].split('/login/magic/')[1]).toBe(token);
+    });
+
+    it('signs the same magic link whenever it is generated, valid forever', () => {
+      jest.useFakeTimers();
+      try {
+        jest.setSystemTime(new Date('2026-01-01'));
+        const first = signMagicToken('u1');
+        jest.setSystemTime(new Date('2126-01-01'));
+        expect(signMagicToken('u1')).toBe(first);
+        expect(signMagicToken('u2')).not.toBe(first);
+        expect(jwt.verify(first, process.env.SECRET_KEY)).toEqual({ id: 'u1' });
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     it('should handle invalid token', async () => {

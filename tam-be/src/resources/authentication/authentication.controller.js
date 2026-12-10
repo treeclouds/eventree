@@ -1,6 +1,6 @@
 const pool = require('../../config/connect');
 const bcrypt = require('bcryptjs');
-const { signAuthToken, verifyToken, sanitizeUser } = require('../../config/jwt');
+const { signAuthToken, signMagicToken, verifyToken, sanitizeUser } = require('../../config/jwt');
 
 module.exports = {
     login: async (req, res, next) => {
@@ -132,9 +132,12 @@ module.exports = {
                     last_login = NOW() 
                 WHERE id = $2
                 `, [true, decode.id]);
-                // Exchange the long-lived magic link token for an expiring session token.
-                const sessionToken = signAuthToken(decode.id);
-                return res.redirect(`${process.env.APP_URL}/login/magic/` + sessionToken);
+                // Magic links never expire, so the page they land on (which users
+                // bookmark or share) must not either. Links sent before tokens
+                // became permanent-per-user land on the same URL. An expiring
+                // session token is passed through, never upgraded.
+                const landingToken = decode.exp ? token : signMagicToken(decode.id);
+                return res.redirect(`${process.env.APP_URL}/login/magic/` + landingToken);
             } else {
                 return res.status(500).send({
                     status: false,
