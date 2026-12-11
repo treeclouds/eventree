@@ -1,4 +1,4 @@
-const jwt = require("jsonwebtoken");
+const { verifyToken } = require("./jwt");
 
 exports.tokenValidation = async (req, res, next) => {
     try {
@@ -6,9 +6,10 @@ exports.tokenValidation = async (req, res, next) => {
             let token = '';
             token = await req.headers.authorization.split(" ")[1];
 
-            const decodeToken = jwt.verify(token, process.env.SECRET_KEY, { ignoreExpiration: true });
+            const decodeToken = verifyToken(token);
             if (decodeToken.id) {
-                req.user = decodeToken;
+                // Only the id is trusted; older tokens may still carry a full user row.
+                req.user = { id: decodeToken.id };
 
                 next();
             } else {

@@ -4,7 +4,7 @@ const { tokenValidation } = require('../../config/token_validation');
 
 routes.get('/validate-token', validateUserToken);
 routes.get('/profile', tokenValidation, getUserProfile);
-routes.get('/', getUserLists);
+// GET / (all users) was public and leaked password hashes; not used by the frontend.
 routes.post('/update-meal-preferences', tokenValidation, updateMealPreferences);
 routes.post('/add-spouse', tokenValidation, addSpouse);
 routes.put('/spouse/:spouse_id', tokenValidation, updateSpouseGender);

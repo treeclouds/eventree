@@ -26,12 +26,18 @@ const Survey = () => {
   const [answers, setAnswers] = useState([]); // Store all answers
   const [cancelMessage, setCancelMessage] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const getDetail = async () => {
       try {
         const result = await fetchSurveyDetail(slug);
         if (result?.data) {
+          // A completed survey cannot be filled in again.
+          if (result.data.status === "COMPLETED") {
+            router.replace("/souvenir");
+            return;
+          }
           setSurveyData(result?.data?.question);
           setHeaderData(result?.data?.survey);
 
@@ -52,7 +58,7 @@ const Survey = () => {
     if (slug) {
       getDetail();
     }
-  }, [slug]);
+  }, [slug, router]);
 
   const handleInputChange = (index, value) => {
     const updatedAnswers = [...answers];
@@ -72,6 +78,9 @@ const Survey = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Ignore repeated taps while the first submit is in flight.
+    if (isSubmitting) return;
+    setIsSubmitting(true);
 
     const payload = {
       answer: answers,
@@ -81,13 +90,19 @@ const Survey = () => {
       const result = await postSurvey(slug, payload);
       if (result?.status === true) {
         router.push("/souvenir"); // Redirect on success
-      } else {
-        alert("Failed to submit the survey. Please try again.");
+        return;
       }
+      alert("Failed to submit the survey. Please try again.");
     } catch (error) {
       console.error("Error submitting survey:", error);
-      alert("Failed to submit the survey. Please try again.");
+      if (error?.status === 409) {
+        // Already submitted (e.g. from another tab): nothing left to do here.
+        router.push("/souvenir");
+        return;
+      }
+      alert(error?.message || "Failed to submit the survey. Please try again.");
     }
+    setIsSubmitting(false);
   };
 
   const handleClose = () => {
@@ -193,7 +208,7 @@ const Survey = () => {
             {t("continue")}
           </Button>
         ) : (
-          <Button disabled={!isAnswerProvided()} onClick={handleSubmit}>
+          <Button disabled={!isAnswerProvided() || isSubmitting} onClick={handleSubmit}>
             {t("submit")} Survey
           </Button>
         )}

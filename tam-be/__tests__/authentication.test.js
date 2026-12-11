@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { signAuthToken, signMagicToken } = require('../src/config/jwt');
 
 describe('Authentication Controller', () => {
   let authController;
@@ -12,10 +13,9 @@ describe('Authentication Controller', () => {
     ({ mockPool, mockConnection: mockConnect } = global.createMockPool());
     
     // Mock the pool module
-    jest.mock('../../src/config/connect', () => mockPool);
-    
-    // Re-require the controller to get fresh instance with mocks
     jest.resetModules();
+    
+    jest.doMock('../src/config/connect', () => mockPool);
     authController = require('../src/resources/authentication/authentication.controller');
 
     // Setup request, response, and next mocks
@@ -64,9 +64,15 @@ describe('Authentication Controller', () => {
           status: true,
           message: 'success',
           token: expect.any(String),
-          user: mockUser
+          // The password hash is never returned.
+          user: { id: 1, email: username, fullname: 'Test User' }
         })
       );
+      // The token carries only the user id and expires.
+      const sent = res.send.mock.calls[0][0];
+      const payload = jwt.decode(sent.token);
+      expect(Object.keys(payload).sort()).toEqual(['exp', 'iat', 'id']);
+      expect(payload.id).toBe(1);
       expect(mockConnect.release).toHaveBeenCalled();
     });
 
@@ -279,10 +285,39 @@ describe('Authentication Controller', () => {
         expect.stringContaining('UPDATE tbl_users'),
         [true, userId]
       );
-      expect(res.redirect).toHaveBeenCalledWith(
-        expect.stringContaining('toyotadealerconvention.com')
-      );
+      // Lands on the user's one permanent link token.
+      const redirectUrl = res.redirect.mock.calls[0][0];
+      expect(redirectUrl).toContain('/login/magic/');
+      const sessionToken = redirectUrl.split('/login/magic/')[1];
+      expect(sessionToken).toBe(signMagicToken(userId));
+      const payload = jwt.verify(sessionToken, process.env.SECRET_KEY);
+      expect(payload.id).toBe(String(userId));
+      expect(payload.exp).toBeUndefined();
       expect(mockConnect.release).toHaveBeenCalled();
+    });
+
+    it('never upgrades an expiring session token to a permanent one', async () => {
+      const token = signAuthToken('u1');
+      req.params = { token };
+      mockConnect.query.mockResolvedValueOnce({ rowCount: 1 });
+
+      await authController.updateLogin(req, res, next);
+
+      expect(res.redirect.mock.calls[0][0].split('/login/magic/')[1]).toBe(token);
+    });
+
+    it('signs the same magic link whenever it is generated, valid forever', () => {
+      jest.useFakeTimers();
+      try {
+        jest.setSystemTime(new Date('2026-01-01'));
+        const first = signMagicToken('u1');
+        jest.setSystemTime(new Date('2126-01-01'));
+        expect(signMagicToken('u1')).toBe(first);
+        expect(signMagicToken('u2')).not.toBe(first);
+        expect(jwt.verify(first, process.env.SECRET_KEY)).toEqual({ id: 'u1' });
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     it('should handle invalid token', async () => {

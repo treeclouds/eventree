@@ -61,13 +61,13 @@ module.exports = {
         const connect = await pool.connect();
         try {
             const { id } = req.params;
-            const { lang, page = 1, category } = req.query; // Default to page 1 if not provided
+            const { lang, category } = req.query;
+            const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
             const limit = 10;
             const offset = (page - 1) * limit;
 
             let lang_query = ``;
             let category_query = ``;
-            console.log(category);
             if (lang === 'id') {
                 lang_query = `
                     tbl_news_gallery.title_id AS title,
@@ -80,8 +80,10 @@ module.exports = {
                 `;
             }
 
-            if (category) {
-                category_query = `AND tbl_news_gallery_image.category = '${category}'`;
+            // category is passed as a bind parameter, never interpolated.
+            const hasCategory = typeof category === 'string' && category !== '';
+            if (hasCategory) {
+                category_query = `AND tbl_news_gallery_image.category = $4`;
             }
 
             const categoriesList = await connect.query(`
@@ -119,14 +121,14 @@ module.exports = {
                     ON tbl_news_gallery_image.ng_id = tbl_news_gallery.id
                 WHERE tbl_news_gallery.id = $1
                 GROUP BY tbl_news_gallery.id
-            `, [id, limit, offset]);
+            `, hasCategory ? [id, limit, offset, category] : [id, limit, offset]);
 
             const totalImagesQuery = await connect.query(`
                 SELECT COUNT(*) AS total_images
                 FROM tbl_news_gallery_image
                 WHERE ng_id = $1
-                ${category_query}
-            `, [id]);
+                ${hasCategory ? 'AND category = $2' : ''}
+            `, hasCategory ? [id, category] : [id]);
 
             const totalImages = parseInt(totalImagesQuery.rows[0].total_images, 10);
             const totalPages = Math.ceil(totalImages / limit);
@@ -163,15 +165,26 @@ module.exports = {
                 return res.status(400).send("Image URL is required");
             }
 
-            if (!url.startsWith('https://d2sohzqkgkge3s.cloudfront.net')) {
+            // Compare the parsed host exactly: startsWith() let through hosts like
+            // d2sohzqkgkge3s.cloudfront.net.evil.com (SSRF).
+            const ALLOWED_DOWNLOAD_HOSTS = ['d2sohzqkgkge3s.cloudfront.net'];
+            let parsedUrl;
+            try {
+                parsedUrl = new URL(url);
+            } catch (e) {
+                return res.status(400).send("Invalid image URL");
+            }
+            if (parsedUrl.protocol !== 'https:' || !ALLOWED_DOWNLOAD_HOSTS.includes(parsedUrl.hostname)
+                || parsedUrl.port || parsedUrl.username || parsedUrl.password) {
                 return res.status(403).send("Forbidden");
             }
 
-            const response = await axios.get(url, {
+            const response = await axios.get(parsedUrl.href, {
                 responseType: 'arraybuffer',
+                maxRedirects: 0,
             });
 
-            const filename = url.split('/').pop() || 'image.jpg';
+            const filename = (parsedUrl.pathname.split('/').pop() || 'image.jpg').replace(/["\r\n]/g, '');
 
             res.setHeader('Content-Type', response.headers['content-type'] || 'application/octet-stream');
             res.setHeader(

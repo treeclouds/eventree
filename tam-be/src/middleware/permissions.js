@@ -27,7 +27,7 @@ const requirePermission = (permissionSlug) => {
                     });
                 }
                 req.flash('failure', 'You do not have permission to access this page');
-                return res.redirect('/dashboard');
+                return res.redirect('/');
             }
 
             next();
@@ -40,7 +40,7 @@ const requirePermission = (permissionSlug) => {
                 });
             }
             req.flash('failure', 'Error checking permissions');
-            return res.redirect('/dashboard');
+            return res.redirect('/');
         }
     };
 };
@@ -76,7 +76,7 @@ const requireAnyPermission = (permissionSlugs) => {
                 });
             }
             req.flash('failure', 'You do not have permission to access this page');
-            return res.redirect('/dashboard');
+            return res.redirect('/');
         } catch (error) {
             console.error('Permission check error:', error);
             if (req.xhr || req.headers.accept?.indexOf('json') > -1) {
@@ -86,7 +86,7 @@ const requireAnyPermission = (permissionSlugs) => {
                 });
             }
             req.flash('failure', 'Error checking permissions');
-            return res.redirect('/dashboard');
+            return res.redirect('/');
         }
     };
 };
@@ -117,7 +117,7 @@ const requireAllPermissions = (permissionSlugs) => {
                         });
                     }
                     req.flash('failure', 'You do not have permission to access this page');
-                    return res.redirect('/dashboard');
+                    return res.redirect('/');
                 }
             }
 
@@ -131,7 +131,7 @@ const requireAllPermissions = (permissionSlugs) => {
                 });
             }
             req.flash('failure', 'Error checking permissions');
-            return res.redirect('/dashboard');
+            return res.redirect('/');
         }
     };
 };

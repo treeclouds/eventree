@@ -140,7 +140,8 @@ module.exports = {
                 FROM
                     tbl_survey_question
                 WHERE 
-                    survey_id = $1
+                    survey_id = $1 AND deleted_at IS NULL
+                ORDER BY sort_order NULLS LAST, created_at, id
             `, [id]);
 
             return res.status(200).send({
@@ -179,11 +180,35 @@ module.exports = {
 
             await connect.query('BEGIN');
 
+            // Lock the user's survey row so two submits cannot both pass the
+            // check below (this produced duplicate answers in prod).
+            const userSurvey = await connect.query(`
+                SELECT id, status FROM tbl_user_survey
+                WHERE survey_id = $1 AND user_id = $2
+                FOR UPDATE
+            `, [id, req.user.id]);
+
+            if (userSurvey.rowCount === 0) {
+                await connect.query('ROLLBACK');
+                return res.status(403).send({
+                    status: false,
+                    message: 'Survey is not assigned to this user',
+                });
+            }
+
+            if (userSurvey.rows.some(r => r.status === 'COMPLETED')) {
+                await connect.query('ROLLBACK');
+                return res.status(409).send({
+                    status: false,
+                    message: 'Survey already submitted',
+                });
+            }
+
             // Validate all questions exist first
             const questionIds = answer.map(a => a.id);
             const validQuestions = await connect.query(`
                 SELECT id FROM tbl_survey_question 
-                WHERE id = ANY($1) AND survey_id = $2
+                WHERE id = ANY($1) AND survey_id = $2 AND deleted_at IS NULL
             `, [questionIds, id]);
 
             if (validQuestions.rowCount !== answer.length) {
@@ -199,7 +224,7 @@ module.exports = {
                 const e = answer[i];
                 
                 // Validate answer value exists
-                if (!e.value || e.value.trim() === '') {
+                if (typeof e.value !== 'string' || e.value.trim() === '') {
                     await connect.query('ROLLBACK');
                     return res.status(400).send({
                         status: false,
@@ -244,38 +269,26 @@ module.exports = {
                 SELECT * FROM tbl_user_souvenir WHERE user_id = $1    
             `, [id]);
 
-            const mandatorySurvey = await connect.query(`
+            // Count only mandatory surveys on both sides, as integers: COUNT()
+            // comes back as a string, and "10" <= "9" is true.
+            const progress = await connect.query(`
                 SELECT
-                    COUNT(*) as total_survey
+                    COUNT(*)::int AS total_mandatory,
+                    COUNT(*) FILTER (WHERE tbl_user_survey.status = 'COMPLETED')::int AS total_completed
                 FROM
                     tbl_user_survey
-                LEFT JOIN
+                JOIN
                     tbl_survey
                 ON
-                    tbl_survey.id=tbl_user_survey.survey_id
+                    tbl_survey.id = tbl_user_survey.survey_id
                 WHERE
                     tbl_user_survey.user_id = $1
                 AND
-                    tbl_survey.is_required = $2
-            `, [id, true]);
+                    tbl_survey.is_required = TRUE
+            `, [id]);
 
-            const completedSurvey = await connect.query(`
-                SELECT
-                    COUNT(tbl_user_survey.id) AS total_survey
-                FROM
-                    tbl_user_survey
-                LEFT JOIN
-                    tbl_survey
-                ON
-                    tbl_survey.id=tbl_user_survey.survey_id
-                WHERE
-                    tbl_user_survey.user_id = $1
-                AND
-                    tbl_user_survey.status = $2
-            `, [id, 'COMPLETED']);
-
-            var total_mandatory = mandatorySurvey.rows[0] ? mandatorySurvey.rows[0].total_survey : 0;
-            var total_completed = completedSurvey.rows[0] ? completedSurvey.rows[0].total_survey : 0;
+            var total_mandatory = progress.rows[0].total_mandatory;
+            var total_completed = progress.rows[0].total_completed;
 
             return res.status(200).send({
                 status: true,

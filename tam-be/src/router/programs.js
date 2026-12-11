@@ -1,15 +1,18 @@
 var express = require('express');
 var router = express.Router();
 const pool = require('../config/connect');
+const { linesToList } = require('../config/list_input');
 const path = require('path');
 const { getRandFileName } = require('../config/rand_filename');
 const checkFileIsExcel = require('../config/validate_excel');
 const moveFile = require('../config/upload_file');
-const { generateImportRequest } = require('../config/helpers');
+const { readImportWorkbook, buildProgramMap, processMainUser, processPrograms } = require('../config/helpers');
+const { randomPasswordHash } = require('../config/password');
 var xlsx = require('xlsx');
 const { v4: uuidv4 } = require('uuid');
 const { sendMail, sendProgramReminderMail } = require('../config/mailgun_helpers');
 const jwt = require('jsonwebtoken');
+const { signMagicToken } = require('../config/jwt');
 const { user } = require('pg/lib/defaults');
 const ejs = require('ejs');
 const QRCode = require('qrcode');
@@ -47,8 +50,8 @@ router.post('/update/:id', async (req, res) => {
 
 
         const program_rules = {
-            id: program_rules_id.split(',').map(item => item.trim()).filter(item => item !== ''),
-            en: program_rules_en.split(',').map(item => item.trim()).filter(item => item !== '')
+            id: linesToList(program_rules_id),
+            en: linesToList(program_rules_en)
         };
 
         await updateMainProgram(connect, {
@@ -74,8 +77,8 @@ router.post('/update/:id', async (req, res) => {
 
 
         const dc_rules = {
-            id: dc_rules_id.split(',').map(item => item.trim()).filter(item => item !== ''),
-            en: dc_rules_en.split(',').map(item => item.trim()).filter(item => item !== '')
+            id: linesToList(dc_rules_id),
+            en: linesToList(dc_rules_en)
         };
         console.log(uploadedFiles);
         await upsertProgramDressCode(connect, {
@@ -149,25 +152,25 @@ router.post('/create', async (req, res, next) => {
                 var randName = getRandFileName();
                 var extension = path.extname(program.name);
                 programImage = programPublic + randName + extension;
-                uploadFile(program, programImage);
+                await uploadFile(program, programImage);
             }
             if (setting) {
                 var randName = getRandFileName();
                 var extension = path.extname(setting.name);
                 settingImage = settingPublic + randName + extension;
-                uploadFile(setting, settingImage);
+                await uploadFile(setting, settingImage);
             }
             if (dress_code_image) {
                 var randName = getRandFileName();
                 var extension = path.extname(dress_code_image.name);
                 dressCodeImage = dresscodePublic + randName + extension;
-                uploadFile(dress_code_image, dressCodeImage);
+                await uploadFile(dress_code_image, dressCodeImage);
             }
             if (header) {
                 var randName = getRandFileName();
                 var extension = path.extname(header.name);
                 headerImage = headerPublic + randName + extension;
-                uploadFile(header, headerImage);
+                await uploadFile(header, headerImage);
             }
         }
 
@@ -181,8 +184,8 @@ router.post('/create', async (req, res, next) => {
               .map(c => String.fromCharCode(65 + (parseInt(c, 16) % 26)))
               .join('');
           })();
-        const program_rules_id_arr = program_rules_id.split(", ").map(item => item.trim()).filter(item => item !== '');
-        const program_rules_en_arr = program_rules_en.split(", ").map(item => item.trim()).filter(item => item !== '');
+        const program_rules_id_arr = linesToList(program_rules_id);
+        const program_rules_en_arr = linesToList(program_rules_en);
 
         // Convert arrays to JSON strings for PostgreSQL JSONB
         const rulesIdJson = JSON.stringify(program_rules_id_arr);
@@ -227,8 +230,8 @@ router.post('/create', async (req, res, next) => {
         `, [generatedQR.key, insertProgram.rows[0].id]);
 
         if (dress_code_description_id && dress_code_description_en && dressCodeImage) {
-            const dc_rules_id_arr = dc_rules_id.split(", ").map(item => item.trim()).filter(item => item !== '');
-            const dc_rules_en_arr = dc_rules_en.split(", ").map(item => item.trim()).filter(item => item !== '');
+            const dc_rules_id_arr = linesToList(dc_rules_id);
+            const dc_rules_en_arr = linesToList(dc_rules_en);
 
             // Convert arrays to JSON strings for PostgreSQL JSONB
             const dcRulesIdJson = JSON.stringify(dc_rules_id_arr);
@@ -288,125 +291,75 @@ router.post('/create', async (req, res, next) => {
     }
 });
 
+// Import participants for one program. Uses the same Excel file as
+// "Import User" (Users page): the program is found by its access_pass in the
+// file's program header, and only that program's column (participant mark,
+// gate, seat) is applied. Main user data is created/updated the same way.
 router.post('/import-participant/:id', async (req, res, next) => {
+    const { id } = req.params;
     const connect = await pool.connect();
+    let inTransaction = false;
     try {
-        const { id } = req.params;
-        const uploadPath = 'public/document/';
-        let data = [];
-        let idUser;
-        if (!req.files) {
+        if (!req.files || !req.files.file) {
             req.flash('failure', 'No file uploaded!');
             return res.redirect('/program/detail/' + id);
         }
 
         const { file } = req.files;
-
-        var checkExtension = checkFileIsExcel(file.mimetype);
-
-        if (!checkExtension) {
+        if (!checkFileIsExcel(file.mimetype)) {
             req.flash('failure', 'File extension is not allowed!');
             return res.redirect('/program/detail/' + id);
         }
 
-        const program = await connect.query(`
-            SELECT * FROM tbl_programs WHERE id::TEXT = $1    
-        `, [id]);
+        const program = await connect.query(
+            'SELECT id, title FROM tbl_programs WHERE id::TEXT = $1',
+            [id]
+        );
+        if (program.rowCount === 0) {
+            req.flash('failure', 'Program not found!');
+            return res.redirect('/program');
+        }
 
-        var randName = getRandFileName();
-        var extension = path.extname(file.name);
-        var fileImport = randName + extension;
+        const uploadPath = 'public/document/';
+        const fileImport = getRandFileName() + path.extname(file.name);
         await moveFile(file, uploadPath + fileImport);
 
-        var workbook = xlsx.readFile(uploadPath + fileImport);
-        var sheet_name_list = workbook.SheetNames;
+        const workbook = xlsx.readFile(uploadPath + fileImport);
+        const { listProgram, listUser } = readImportWorkbook(workbook);
 
-        for (let i = 0; i < sheet_name_list.length; i++) {
-            const e = sheet_name_list[i];
-            var datas = xlsx.utils.sheet_to_json(
-                workbook.Sheets[e]);
-
-            for (let idx = 0; idx < datas.length; idx++) {
-                const e = datas[idx];
-                if (idx > 1 && e.__EMPTY_4 != null) {
-                    data.push(e);
-                }
-            }
+        const programQueries = await Promise.all(listProgram.map((accessPass) =>
+            connect.query('SELECT id FROM tbl_programs WHERE access_pass = $1', [accessPass])
+        ));
+        const programMap = buildProgramMap(listProgram, programQueries);
+        const programId = program.rows[0].id;
+        if (![...programMap.values()].some((pid) => String(pid) === String(programId))) {
+            req.flash('failure', 'This program is not one of the programs in the file header.');
+            return res.redirect('/program/detail/' + id);
         }
 
-        for (let i = 0; i < data.length; i++) {
-            const e = data[i];
-            var fields = await generateImportRequest(e);
-            var email = e['10'] ?? '';
-            var phone = e['9'] ?? '';
-            console.log(email);
+        const passBcrypted = await randomPasswordHash();
+        let imported = 0;
 
-            var checkUser = await connect.query(`
-                SELECT * FROM tbl_users WHERE email = $1 OR phone = $2  
-            `, [email, phone]);
-
-            if (checkUser.rowCount == 0) {
-                const insert = await connect.query(`
-                    INSERT INTO tbl_users(
-                        fullname,
-                        email,
-                        phone,
-                        password,
-                        city,
-                        meal_preferences,
-                        parent_user,
-                        category,
-                        gender,
-                        company_name,
-                        company_branch,
-                        position,
-                        type,
-                        is_eligible_spouse)
-                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)  
-                    ON CONFLICT (email, phone) 
-                    DO UPDATE SET 
-                        fullname = EXCLUDED.fullname,
-                        city = EXCLUDED.city,
-                        category = EXCLUDED.category
-                        RETURNING *
-                `, fields);
-                idUser = insert.rows[0].id;
-
-                await connect.query(`
-                        INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat)
-                        VALUES($1, $2, $3, $4)    
-                    `, [
-                    insert.rows[0].id,
-                    id,
-                    e.__EMPTY_27 ?? '',
-                    e.__EMPTY_29 ?? '',
-                ]);
-            } else {
-                const checkProgram = await connect.query(`
-                    SELECT * FROM tbl_user_program WHERE user_id = $1 AND program_id = $2    
-                `, [
-                    checkUser.rows[0].id,
-                    id
-                ]);
-
-                if (checkProgram.rowCount == 0) {
-                    await connect.query(`
-                        INSERT INTO tbl_user_program(user_id, program_id, venue_gate, venue_seat)
-                        VALUES($1, $2, $3, $4)    
-                    `, [
-                        checkUser.rows[0].id,
-                        id,
-                        e.__EMPTY_27 ?? '',
-                        e.__EMPTY_29 ?? '',
-                    ]);
-                }
-            }
+        await connect.query('BEGIN');
+        inTransaction = true;
+        // One row at a time on one connection: a transaction cannot run queries in parallel.
+        for (const row of listUser) {
+            if (!row[5]) continue;
+            const userId = await processMainUser(connect, row, passBcrypted);
+            if (!userId) continue;
+            await processPrograms(connect, userId, row, programMap, programId);
+            imported++;
         }
+        await connect.query('COMMIT');
+        inTransaction = false;
 
-        req.flash('success', 'Participat for program ' + program.rows[0].title + ' successfully imported!');
+        req.flash('success', `${imported} participant rows imported for program ${program.rows[0].title}.`);
         return res.redirect('/program/detail/' + id);
     } catch (e) {
-        next(e);
+        if (inTransaction) await connect.query('ROLLBACK').catch(() => {});
+        console.error('Import participant error:', e);
+        req.flash('failure', e.message);
+        return res.redirect('/program/detail/' + id);
     } finally {
         connect.release();
     }
@@ -433,7 +386,7 @@ router.get('/invite-all/:id', async (req, res, next) => {
 
         for (let i = 0; i < userProgram.rows.length; i++) {
             const e = userProgram.rows[i];
-            var token = jwt.sign({ id: e.user_id }, process.env.SECRET_KEY);
+            var token = signMagicToken(e.user_id);
 
             const program_id = e.program_id;
             const programs = await connect.query(`
@@ -473,38 +426,23 @@ router.get('/invite/:id/:id_program', async (req, res, next) => {
             WHERE user_id = $1   AND tbl_user_program.program_id = $2
         `, [id, id_program]);
 
-        const program_id = userProgram.rows[0].program_id;
-        const programs = await connect.query(`
-            SELECT * FROM tbl_programs WHERE id::TEXT = $1    
-        `, [program_id]);
+        if (userProgram.rowCount === 0) {
+            req.flash('failure', 'Participant not found in this program');
+            return res.redirect('/program/detail/' + id_program);
+        }
 
-        const program_row = programs.rows[0];
-        var token = jwt.sign({ id: userProgram.rows[0].user_id }, process.env.SECRET_KEY);
+        var token = signMagicToken(userProgram.rows[0].user_id);
 
-        const html = await ejs.renderFile('views/partials/invitation_mail.ejs', {
-            fullname: userProgram.rows[0].fullname,
-            program_name: program_row.title_en,
-            location: program_row.address,
-            venue: program_row.venue,
-            date: new Date(program_row.date),
-            start_time: program_row.start_time,
-            end_time: program_row.end_time,
-            token: `https://tam-stg.vercel.app/login/magic/${token}`
-        });
-
-        // return res.render(html);
-        // res.render('partials/invitation_mail', {
-        //     fullname: userProgram.rows[0].fullname,
-        //     program_name: program_row.title_en,
-        //     location: program_row.address,
-        //     venue: program_row.venue,
-        //     date: new Date(program_row.date),
-        //     start_time: program_row.start_time,
-        //     end_time: program_row.end_time,
-        //     token: `http://tam-stg.vercel.app/login/magic/${token}`
-        // });
-
-        await sendMail([userProgram.rows[0].email], 'YOURE INVITED!', 'YOURE INVITED!', html);
+        const user = userProgram.rows[0];
+        // Same magic link and template as the other invitations. This used to
+        // link to the staging site (tam-stg.vercel.app) and pass the rendered
+        // HTML where the template expects the link.
+        await sendMail(
+            [user.email],
+            `${user.fullname} Toyota Dealer Convention 2026 Invitation (TDC)`,
+            user.fullname,
+            `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
+        );
 
         req.flash('success', 'Invitation has been sent!');
         return res.redirect('/program/detail/' + id_program);
@@ -538,43 +476,33 @@ router.post('/delete-program/:id', async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
-        await connect.query(`
-            DELETE FROM tbl_programs WHERE id::TEXT = $1    
-        `, [id]);
 
-        await connect.query(`
-            DELETE FROM tbl_user_program WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_survey WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_rundown WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_rules WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_dress_code_rules WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            DELETE FROM tbl_program_dress_code WHERE program_id = $1    
-        `, [id]);
-
-        await connect.query(`
-            UPDATE FROM tbl_program_information WHERE program_id = $1
-        `);
+        // One transaction, children first. The old version ran the deletes
+        // without a transaction and ended in invalid SQL (UPDATE FROM ...),
+        // leaving surveys, questions and answers of the program behind.
+        await connect.query('BEGIN');
+        const surveyFilter = `IN (SELECT id FROM tbl_survey WHERE program_id::TEXT = $1)`;
+        await connect.query(`DELETE FROM tbl_survey_answer WHERE survey_id ${surveyFilter}`, [id]);
+        await connect.query(`DELETE FROM tbl_survey_question WHERE survey_id ${surveyFilter}`, [id]);
+        await connect.query(`DELETE FROM tbl_user_survey WHERE survey_id ${surveyFilter}`, [id]);
+        await connect.query(`DELETE FROM tbl_survey WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_user_program WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_rundown WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_rules WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_dress_code_rules WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_dress_code WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_program_information WHERE program_id::TEXT = $1`, [id]);
+        // Gallery albums stay; they just lose the link to the program.
+        await connect.query(`UPDATE tbl_news_gallery SET program_id = NULL WHERE program_id::TEXT = $1`, [id]);
+        await connect.query(`DELETE FROM tbl_programs WHERE id::TEXT = $1`, [id]);
+        await connect.query('COMMIT');
 
         req.flash('success', 'Program has been deleted!');
         return res.redirect('/program');
     } catch (e) {
+        await connect.query('ROLLBACK').catch(() => {});
         console.log(e);
-        req.flash('failure', e);
+        req.flash('failure', 'Failed to delete program');
         return res.redirect('/program');
     } finally {
         connect.release();
@@ -644,19 +572,22 @@ router.post('/re-generate/:id', async (req, res, next) => {
             // var generatedQR = await generateQrWithText(checkProgram.rows[0].title_en, id);
 
             setTimeout((async () => {
-                const data = await fs.existsSync(path.join(publicFolderPath, generatedQR.name));
-                const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
-                console.log(data);
-                console.log(fileBuffer);
-                var file = {
-                    data: fileBuffer,
-                    mimetype: 'image/png',
-                };
-                uploadFile(file, generatedQR.key);
-                await connect.query(`
-                    UPDATE tbl_programs SET qr_data = $1 WHERE id = $2    
-                `, [generatedQR.key, id]);
-                fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
+                // Runs after the request finished and `connect` was released,
+                // so use the pool directly and never let an error escape.
+                try {
+                    const fileBuffer = fs.readFileSync(path.resolve(publicFolderPath, generatedQR.name));
+                    var file = {
+                        data: fileBuffer,
+                        mimetype: 'image/png',
+                    };
+                    await uploadFile(file, generatedQR.key);
+                    await pool.query(`
+                        UPDATE tbl_programs SET qr_data = $1 WHERE id = $2
+                    `, [generatedQR.key, id]);
+                    fs.unlinkSync(path.resolve(publicFolderPath, generatedQR.name));
+                } catch (err) {
+                    console.error('QR re-generate failed:', err);
+                }
             }), 3000);
         }
 
@@ -666,7 +597,7 @@ router.post('/re-generate/:id', async (req, res, next) => {
         }, 3000);
     } catch (e) {
         req.flash('failure', e.error);
-        return res.redirect('/program/detail/', +id);
+        return res.redirect('/program/detail/' + req.params.id);
     } finally {
         connect.release();
     }

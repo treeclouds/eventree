@@ -84,11 +84,11 @@ module.exports = {
 
             // Assign permissions
             if (permissionIds.length > 0) {
-                const permissionValues = permissionIds.map(pid => `('${roleId}'::uuid, '${pid}'::uuid)`).join(',');
+                // Ids come from the form: pass them as a bound array, never as SQL text.
                 await connect.query(`
                     INSERT INTO tbl_role_permissions (role_id, permission_id)
-                    VALUES ${permissionValues}
-                `);
+                    SELECT $1::uuid, pid FROM unnest($2::uuid[]) AS pid
+                `, [roleId, permissionIds]);
             }
 
             await connect.query('COMMIT');
@@ -120,11 +120,11 @@ module.exports = {
 
             // Assign new permissions
             if (permissionIds.length > 0) {
-                const permissionValues = permissionIds.map(pid => `('${roleId}'::uuid, '${pid}'::uuid)`).join(',');
+                // Ids come from the form: pass them as a bound array, never as SQL text.
                 await connect.query(`
                     INSERT INTO tbl_role_permissions (role_id, permission_id)
-                    VALUES ${permissionValues}
-                `);
+                    SELECT $1::uuid, pid FROM unnest($2::uuid[]) AS pid
+                `, [roleId, permissionIds]);
             }
 
             await connect.query('COMMIT');
@@ -183,11 +183,11 @@ module.exports = {
 
             // Assign new roles
             if (roleIds.length > 0) {
-                const roleValues = roleIds.map(rid => `('${userId}'::uuid, '${rid}'::uuid, '${assignedBy}'::uuid)`).join(',');
+                // Ids come from the form: pass them as a bound array, never as SQL text.
                 await connect.query(`
                     INSERT INTO tbl_user_roles (user_id, role_id, assigned_by)
-                    VALUES ${roleValues}
-                `);
+                    SELECT $1::uuid, rid, $3::uuid FROM unnest($2::uuid[]) AS rid
+                `, [userId, roleIds, assignedBy]);
             }
 
             await connect.query('COMMIT');

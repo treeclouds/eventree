@@ -7,13 +7,15 @@ const moveFile = require('../config/upload_file');
 const path = require('path');
 var xlsx = require('xlsx');
 const bcrypt = require('bcryptjs');
+const { randomPasswordHash } = require('../config/password');
 const jwt = require('jsonwebtoken');
+const { signMagicToken } = require('../config/jwt');
 const ejs = require('ejs');
 const { generateImportRequest } = require('../config/helpers');
 const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../config/mailgun_helpers');
 const { sendWhatsAppInvite, formatPhoneNumber } = require('../config/whatsapp_helpers');
 const { connect } = require('http2');
-const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms } = require('../config/helpers');
+const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms, readImportWorkbook, buildProgramMap } = require('../config/helpers');
 const userController = require('../resources/user/user.controller.js'); // Assuming this is where the getLoggedInUsersByType function is defined
 const { assignRolesToUser } = require('../config/role_helpers');
 
@@ -42,48 +44,15 @@ router.post('/import-user', async (req, res, next) => {
         const workbook = xlsx.readFile(uploadPath + fileImport);
 
 
-        let listProgram = [];
-        let spouseProgram = null;
-        for (const sheetName of workbook.SheetNames) {
-            const sheet = workbook.Sheets[sheetName];
-            const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
+        const { listProgram, listUser, spouseAccessPass } = readImportWorkbook(workbook);
 
-            const spProgD = await dbConnection.query(
-                'SELECT * FROM tbl_programs WHERE access_pass = $1',
-                [data[2][13]]
-            );
-            spouseProgram = spProgD.rows[0] ?? null;
+        const spProgD = await dbConnection.query(
+            'SELECT * FROM tbl_programs WHERE access_pass = $1',
+            [spouseAccessPass]
+        );
+        const spouseProgram = spProgD.rows[0] ?? null;
 
-            for (let i = 0; i < Math.min(5, data.length); i++) {
-                if (data[i] && data[i].length > 12) {
-                    const tempProgram = [];
-                    for (let j = 8; j <= 12; j++) {
-                        if (data[i][j] !== undefined && data[i][j] !== null && data[i][j] !== '') {
-                            tempProgram.push(data[i][j]);
-                        }
-                    }
-                    if (tempProgram.length === 5) {
-                        listProgram = tempProgram;
-                        break;
-                    }
-                }
-            }
-            if (listProgram.length === 5) break;
-        }
-
-        if (listProgram.length !== 5) {
-            throw new Error('Could not find valid program list in Excel file');
-        }
-
-        let listUser = [];
-        for (const sheetName of workbook.SheetNames) {
-            const sheet = workbook.Sheets[sheetName];
-            const data = xlsx.utils.sheet_to_json(sheet, { header: 1 });
-            const users = data.slice(4).filter(row => row && row.length > 0);
-            listUser = listUser.concat(users);
-        }
-
-        const passBcrypted = await bcrypt.hash('P4ssw0rd', 10);
+        const passBcrypted = await randomPasswordHash();
 
         await dbConnection.query('BEGIN');
 
@@ -92,11 +61,7 @@ router.post('/import-user', async (req, res, next) => {
                 dbConnection.query('SELECT id FROM tbl_programs WHERE access_pass = $1', [program])
             )
         );
-        const programMap = new Map(
-            programQueries
-                .map((result, index) => result.rows[0] ? [listProgram[index], result.rows[0].id] : null)
-                .filter(Boolean)
-        );
+        const programMap = buildProgramMap(listProgram, programQueries);
 
         // Process users in batches
         const BATCH_SIZE = 50;
@@ -385,8 +350,13 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
             WHERE id::TEXT = $1
         `, [id_user]);
 
-        if (user.rowCount > 0) {
-            var token = jwt.sign({ id: user.rows[0].id }, process.env.SECRET_KEY);
+        if (user.rowCount === 0) {
+            req.flash('failure', 'User not found');
+            return res.redirect('/users');
+        }
+
+        {
+            var token = signMagicToken(user.rows[0].id);
             var data = user.rows[0];
 
             // Send Email
@@ -410,8 +380,11 @@ router.get('/invite-user/:id_user', async (req, res, next) => {
         req.flash('success', user.rows[0].fullname + ' invitation has been sent!');
         return res.redirect('/users');
     } catch (e) {
-        req.flash('failure', e.error);
+        console.error('[INVITE-USER]', e);
+        req.flash('failure', e.message || 'Failed to send invitation');
         return res.redirect('/users');
+    } finally {
+        dbConnection.release();
     }
 });
 
@@ -420,28 +393,41 @@ router.post('/delete-user/:id', async (req, res, next) => {
     try {
         const { id } = req.params;
 
-        await dbConnection.query(`
-            DELETE FROM tbl_users WHERE id::TEXT = $1    
+        // Delete the user, their spouse account(s) and every row that points
+        // at them, in one transaction. The old version left souvenirs, survey
+        // answers, additional info and the spouse account behind.
+        await dbConnection.query('BEGIN');
+        const target = await dbConnection.query(`
+            SELECT id FROM tbl_users WHERE id::TEXT = $1 OR parent_user::TEXT = $1
         `, [id]);
+        const userIds = target.rows.map(r => r.id);
 
-        await dbConnection.query(`
-            DELETE FROM tbl_user_survey WHERE user_id = $1    
-        `, [id]);
-
-        await dbConnection.query(`
-            DELETE FROM tbl_user_program WHERE user_id = $1    
-        `, [id]);
-
-        await dbConnection.query(`
-            DELETE FROM tbl_user_accommodation WHERE user_id = $1    
-        `, [id]);
+        if (userIds.length > 0) {
+            for (const table of [
+                'tbl_survey_answer',
+                'tbl_user_survey',
+                'tbl_user_program',
+                'tbl_user_accommodation',
+                'tbl_user_souvenir',
+                'tbl_user_additional_info',
+                'tbl_user_roles',
+            ]) {
+                await dbConnection.query(`DELETE FROM ${table} WHERE user_id = ANY($1::uuid[])`, [userIds]);
+            }
+            await dbConnection.query(`UPDATE tbl_user_roles SET assigned_by = NULL WHERE assigned_by = ANY($1::uuid[])`, [userIds]);
+            await dbConnection.query(`DELETE FROM tbl_users WHERE id = ANY($1::uuid[])`, [userIds]);
+        }
+        await dbConnection.query('COMMIT');
 
         req.flash('success', 'User deleted successfully!');
         return res.redirect('/users');
     } catch (e) {
+        await dbConnection.query('ROLLBACK').catch(() => {});
         console.log(e);
-        req.flash('failure', e.error);
+        req.flash('failure', 'Failed to delete user');
         return res.redirect('/users');
+    } finally {
+        dbConnection.release();
     }
 });
 // router.post('/invite-bulk', async (req, res, next) => {
@@ -536,7 +522,7 @@ router.post('/invite-bulk', async (req, res) => {
         // ================================
         for (const user of users.rows) {
             try {
-                const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+                const token = signMagicToken(user.id);
 
                 await sendMail(
                     [user.email],
@@ -599,6 +585,9 @@ router.post('/invite-all-spouse', async (req, res, next) => {
                 u.type = 'MAIN'
             AND 
                 s.fullname IS NOT null and (u.confirmation_spouse != 'No' OR u.confirmation_spouse IS NULL)
+            AND
+                -- Spouses who already opened their magic link don't need it again.
+                COALESCE(s.login, false) = false
         `);
 
         let invitedUserIds = []; // list UserID
@@ -608,7 +597,7 @@ router.post('/invite-all-spouse', async (req, res, next) => {
         // ================================
         for (const user of users.rows) {
             try {
-                const token = jwt.sign({ id: user.id }, process.env.SECRET_KEY);
+                const token = signMagicToken(user.id);
 
                 // Get main user for spouse
                 const mainUser = await dbConnection.query(`

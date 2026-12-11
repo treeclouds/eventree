@@ -1,6 +1,6 @@
 const pool = require('../../config/connect');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const { signAuthToken, signMagicToken, verifyToken, sanitizeUser } = require('../../config/jwt');
 
 module.exports = {
     login: async (req, res, next) => {
@@ -22,12 +22,12 @@ module.exports = {
             const compPassword = await bcrypt.compare(password, checkUsername.rows[0].password);
 
             if (compPassword) {
-                var token = jwt.sign(checkUsername.rows[0], process.env.SECRET_KEY);
+                var token = signAuthToken(checkUsername.rows[0].id);
                 return res.status(200).send({
                     status: true,
                     message: 'success',
                     token,
-                    user: checkUsername.rows[0] ?? null,
+                    user: sanitizeUser(checkUsername.rows[0]) ?? null,
                 });
             } else {
                 return res.status(401).send({
@@ -62,12 +62,12 @@ module.exports = {
                     const compPassword = await bcrypt.compare(password, checkUser.rows[0].password);
                     
                     if (compPassword) {
-                        var token = jwt.sign(checkUser.rows[0], process.env.SECRET_KEY);
+                        var token = signAuthToken(checkUser.rows[0].id);
                         return res.status(200).send({
                             status: true,
                             message: 'success',
                             token,
-                            user: checkUser.rows[0]
+                            user: sanitizeUser(checkUser.rows[0])
                         });
                     } else {
                         return res.status(401).send({
@@ -87,6 +87,8 @@ module.exports = {
                 status: false,
                 message: 'Server failure!'
             });
+        } finally {
+            connect.release();
         }
     },
     checkUsername: async (req, res, next) => {
@@ -122,16 +124,20 @@ module.exports = {
         const connect = await pool.connect();
         const { token } = req.params;
         try {
-            const decode = jwt.verify(token, process.env.SECRET_KEY, { ignoreExpiration: true });
-            if (decode) {
+            const decode = verifyToken(token);
+            if (decode && decode.id) {
                 await connect.query(`
                 UPDATE tbl_users 
                 SET login = $1, 
                     last_login = NOW() 
                 WHERE id = $2
                 `, [true, decode.id]);
-                console.log(`${process.env.APP_URL}/login/magic/` + token);
-                return res.redirect(`${process.env.APP_URL}/login/magic/` + token);
+                // Magic links never expire, so the page they land on (which users
+                // bookmark or share) must not either. Links sent before tokens
+                // became permanent-per-user land on the same URL. An expiring
+                // session token is passed through, never upgraded.
+                const landingToken = decode.exp ? token : signMagicToken(decode.id);
+                return res.redirect(`${process.env.APP_URL}/login/magic/` + landingToken);
             } else {
                 return res.status(500).send({
                     status: false,

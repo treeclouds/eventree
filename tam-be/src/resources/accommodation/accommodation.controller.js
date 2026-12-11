@@ -44,7 +44,7 @@ module.exports = {
                     status: true,
                     message: 'SUCCESS',
                     result: {
-                        thumbnail: accommodation.rowCount > 0 ? accommodation.rows[0].image : 'IMG_0004.jpeg',
+                        thumbnail: accommodation.rowCount > 0 ? accommodation.rows[0].accommodation_image : 'IMG_0004.jpeg',
                         data: accommodation.rows,
                         rows: accommodation.rowCount,
                     }
@@ -82,7 +82,7 @@ module.exports = {
                 status: true,
                 message: 'SUCCESS',
                 result: {
-                    thumbnail: accommodation.rowCount > 0 ? accommodation.rows[0].image : 'IMG_0004.jpeg',
+                    thumbnail: accommodation.rowCount > 0 ? accommodation.rows[0].accommodation_image : 'IMG_0004.jpeg',
                     data: accommodation.rows,
                     rows: accommodation.rowCount,
                 }

@@ -1,7 +1,23 @@
 var express = require('express');
-const { dashboardMiddleware } = require('../config/dashboard_middleware');
+const { dashboardMiddleware, requireSuperAdmin, requireDashboardAccess } = require('../config/dashboard_middleware');
+
+// Page-level permissions, matching what the sidebar shows (Super Admin bypasses).
+const REPORT_PERMS = ['view-reports', 'view-checkin-reports', 'view-souvenir-reports', 'view-confirm-spause-reports', 'view-survey-reports', 'view-table-checkin-reports', 'export-reports'];
+const canUsers = requireDashboardAccess(['view-users', 'create-users', 'edit-users']);
+const canPrograms = requireDashboardAccess(['view-programs', 'create-programs', 'edit-programs', 'manage-program-participants', 'generate-qr-codes']);
+const canManualCheckin = requireDashboardAccess(['view-manual-checkin']);
+const canSurveys = requireDashboardAccess(['view-surveys', 'create-surveys', 'edit-surveys']);
+const canNewsGallery = requireDashboardAccess(['view-news-gallery', 'create-news-gallery', 'edit-news-gallery']);
+const canAccommodation = requireDashboardAccess(['view-accommodation', 'create-accommodation', 'edit-accommodation']);
+const canSouvenir = requireDashboardAccess(['view-souvenir', 'create-souvenir', 'edit-souvenir']);
+const canFaq = requireDashboardAccess(['edit-settings', 'create-programs', 'create-news-gallery']);
+const canCheckinReport = requireDashboardAccess(['view-reports', 'view-checkin-reports', 'view-table-checkin-reports', 'export-reports']);
+const canSouvenirReport = requireDashboardAccess(['view-reports', 'view-souvenir-reports']);
+const canSpouseReport = requireDashboardAccess(['view-reports', 'view-confirm-spause-reports']);
+const canSurveyReport = requireDashboardAccess(['view-reports', 'view-survey-reports']);
 var router = express.Router();
 const pool = require('../config/connect');
+const { makeProgramSurveysAvailable } = require('../config/survey_helpers');
 const { getFile } = require('../config/get_file');
 const { uploadFile } = require('../config/upload_configuration');
 const { getRandFileName } = require('../config/rand_filename');
@@ -10,12 +26,22 @@ const exportToExcel = require('../utils/exportExcel');
 const { generateQr } = require('../config/generate_qr');
 const souvenirStatsRouter = require('./souvenir_stats');
 const { getAllRoles, getUserRoles, getUserPermissions, assignRolesToUser } = require('../config/role_helpers');
+const { listToLines } = require('../config/list_input');
 
-router.post('/upload-file', async (req, res) => {
-    const { image } = req.files;
-    uploadFile(image, image.name);
+router.post('/upload-file', requireSuperAdmin, async (req, res) => {
+    const image = req.files && req.files.image;
+    if (!image || Array.isArray(image)) {
+        return res.status(400).send({
+            status: false,
+            message: 'A single image file is required'
+        });
+    }
+    // Never use the client file name as the S3 key: it could overwrite any object.
+    const key = 'uploads/' + getRandFileName() + path.extname(image.name).toLowerCase();
+    await uploadFile(image, key);
 
     return res.status(200).send({
+        key,
         status: true,
         message: 'SUCCESS'
     });
@@ -226,7 +252,7 @@ router.get('/', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
-router.get('/users', dashboardMiddleware, async (req, res) => {
+router.get('/users', canUsers, async (req, res) => {
     const connect = await pool.connect();
     try {
         const users = await connect.query(`
@@ -241,7 +267,7 @@ router.get('/users', dashboardMiddleware, async (req, res) => {
     }
 });
 
-router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
+router.get('/users/edit/:id', canUsers, async (req, res) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
@@ -314,7 +340,7 @@ router.get('/users/edit/:id', dashboardMiddleware, async (req, res) => {
     }
 });
 
-router.get('/users/add', dashboardMiddleware, async (req, res) => {
+router.get('/users/add', canUsers, async (req, res) => {
     const connect = await pool.connect();
     try {
         const user = await connect.query(`
@@ -366,7 +392,7 @@ router.get('/users/add', dashboardMiddleware, async (req, res) => {
     }
 });
 
-router.get('/program', dashboardMiddleware, async (req, res) => {
+router.get('/program', canPrograms, async (req, res) => {
     const connect = await pool.connect();
     try {
         let program;
@@ -424,7 +450,7 @@ router.get('/program', dashboardMiddleware, async (req, res) => {
 
 
 // Route Manual Check-In
-router.get('/manual-checkin', dashboardMiddleware, async (req, res, next) => {
+router.get('/manual-checkin', canManualCheckin, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const manualCheckinUsers = await connect.query(`
@@ -464,7 +490,7 @@ router.get('/manual-checkin', dashboardMiddleware, async (req, res, next) => {
 });
 
 
-router.post('/manual-checkin/checkin/:id', dashboardMiddleware, async (req, res) => {
+router.post('/manual-checkin/checkin/:id', canManualCheckin, async (req, res) => {
     const { id } = req.params;
     const { checkin_date } = req.body;
 
@@ -493,29 +519,8 @@ router.post('/manual-checkin/checkin/:id', dashboardMiddleware, async (req, res)
             WHERE id = $2
         `, [checkin_date, id]);
 
-        // Cek survey user
-        const checkUserSurvey = await connect.query(`
-            SELECT 
-                tbl_user_survey.id
-            FROM 
-                tbl_user_survey
-            LEFT JOIN
-                tbl_survey 
-            ON tbl_survey.id = tbl_user_survey.survey_id
-            WHERE
-                tbl_user_survey.user_id = $1
-            AND
-                tbl_survey.program_id = $2
-            FOR UPDATE
-        `, [userId, programId]);
-
-        if (checkUserSurvey.rowCount > 0) {
-            await connect.query(`
-                UPDATE tbl_user_survey
-                SET status = 'AVAILABLE'
-                WHERE id = $1
-            `, [checkUserSurvey.rows[0].id]);
-        }
+        // Open the program's surveys (never re-open COMPLETED ones)
+        await makeProgramSurveysAvailable(connect, userId, programId);
 
         await connect.query('COMMIT');
 
@@ -529,7 +534,7 @@ router.post('/manual-checkin/checkin/:id', dashboardMiddleware, async (req, res)
     }
 });
 
-router.get('/getRules/:id', async (req, res) => {
+router.get('/getRules/:id', canPrograms, async (req, res) => {
     const { id } = req.params;
     const connect = await pool.connect();
     try {
@@ -539,27 +544,29 @@ router.get('/getRules/:id', async (req, res) => {
         return res.json({ data: rules.rows });
     } catch (e) {
         console.log(e);
+        return res.status(500).json({ status: false, message: 'Server failure!' });
     } finally {
         await connect.release();
     }
 });
 
-router.get('/getRundown/:id', async (req, res, next) => {
+router.get('/getRundown/:id', canPrograms, async (req, res, next) => {
     const { id } = req.params;
     const connect = await pool.connect();
     try {
         const rules = await connect.query(`
-            SELECT * FROM tbl_program_rundown WHERE program_id = $1
+            SELECT * FROM tbl_program_rundown WHERE program_id = $1 ORDER BY start_time ASC NULLS LAST
         `, [id]);
         return res.json({ data: rules.rows });
     } catch (e) {
         console.log(e);
+        return res.status(500).json({ status: false, message: 'Server failure!' });
     } finally {
         await connect.release();
     }
 });
 
-router.get('/getDresscodeRules/:id', async (req, res, next) => {
+router.get('/getDresscodeRules/:id', canPrograms, async (req, res, next) => {
     const connect = await pool.connect();
     const { id } = req.params;
     try {
@@ -583,7 +590,7 @@ router.get('/getDresscodeRules/:id', async (req, res, next) => {
     }
 });
 
-router.get('/program/editData/:id', async (req, res) => {
+router.get('/program/editData/:id', canPrograms, async (req, res) => {
     const { id } = req.params;
     const connect = await pool.connect();
     try {
@@ -596,7 +603,7 @@ router.get('/program/editData/:id', async (req, res) => {
         `, [id]);
 
         const rundown = await connect.query(`
-            SELECT * FROM tbl_program_rundown WHERE program_id = $1    
+            SELECT * FROM tbl_program_rundown WHERE program_id = $1 ORDER BY start_time ASC NULLS LAST
         `, [id]);
 
         const dressCode = await connect.query(`
@@ -613,7 +620,8 @@ router.get('/program/editData/:id', async (req, res) => {
             rundown: rundown.rows,
             dressCode: dressCode.rows[0] ?? null,
             info: programInfo.rows[0] ?? null,
-            is_edit: 1
+            is_edit: 1,
+            listToLines,
         });
     } catch (e) {
         console.log(e);
@@ -623,11 +631,11 @@ router.get('/program/editData/:id', async (req, res) => {
     }
 });
 
-router.get('/program/add', dashboardMiddleware, (req, res) => {
-    res.render('program/forms', { user: req.user, is_edit: 0, program: null, info: null, dressCode: null, });
+router.get('/program/add', canPrograms, (req, res) => {
+    res.render('program/forms', { user: req.user, is_edit: 0, program: null, info: null, dressCode: null, listToLines });
 });
 
-router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
+router.get('/program/detail/:id', canPrograms, async (req, res) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
@@ -663,7 +671,7 @@ router.get('/program/detail/:id', dashboardMiddleware, async (req, res) => {
     }
 });
 
-router.get('/survey', dashboardMiddleware, async (req, res, next) => {
+router.get('/survey', canSurveys, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         let params;
@@ -679,7 +687,7 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
                 LEFT JOIN
                     tbl_survey_question
                 ON 
-                    tbl_survey_question.survey_id=tbl_survey.id
+                    tbl_survey_question.survey_id=tbl_survey.id AND tbl_survey_question.deleted_at IS NULL
                 LEFT JOIN
                     tbl_programs
                 ON
@@ -697,7 +705,7 @@ router.get('/survey', dashboardMiddleware, async (req, res, next) => {
 });
 
 
-router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
+router.get('/survey/add', canSurveys, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const programs = await connect.query(`
@@ -720,7 +728,7 @@ router.get('/survey/add', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
-router.get('/survey/edit/:id', dashboardMiddleware, async (req, res, next) => {
+router.get('/survey/edit/:id', canSurveys, async (req, res, next) => {
     const { id } = req.params;
     const connect = await pool.connect();
     try {
@@ -742,7 +750,9 @@ router.get('/survey/edit/:id', dashboardMiddleware, async (req, res, next) => {
         `, [id]);
 
         const question = await connect.query(`
-            SELECT * FROM tbl_survey_question WHERE survey_id = $1    
+            SELECT * FROM tbl_survey_question
+            WHERE survey_id = $1 AND deleted_at IS NULL
+            ORDER BY sort_order NULLS LAST, created_at, id
         `, [id]);
 
         return res.render('survey/forms', { user: req.user, data: data.rows[0] ?? null, id: id, programs: programs.rows, question: question.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, });
@@ -754,7 +764,7 @@ router.get('/survey/edit/:id', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
-router.get('/faq', dashboardMiddleware, async (req, res, next) => {
+router.get('/faq', canFaq, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         let params;
@@ -764,19 +774,19 @@ router.get('/faq', dashboardMiddleware, async (req, res, next) => {
         const offset = (page - 1) * limit;
         if (query.search != null) {
             params = await connect.query(`
-                SELECT * FROM tbl_faq WHERE title ILIKE '%' || $1 || '%'
-            `, [`%${query.search}%`]);
+                SELECT * FROM tbl_faq WHERE deleted_at IS NULL AND title ILIKE '%' || $1 || '%'
+            `, [query.search]);
 
             return res.json({ data: params.rows });
         } else if (query.page >= 1) {
             params = await connect.query(`
-                SELECT * FROM tbl_faq ORDER BY created_at DESC LIMIT $1 OFFSET $2
+                SELECT * FROM tbl_faq WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT $1 OFFSET $2
             `, [limit, offset]);
 
             return res.json({ data: params.rows });
         } else {
             var faq = await connect.query(`
-                SELECT * FROM tbl_faq ORDER BY created_at DESC    
+                SELECT * FROM tbl_faq WHERE deleted_at IS NULL ORDER BY created_at DESC
             `);
             res.render('faq/index', { user: req.user, faq: faq.rows, successMessage: req.flash('success')[0] ?? null, failureMessage: req.flash('failure')[0] ?? null, });
         }
@@ -788,16 +798,28 @@ router.get('/faq', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
-router.get('/faq/add', dashboardMiddleware, async (req, res, next) => {
+router.get('/faq/add', canFaq, async (req, res, next) => {
 
     try {
-        res.render('faq/forms', { user: req.user });
+        res.render('faq/forms', { user: req.user, faq: null, failureMessage: req.flash('failure')[0] ?? null });
     } catch (e) {
         res.redirect('/');
     }
 });
 
-router.get('/news_gallery', dashboardMiddleware, async (req, res, next) => {
+router.get('/faq/edit/:id', canFaq, async (req, res) => {
+    const result = await pool.query(
+        'SELECT * FROM tbl_faq WHERE id::TEXT = $1 AND deleted_at IS NULL',
+        [req.params.id]
+    );
+    if (result.rowCount === 0) {
+        req.flash('failure', 'FAQ not found');
+        return res.redirect('/faq');
+    }
+    return res.render('faq/forms', { user: req.user, faq: result.rows[0], failureMessage: req.flash('failure')[0] ?? null });
+});
+
+router.get('/news_gallery', canNewsGallery, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const data = await connect.query(`
@@ -824,7 +846,7 @@ router.get('/news_gallery', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
-router.get('/news_gallery/edit/:id', dashboardMiddleware, async (req, res, next) => {
+router.get('/news_gallery/edit/:id', canNewsGallery, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
@@ -868,7 +890,7 @@ router.get('/news_gallery/edit/:id', dashboardMiddleware, async (req, res, next)
     }
 });
 
-router.get('/news_gallery/detail/:id', dashboardMiddleware, async (req, res, next) => {
+router.get('/news_gallery/detail/:id', canNewsGallery, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
@@ -888,7 +910,7 @@ router.get('/news_gallery/detail/:id', dashboardMiddleware, async (req, res, nex
     }
 });
 
-router.get('/news_gallery/add', dashboardMiddleware, async (req, res, next) => {
+router.get('/news_gallery/add', canNewsGallery, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const program = await connect.query(`
@@ -921,7 +943,7 @@ router.get('/invitation-mail', (req, res) => {
     res.render('partials/invitation_mail');
 });
 
-router.get('/accommodation', async (req, res) => {
+router.get('/accommodation', canAccommodation, async (req, res) => {
     const connect = await pool.connect();
     try {
         const data = await connect.query(`
@@ -936,7 +958,7 @@ router.get('/accommodation', async (req, res) => {
     }
 });
 
-router.get('/accommodation/add', async (req, res) => {
+router.get('/accommodation/add', canAccommodation, async (req, res) => {
     const connect = await pool.connect();
     try {
         const data = await connect.query(`
@@ -951,7 +973,7 @@ router.get('/accommodation/add', async (req, res) => {
     }
 });
 
-router.get('/accommodation/edit/:id', async (req, res, next) => {
+router.get('/accommodation/edit/:id', canAccommodation, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
@@ -974,7 +996,7 @@ router.get('/accommodation/edit/:id', async (req, res, next) => {
     }
 });
 
-router.get('/souvenir', async (req, res, next) => {
+router.get('/souvenir', canSouvenir, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const data = await connect.query(`
@@ -990,7 +1012,7 @@ router.get('/souvenir', async (req, res, next) => {
     }
 });
 
-router.get('/souvenir/add', async (req, res, next) => {
+router.get('/souvenir/add', canSouvenir, async (req, res, next) => {
     try {
         return res.render('souvenir/forms', { user: req.user, souvenir: JSON.stringify([]), id: null });
     } catch (e) {
@@ -999,7 +1021,7 @@ router.get('/souvenir/add', async (req, res, next) => {
     }
 });
 
-router.get('/souvenir/edit/:id', async (req, res, next) => {
+router.get('/souvenir/edit/:id', canSouvenir, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
@@ -1017,7 +1039,7 @@ router.get('/souvenir/edit/:id', async (req, res, next) => {
     }
 });
 
-router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
+router.get('/report/checkin', canCheckinReport, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const data = await connect.query(`
@@ -1080,7 +1102,7 @@ router.get('/report/checkin', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
-router.get('/report/checkin/check-data', dashboardMiddleware, async (req, res, next) => {
+router.get('/report/checkin/check-data', canCheckinReport, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { program_id } = req.query;
@@ -1109,7 +1131,7 @@ router.get('/report/checkin/check-data', dashboardMiddleware, async (req, res, n
     }
 });
 
-router.get('/report/checkin/data', dashboardMiddleware, async (req, res, next) => {
+router.get('/report/checkin/data', canCheckinReport, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { program_id } = req.query;
@@ -1176,7 +1198,7 @@ router.get('/report/checkin/data', dashboardMiddleware, async (req, res, next) =
     }
 });
 
-router.get('/report/subsurvey', dashboardMiddleware, async (req, res, next) => {
+router.get('/report/subsurvey', canSurveyReport, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const reportSurvey = await connect.query(`
@@ -1186,7 +1208,7 @@ router.get('/report/subsurvey', dashboardMiddleware, async (req, res, next) => {
                 tbl_user_survey.status AS survey_status,
                 tbl_programs.title_en AS program_name,
                 tbl_survey.is_required AS mandatory,
-                tbl_survey_answer.created_at AS answer_at
+                submission.answered_at AS answer_at
             FROM 
                 tbl_user_survey
             LEFT JOIN
@@ -1201,14 +1223,17 @@ router.get('/report/subsurvey', dashboardMiddleware, async (req, res, next) => {
                 tbl_programs
             ON
                 tbl_survey.program_id=tbl_programs.id
-            LEFT JOIN
-                tbl_survey_answer
-            ON
-                tbl_survey_answer.survey_id=tbl_survey.id
+            -- One row per submission: joining every answer repeated each
+            -- participant once per question.
+            JOIN LATERAL (
+                SELECT MIN(a.created_at) AS answered_at
+                FROM tbl_survey_answer a
+                WHERE a.survey_id = tbl_user_survey.survey_id
+                  AND a.user_id = tbl_user_survey.user_id
+            ) submission ON submission.answered_at IS NOT NULL
             WHERE 
                 tbl_user_survey.status = 'COMPLETED'
-            AND
-                tbl_survey_answer.user_id=tbl_users.id
+            ORDER BY submission.answered_at DESC
         `);
 
         return res.render('report/survey', { user: req.user, data: reportSurvey.rows, });
@@ -1220,27 +1245,45 @@ router.get('/report/subsurvey', dashboardMiddleware, async (req, res, next) => {
     }
 });
 
-router.get('/checkin/cancel/:id', dashboardMiddleware, async (req, res, next) => {
+router.post('/checkin/cancel/:id', requireDashboardAccess(['view-table-checkin-reports', 'view-reports', 'view-manual-checkin']), async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const { id } = req.params;
 
-        await connect.query(`
-            UPDATE tbl_user_program SET checkin_date = $1 WHERE id = $2    
-        `, [null, id]);
+        await connect.query('BEGIN');
+        const userProgram = await connect.query(`
+            UPDATE tbl_user_program SET checkin_date = NULL WHERE id = $1
+            RETURNING user_id, program_id
+        `, [id]);
+
+        // Undo what check-in opened: surveys go back to PENDING unless the
+        // participant already submitted them.
+        if (userProgram.rowCount > 0) {
+            await connect.query(`
+                UPDATE tbl_user_survey
+                SET status = 'PENDING', updated_at = NOW()
+                FROM tbl_survey
+                WHERE tbl_survey.id = tbl_user_survey.survey_id
+                  AND tbl_user_survey.user_id = $1
+                  AND tbl_survey.program_id = $2
+                  AND tbl_user_survey.status = 'AVAILABLE'
+            `, [userProgram.rows[0].user_id, userProgram.rows[0].program_id]);
+        }
+        await connect.query('COMMIT');
 
         req.flash('success', 'Checkin canceled successfully!');
         return res.redirect('/report/checkin');
     } catch (e) {
+        await connect.query('ROLLBACK').catch(() => {});
         console.log(e);
-        req.flash('failure', e.error);
-        return res.redirect('/');
+        req.flash('failure', 'Failed to cancel check-in');
+        return res.redirect('/report/checkin');
     } finally {
         connect.release();
     }
 });
 
-router.get('/report/svnr-redemption', dashboardMiddleware, async (req, res, next) => {
+router.get('/report/svnr-redemption', canSouvenirReport, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const data = await connect.query(`
@@ -1298,7 +1341,7 @@ router.get('/report/svnr-redemption', dashboardMiddleware, async (req, res, next
     }
 });
 
-router.get('/report/svnr-redemption/data', dashboardMiddleware, async (req, res, next) => {
+router.get('/report/svnr-redemption/data', canSouvenirReport, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         // Data table
@@ -1344,7 +1387,7 @@ router.get('/report/svnr-redemption/data', dashboardMiddleware, async (req, res,
 });
 
 
-router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next) => {
+router.get('/report/confirm-spouse', canSpouseReport, async (req, res, next) => {
     const connect = await pool.connect();
     try {
         const data = await connect.query(`
@@ -1378,7 +1421,7 @@ router.get('/report/confirm-spouse', dashboardMiddleware, async (req, res, next)
 });
 
 // Export Confirm Spouse Report
-router.get('/report/confirm-spouse/export', dashboardMiddleware, async (req, res) => {
+router.get('/report/confirm-spouse/export', canSpouseReport, async (req, res) => {
     const conn = await pool.connect();
     try {
         const { rows } = await conn.query(`
@@ -1452,7 +1495,7 @@ router.get('/report/confirm-spouse/export', dashboardMiddleware, async (req, res
  */
 
 // Export Check-in Report
-router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
+router.get('/report/checkin/export', canCheckinReport, async (req, res) => {
     const conn = await pool.connect();
     try {
         const { program_id } = req.query;
@@ -1528,7 +1571,7 @@ router.get('/report/checkin/export', dashboardMiddleware, async (req, res) => {
     }
 });
 
-router.get('/report/svnr-redemption/export', dashboardMiddleware, async (req, res) => {
+router.get('/report/svnr-redemption/export', canSouvenirReport, async (req, res) => {
     const conn = await pool.connect();
     try {
         const { rows } = await conn.query(`
@@ -1579,7 +1622,7 @@ router.get('/report/svnr-redemption/export', dashboardMiddleware, async (req, re
 });
 
 // Export Survey Submission Report
-router.get('/report/subsurvey/export', dashboardMiddleware, async (req, res) => {
+router.get('/report/subsurvey/export', canSurveyReport, async (req, res) => {
     const conn = await pool.connect();
     try {
         const result = await conn.query(`
@@ -1589,7 +1632,7 @@ router.get('/report/subsurvey/export', dashboardMiddleware, async (req, res) => 
                 tbl_user_survey.status AS survey_status,
                 tbl_programs.title_en AS program_name,
                 tbl_survey.is_required AS mandatory,
-                tbl_survey_answer.created_at AS answer_at
+                submission.answered_at AS answer_at
             FROM 
                 tbl_user_survey
             LEFT JOIN
@@ -1604,14 +1647,17 @@ router.get('/report/subsurvey/export', dashboardMiddleware, async (req, res) => 
                 tbl_programs
             ON
                 tbl_survey.program_id=tbl_programs.id
-            LEFT JOIN
-                tbl_survey_answer
-            ON
-                tbl_survey_answer.survey_id=tbl_survey.id
+            -- One row per submission: joining every answer repeated each
+            -- participant once per question.
+            JOIN LATERAL (
+                SELECT MIN(a.created_at) AS answered_at
+                FROM tbl_survey_answer a
+                WHERE a.survey_id = tbl_user_survey.survey_id
+                  AND a.user_id = tbl_user_survey.user_id
+            ) submission ON submission.answered_at IS NOT NULL
             WHERE 
                 tbl_user_survey.status = 'COMPLETED'
-            AND
-                tbl_survey_answer.user_id=tbl_users.id
+            ORDER BY submission.answered_at DESC
         `);
         if (!result.rows.length) {
             req.flash('failure', 'No survey submission to export');
@@ -1650,6 +1696,6 @@ router.get('/report/subsurvey/export', dashboardMiddleware, async (req, res) => 
 });
 
 
-router.use('/souvenir-stats', souvenirStatsRouter);
+router.use('/souvenir-stats', canSouvenirReport, souvenirStatsRouter);
 
 module.exports = router;

@@ -34,8 +34,9 @@ const SpouseComponent = () => {
   const router = useRouter();
   const { locale, pathname, asPath, query } = router;
   const cookie = new Cookies();
-  const result = JSON.parse(localStorage.getItem("user"));
-  const spouseData = result.spouse; //ga ku hapus karena terpakai buat display
+  // localStorage may be empty (first visit, cleared storage): don't crash.
+  const result = JSON.parse(localStorage.getItem("user") || "null");
+  const spouseData = result?.spouse; //ga ku hapus karena terpakai buat display
 
   useEffect(() => {
     const handleUserRedirect = async () => {
@@ -112,6 +113,7 @@ const SpouseComponent = () => {
       }
     } catch (error) {
       console.error("Error processing spouse confirmation:", error);
+      alert(error?.message || "Failed to save the spouse confirmation. Please try again.");
     } finally {
       setIsLoading(false);
     }

@@ -12,6 +12,7 @@ module.exports = {
             to: to,
             subject: subject,
             template: "participant_new",
+            'o:tracking-clicks': 'no',
             'h:X-Mailgun-Variables': { fullname: name, token: token }
         })
             .then(msg => console.log(msg))
@@ -31,6 +32,7 @@ module.exports = {
             to: to,
             subject: subject,
             template: "spouse_new",
+            'o:tracking-clicks': 'no',
             'h:X-Mailgun-Variables': { fullname: name, main_fullname: main_name, token: token }
         })
             .then(msg => console.log(msg))
@@ -50,6 +52,7 @@ module.exports = {
             to: to,
             subject: subject,
             template: "spouse_without_mail",
+            'o:tracking-clicks': 'no',
             'h:X-Mailgun-Variables': { main_name: main_name, token: token }
         })
             .then(msg => console.log(msg))
@@ -70,6 +73,7 @@ module.exports = {
             to: to,
             subject: subject,
             template: "reminder_program",
+            'o:tracking-clicks': 'no',
             'h:X-Mailgun-Variables': { fullname: name, token: token, program_name : program_name}
         })
             .then(msg => console.log(msg))

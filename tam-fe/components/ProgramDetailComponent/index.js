@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/router";
 import { ButtonOutlined, Gap, HeaderBack } from "..";
 import CloseIcon from "@mui/icons-material/Close";
 import {
@@ -54,6 +55,9 @@ const ProgramDetail = (data) => {
 
   const [qrMessage, setQrMessage] = useState("");
   const [checkinClosed, setCheckinClosed] = useState(false);
+  const scanInFlight = useRef(false);
+  const router = useRouter();
+  const programId = router.query.slug;
 
   const handleScan = async (data) => {
     if (!data?.text) {
@@ -61,17 +65,17 @@ const ProgramDetail = (data) => {
       return;
     }
 
-    if (result?.access_pass !== data.text) {
-      console.error("QR Code is not valid.");
-      setQrMessage("QR Code is not valid.");
-      setTimeout(() => {
-        setQrMessage("");
-      }, 2000);
-      setSuccessCheckin(false);
-      return;
+    // The scanner fires on every frame: send one request at a time.
+    if (scanInFlight.current) return;
+    scanInFlight.current = true;
+    setQRLoading(true);
+    let response;
+    try {
+      // The server checks the code belongs to this program.
+      response = await getScanQRCode(data.text, programId);
+    } finally {
+      scanInFlight.current = false;
     }
-
-    const response = await getScanQRCode(data.text); // Fetch data using the scanned QR code
 
     if (!response) {
       console.error("Failed to scan QR Code or no data found.");
@@ -116,14 +120,14 @@ const ProgramDetail = (data) => {
 
     const uppercaseValue = value.toUpperCase();
 
-    if (result?.access_pass !== uppercaseValue) {
-      setError(true);
-      setSuccessCheckin(false);
-      setErrorMessage("QR Code is not valid");
-      return;
+    if (scanInFlight.current) return;
+    scanInFlight.current = true;
+    let response;
+    try {
+      response = await getScanQRCode(uppercaseValue, programId);
+    } finally {
+      scanInFlight.current = false;
     }
-
-    const response = await getScanQRCode(uppercaseValue);
 
     if (!response) {
       setError(true);

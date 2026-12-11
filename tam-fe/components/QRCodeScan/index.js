@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import QrScanner from "react-qr-scanner";
 import Gap from "../Gap";
 import CameraswitchIcon from "@mui/icons-material/Cameraswitch";
@@ -17,7 +17,7 @@ import Cookies from "universal-cookie";
 
 
 
-const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => {
+const QRScanner = ({ redirectID, titleProgram, openQR, onClose }) => {
       const { t } = useTranslation("common");
   const cookie = new Cookies();
   const currentLanguage = cookie.get("NEXT_LOCALE");
@@ -39,6 +39,7 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
   const [facingMode, setFacingMode] = useState("environment"); // Default to rear camera
   const [QRLoading, setQRLoading] = useState(false);
   const [checkinClosed, setCheckinClosed] = useState(false);
+  const scanInFlight = useRef(false);
   const [selectedValue, setSelectedValue] = useState(
     currentLanguage || "id"
   );
@@ -56,16 +57,16 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
       return;
     }
 
-    if (accessPass !== data.text) {
-      setQrMessage(`QR Code is not valid: ${data?.text}`);
-      setTimeout(() => {
-        setQrMessage("");
-      }, 2000);
-      setSuccessCheckin(false);
-      return;
+    // The scanner fires on every frame: send one request at a time.
+    if (scanInFlight.current) return;
+    scanInFlight.current = true;
+    let response;
+    try {
+      // The server checks the code belongs to this program.
+      response = await getScanQRCodeWinVersion(data.text, redirectID);
+    } finally {
+      scanInFlight.current = false;
     }
-
-    const response = await getScanQRCodeWinVersion(data.text); // Fetch data using the scanned QR code
 
     if (!response) {
       console.error("Failed to scan QR Code or no data found.");
@@ -112,14 +113,14 @@ const QRScanner = ({ redirectID,accessPass, titleProgram, openQR, onClose }) => 
 
     const uppercaseValue = value.toUpperCase();
 
-    // if (accessPass !== uppercaseValue) {
-    //   setError(true);
-    //   setSuccessCheckin(false);
-    //   setErrorMessage("QR Code is not valid");
-    //   return;
-    // }
-
-    const response = await getScanQRCodeWinVersion(uppercaseValue); // Call your async function
+    if (scanInFlight.current) return;
+    scanInFlight.current = true;
+    let response;
+    try {
+      response = await getScanQRCodeWinVersion(uppercaseValue, redirectID);
+    } finally {
+      scanInFlight.current = false;
+    }
 
     if (!response) {
       setError(true);

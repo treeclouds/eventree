@@ -164,7 +164,11 @@ const Souvenir = () => {
     );
   };
 
+  const [isClaiming, setIsClaiming] = useState(false);
   const handleClaimSouvenir = async () => {
+    // Ignore repeated taps while a claim request is in flight.
+    if (isClaiming) return;
+    setIsClaiming(true);
     try {
       const result = await claimSouvenir();
       if (result) {
@@ -184,6 +188,7 @@ const Souvenir = () => {
     } catch (error) {
       console.error("Error claiming souvenir:", error.message);
     } finally {
+      setIsClaiming(false);
       toggleDrawer("drawer1");
     }
   };
@@ -338,7 +343,7 @@ const Souvenir = () => {
           </Wrapper>
           {progress?.souvenir_eligible ? (
             <ButtonWrapper>
-              <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim}>
+              <Button onClick={handleClaimSouvenir} disabled={!eligableToClaim || isClaiming}>
                 {t("souvenir.claim")}
               </Button>
             </ButtonWrapper>

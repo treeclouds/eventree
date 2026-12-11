@@ -7,7 +7,7 @@ module.exports = {
     '!src/config/connect.js'
   ],
   testMatch: [
-    '**/__tests__/integration.test.js'
+    '**/__tests__/**/*.test.js'
   ],
   setupFilesAfterEnv: ['<rootDir>/__tests__/setup.js'],
   testTimeout: 30000,

@@ -5,8 +5,9 @@ var router = express.Router();
 var pool = require('../config/connect');
 const bcrypt = require('bcryptjs');
 const { getUserPermissions, getUserRoles } = require('../config/role_helpers');
+const { dashboardLoginLimiter } = require('../config/login_limiter');
 
-router.post('/login', (req, res, next) => {
+router.post('/login', dashboardLoginLimiter, (req, res, next) => {
     passport.authenticate('local', (err, user, info) => {
         if (err) {
             return next(err);
@@ -17,19 +18,24 @@ router.post('/login', (req, res, next) => {
             return res.redirect('/login');
         }
 
-        req.logIn(user, async (err) => {
+        // Check permissions BEFORE creating a session: participants (no role)
+        // must not get a logged-in dashboard session at all.
+        Promise.all([
+            getUserPermissions(user.id),
+            getUserRoles(user.id)
+        ]).then(([permissions, userRoles]) => {
+            const permissionsSlugs = permissions.map(p => p.slug);
+            if (permissionsSlugs.length === 0) {
+                req.flash('failure', 'You do not have permission to access the dashboard');
+                return res.redirect('/login');
+            }
+
+            req.logIn(user, (err) => {
             if (err) {
                 return next(err);
             }
 
-            // Load user permissions to determine redirect
             try {
-                const [permissions, userRoles] = await Promise.all([
-                    getUserPermissions(user.id),
-                    getUserRoles(user.id)
-                ]);
-
-                const permissionsSlugs = permissions.map(p => p.slug);
                 const isSuperAdmin = permissionsSlugs.includes('edit-settings') ||
                                      permissionsSlugs.includes('manage-system-settings') ||
                                      permissionsSlugs.includes('delete-users');
@@ -72,15 +78,19 @@ router.post('/login', (req, res, next) => {
                     }
                 }
 
-                // Default: if no specific permissions, go to login with message
-                req.flash('failure', 'You do not have permission to access the dashboard');
-                return res.redirect('/login');
+                // Permissions exist but none maps to a page in the list above.
+                return res.redirect('/');
 
             } catch (permError) {
                 console.error('Error loading user permissions:', permError);
                 req.flash('failure', 'Error loading permissions');
                 return res.redirect('/login');
             }
+            });
+        }).catch((permError) => {
+            console.error('Error loading user permissions:', permError);
+            req.flash('failure', 'Error loading permissions');
+            return res.redirect('/login');
         });
     })(req, res, next);
 });

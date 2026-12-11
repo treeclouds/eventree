@@ -150,7 +150,7 @@ router.post('/update/:id', requirePermission('edit-roles'), async (req, res, nex
     } catch (error) {
         console.error('Error updating role:', error);
         req.flash('failure', error.message || 'Error updating role');
-        res.redirect(`/roles/edit/${roleId}`);
+        res.redirect(`/roles/edit/${req.params.id}`);
     }
 });
 
@@ -207,7 +207,7 @@ router.post('/user-roles/:userId', requirePermission('manage-user-roles'), async
     } catch (error) {
         console.error('Error updating user roles:', error);
         req.flash('failure', error.message || 'Error updating user roles');
-        res.redirect(`/roles/user-roles/${userId}`);
+        res.redirect(`/roles/user-roles/${req.params.userId}`);
     }
 });
 
