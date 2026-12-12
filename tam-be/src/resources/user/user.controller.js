@@ -4,7 +4,7 @@ const { randomPasswordHash } = require('../../config/password');
 const jwt = require('jsonwebtoken');
 const { signMagicToken, verifyToken, sanitizeUser } = require('../../config/jwt');
 const ejs = require('ejs');
-const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../../config/mailgun_helpers');
+const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../../config/mailer');
 
 module.exports = {
     validateUserToken: async (req, res, next) => {
