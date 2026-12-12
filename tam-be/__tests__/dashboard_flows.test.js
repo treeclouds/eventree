@@ -8,7 +8,7 @@ const buildApp = (routerPath, mount, mockConnection, user = { id: 'admin', permi
     connect: jest.fn().mockResolvedValue(mockConnection),
     query: (...args) => mockConnection.query(...args),
   }));
-  jest.doMock('../src/config/mailgun_helpers', () => ({
+  jest.doMock('../src/config/mailer', () => ({
     sendMail: jest.fn(), sendSpouseMail: jest.fn(), sendSpouseWithoutMail: jest.fn(), sendProgramReminderMail: jest.fn(),
   }));
   const router = require(routerPath);

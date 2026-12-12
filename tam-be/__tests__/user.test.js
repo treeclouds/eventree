@@ -1,5 +1,5 @@
 const mockSendSpouseMail = jest.fn().mockResolvedValue(true);
-jest.mock('../src/config/mailgun_helpers', () => ({
+jest.mock('../src/config/mailer', () => ({
   sendMail: jest.fn().mockResolvedValue(true),
   sendSpouseMail: (...args) => mockSendSpouseMail(...args),
   sendSpouseWithoutMail: jest.fn().mockResolvedValue(true),

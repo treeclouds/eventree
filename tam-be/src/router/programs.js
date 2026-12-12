@@ -10,7 +10,7 @@ const { readImportWorkbook, buildProgramMap, processMainUser, processPrograms } 
 const { randomPasswordHash } = require('../config/password');
 var xlsx = require('xlsx');
 const { v4: uuidv4 } = require('uuid');
-const { sendMail, sendProgramReminderMail } = require('../config/mailgun_helpers');
+const { sendMail, sendProgramReminderMail } = require('../config/mailer');
 const jwt = require('jsonwebtoken');
 const { signMagicToken } = require('../config/jwt');
 const { user } = require('pg/lib/defaults');

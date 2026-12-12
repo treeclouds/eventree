@@ -12,7 +12,7 @@ const jwt = require('jsonwebtoken');
 const { signMagicToken } = require('../config/jwt');
 const ejs = require('ejs');
 const { generateImportRequest } = require('../config/helpers');
-const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../config/mailgun_helpers');
+const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../config/mailer');
 const { sendWhatsAppInvite, formatPhoneNumber } = require('../config/whatsapp_helpers');
 const { connect } = require('http2');
 const { processMainUser, processSpouse, processSpouseProgram, processAccommodation, processSouvenir, processPrograms, readImportWorkbook, buildProgramMap } = require('../config/helpers');
@@ -617,7 +617,8 @@ router.post('/invite-all-spouse', async (req, res, next) => {
                         [mainUserData.email],
                         `${user.fullname ?? ''} Toyota Dealer Convention 2026 Invitation (TDC)`,
                         mainUserData.fullname,
-                        `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
+                        `${process.env.API_URL}/api/v1/authentication/update-login/${token}`,
+                        user.fullname ?? ''
                     );
                     console.log('[INVITE-ALL-SPOUSE] Sent invitation to main user:', mainUserData.email, 'for spouse:', user.fullname);
                 } else {

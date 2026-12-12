@@ -4,7 +4,7 @@ const { randomPasswordHash } = require('../../config/password');
 const jwt = require('jsonwebtoken');
 const { signMagicToken, verifyToken, sanitizeUser } = require('../../config/jwt');
 const ejs = require('ejs');
-const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../../config/mailgun_helpers');
+const { sendMail, sendSpouseMail, sendSpouseWithoutMail } = require('../../config/mailer');
 
 module.exports = {
     validateUserToken: async (req, res, next) => {
@@ -308,7 +308,7 @@ module.exports = {
             if (!checkSpouse.rows[0].email) {
                 // Send Email to main USER
 
-                await sendSpouseWithoutMail([data.email], `${checkSpouse.rows[0].fullname ?? ''} Toyota Dealer Convention 2026 Invitation (TDC)`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`);
+                await sendSpouseWithoutMail([data.email], `${checkSpouse.rows[0].fullname ?? ''} Toyota Dealer Convention 2026 Invitation (TDC)`, data.fullname, `${process.env.API_URL}/api/v1/authentication/update-login/${token}`, checkSpouse.rows[0].fullname ?? '');
 
                 return res.status(200).send({
                     status: true,
