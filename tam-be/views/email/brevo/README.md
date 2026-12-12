@@ -12,7 +12,14 @@ The HTML for the four emails the app sends when `MAIL_PROVIDER=brevo`.
 `token` is the participant's full magic-login URL. In Brevo the variables are
 written as `{{ params.fullname }}`.
 
-## Setup in Brevo
+## Sending
+
+With `MAIL_PROVIDER=brevo`, an email whose `BREVO_TEMPLATE_*` is empty is sent
+as its file here, with the variables filled in by the app: nothing has to be
+set up in Brevo except the API key and a verified sender. Set a template id
+only to send a template edited in Brevo instead.
+
+## Setup in Brevo (optional)
 
 1. Campaigns → Templates → New template → Paste your code, paste the file,
    and save. The subject set in Brevo is replaced by the one the app sends.

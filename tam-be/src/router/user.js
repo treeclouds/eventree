@@ -617,7 +617,8 @@ router.post('/invite-all-spouse', async (req, res, next) => {
                         [mainUserData.email],
                         `${user.fullname ?? ''} Toyota Dealer Convention 2026 Invitation (TDC)`,
                         mainUserData.fullname,
-                        `${process.env.API_URL}/api/v1/authentication/update-login/${token}`
+                        `${process.env.API_URL}/api/v1/authentication/update-login/${token}`,
+                        user.fullname ?? ''
                     );
                     console.log('[INVITE-ALL-SPOUSE] Sent invitation to main user:', mainUserData.email, 'for spouse:', user.fullname);
                 } else {

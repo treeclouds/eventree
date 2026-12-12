@@ -5,13 +5,17 @@
 // variables whichever provider sends it:
 //   participant_new      fullname, token
 //   spouse_new           fullname, main_fullname, token
-//   spouse_without_mail  main_name, token
+//   spouse_without_mail  main_name, fullname (the spouse), token, whatsapp_url
 //   reminder_program     fullname, token, program_name
 // `token` is the full magic-login URL. The HTML for the Brevo versions is in
-// views/email/brevo/.
+// views/email/brevo/. With Brevo, an email whose BREVO_TEMPLATE_* is empty is
+// sent as that HTML file, filled in here, so no template is needed in Brevo.
 //
 // Sending is fire-and-forget, as before: the helpers return at once and a
 // failure is only logged, so a bulk invite is never held up by the provider.
+
+const fs = require('fs');
+const path = require('path');
 
 const TEMPLATES = ['participant_new', 'spouse_new', 'spouse_without_mail', 'reminder_program'];
 
@@ -27,12 +31,38 @@ const getSender = () => ({
 
 const toList = (to) => (Array.isArray(to) ? to : [to]).filter(Boolean);
 
+const BREVO_HTML_DIR = path.join(__dirname, '../../views/email/brevo');
+const htmlCache = new Map();
+
+const escapeHtml = (value) => String(value ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+// Fills `{{ params.name }}` in views/email/brevo/<template>.html, escaping the
+// values so a name cannot inject HTML. Unknown variables become empty.
+const renderBrevoHtml = (template, variables) => {
+    if (!htmlCache.has(template)) {
+        htmlCache.set(template, fs.readFileSync(path.join(BREVO_HTML_DIR, `${template}.html`), 'utf8'));
+    }
+    return htmlCache.get(template).replace(/\{\{\s*params\.(\w+)\s*\}\}/g, (_, name) => escapeHtml(variables[name]));
+};
+
 const sendWithBrevo = async ({ to, subject, template, variables }) => {
     const apiKey = process.env.BREVO_API_KEY;
     if (!apiKey) throw new Error('BREVO_API_KEY is not set');
-    const templateId = Number(process.env[brevoTemplateEnv(template)]);
-    if (!Number.isInteger(templateId) || templateId <= 0) {
-        throw new Error(`${brevoTemplateEnv(template)} is not set to a Brevo template id`);
+
+    // A template id in .env sends the template stored in Brevo; otherwise the
+    // app sends its own copy of the HTML.
+    const rawId = (process.env[brevoTemplateEnv(template)] || '').trim();
+    let content;
+    if (rawId) {
+        const templateId = Number(rawId);
+        if (!Number.isInteger(templateId) || templateId <= 0) {
+            throw new Error(`${brevoTemplateEnv(template)} must be a Brevo template id, got "${rawId}"`);
+        }
+        content = { templateId, params: variables };
+    } else {
+        content = { htmlContent: renderBrevoHtml(template, variables) };
     }
 
     const response = await fetch(process.env.BREVO_API_URL || 'https://api.brevo.com/v3/smtp/email', {
@@ -42,8 +72,7 @@ const sendWithBrevo = async ({ to, subject, template, variables }) => {
             sender: getSender(),
             to: to.map((email) => ({ email })),
             subject,
-            templateId,
-            params: variables,
+            ...content,
         }),
     });
     const body = await response.text();
@@ -88,9 +117,18 @@ const deliver = async (message) => {
         console.log(`[mail] ${provider} sent ${message.template} to ${to.join(', ')}`);
         return { ok: true, provider, result };
     } catch (error) {
-        console.error(`[mail] ${provider} failed ${message.template} to ${to.join(', ') || '-'}: ${error.message}`);
+        // fetch() hides network errors (DNS, TLS, refused) behind "fetch failed": show the cause.
+        const cause = error.cause ? ` (${[error.cause.code, error.cause.message].filter(Boolean).join(': ')})` : '';
+        console.error(`[mail] ${provider} failed ${message.template} to ${to.join(', ') || '-'}: ${error.message}${cause}`);
         return { ok: false, provider, error };
     }
+};
+
+// wa.me link that opens WhatsApp with the spouse's login link ready to send.
+const whatsappShareUrl = (spouseName, link) => {
+    const greeting = spouseName ? `Halo ${spouseName}, ini` : 'Ini';
+    const text = `${greeting} tautan login Toyota Dealer Convention 2026 untuk Anda: ${link}`;
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
 };
 
 const dispatch = (message) => {
@@ -104,13 +142,21 @@ module.exports = {
     sendSpouseMail: async (to, subject, name, main_name, token) =>
         dispatch({ to, subject, template: 'spouse_new', variables: { fullname: name, main_fullname: main_name, token } }),
 
-    sendSpouseWithoutMail: async (to, subject, main_name, token) =>
-        dispatch({ to, subject, template: 'spouse_without_mail', variables: { main_name, token } }),
+    // Sent to the main participant when their spouse has no email.
+    sendSpouseWithoutMail: async (to, subject, main_name, token, spouse_name = '') =>
+        dispatch({
+            to,
+            subject,
+            template: 'spouse_without_mail',
+            variables: { main_name, fullname: spouse_name, token, whatsapp_url: whatsappShareUrl(spouse_name, token) },
+        }),
 
     sendProgramReminderMail: async (to, subject, name, token, program_name) =>
         dispatch({ to, subject, template: 'reminder_program', variables: { fullname: name, token, program_name } }),
 
     deliver,
+    whatsappShareUrl,
+    renderBrevoHtml,
     TEMPLATES,
     brevoTemplateEnv,
 };

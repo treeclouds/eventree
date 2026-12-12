@@ -74,9 +74,22 @@ describe('mailer', () => {
     const bodies = global.fetch.mock.calls.map(([, init]) => JSON.parse(init.body));
     expect(bodies.map((b) => [b.templateId, b.params])).toEqual([
       [11, { fullname: 'Iqbal', token: 'L1' }],
-      [13, { main_name: 'Iqbal', token: 'L2' }],
+      [13, { main_name: 'Iqbal', fullname: '', token: 'L2', whatsapp_url: 'https://wa.me/?text=Ini%20tautan%20login%20Toyota%20Dealer%20Convention%202026%20untuk%20Anda%3A%20L2' }],
       [14, { fullname: 'Iqbal', token: 'L3', program_name: 'Gala' }],
     ]);
+  });
+
+  it('sends the spouse name and a WhatsApp share link for a spouse without email', async () => {
+    useBrevo();
+    mailer.sendSpouseWithoutMail(['iqbal@x.com'], 's', 'Iqbal', 'https://api/login/abc?x=1&y=2', 'Siti');
+    await new Promise((r) => setImmediate(r));
+
+    const { params } = JSON.parse(global.fetch.mock.calls[0][1].body);
+    expect(params).toMatchObject({ main_name: 'Iqbal', fullname: 'Siti', token: 'https://api/login/abc?x=1&y=2' });
+    const shared = new URL(params.whatsapp_url);
+    expect(shared.origin).toBe('https://wa.me');
+    expect(shared.searchParams.get('text'))
+      .toBe('Halo Siti, ini tautan login Toyota Dealer Convention 2026 untuk Anda: https://api/login/abc?x=1&y=2');
   });
 
   it('helpers return at once and never throw when the provider fails', async () => {
@@ -88,9 +101,38 @@ describe('mailer', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Brevo responded 401'));
   });
 
-  it('refuses to send through Brevo without a template id', async () => {
+  it('sends the app\'s own HTML through Brevo when no template id is set', async () => {
     useBrevo();
-    delete process.env.BREVO_TEMPLATE_REMINDER_PROGRAM;
+    delete process.env.BREVO_TEMPLATE_PARTICIPANT_NEW;
+    const res = await mailer.deliver({
+      to: 'a@x.com', subject: 'Invitation', template: 'participant_new',
+      variables: { fullname: 'Siti <script>', token: 'https://api/v1/authentication/update-login/abc' },
+    });
+
+    expect(res.ok).toBe(true);
+    const body = JSON.parse(global.fetch.mock.calls[0][1].body);
+    expect(body).not.toHaveProperty('templateId');
+    expect(body).not.toHaveProperty('params');
+    expect(body.subject).toBe('Invitation');
+    expect(body.htmlContent).toContain('href="https://api/v1/authentication/update-login/abc"');
+    expect(body.htmlContent).toContain('Siti &lt;script&gt;');
+    expect(body.htmlContent).not.toMatch(/params\./);
+  });
+
+  it('logs the network cause behind a bare "fetch failed"', async () => {
+    useBrevo();
+    const err = new TypeError('fetch failed');
+    err.cause = Object.assign(new Error('getaddrinfo ENOTFOUND api.brevo.com'), { code: 'ENOTFOUND' });
+    global.fetch.mockRejectedValue(err);
+    const res = await mailer.deliver({ to: 'a@x.com', subject: 's', template: 'participant_new', variables: {} });
+
+    expect(res.ok).toBe(false);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('fetch failed (ENOTFOUND: getaddrinfo ENOTFOUND api.brevo.com)'));
+  });
+
+  it('rejects a Brevo template id that is not a number', async () => {
+    useBrevo();
+    process.env.BREVO_TEMPLATE_REMINDER_PROGRAM = 'reminder';
     const res = await mailer.deliver({ to: 'a@x.com', subject: 's', template: 'reminder_program', variables: {} });
 
     expect(res.ok).toBe(false);
@@ -132,7 +174,7 @@ describe('mailer', () => {
     const vars = {
       participant_new: ['fullname', 'token'],
       spouse_new: ['fullname', 'main_fullname', 'token'],
-      spouse_without_mail: ['main_name', 'token'],
+      spouse_without_mail: ['fullname', 'main_name', 'token', 'whatsapp_url'],
       reminder_program: ['fullname', 'program_name', 'token'],
     };
     expect(Object.keys(vars).sort()).toEqual([...mailer.TEMPLATES].sort());
