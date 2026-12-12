@@ -6,3 +6,4 @@
 /public/program/*
 /public/dress_code/*
 /public/setting_layout/*
+!.env.example
